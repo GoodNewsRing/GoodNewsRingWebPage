@@ -1,0 +1,177 @@
+# ===== 环境变量文件 =====
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+
+# ===== 依赖目录 =====
+node_modules/
+bower_components/
+jspm_packages/
+
+# ===== 包管理器锁文件 (可选择性忽略) =====
+# 注意：通常建议保留锁文件以确保依赖版本一致性
+# 如果团队决定忽略锁文件，请取消下面的注释
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+
+# ===== 构建输出 =====
+/dist/
+/build/
+/out/
+build/Release
+
+# ===== 日志文件 =====
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+*.log
+
+# ===== 运行时数据 =====
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# ===== 缓存文件 =====
+.cache/
+.parcel-cache/
+.rpt2_cache/
+.rts2_cache_cjs/
+.rts2_cache_es/
+.rts2_cache_umd/
+.sass-cache/
+
+# ===== 覆盖率报告 =====
+coverage/
+*.lcov
+.nyc_output/
+lib-cov/
+
+# ===== TypeScript =====
+*.tsbuildinfo
+
+# ===== npm 和 yarn =====
+.npm
+.yarn-integrity
+*.tgz
+
+# ===== ESLint 和 Stylelint =====
+.eslintcache
+.stylelintcache
+
+# ===== REPL 历史 =====
+.node_repl_history
+
+# ===== 构建工具 =====
+# Grunt
+.grunt
+
+# node-waf
+.lock-wscript
+
+# ===== 框架特定 =====
+# Next.js
+.next/
+out/
+
+# Nuxt.js
+.nuxt/
+
+# Gatsby
+public/
+
+# Vite
+.vite/
+vite.config.*.timestamp-*
+
+# Rollup
+.rollup.cache/
+
+# Webpack
+.webpack/
+
+# Parcel
+.parcel-cache/
+
+# Storybook
+.out/
+.storybook-out/
+storybook-static/
+
+# ===== 测试 =====
+test-results/
+playwright-report/
+.playwright/
+
+# ===== 临时文件 =====
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.backup
+*.orig
+*.rej
+*.patch
+*.diff
+
+# ===== IDE和编辑器文件 =====
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# ===== 操作系统文件 =====
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ===== 证书和密钥文件 =====
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+
+# ===== 压缩文件 =====
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# ===== 云服务和部署 =====
+# Vercel
+.vercel
+
+# Netlify
+.netlify
+
+# ===== Source Maps =====
+*.map
+
+# ===== 其他 =====
+# yarn v2
+.yarn/cache
+.yarn/unplugged
+.yarn/build-state.yml
+.yarn/install-state.gz
+.pnp.*
