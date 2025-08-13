@@ -32,11 +32,15 @@
   min-width: 120px;
 }
 
-.logo h4 {
-  margin: 0 !important;
-  color: var(--primary-color) !important;
-  font-weight: 600;
-  font-size: 18px;
+.logo img {
+  height: 40px;
+  width: auto;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.logo img:hover {
+  transform: scale(1.05);
 }
 
 /* 顶部导航菜单 */

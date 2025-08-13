@@ -74,9 +74,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <Header className="top-nav-header">
         <div className="header-left">
           <div className="logo">
-            <Title level={4} style={{ margin: 0, color: '#1890ff' }}>
-              🎵 捷音坊
-            </Title>
+            <img
+              src="/logo.png"
+              alt="捷音坊"
+              style={{ height: '40px', width: 'auto', cursor: 'pointer' }}
+              onClick={() => navigate('/dashboard')}
+            />
           </div>
           <Menu
             mode="horizontal"
