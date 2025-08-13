@@ -44,6 +44,8 @@
   border-bottom: none !important;
   background: transparent !important;
   line-height: 64px;
+  display: flex;
+  flex-wrap: nowrap;
 }
 
 .top-nav-menu .ant-menu-item {
@@ -55,6 +57,8 @@
   align-items: center;
   gap: 8px;
   font-weight: 500;
+  flex-shrink: 0; /* 防止菜单项被压缩 */
+  white-space: nowrap; /* 防止文字换行 */
 }
 
 .top-nav-menu .ant-menu-item:hover {
@@ -321,9 +325,44 @@
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
-/* 确保菜单在小屏幕上不会换行 */
+/* 菜单溢出处理 - 允许自动折叠 */
 .top-nav-menu .ant-menu-overflow {
-  display: flex !important;
+  /* 移除强制flex布局，让Menu组件自行处理溢出 */
+}
+
+/* 溢出指示器样式 */
+.top-nav-menu .ant-menu-overflow-item {
+  display: flex;
+  align-items: center;
+}
+
+/* 自定义溢出指示器 */
+.menu-overflow-indicator {
+  padding: 0 16px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  color: #595959;
+  background: #f5f5f5;
+  border: 1px solid #d9d9d9;
+  height: 40px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.menu-overflow-indicator:hover {
+  background: var(--primary-bg);
+  color: var(--primary-color);
+  border-color: var(--primary-border);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(82, 196, 26, 0.15);
+}
+
+.menu-overflow-indicator .anticon {
+  font-size: 16px;
 }
 
 /* 优化菜单项的激活状态 */
