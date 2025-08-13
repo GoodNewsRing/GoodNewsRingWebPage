@@ -1,8 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Card, Row, Col, Statistic, Typography, Button, message, Spin, Space } from 'antd';
-import { ArrowUpOutlined, ArrowDownOutlined, SoundOutlined, MutedOutlined } from '@ant-design/icons';
+import { ArrowUpOutlined, ArrowDownOutlined, SoundOutlined, MutedOutlined, TrophyOutlined, FireOutlined, StarOutlined, BugOutlined } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
+import PieChart from '../components/PieChart';
+import BarChart from '../components/BarChart';
+import GaugeChart from '../components/GaugeChart';
+import StatisticsPanel from '../components/StatisticsPanel';
 import { getMetricColor, generateRecentData } from '../utils/mockData';
 import './ProductDashboard.css';
 
@@ -350,6 +354,121 @@ const ProductDashboard: React.FC = () => {
             />
           </Col>
         ))}
+      </Row>
+
+      {/* 增强图表区域 */}
+      <div className="charts-section-title" style={{ marginTop: '48px' }}>
+        <Title level={3}>数据分析大屏</Title>
+        <Text>多维度数据可视化分析</Text>
+      </div>
+
+      <Row gutter={[24, 24]} className="charts-section">
+        {/* 饼图 - 指标分布 */}
+        <Col xs={24} lg={12}>
+          <PieChart
+            title="指标分布占比"
+            data={metrics.map(metric => ({
+              name: metric.name,
+              value: metric.value,
+              color: getMetricColor(metric.name)
+            }))}
+            height={320}
+          />
+        </Col>
+
+        {/* 柱状图 - 指标对比 */}
+        <Col xs={24} lg={12}>
+          <BarChart
+            title="指标数值对比"
+            data={metrics.map(metric => ({
+              name: metric.name,
+              value: metric.value,
+              color: getMetricColor(metric.name)
+            }))}
+            height={320}
+          />
+        </Col>
+
+        {/* 仪表盘 - GitHub Stars */}
+        <Col xs={24} lg={8}>
+          <GaugeChart
+            title="GitHub Stars 热度"
+            value={metrics.find(m => m.name === 'GitHub Stars')?.value || 0}
+            max={200}
+            unit="个"
+            color="#f39c12"
+            height={280}
+          />
+        </Col>
+
+        {/* 仪表盘 - GitHub Forks */}
+        <Col xs={24} lg={8}>
+          <GaugeChart
+            title="GitHub Forks 活跃度"
+            value={metrics.find(m => m.name === 'GitHub Forks')?.value || 0}
+            max={100}
+            unit="个"
+            color="#3498db"
+            height={280}
+          />
+        </Col>
+
+        {/* 仪表盘 - Issues */}
+        <Col xs={24} lg={8}>
+          <GaugeChart
+            title="Issues 处理率"
+            value={metrics.find(m => m.name === 'Issues')?.value || 0}
+            max={50}
+            unit="个"
+            color="#e74c3c"
+            height={280}
+          />
+        </Col>
+
+        {/* 统计面板 */}
+        <Col xs={24}>
+          <StatisticsPanel
+            title="项目综合统计"
+            statistics={[
+              {
+                title: 'GitHub Stars',
+                value: metrics.find(m => m.name === 'GitHub Stars')?.value || 0,
+                unit: '个',
+                change: metrics.find(m => m.name === 'GitHub Stars')?.change || 0,
+                changeType: metrics.find(m => m.name === 'GitHub Stars')?.changeType || 'increase',
+                color: '#f39c12',
+                icon: <StarOutlined />
+              },
+              {
+                title: 'GitHub Forks',
+                value: metrics.find(m => m.name === 'GitHub Forks')?.value || 0,
+                unit: '个',
+                change: metrics.find(m => m.name === 'GitHub Forks')?.change || 0,
+                changeType: metrics.find(m => m.name === 'GitHub Forks')?.changeType || 'increase',
+                color: '#3498db',
+                icon: <TrophyOutlined />
+              },
+              {
+                title: 'Issues',
+                value: metrics.find(m => m.name === 'Issues')?.value || 0,
+                unit: '个',
+                change: metrics.find(m => m.name === 'Issues')?.change || 0,
+                changeType: metrics.find(m => m.name === 'Issues')?.changeType || 'decrease',
+                color: '#e74c3c',
+                icon: <BugOutlined />
+              },
+              {
+                title: 'Pull Requests',
+                value: metrics.find(m => m.name === 'Pull Requests')?.value || 0,
+                unit: '个',
+                change: metrics.find(m => m.name === 'Pull Requests')?.change || 0,
+                changeType: metrics.find(m => m.name === 'Pull Requests')?.changeType || 'increase',
+                color: '#2ecc71',
+                icon: <FireOutlined />
+              }
+            ]}
+          />
+        </Col>
       </Row>
 
       <div className="dashboard-footer">
