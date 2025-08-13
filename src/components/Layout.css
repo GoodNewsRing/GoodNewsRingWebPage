@@ -1,0 +1,287 @@
+/* 顶部导航布局样式 */
+.top-nav-layout {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 顶部导航栏 */
+.top-nav-header {
+  background: #fff;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: 64px;
+}
+
+/* 头部左侧区域 */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+/* Logo区域 */
+.logo {
+  display: flex;
+  align-items: center;
+  min-width: 120px;
+}
+
+.logo h4 {
+  margin: 0 !important;
+  color: #1890ff !important;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+/* 顶部导航菜单 */
+.top-nav-menu {
+  border-bottom: none !important;
+  background: transparent !important;
+  line-height: 64px;
+}
+
+.top-nav-menu .ant-menu-item {
+  margin: 0 8px;
+  padding: 0 16px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.top-nav-menu .ant-menu-item:hover {
+  background-color: #f0f9ff;
+  color: #1890ff;
+}
+
+.top-nav-menu .ant-menu-item-selected {
+  background-color: #e6f7ff;
+  color: #1890ff;
+  font-weight: 600;
+}
+
+.top-nav-menu .ant-menu-item-selected::after {
+  display: none;
+}
+
+.top-nav-menu .ant-menu-item .anticon {
+  font-size: 16px;
+}
+
+/* 头部右侧区域 */
+.header-right {
+  display: flex;
+  align-items: center;
+}
+
+/* 用户信息区域 */
+.user-info {
+  cursor: pointer;
+  padding: 8px 12px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.user-info:hover {
+  background-color: #f0f9ff;
+}
+
+.username {
+  color: #262626;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+/* 主内容区域 */
+.main-content {
+  margin: 24px;
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  min-height: calc(100vh - 112px);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .top-nav-header {
+    padding: 0 16px;
+    flex-direction: column;
+    height: auto;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  
+  .header-left {
+    width: 100%;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 16px;
+  }
+  
+  .header-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .top-nav-menu {
+    line-height: 40px;
+  }
+  
+  .top-nav-menu .ant-menu-item {
+    margin: 0 4px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  
+  .main-content {
+    margin: 16px;
+    padding: 16px;
+    min-height: calc(100vh - 140px);
+  }
+  
+  .logo h4 {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .top-nav-header {
+    padding: 0 12px;
+  }
+  
+  .header-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .top-nav-menu {
+    width: 100%;
+  }
+  
+  .top-nav-menu .ant-menu-item {
+    margin: 0 2px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  
+  .main-content {
+    margin: 12px;
+    padding: 12px;
+    min-height: calc(100vh - 160px);
+  }
+  
+  .username {
+    display: none;
+  }
+}
+
+/* 动画效果 */
+.top-nav-header {
+  animation: slideInDown 0.6s ease;
+}
+
+.main-content {
+  animation: fadeInUp 0.6s ease;
+}
+
+@keyframes slideInDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 菜单项图标和文字对齐 */
+.top-nav-menu .ant-menu-item .ant-menu-title-content {
+  margin-left: 0;
+}
+
+/* 用户头像样式优化 */
+.user-info .ant-avatar {
+  border: 2px solid #f0f0f0;
+  transition: border-color 0.3s ease;
+}
+
+.user-info:hover .ant-avatar {
+  border-color: #1890ff;
+}
+
+/* 下拉菜单样式 */
+.ant-dropdown {
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* 确保菜单在小屏幕上不会换行 */
+.top-nav-menu .ant-menu-overflow {
+  display: flex !important;
+}
+
+/* 优化菜单项的激活状态 */
+.top-nav-menu .ant-menu-item-active {
+  background-color: #f0f9ff !important;
+  color: #1890ff !important;
+}
+
+/* Logo悬停效果 */
+.logo {
+  transition: transform 0.3s ease;
+}
+
+.logo:hover {
+  transform: scale(1.05);
+}
+
+/* 确保内容区域在所有设备上都有合适的间距 */
+@media (min-width: 1200px) {
+  .main-content {
+    margin: 32px;
+    padding: 32px;
+  }
+}
+
+/* 深色模式适配（预留） */
+@media (prefers-color-scheme: dark) {
+  .top-nav-layout {
+    background-color: #141414;
+  }
+  
+  .top-nav-header {
+    background: #001529;
+    border-bottom: 1px solid #303030;
+  }
+  
+  .main-content {
+    background: #1f1f1f;
+    color: #fff;
+  }
+  
+  .username {
+    color: #fff;
+  }
+}

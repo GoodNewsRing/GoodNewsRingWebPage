@@ -7,6 +7,9 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
+import ProductDetail from './pages/ProductDetail';
+import ProductDashboard from './pages/ProductDashboard';
+import ScreenDashboard from './pages/ScreenDashboard';
 import './App.css';
 
 // 受保护的路由组件
@@ -41,17 +44,37 @@ const AppRoutes: React.FC = () => {
           </ProtectedRoute>
         } 
       />
-      <Route 
-        path="/products" 
+      <Route
+        path="/products"
         element={
           <ProtectedRoute>
             <Products />
           </ProtectedRoute>
-        } 
+        }
       />
-      <Route 
-        path="/" 
-        element={<Navigate to="/dashboard" replace />} 
+      <Route
+        path="/products/:id"
+        element={
+          <ProtectedRoute>
+            <ProductDetail />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products/:id/dashboard"
+        element={<ProductDashboard />}
+      />
+      <Route
+        path="/products/:productId/screen"
+        element={
+          <ProtectedRoute>
+            <ScreenDashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/"
+        element={<Navigate to="/dashboard" replace />}
       />
     </Routes>
   );

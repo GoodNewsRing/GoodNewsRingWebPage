@@ -1,0 +1,330 @@
+.product-detail {
+  padding: 24px;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.product-detail-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.product-detail-loading p {
+  margin-top: 16px;
+  color: #666;
+  font-size: 16px;
+}
+
+.product-detail-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+.product-detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  padding: 24px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.header-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.back-button {
+  margin-top: 4px;
+}
+
+.header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.product-title {
+  margin: 0 !important;
+  color: #1890ff;
+  font-weight: 600;
+}
+
+.product-id {
+  font-size: 14px;
+  color: #999;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.info-card {
+  margin-bottom: 24px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.info-card .ant-card-head-title {
+  font-weight: 600;
+  color: #262626;
+}
+
+.info-card .ant-descriptions-item-label {
+  font-weight: 600;
+  color: #595959;
+  width: 120px;
+}
+
+.github-link {
+  color: #1890ff;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.github-link:hover {
+  color: #40a9ff;
+  text-decoration: underline;
+}
+
+.metrics-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.metrics-card .ant-card-head-title {
+  font-weight: 600;
+  color: #262626;
+}
+
+.metric-item {
+  text-align: center;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  transition: all 0.3s;
+}
+
+.metric-item:hover {
+  border-color: #1890ff;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+}
+
+.metric-item .ant-statistic-title {
+  font-size: 12px;
+  color: #8c8c8c;
+  margin-bottom: 4px;
+}
+
+.metric-item .ant-statistic-content {
+  color: #1890ff;
+}
+
+.metric-desc {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+.members-card {
+  margin-bottom: 24px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.members-card .ant-card-head-title {
+  font-weight: 600;
+  color: #262626;
+}
+
+.members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.member-item {
+  padding: 12px;
+  background: #fafafa;
+  border-radius: 6px;
+  border: 1px solid #f0f0f0;
+  transition: all 0.3s;
+}
+
+.member-item:hover {
+  background: #f0f9ff;
+  border-color: #1890ff;
+}
+
+.member-email {
+  font-size: 12px;
+}
+
+.empty-members {
+  padding: 20px 0;
+}
+
+.actions-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.actions-card .ant-card-head-title {
+  font-weight: 600;
+  color: #262626;
+}
+
+.actions-card .ant-btn {
+  height: 40px;
+  font-weight: 500;
+}
+
+.actions-card .ant-btn-primary {
+  background: linear-gradient(135deg, #1890ff, #096dd9);
+  border: none;
+  box-shadow: 0 2px 4px rgba(24, 144, 255, 0.3);
+}
+
+.actions-card .ant-btn-primary:hover {
+  background: linear-gradient(135deg, #40a9ff, #1890ff);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(24, 144, 255, 0.4);
+}
+
+.actions-card .ant-btn-dangerous {
+  border-color: #ff4d4f;
+  color: #ff4d4f;
+}
+
+.actions-card .ant-btn-dangerous:hover {
+  background: #ff4d4f;
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(255, 77, 79, 0.3);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .product-detail {
+    padding: 16px;
+  }
+  
+  .product-detail-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  
+  .header-left {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .header-actions {
+    justify-content: center;
+  }
+  
+  .header-actions .ant-space {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .product-title {
+    font-size: 20px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .product-detail {
+    padding: 12px;
+  }
+  
+  .product-detail-header {
+    padding: 16px;
+  }
+  
+  .header-actions .ant-btn {
+    font-size: 12px;
+    padding: 4px 8px;
+  }
+  
+  .info-card .ant-descriptions-item-label {
+    width: 80px;
+    font-size: 13px;
+  }
+  
+  .metric-item .ant-statistic-content {
+    font-size: 16px !important;
+  }
+}
+
+/* 动画效果 */
+.product-detail-header {
+  animation: slideInDown 0.6s ease;
+}
+
+.info-card,
+.metrics-card,
+.members-card,
+.actions-card {
+  animation: slideInUp 0.6s ease;
+}
+
+.info-card {
+  animation-delay: 0.1s;
+}
+
+.metrics-card {
+  animation-delay: 0.2s;
+}
+
+.members-card {
+  animation-delay: 0.3s;
+}
+
+.actions-card {
+  animation-delay: 0.4s;
+}
+
+@keyframes slideInDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 卡片悬停效果 */
+.info-card:hover,
+.metrics-card:hover,
+.members-card:hover,
+.actions-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+}

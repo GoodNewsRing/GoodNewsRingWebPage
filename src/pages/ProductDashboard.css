@@ -1,0 +1,351 @@
+.product-dashboard {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 24px;
+  color: white;
+}
+
+.product-dashboard-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+}
+
+.product-dashboard-loading p {
+  margin-top: 16px;
+  font-size: 16px;
+  color: white;
+}
+
+.product-dashboard-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  text-align: center;
+}
+
+.product-dashboard-error .ant-typography {
+  color: white !important;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 32px;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.header-content h2 {
+  color: white !important;
+  margin-bottom: 8px;
+  font-size: 2.5rem;
+  font-weight: bold;
+}
+
+.header-content .ant-typography {
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 1.1rem;
+}
+
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.connection-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 500;
+}
+
+.connection-status.connected {
+  color: #52c41a;
+}
+
+.connection-status.disconnected {
+  color: #ff4d4f;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+.connection-status.connected .status-dot {
+  background-color: #52c41a;
+}
+
+.connection-status.disconnected .status-dot {
+  background-color: #ff4d4f;
+}
+
+@keyframes pulse {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(82, 196, 26, 0.7);
+  }
+  
+  70% {
+    transform: scale(1);
+    box-shadow: 0 0 0 10px rgba(82, 196, 26, 0);
+  }
+  
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(82, 196, 26, 0);
+  }
+}
+
+.metrics-grid {
+  margin-bottom: 32px;
+}
+
+.charts-section {
+  margin-top: 32px;
+}
+
+.charts-section .ant-col {
+  margin-bottom: 24px;
+}
+
+/* 图表区域标题 */
+.charts-section-title {
+  margin: 48px 0 24px 0;
+  text-align: center;
+}
+
+.charts-section-title h3 {
+  color: white !important;
+  font-size: 1.8rem;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.charts-section-title .ant-typography {
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 1rem;
+}
+
+.metric-card {
+  background: rgba(255, 255, 255, 0.95) !important;
+  border-radius: 16px !important;
+  border: none !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15) !important;
+}
+
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+.metric-card .ant-card-body {
+  padding: 24px !important;
+}
+
+.metric-card .ant-statistic-title {
+  color: #666 !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  margin-bottom: 8px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.metric-card .ant-statistic-content {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metric-card .ant-statistic-content-value {
+  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+.change-indicator {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  animation: fadeInScale 0.5s ease;
+}
+
+.change-indicator.increase {
+  background: rgba(63, 134, 0, 0.1);
+  color: #3f8600;
+  border: 1px solid rgba(63, 134, 0, 0.2);
+}
+
+.change-indicator.decrease {
+  background: rgba(207, 19, 34, 0.1);
+  color: #cf1322;
+  border: 1px solid rgba(207, 19, 34, 0.2);
+}
+
+@keyframes fadeInScale {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.dashboard-footer {
+  text-align: center;
+  padding: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.dashboard-footer .ant-typography {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.dashboard-footer a {
+  color: rgba(255, 255, 255, 0.9) !important;
+  text-decoration: underline;
+}
+
+.dashboard-footer a:hover {
+  color: white !important;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .product-dashboard {
+    padding: 16px;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .header-content h2 {
+    font-size: 2rem;
+  }
+
+  .header-controls {
+    justify-content: center;
+  }
+
+  .metrics-grid .ant-col {
+    margin-bottom: 16px;
+  }
+
+  .charts-section .ant-col {
+    margin-bottom: 16px;
+  }
+
+  .charts-section-title h3 {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-content h2 {
+    font-size: 1.5rem;
+  }
+
+  .header-controls {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .metric-card .ant-card-body {
+    padding: 16px !important;
+  }
+
+  .charts-section-title h3 {
+    font-size: 1.3rem;
+  }
+
+  .charts-section-title {
+    margin: 32px 0 16px 0;
+  }
+}
+
+/* 深色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .metric-card {
+    background: rgba(0, 0, 0, 0.6) !important;
+    color: white;
+  }
+  
+  .metric-card .ant-statistic-title {
+    color: rgba(255, 255, 255, 0.7) !important;
+  }
+}
+
+/* 动画效果 */
+.metric-card {
+  animation: slideInUp 0.6s ease;
+}
+
+.metric-card:nth-child(1) { animation-delay: 0.1s; }
+.metric-card:nth-child(2) { animation-delay: 0.2s; }
+.metric-card:nth-child(3) { animation-delay: 0.3s; }
+.metric-card:nth-child(4) { animation-delay: 0.4s; }
+
+@keyframes slideInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 语音按钮特效 */
+.header-controls .ant-btn[disabled] {
+  opacity: 0.5;
+}
+
+.header-controls .ant-btn:not([disabled]):hover {
+  transform: scale(1.05);
+  transition: transform 0.2s ease;
+}

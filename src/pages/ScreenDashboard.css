@@ -1,0 +1,268 @@
+.screen-dashboard {
+  padding: 24px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height: 100vh;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding: 16px 24px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-header h2 {
+  margin: 0;
+  color: #1890ff;
+  font-weight: 600;
+}
+
+.stats-row {
+  margin-bottom: 24px;
+}
+
+.stats-row .ant-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  border: none;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+}
+
+.stats-row .ant-statistic-title {
+  color: #666;
+  font-weight: 500;
+}
+
+.stats-row .ant-statistic-content {
+  font-weight: 600;
+}
+
+.events-card {
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border: none;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+}
+
+.events-card .ant-card-head {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  background: transparent;
+}
+
+.events-card .ant-card-head-title {
+  color: #1890ff;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.event-item {
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.event-item:hover {
+  background: rgba(24, 144, 255, 0.02);
+  transform: translateX(4px);
+}
+
+.event-item.unread {
+  background: rgba(24, 144, 255, 0.05);
+  border-left: 4px solid #1890ff;
+  padding-left: 20px;
+}
+
+.event-item.unread::before {
+  content: '';
+  position: absolute;
+  left: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 8px;
+  height: 8px;
+  background: #1890ff;
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(24, 144, 255, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(24, 144, 255, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(24, 144, 255, 0);
+  }
+}
+
+.event-change {
+  display: flex;
+  align-items: center;
+  font-size: 20px;
+  font-weight: bold;
+  color: #52c41a;
+  text-shadow: 0 2px 4px rgba(82, 196, 26, 0.3);
+}
+
+.event-item .ant-list-item-meta-title {
+  margin-bottom: 8px;
+}
+
+.event-item .ant-list-item-meta-description {
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .screen-dashboard {
+    padding: 16px;
+  }
+  
+  .dashboard-header {
+    flex-direction: column;
+    gap: 16px;
+    text-align: center;
+  }
+  
+  .stats-row .ant-col {
+    margin-bottom: 16px;
+  }
+  
+  .event-item {
+    padding: 12px 0;
+  }
+  
+  .event-change {
+    font-size: 16px;
+  }
+}
+
+/* 深色模式支持 */
+@media (prefers-color-scheme: dark) {
+  .screen-dashboard {
+    background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+  }
+  
+  .dashboard-header,
+  .stats-row .ant-card,
+  .events-card {
+    background: rgba(44, 62, 80, 0.95);
+    color: #ecf0f1;
+  }
+  
+  .dashboard-header h2 {
+    color: #3498db;
+  }
+  
+  .events-card .ant-card-head-title {
+    color: #3498db;
+  }
+  
+  .event-item {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+  }
+  
+  .event-item:hover {
+    background: rgba(52, 152, 219, 0.1);
+  }
+  
+  .event-item.unread {
+    background: rgba(52, 152, 219, 0.15);
+    border-left-color: #3498db;
+  }
+  
+  .event-item .ant-list-item-meta-description {
+    color: #bdc3c7;
+  }
+}
+
+/* 动画效果 */
+.event-item {
+  animation: slideInRight 0.5s ease-out;
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* 加载状态 */
+.events-card.ant-card-loading .ant-card-body {
+  min-height: 200px;
+}
+
+/* 空状态样式 */
+.ant-empty {
+  padding: 40px 0;
+}
+
+.ant-empty-description {
+  color: #999;
+  font-size: 14px;
+}
+
+/* Badge 样式优化 */
+.ant-badge {
+  margin-right: 8px;
+}
+
+.ant-badge-status-dot {
+  width: 8px;
+  height: 8px;
+}
+
+.ant-badge-status-success {
+  background-color: #52c41a;
+}
+
+.ant-badge-status-error {
+  background-color: #ff4d4f;
+}
+
+.ant-badge-status-processing {
+  background-color: #1890ff;
+}
+
+/* 按钮样式 */
+.dashboard-header .ant-btn {
+  border-radius: 6px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.dashboard-header .ant-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* 统计卡片特殊样式 */
+.stats-row .ant-statistic-content-value {
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+}
+
+/* 事件类型标签样式 */
+.ant-typography {
+  margin: 0;
+}
+
+.ant-space-item {
+  display: flex;
+  align-items: center;
+}
