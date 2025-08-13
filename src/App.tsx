@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { ConfigProvider } from 'antd';
 import zhCN from 'antd/locale/zh_CN';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { PinnedProductProvider } from './contexts/PinnedProductContext';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -11,7 +12,8 @@ import ProductDetail from './pages/ProductDetail';
 import ProductCreate from './pages/ProductCreate';
 import ProductEdit from './pages/ProductEdit';
 import ProductDashboard from './pages/ProductDashboard';
-import ScreenDashboard from './pages/ScreenDashboard';
+import PinnedProductsManagement from './pages/PinnedProductsManagement';
+
 import './App.css';
 
 // 受保护的路由组件
@@ -83,13 +85,14 @@ const AppRoutes: React.FC = () => {
         element={<ProductDashboard />}
       />
       <Route
-        path="/products/:productId/screen"
+        path="/pinned-products"
         element={
           <ProtectedRoute>
-            <ScreenDashboard />
+            <PinnedProductsManagement />
           </ProtectedRoute>
         }
       />
+
       <Route
         path="/"
         element={<Navigate to="/dashboard" replace />}
@@ -102,9 +105,11 @@ const App: React.FC = () => {
   return (
     <ConfigProvider locale={zhCN}>
       <AuthProvider>
-        <Router>
-          <AppRoutes />
-        </Router>
+        <PinnedProductProvider>
+          <Router>
+            <AppRoutes />
+          </Router>
+        </PinnedProductProvider>
       </AuthProvider>
     </ConfigProvider>
   );

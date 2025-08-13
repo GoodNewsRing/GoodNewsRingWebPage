@@ -20,12 +20,12 @@
 
 .breadcrumb-link {
   cursor: pointer;
-  color: #1890ff;
+  color: var(--primary-color);
   transition: color 0.3s;
 }
 
 .breadcrumb-link:hover {
-  color: #40a9ff;
+  color: var(--primary-color-hover);
 }
 
 .header-actions {
@@ -63,8 +63,8 @@
 
 .product-edit-form .ant-input:focus,
 .product-edit-form .ant-input-focused {
-  border-color: #1890ff;
-  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px var(--primary-shadow);
 }
 
 .form-actions {
@@ -164,19 +164,19 @@
 
 /* 按钮样式优化 */
 .form-actions .ant-btn-primary {
-  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+  background: var(--primary-gradient);
   border: none;
-  box-shadow: 0 2px 4px rgba(24, 144, 255, 0.3);
+  box-shadow: 0 2px 4px var(--primary-shadow-hover);
   transition: all 0.3s;
 }
 
 .form-actions .ant-btn-primary:hover {
-  background: linear-gradient(135deg, #40a9ff 0%, #1890ff 100%);
-  box-shadow: 0 4px 8px rgba(24, 144, 255, 0.4);
+  background: var(--primary-gradient-hover);
+  box-shadow: 0 4px 8px var(--primary-shadow-hover);
   transform: translateY(-1px);
 }
 
 .form-actions .ant-btn-primary:active {
   transform: translateY(0);
-  box-shadow: 0 2px 4px rgba(24, 144, 255, 0.3);
+  box-shadow: 0 2px 4px var(--primary-shadow-hover);
 }

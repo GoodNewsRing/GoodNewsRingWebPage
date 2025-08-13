@@ -20,12 +20,12 @@
 
 .breadcrumb-link {
   cursor: pointer;
-  color: #1890ff;
+  color: var(--primary-color);
   transition: color 0.3s;
 }
 
 .breadcrumb-link:hover {
-  color: #40a9ff;
+  color: var(--primary-color-hover);
 }
 
 .header-actions {
@@ -63,8 +63,8 @@
 
 .product-create-form .ant-input:focus,
 .product-create-form .ant-input-focused {
-  border-color: #1890ff;
-  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px var(--primary-shadow);
 }
 
 .form-actions {
@@ -170,7 +170,7 @@
 
 .product-create-form .ant-input:hover,
 .product-create-form .ant-input-affix-wrapper:hover {
-  border-color: #40a9ff;
+  border-color: var(--primary-color-hover);
 }
 
 /* 卡片内容区域样式 */
@@ -180,6 +180,6 @@
 
 /* 标题图标样式 */
 .form-title .anticon {
-  color: #52c41a;
+  color: var(--primary-color);
   font-size: 18px;
 }

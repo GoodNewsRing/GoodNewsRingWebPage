@@ -1,8 +1,10 @@
 import React from 'react';
 import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Typography, Tooltip } from 'antd';
-import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined } from '@ant-design/icons';
+import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { usePinnedProducts } from '../contexts/PinnedProductContext';
+import CustomBreadcrumb from './Breadcrumb';
 import './Layout.css';
 
 const { Header, Content } = AntLayout;
@@ -16,8 +18,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuth();
+  const { pinnedProducts } = usePinnedProducts();
 
-  const menuItems = [
+  // 基础菜单项
+  const baseMenuItems = [
     {
       key: '/dashboard',
       icon: <DashboardOutlined />,
@@ -30,7 +34,25 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     },
   ];
 
+  // 动态生成pin的产品菜单项
+  const pinnedMenuItems = pinnedProducts.map(pinnedProduct => ({
+    key: `/products/${pinnedProduct.product.id}`,
+    icon: <ProductOutlined />,
+    label: pinnedProduct.product.name,
+    title: pinnedProduct.product.description || pinnedProduct.product.name,
+    className: 'pinned-product-menu-item',
+  }));
+
+  // 合并所有菜单项
+  const menuItems = [...baseMenuItems, ...pinnedMenuItems];
+
   const userMenuItems = [
+    {
+      key: 'pinned-products',
+      icon: <PushpinOutlined />,
+      label: '固定产品管理',
+      onClick: () => navigate('/pinned-products'),
+    },
     {
       key: 'logout',
       icon: <LogoutOutlined />,
@@ -88,6 +110,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         </div>
       </Header>
       <Content className="main-content">
+        <CustomBreadcrumb />
         {children}
       </Content>
     </AntLayout>

@@ -1,0 +1,213 @@
+/* 面包屑容器 */
+.custom-breadcrumb {
+  background: #fff;
+  padding: 12px 24px;
+  border-bottom: 1px solid #f0f0f0;
+  margin: 0 -24px 24px -24px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+/* 面包屑项目 */
+.breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: #666;
+  transition: color 0.3s ease;
+}
+
+.breadcrumb-item .anticon {
+  font-size: 14px;
+  color: #999;
+}
+
+/* 可点击的面包屑链接 */
+.breadcrumb-link {
+  cursor: pointer;
+}
+
+.breadcrumb-link .breadcrumb-item:hover {
+  color: var(--primary-color);
+}
+
+.breadcrumb-link .breadcrumb-item:hover .anticon {
+  color: var(--primary-color);
+}
+
+/* 当前页面的面包屑项目 */
+.breadcrumb-current .breadcrumb-item {
+  color: #262626;
+  font-weight: 500;
+}
+
+.breadcrumb-current .breadcrumb-item .anticon {
+  color: var(--primary-color);
+}
+
+/* 面包屑分隔符 */
+.custom-breadcrumb .ant-breadcrumb-separator {
+  color: #d9d9d9;
+  margin: 0 8px;
+  font-weight: normal;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .custom-breadcrumb {
+    padding: 8px 16px;
+    margin: 0 -16px 16px -16px;
+  }
+  
+  .breadcrumb-item {
+    font-size: 13px;
+    gap: 4px;
+  }
+  
+  .breadcrumb-item .anticon {
+    font-size: 13px;
+  }
+  
+  .custom-breadcrumb .ant-breadcrumb-separator {
+    margin: 0 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .custom-breadcrumb {
+    padding: 6px 12px;
+    margin: 0 -12px 12px -12px;
+  }
+  
+  .breadcrumb-item {
+    font-size: 12px;
+    gap: 3px;
+  }
+  
+  .breadcrumb-item .anticon {
+    font-size: 12px;
+  }
+  
+  .custom-breadcrumb .ant-breadcrumb-separator {
+    margin: 0 4px;
+  }
+  
+  /* 在小屏幕上隐藏图标，只显示文字 */
+  .breadcrumb-item .anticon {
+    display: none;
+  }
+}
+
+/* 面包屑动画效果 */
+.custom-breadcrumb {
+  animation: slideInDown 0.3s ease;
+}
+
+@keyframes slideInDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 悬停效果 */
+.breadcrumb-link {
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin: -2px -6px;
+  transition: background-color 0.3s ease;
+}
+
+.breadcrumb-link:hover {
+  background-color: var(--primary-bg);
+}
+
+/* 深色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .custom-breadcrumb {
+    background: #1f1f1f;
+    border-bottom-color: #303030;
+  }
+  
+  .breadcrumb-item {
+    color: #bfbfbf;
+  }
+  
+  .breadcrumb-item .anticon {
+    color: #8c8c8c;
+  }
+  
+  .breadcrumb-link .breadcrumb-item:hover {
+    color: var(--primary-color-hover);
+  }
+
+  .breadcrumb-link .breadcrumb-item:hover .anticon {
+    color: var(--primary-color-hover);
+  }
+
+  .breadcrumb-current .breadcrumb-item {
+    color: #fff;
+  }
+
+  .breadcrumb-current .breadcrumb-item .anticon {
+    color: var(--primary-color-hover);
+  }
+  
+  .custom-breadcrumb .ant-breadcrumb-separator {
+    color: #595959;
+  }
+  
+  .breadcrumb-link:hover {
+    background-color: var(--primary-bg-hover);
+  }
+}
+
+/* 确保面包屑在所有布局中都正确显示 */
+.custom-breadcrumb .ant-breadcrumb {
+  margin: 0;
+  font-size: inherit;
+}
+
+.custom-breadcrumb .ant-breadcrumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.custom-breadcrumb .ant-breadcrumb li {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 加载状态样式 */
+.breadcrumb-loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* 面包屑项目的最大宽度，防止过长的产品名称 */
+.breadcrumb-item span:last-child {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .breadcrumb-item span:last-child {
+    max-width: 120px;
+  }
+}
+
+@media (max-width: 480px) {
+  .breadcrumb-item span:last-child {
+    max-width: 80px;
+  }
+}

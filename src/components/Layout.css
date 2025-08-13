@@ -34,7 +34,7 @@
 
 .logo h4 {
   margin: 0 !important;
-  color: #1890ff !important;
+  color: var(--primary-color) !important;
   font-weight: 600;
   font-size: 18px;
 }
@@ -58,13 +58,13 @@
 }
 
 .top-nav-menu .ant-menu-item:hover {
-  background-color: #f0f9ff;
-  color: #1890ff;
+  background-color: var(--primary-bg);
+  color: var(--primary-color);
 }
 
 .top-nav-menu .ant-menu-item-selected {
-  background-color: #e6f7ff;
-  color: #1890ff;
+  background-color: var(--primary-bg-hover);
+  color: var(--primary-color);
   font-weight: 600;
 }
 
@@ -74,6 +74,58 @@
 
 .top-nav-menu .ant-menu-item .anticon {
   font-size: 16px;
+}
+
+/* Pin产品菜单项特殊样式 */
+.top-nav-menu .pinned-product-menu-item {
+  background: linear-gradient(135deg, #e6f7ff 0%, #f0f9ff 100%);
+  border: 1px solid #91d5ff;
+  position: relative;
+  overflow: hidden;
+}
+
+.top-nav-menu .pinned-product-menu-item:hover {
+  background: linear-gradient(135deg, #bae7ff 0%, #e6f7ff 100%) !important;
+  border-color: #40a9ff;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+}
+
+.top-nav-menu .pinned-product-menu-item:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(to bottom, #1890ff, #40a9ff);
+}
+
+.top-nav-menu .pinned-product-menu-item .anticon {
+  color: #1890ff;
+}
+
+.top-nav-menu .pinned-product-menu-item-selected {
+  background: linear-gradient(135deg, #bae7ff 0%, #e6f7ff 100%) !important;
+  color: #1890ff !important;
+  font-weight: 600;
+}
+
+/* Pin产品菜单项与基础菜单项之间的分隔 */
+.top-nav-menu .ant-menu-item:nth-child(3) {
+  margin-left: 24px;
+  position: relative;
+}
+
+.top-nav-menu .ant-menu-item:nth-child(3):before {
+  content: '';
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 24px;
+  background: linear-gradient(to bottom, transparent, #d9d9d9, transparent);
 }
 
 /* 头部右侧区域 */
@@ -98,10 +150,10 @@
 }
 
 .github-link:hover {
-  background-color: #1890ff;
+  background-color: var(--primary-color);
   color: #fff;
   transform: scale(1.1);
-  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.3);
+  box-shadow: 0 2px 8px var(--primary-shadow-hover);
 }
 
 .github-link:active {
@@ -117,7 +169,7 @@
 }
 
 .user-info:hover {
-  background-color: #f0f9ff;
+  background-color: var(--primary-bg);
 }
 
 .username {
@@ -260,7 +312,7 @@
 }
 
 .user-info:hover .ant-avatar {
-  border-color: #1890ff;
+  border-color: var(--primary-color);
 }
 
 /* 下拉菜单样式 */
@@ -276,8 +328,8 @@
 
 /* 优化菜单项的激活状态 */
 .top-nav-menu .ant-menu-item-active {
-  background-color: #f0f9ff !important;
-  color: #1890ff !important;
+  background-color: var(--primary-bg) !important;
+  color: var(--primary-color) !important;
 }
 
 /* Logo悬停效果 */

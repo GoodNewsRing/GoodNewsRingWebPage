@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Button, Typography, Space, Empty, message, Spin } from 'antd';
-import { PlusOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, GithubOutlined } from '@ant-design/icons';
+import { Card, Button, Typography, Space, Empty, message, Spin, Table, Tag, Tooltip, Radio } from 'antd';
+import { PlusOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, GithubOutlined, UnorderedListOutlined, CalendarOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
+import './Products.css';
 
 const { Title } = Typography;
 
@@ -14,10 +15,13 @@ interface Product {
   owner_id: number;
 }
 
+type ViewType = 'card' | 'list';
+
 const Products: React.FC = () => {
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
+  const [viewType, setViewType] = useState<ViewType>('card');
 
   // 获取产品列表
   const fetchProducts = async () => {
@@ -54,91 +58,226 @@ const Products: React.FC = () => {
     navigate('/products/create');
   };
 
+  // 表格列定义
+  const columns = [
+    {
+      title: '产品名称',
+      dataIndex: 'name',
+      key: 'name',
+      render: (text: string, record: Product) => (
+        <div className="product-name-cell">
+          <Button
+            type="link"
+            onClick={() => navigate(`/products/${record.id}`)}
+            className="product-name-link"
+          >
+            {text}
+          </Button>
+        </div>
+      ),
+    },
+    {
+      title: '描述',
+      dataIndex: 'description',
+      key: 'description',
+      ellipsis: true,
+      render: (text: string) => (
+        <Tooltip title={text}>
+          <span className="product-description">{text}</span>
+        </Tooltip>
+      ),
+    },
+    {
+      title: 'GitHub仓库',
+      dataIndex: 'github_repo',
+      key: 'github_repo',
+      render: (repo: string) => repo ? (
+        <Tag icon={<GithubOutlined />} color="default" className="github-tag">
+          {repo}
+        </Tag>
+      ) : (
+        <span className="no-repo">-</span>
+      ),
+    },
+    {
+      title: '创建时间',
+      dataIndex: 'created_at',
+      key: 'created_at',
+      render: (date: string) => (
+        <div className="date-cell">
+          <CalendarOutlined className="date-icon" />
+          <span>{new Date(date).toLocaleDateString()}</span>
+        </div>
+      ),
+    },
+    {
+      title: '操作',
+      key: 'actions',
+      render: (_: any, record: Product) => (
+        <Space size="small" className="action-buttons">
+          <Tooltip title="大屏监控">
+            <Button
+              type="primary"
+              size="small"
+              icon={<DashboardOutlined />}
+              onClick={() => navigate(`/products/${record.id}/dashboard`)}
+            />
+          </Tooltip>
+          <Tooltip title="编辑">
+            <Button
+              size="small"
+              icon={<EditOutlined />}
+              onClick={() => navigate(`/products/${record.id}/edit`)}
+            />
+          </Tooltip>
+          <Tooltip title="查看详情">
+            <Button
+              size="small"
+              type="link"
+              onClick={() => navigate(`/products/${record.id}`)}
+            >
+              详情
+            </Button>
+          </Tooltip>
+        </Space>
+      ),
+    },
+  ];
+
   // 组件加载时获取产品列表
   useEffect(() => {
     fetchProducts();
   }, []);
 
   return (
-    <div>
-      <div style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div>
+    <div className="products-page">
+      <div className="products-header">
+        <div className="header-info">
           <Title level={2}>产品管理</Title>
-          <p style={{ color: '#666' }}>管理您的产品和量化指标</p>
+          <p className="header-description">管理您的产品和量化指标</p>
         </div>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={handleCreateProduct}
-        >
-          创建产品
-        </Button>
+        <div className="header-actions">
+          <Space size="middle">
+            <Radio.Group
+              value={viewType}
+              onChange={(e) => setViewType(e.target.value)}
+              className="view-toggle"
+            >
+              <Radio.Button value="card">
+                <AppstoreOutlined /> 卡片视图
+              </Radio.Button>
+              <Radio.Button value="list">
+                <UnorderedListOutlined /> 列表视图
+              </Radio.Button>
+            </Radio.Group>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleCreateProduct}
+            >
+              创建产品
+            </Button>
+          </Space>
+        </div>
       </div>
 
-      <Spin spinning={loading}>
-        {products.length === 0 ? (
-          <Card>
-            <Empty
-              image={<AppstoreOutlined style={{ fontSize: '64px', color: '#d9d9d9' }} />}
-              description={
-                <Space direction="vertical">
-                  <span>还没有产品</span>
-                  <Button
-                    type="primary"
-                    icon={<PlusOutlined />}
-                    onClick={handleCreateProduct}
-                  >
-                    创建第一个产品
-                  </Button>
-                </Space>
-              }
-            />
-          </Card>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '16px' }}>
-            {products.map((product) => (
-              <Card
-                key={product.id}
-                title={product.name}
-                extra={
-                  <Space>
+      <div className="products-content">
+        <Spin spinning={loading}>
+          {products.length === 0 ? (
+            <Card className="empty-state">
+              <Empty
+                image={<AppstoreOutlined style={{ fontSize: '64px', color: '#d9d9d9' }} />}
+                description={
+                  <Space direction="vertical">
+                    <span>还没有产品</span>
                     <Button
                       type="primary"
-                      icon={<DashboardOutlined />}
-                      onClick={() => navigate(`/products/${product.id}/dashboard`)}
+                      icon={<PlusOutlined />}
+                      onClick={handleCreateProduct}
                     >
-                      大屏监控
-                    </Button>
-                    <Button
-                      icon={<EditOutlined />}
-                      onClick={() => navigate(`/products/${product.id}/edit`)}
-                    >
-                      编辑
-                    </Button>
-                    <Button
-                      type="link"
-                      onClick={() => navigate(`/products/${product.id}`)}
-                    >
-                      查看详情
+                      创建第一个产品
                     </Button>
                   </Space>
                 }
-                style={{ height: 'fit-content' }}
-              >
-                <p style={{ color: '#666', marginBottom: '12px' }}>{product.description}</p>
-                {product.github_repo && (
-                  <p style={{ fontSize: '12px', color: '#999', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <GithubOutlined /> {product.github_repo}
-                  </p>
-                )}
-                <p style={{ fontSize: '12px', color: '#999', marginBottom: 0 }}>
-                  创建时间: {new Date(product.created_at).toLocaleDateString()}
-                </p>
-              </Card>
-            ))}
-          </div>
-        )}
-      </Spin>
+              />
+            </Card>
+          ) : viewType === 'card' ? (
+            <div className="products-grid">
+              {products.map((product) => (
+                <Card
+                  key={product.id}
+                  className="product-card"
+                  hoverable
+                  actions={[
+                    <Tooltip title="大屏监控" key="dashboard">
+                      <Button
+                        type="primary"
+                        icon={<DashboardOutlined />}
+                        onClick={() => navigate(`/products/${product.id}/dashboard`)}
+                      >
+                        大屏监控
+                      </Button>
+                    </Tooltip>,
+                    <Tooltip title="编辑" key="edit">
+                      <Button
+                        icon={<EditOutlined />}
+                        onClick={() => navigate(`/products/${product.id}/edit`)}
+                      >
+                        编辑
+                      </Button>
+                    </Tooltip>,
+                    <Tooltip title="查看详情" key="detail">
+                      <Button
+                        type="link"
+                        onClick={() => navigate(`/products/${product.id}`)}
+                      >
+                        详情
+                      </Button>
+                    </Tooltip>
+                  ]}
+                >
+                  <Card.Meta
+                    title={
+                      <div className="card-title">
+                        <span className="product-name">{product.name}</span>
+                      </div>
+                    }
+                    description={
+                      <div className="card-content">
+                        <p className="product-description">{product.description}</p>
+                        <div className="product-meta">
+                          {product.github_repo && (
+                            <div className="github-info">
+                              <GithubOutlined className="github-icon" />
+                              <span className="github-repo">{product.github_repo}</span>
+                            </div>
+                          )}
+                          <div className="create-date">
+                            <CalendarOutlined className="date-icon" />
+                            <span>{new Date(product.created_at).toLocaleDateString()}</span>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  />
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <Table
+              columns={columns}
+              dataSource={products}
+              rowKey="id"
+              className="products-table"
+              pagination={{
+                showSizeChanger: true,
+                showQuickJumper: true,
+                showTotal: (total, range) => `第 ${range[0]}-${range[1]} 条，共 ${total} 条`,
+              }}
+            />
+          )}
+        </Spin>
+      </div>
     </div>
   );
 };

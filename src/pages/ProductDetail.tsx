@@ -23,8 +23,10 @@ import {
   CalendarOutlined,
   UserOutlined,
   TeamOutlined,
-  MonitorOutlined
+  PushpinOutlined,
+  PushpinFilled,
 } from '@ant-design/icons';
+import { usePinnedProducts } from '../contexts/PinnedProductContext';
 import './ProductDetail.css';
 
 const { Title, Text, Paragraph } = Typography;
@@ -63,6 +65,9 @@ const ProductDetail: React.FC = () => {
   const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isPinned, setIsPinned] = useState(false);
+  const [pinLoading, setPinLoading] = useState(false);
+  const { pinProduct, unpinProduct, checkPinStatus } = usePinnedProducts();
 
   // 获取产品详情
   const fetchProductDetail = async () => {
@@ -98,9 +103,22 @@ const ProductDetail: React.FC = () => {
     }
   };
 
+  // 检查pin状态
+  const checkProductPinStatus = async () => {
+    if (id) {
+      try {
+        const pinStatus = await checkPinStatus(parseInt(id));
+        setIsPinned(pinStatus);
+      } catch (error) {
+        console.error('Failed to check pin status:', error);
+      }
+    }
+  };
+
   useEffect(() => {
     if (id) {
       fetchProductDetail();
+      checkProductPinStatus();
     }
   }, [id]);
 
@@ -114,9 +132,28 @@ const ProductDetail: React.FC = () => {
     navigate(`/products/${id}/dashboard`);
   };
 
-  // 跳转到实时大屏
-  const handleGoToScreen = () => {
-    navigate(`/products/${id}/screen`);
+  // 处理pin/unpin操作
+  const handlePinToggle = async () => {
+    if (!id) return;
+
+    try {
+      setPinLoading(true);
+      const productId = parseInt(id);
+
+      if (isPinned) {
+        await unpinProduct(productId);
+        setIsPinned(false);
+        message.success('已取消固定到导航栏');
+      } else {
+        await pinProduct(productId);
+        setIsPinned(true);
+        message.success('已固定到导航栏');
+      }
+    } catch (error: any) {
+      message.error(error.message || '操作失败');
+    } finally {
+      setPinLoading(false);
+    }
   };
 
   // 编辑产品
@@ -179,13 +216,21 @@ const ProductDetail: React.FC = () => {
             >
               大屏监控
             </Button>
+
             <Button
-              icon={<MonitorOutlined />}
-              onClick={handleGoToScreen}
-              size="large"
+              type={isPinned ? "default" : "primary"}
+              icon={isPinned ? <PushpinFilled /> : <PushpinOutlined />}
+              onClick={handlePinToggle}
+              loading={pinLoading}
+              style={{
+                backgroundColor: isPinned ? '#f6ffed' : undefined,
+                borderColor: isPinned ? '#52c41a' : undefined,
+                color: isPinned ? '#52c41a' : undefined
+              }}
             >
-              实时大屏
+              {isPinned ? '取消固定' : '固定到导航栏'}
             </Button>
+
             <Button
               icon={<EditOutlined />}
               onClick={handleEdit}
@@ -307,14 +352,22 @@ const ProductDetail: React.FC = () => {
               >
                 进入大屏监控
               </Button>
+
               <Button
-                icon={<MonitorOutlined />}
-                onClick={handleGoToScreen}
+                type={isPinned ? "default" : "primary"}
+                icon={isPinned ? <PushpinFilled /> : <PushpinOutlined />}
+                onClick={handlePinToggle}
+                loading={pinLoading}
                 block
-                size="large"
+                style={{
+                  backgroundColor: isPinned ? '#f6ffed' : undefined,
+                  borderColor: isPinned ? '#52c41a' : undefined,
+                  color: isPinned ? '#52c41a' : undefined
+                }}
               >
-                实时大屏
+                {isPinned ? '取消固定到导航栏' : '固定到导航栏'}
               </Button>
+
               <Button
                 icon={<EditOutlined />}
                 onClick={handleEdit}
@@ -323,8 +376,8 @@ const ProductDetail: React.FC = () => {
                 编辑产品信息
               </Button>
               <Divider />
-              <Button 
-                danger 
+              <Button
+                danger
                 icon={<DeleteOutlined />}
                 onClick={handleDelete}
                 block
