@@ -1,6 +1,6 @@
 import React from 'react';
-import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Typography } from 'antd';
-import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined } from '@ant-design/icons';
+import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Typography, Tooltip } from 'antd';
+import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import './Layout.css';
@@ -43,6 +43,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     navigate(key);
   };
 
+  const handleGithubClick = () => {
+    window.open('https://github.com/GoodNewsRing/GoodNewsRing', '_blank');
+  };
+
   return (
     <AntLayout className="top-nav-layout">
       <Header className="top-nav-header">
@@ -61,19 +65,26 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           />
         </div>
         <div className="header-right">
-          <Dropdown
-            menu={{ items: userMenuItems }}
-            placement="bottomRight"
-          >
-            <Space className="user-info">
-              <Avatar
-                size="small"
-                icon={<UserOutlined />}
-                src={user?.avatar}
-              />
-              <span className="username">{user?.username}</span>
-            </Space>
-          </Dropdown>
+          <Space size="middle">
+            <Tooltip title="去Github star支持一下！" placement="bottom">
+              <div className="github-link" onClick={handleGithubClick}>
+                <GithubOutlined />
+              </div>
+            </Tooltip>
+            <Dropdown
+              menu={{ items: userMenuItems }}
+              placement="bottomRight"
+            >
+              <Space className="user-info">
+                <Avatar
+                  size="small"
+                  icon={<UserOutlined />}
+                  src={user?.avatar}
+                />
+                <span className="username">{user?.username}</span>
+              </Space>
+            </Dropdown>
+          </Space>
         </div>
       </Header>
       <Content className="main-content">

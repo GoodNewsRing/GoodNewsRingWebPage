@@ -8,6 +8,8 @@ import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
 import ProductDetail from './pages/ProductDetail';
+import ProductCreate from './pages/ProductCreate';
+import ProductEdit from './pages/ProductEdit';
 import ProductDashboard from './pages/ProductDashboard';
 import ScreenDashboard from './pages/ScreenDashboard';
 import './App.css';
@@ -53,10 +55,26 @@ const AppRoutes: React.FC = () => {
         }
       />
       <Route
+        path="/products/create"
+        element={
+          <ProtectedRoute>
+            <ProductCreate />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/products/:id"
         element={
           <ProtectedRoute>
             <ProductDetail />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products/:id/edit"
+        element={
+          <ProtectedRoute>
+            <ProductEdit />
           </ProtectedRoute>
         }
       />

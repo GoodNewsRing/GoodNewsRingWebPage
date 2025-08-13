@@ -20,7 +20,7 @@ const GaugeChart: React.FC<GaugeChartProps> = ({
   color = '#667eea',
   height = 300
 }) => {
-  const percentage = Math.min((value / max) * 100, 100);
+  // const percentage = Math.min((value / max) * 100, 100);
 
   const option = {
     title: {

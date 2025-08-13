@@ -121,7 +121,7 @@ const ProductDetail: React.FC = () => {
 
   // 编辑产品
   const handleEdit = () => {
-    message.info('编辑功能开发中...');
+    navigate(`/products/${id}/edit`);
   };
 
   // 删除产品

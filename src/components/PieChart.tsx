@@ -101,7 +101,7 @@ const PieChart: React.FC<PieChartProps> = ({
         })),
         animationType: 'scale',
         animationEasing: 'elasticOut',
-        animationDelay: function (idx: number) {
+        animationDelay: function (_idx: number) {
           return Math.random() * 200;
         }
       }

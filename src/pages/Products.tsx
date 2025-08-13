@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Card, Button, Typography, Space, Empty, Modal, Form, Input, message, Spin } from 'antd';
-import { PlusOutlined, AppstoreOutlined, DashboardOutlined } from '@ant-design/icons';
+import { Card, Button, Typography, Space, Empty, message, Spin } from 'antd';
+import { PlusOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, GithubOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 
 const { Title } = Typography;
-const { TextArea } = Input;
 
 interface Product {
   id: number;
@@ -18,9 +17,7 @@ interface Product {
 const Products: React.FC = () => {
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
-  const [isModalVisible, setIsModalVisible] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [form] = Form.useForm();
 
   // 获取产品列表
   const fetchProducts = async () => {
@@ -52,43 +49,9 @@ const Products: React.FC = () => {
     }
   };
 
-  // 创建产品
-  const handleCreateProduct = async (values: any) => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        message.error('请先登录');
-        return;
-      }
-
-      const response = await fetch('http://localhost:58306/api/products', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          name: values.name,
-          description: values.description,
-          github_repo: values.githubRepo || '',
-        }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        message.success('产品创建成功！');
-        setIsModalVisible(false);
-        form.resetFields();
-        // 跳转到产品详情页面
-        navigate(`/products/${data.product.id}`);
-      } else {
-        const errorData = await response.json();
-        message.error(errorData.error || '创建产品失败，请重试');
-      }
-    } catch (error) {
-      console.error('创建产品失败:', error);
-      message.error('创建产品失败，请重试');
-    }
+  // 跳转到创建产品页面
+  const handleCreateProduct = () => {
+    navigate('/products/create');
   };
 
   // 组件加载时获取产品列表
@@ -106,7 +69,7 @@ const Products: React.FC = () => {
         <Button
           type="primary"
           icon={<PlusOutlined />}
-          onClick={() => setIsModalVisible(true)}
+          onClick={handleCreateProduct}
         >
           创建产品
         </Button>
@@ -123,7 +86,7 @@ const Products: React.FC = () => {
                   <Button
                     type="primary"
                     icon={<PlusOutlined />}
-                    onClick={() => setIsModalVisible(true)}
+                    onClick={handleCreateProduct}
                   >
                     创建第一个产品
                   </Button>
@@ -147,6 +110,12 @@ const Products: React.FC = () => {
                       大屏监控
                     </Button>
                     <Button
+                      icon={<EditOutlined />}
+                      onClick={() => navigate(`/products/${product.id}/edit`)}
+                    >
+                      编辑
+                    </Button>
+                    <Button
                       type="link"
                       onClick={() => navigate(`/products/${product.id}`)}
                     >
@@ -158,8 +127,8 @@ const Products: React.FC = () => {
               >
                 <p style={{ color: '#666', marginBottom: '12px' }}>{product.description}</p>
                 {product.github_repo && (
-                  <p style={{ fontSize: '12px', color: '#999' }}>
-                    GitHub: {product.github_repo}
+                  <p style={{ fontSize: '12px', color: '#999', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <GithubOutlined /> {product.github_repo}
                   </p>
                 )}
                 <p style={{ fontSize: '12px', color: '#999', marginBottom: 0 }}>
@@ -170,62 +139,6 @@ const Products: React.FC = () => {
           </div>
         )}
       </Spin>
-
-      <Modal
-        title="创建新产品"
-        open={isModalVisible}
-        onCancel={() => {
-          setIsModalVisible(false);
-          form.resetFields();
-        }}
-        footer={null}
-      >
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleCreateProduct}
-        >
-          <Form.Item
-            name="name"
-            label="产品名称"
-            rules={[{ required: true, message: '请输入产品名称' }]}
-          >
-            <Input placeholder="输入产品名称" />
-          </Form.Item>
-
-          <Form.Item
-            name="description"
-            label="产品描述"
-            rules={[{ required: true, message: '请输入产品描述' }]}
-          >
-            <TextArea
-              rows={4}
-              placeholder="描述您的产品..."
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="githubRepo"
-            label="GitHub 仓库 (可选)"
-          >
-            <Input placeholder="https://github.com/username/repo" />
-          </Form.Item>
-
-          <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
-            <Space>
-              <Button onClick={() => {
-                setIsModalVisible(false);
-                form.resetFields();
-              }}>
-                取消
-              </Button>
-              <Button type="primary" htmlType="submit">
-                创建
-              </Button>
-            </Space>
-          </Form.Item>
-        </Form>
-      </Modal>
     </div>
   );
 };
