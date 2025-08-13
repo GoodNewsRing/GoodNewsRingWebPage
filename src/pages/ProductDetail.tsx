@@ -36,6 +36,7 @@ interface Product {
   name: string;
   description: string;
   github_repo?: string;
+  homepage_url?: string;
   created_at: string;
   owner_id: number;
   owner?: {
@@ -218,20 +219,6 @@ const ProductDetail: React.FC = () => {
             </Button>
 
             <Button
-              type={isPinned ? "default" : "primary"}
-              icon={isPinned ? <PushpinFilled /> : <PushpinOutlined />}
-              onClick={handlePinToggle}
-              loading={pinLoading}
-              style={{
-                backgroundColor: isPinned ? '#f6ffed' : undefined,
-                borderColor: isPinned ? '#52c41a' : undefined,
-                color: isPinned ? '#52c41a' : undefined
-              }}
-            >
-              {isPinned ? '取消固定' : '固定到导航栏'}
-            </Button>
-
-            <Button
               icon={<EditOutlined />}
               onClick={handleEdit}
             >
@@ -250,7 +237,25 @@ const ProductDetail: React.FC = () => {
 
       <Row gutter={[24, 24]}>
         <Col xs={24} lg={16}>
-          <Card title="基本信息" className="info-card">
+          <Card
+            title="基本信息"
+            className="info-card"
+            extra={
+              <Button
+                type={isPinned ? "default" : "primary"}
+                icon={isPinned ? <PushpinFilled /> : <PushpinOutlined />}
+                onClick={handlePinToggle}
+                loading={pinLoading}
+                size="small"
+                className="pin-button"
+                style={{
+                  backgroundColor: isPinned ? '#f6ffed' : undefined,
+                  borderColor: isPinned ? '#52c41a' : undefined,
+                  color: isPinned ? '#52c41a' : undefined
+                }}
+              />
+            }
+          >
             <Descriptions column={1} size="middle">
               <Descriptions.Item label="产品名称">
                 <Text strong>{product.name}</Text>
@@ -258,16 +263,36 @@ const ProductDetail: React.FC = () => {
               <Descriptions.Item label="产品描述">
                 <Paragraph>{product.description}</Paragraph>
               </Descriptions.Item>
+              {product.homepage_url && (
+                <Descriptions.Item label="产品首页">
+                  <div className="homepage-container">
+                    <a
+                      href={product.homepage_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="homepage-link"
+                    >
+                      <span className="homepage-icon">🏠</span>
+                      <span className="homepage-text">访问首页</span>
+                    </a>
+                    <div className="homepage-url">{product.homepage_url}</div>
+                  </div>
+                </Descriptions.Item>
+              )}
               {product.github_repo && (
                 <Descriptions.Item label="GitHub 仓库">
-                  <a 
-                    href={product.github_repo} 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    className="github-link"
-                  >
-                    <GithubOutlined /> {product.github_repo}
-                  </a>
+                  <div className="github-repo-container">
+                    <a
+                      href={product.github_repo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="github-link"
+                    >
+                      <GithubOutlined className="github-icon" />
+                      <span className="github-text">查看仓库</span>
+                    </a>
+                    <div className="github-url">{product.github_repo}</div>
+                  </div>
                 </Descriptions.Item>
               )}
               <Descriptions.Item label="创建时间">
@@ -353,20 +378,6 @@ const ProductDetail: React.FC = () => {
                 进入大屏监控
               </Button>
 
-              <Button
-                type={isPinned ? "default" : "primary"}
-                icon={isPinned ? <PushpinFilled /> : <PushpinOutlined />}
-                onClick={handlePinToggle}
-                loading={pinLoading}
-                block
-                style={{
-                  backgroundColor: isPinned ? '#f6ffed' : undefined,
-                  borderColor: isPinned ? '#52c41a' : undefined,
-                  color: isPinned ? '#52c41a' : undefined
-                }}
-              >
-                {isPinned ? '取消固定到导航栏' : '固定到导航栏'}
-              </Button>
 
               <Button
                 icon={<EditOutlined />}

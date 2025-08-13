@@ -1,5 +1,6 @@
 /* App组件样式 */
 .app {
   height: 100vh;
-  width: 100vw;
+  width: 100%; /* 改为100%而不是100vw，避免滚动条导致的宽度问题 */
+  overflow-x: hidden; /* 防止水平滚动条 */
 }

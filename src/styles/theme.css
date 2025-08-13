@@ -1,38 +1,44 @@
-/* 捷音坊主题色彩变量 - 有生命力的绿色主题 */
+/* 捷音坊主题色彩变量 - 红红火火喜庆主题 */
 
 :root {
-  /* 主色调 - 生命力绿色 */
-  --primary-color: #52c41a;
-  --primary-color-hover: #73d13d;
-  --primary-color-active: #389e0d;
-  --primary-color-disabled: #d9f7be;
-  
-  /* 辅助绿色 */
-  --success-color: #52c41a;
-  --success-color-hover: #73d13d;
-  --success-color-active: #389e0d;
-  
+  /* 主色调 - 喜庆红色 */
+  --primary-color: #f5222d;
+  --primary-color-hover: #ff4d4f;
+  --primary-color-active: #cf1322;
+  --primary-color-disabled: #ffccc7;
+
+  /* 辅助红色 */
+  --success-color: #f5222d;
+  --success-color-hover: #ff4d4f;
+  --success-color-active: #cf1322;
+
   /* 背景色 */
-  --primary-bg: #f6ffed;
-  --primary-bg-hover: #d9f7be;
-  --primary-bg-active: #b7eb8f;
-  
+  --primary-bg: #fff2f0;
+  --primary-bg-hover: #ffccc7;
+  --primary-bg-active: #ffa39e;
+
   /* 边框色 */
-  --primary-border: #b7eb8f;
-  --primary-border-hover: #95de64;
-  
+  --primary-border: #ffa39e;
+  --primary-border-hover: #ff7875;
+
   /* 文字色 */
-  --primary-text: #52c41a;
-  --primary-text-hover: #389e0d;
-  
+  --primary-text: #f5222d;
+  --primary-text-hover: #cf1322;
+
   /* 阴影色 */
-  --primary-shadow: rgba(82, 196, 26, 0.2);
-  --primary-shadow-hover: rgba(82, 196, 26, 0.3);
-  
+  --primary-shadow: rgba(245, 34, 45, 0.2);
+  --primary-shadow-hover: rgba(245, 34, 45, 0.3);
+
   /* 渐变色 */
-  --primary-gradient: linear-gradient(135deg, #52c41a 0%, #73d13d 100%);
-  --primary-gradient-hover: linear-gradient(135deg, #389e0d 0%, #52c41a 100%);
-  
+  --primary-gradient: linear-gradient(135deg, #f5222d 0%, #ff4d4f 100%);
+  --primary-gradient-hover: linear-gradient(135deg, #cf1322 0%, #f5222d 100%);
+
+  /* 喜庆色彩 */
+  --festive-red: #ff1744;
+  --festive-orange: #ff6d00;
+  --festive-gold: #ffc107;
+  --festive-gradient: linear-gradient(135deg, #ff1744 0%, #ff6d00 50%, #ffc107 100%);
+
   /* 中性色 */
   --text-primary: #262626;
   --text-secondary: #595959;
@@ -79,10 +85,10 @@
     --border-primary: var(--dark-border-primary);
     --border-secondary: var(--dark-border-secondary);
     
-    /* 深色模式下的绿色主题调整 */
-    --primary-bg: rgba(82, 196, 26, 0.1);
-    --primary-bg-hover: rgba(82, 196, 26, 0.2);
-    --primary-bg-active: rgba(82, 196, 26, 0.3);
+    /* 深色模式下的红色主题调整 */
+    --primary-bg: rgba(245, 34, 45, 0.1);
+    --primary-bg-hover: rgba(245, 34, 45, 0.2);
+    --primary-bg-active: rgba(245, 34, 45, 0.3);
   }
 }
 
@@ -309,7 +315,7 @@
   background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--bg-secondary) 37%, var(--bg-tertiary) 63%) !important;
 }
 
-/* 自定义滚动条 */
+/* 自定义滚动条 - 使用低调的灰色而不是红色 */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -321,12 +327,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--primary-color);
+  background: var(--text-tertiary); /* 使用灰色而不是红色 */
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--primary-color-hover);
+  background: var(--text-secondary); /* 悬停时使用稍深的灰色 */
 }
 
 /* 选择文本的颜色 */

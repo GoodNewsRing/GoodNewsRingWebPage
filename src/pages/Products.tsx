@@ -208,12 +208,16 @@ const Products: React.FC = () => {
                   key={product.id}
                   className="product-card"
                   hoverable
+                  onClick={() => navigate(`/products/${product.id}`)}
                   actions={[
                     <Tooltip title="大屏监控" key="dashboard">
                       <Button
                         type="primary"
                         icon={<DashboardOutlined />}
-                        onClick={() => navigate(`/products/${product.id}/dashboard`)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/products/${product.id}/dashboard`);
+                        }}
                       >
                         大屏监控
                       </Button>
@@ -221,17 +225,12 @@ const Products: React.FC = () => {
                     <Tooltip title="编辑" key="edit">
                       <Button
                         icon={<EditOutlined />}
-                        onClick={() => navigate(`/products/${product.id}/edit`)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/products/${product.id}/edit`);
+                        }}
                       >
                         编辑
-                      </Button>
-                    </Tooltip>,
-                    <Tooltip title="查看详情" key="detail">
-                      <Button
-                        type="link"
-                        onClick={() => navigate(`/products/${product.id}`)}
-                      >
-                        详情
                       </Button>
                     </Tooltip>
                   ]}
@@ -239,12 +238,23 @@ const Products: React.FC = () => {
                   <Card.Meta
                     title={
                       <div className="card-title">
-                        <span className="product-name">{product.name}</span>
+                        <Button
+                          type="link"
+                          className="product-name-button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/products/${product.id}`);
+                          }}
+                        >
+                          {product.name}
+                        </Button>
                       </div>
                     }
                     description={
                       <div className="card-content">
-                        <p className="product-description">{product.description}</p>
+                        <Tooltip title={product.description} placement="top">
+                          <p className="product-description">{product.description}</p>
+                        </Tooltip>
                         <div className="product-meta">
                           {product.github_repo && (
                             <div className="github-info">

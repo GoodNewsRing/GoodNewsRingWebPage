@@ -64,6 +64,7 @@ const ProductEdit: React.FC = () => {
         form.setFieldsValue({
           name: data.product.name,
           description: data.product.description,
+          homepageUrl: data.product.homepage_url || '',
           githubRepo: data.product.github_repo || '',
         });
       } else if (response.status === 404) {
@@ -102,6 +103,7 @@ const ProductEdit: React.FC = () => {
         body: JSON.stringify({
           name: values.name,
           description: values.description,
+          homepage_url: values.homepageUrl || '',
           github_repo: values.githubRepo || '',
         }),
       });
@@ -236,6 +238,22 @@ const ProductEdit: React.FC = () => {
           </Form.Item>
 
           <Form.Item
+            name="homepageUrl"
+            label="产品首页 (可选)"
+            rules={[
+              {
+                type: 'url',
+                message: '请输入有效的网址'
+              }
+            ]}
+          >
+            <Input
+              placeholder="https://example.com"
+              size="large"
+            />
+          </Form.Item>
+
+          <Form.Item
             name="githubRepo"
             label="GitHub 仓库 (可选)"
             rules={[
@@ -245,8 +263,8 @@ const ProductEdit: React.FC = () => {
               }
             ]}
           >
-            <Input 
-              placeholder="https://github.com/username/repo" 
+            <Input
+              placeholder="https://github.com/username/repo"
               size="large"
             />
           </Form.Item>

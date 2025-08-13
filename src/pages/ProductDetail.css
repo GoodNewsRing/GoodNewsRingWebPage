@@ -87,15 +87,59 @@
   width: 120px;
 }
 
-.github-link {
-  color: var(--primary-color);
-  text-decoration: none;
-  transition: color 0.3s;
+.homepage-container,
+.github-repo-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
+.homepage-link,
+.github-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary-color);
+  text-decoration: none;
+  padding: 8px 16px;
+  border: 1px solid var(--primary-color);
+  border-radius: 6px;
+  background: var(--primary-bg);
+  transition: all 0.3s ease;
+  font-weight: 500;
+  width: fit-content;
+}
+
+.homepage-link:hover,
 .github-link:hover {
-  color: var(--primary-color-hover);
-  text-decoration: underline;
+  color: white;
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px var(--primary-shadow);
+}
+
+.homepage-icon,
+.github-icon {
+  font-size: 16px;
+}
+
+.homepage-text,
+.github-text {
+  font-size: 14px;
+}
+
+.homepage-url,
+.github-url {
+  font-size: 12px;
+  color: #8c8c8c;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+  background: #f5f5f5;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid #e8e8e8;
+  word-break: break-all;
+  line-height: 1.4;
 }
 
 .metrics-card {
@@ -374,6 +418,28 @@
 
 .pin-status-indicator.unpinned {
   color: #8c8c8c;
+}
+
+/* Pin按钮样式 */
+.pin-button {
+  border-radius: 50% !important;
+  width: 32px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+}
+
+.pin-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.pin-button .anticon {
+  font-size: 14px;
 }
 
 /* 卡片悬停效果 */
