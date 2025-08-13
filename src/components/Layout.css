@@ -82,41 +82,14 @@
   font-size: 16px;
 }
 
-/* Pin产品菜单项 - 未选中时与普通菜单项相同 */
+/* Pin产品菜单项 - 与普通菜单项使用相同样式 */
 .top-nav-menu .pinned-product-menu-item {
-  /* 未选中时不应用特殊样式，与普通菜单项相同 */
+  /* 未选中时与普通菜单项相同 */
 }
 
-/* Pin产品菜单项 - 选中时的特殊样式 */
+/* Pin产品菜单项选中时也使用与普通菜单项相同的样式 */
 .top-nav-menu .pinned-product-menu-item.ant-menu-item-selected {
-  background: linear-gradient(135deg, #e6f7ff 0%, #f0f9ff 100%) !important;
-  border: 1px solid #91d5ff;
-  position: relative;
-  overflow: hidden;
-  color: #1890ff !important;
-  font-weight: 600;
-}
-
-.top-nav-menu .pinned-product-menu-item.ant-menu-item-selected:before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 3px;
-  height: 100%;
-  background: linear-gradient(to bottom, #1890ff, #40a9ff);
-}
-
-.top-nav-menu .pinned-product-menu-item.ant-menu-item-selected .anticon {
-  color: #1890ff;
-}
-
-/* Pin产品菜单项 - 选中时的悬停效果 */
-.top-nav-menu .pinned-product-menu-item.ant-menu-item-selected:hover {
-  background: linear-gradient(135deg, #bae7ff 0%, #e6f7ff 100%) !important;
-  border-color: #40a9ff;
-  transform: translateY(-1px);
-  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+  /* 继承普通菜单项的选中样式，不需要特殊覆盖 */
 }
 
 /* Pin产品菜单项与基础菜单项之间的分隔 */
