@@ -1,0 +1,320 @@
+.metric-detail-page {
+  padding: 24px;
+  background: #f5f5f5;
+  min-height: 100vh;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  padding: 24px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.header-content h2 {
+  margin-bottom: 8px;
+  color: #1890ff;
+}
+
+.header-content .ant-typography {
+  margin-bottom: 0;
+}
+
+/* 统计卡片样式 */
+.ant-card .ant-statistic {
+  text-align: center;
+}
+
+.ant-card .ant-statistic-title {
+  font-weight: 500;
+  color: #666;
+}
+
+.ant-card .ant-statistic-content {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+/* 标签页样式 */
+.ant-tabs-nav {
+  background: white;
+  margin-bottom: 0;
+  padding: 0 24px;
+  border-radius: 8px 8px 0 0;
+}
+
+.ant-tabs-tab {
+  padding: 16px 24px;
+  font-weight: 500;
+}
+
+.ant-tabs-tab-active {
+  color: #1890ff;
+}
+
+.ant-tabs-content-holder {
+  background: white;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.ant-tabs-tabpane {
+  padding: 24px;
+}
+
+/* 描述列表样式 */
+.ant-descriptions-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16px;
+}
+
+.ant-descriptions-item-label {
+  font-weight: 500;
+  color: #666;
+  background: #fafafa;
+}
+
+.ant-descriptions-item-content {
+  color: #333;
+}
+
+/* 表格样式 */
+.ant-table-thead > tr > th {
+  background: #fafafa;
+  font-weight: 600;
+  color: #333;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: #f5f5f5;
+}
+
+/* 操作按钮样式 */
+.ant-btn {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.ant-btn-primary {
+  background: #1890ff;
+  border-color: #1890ff;
+}
+
+.ant-btn-primary:hover {
+  background: #40a9ff;
+  border-color: #40a9ff;
+}
+
+.ant-btn-danger {
+  background: #ff4d4f;
+  border-color: #ff4d4f;
+  color: white;
+}
+
+.ant-btn-danger:hover {
+  background: #ff7875;
+  border-color: #ff7875;
+}
+
+/* 标签样式 */
+.ant-tag {
+  border-radius: 4px;
+  font-size: 12px;
+  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 开关样式 */
+.ant-switch {
+  background: #bfbfbf;
+}
+
+.ant-switch-checked {
+  background: #52c41a;
+}
+
+/* 面包屑样式 */
+.ant-breadcrumb {
+  font-size: 14px;
+}
+
+.ant-breadcrumb-link {
+  color: #666;
+  transition: color 0.3s;
+}
+
+.ant-breadcrumb-link:hover {
+  color: #1890ff;
+}
+
+/* 模态框样式 */
+.ant-modal-header {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 24px;
+}
+
+.ant-modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.ant-modal-body {
+  padding: 24px;
+}
+
+/* 表单样式 */
+.ant-form-item-label > label {
+  font-weight: 500;
+  color: #333;
+}
+
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-select-selector {
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+  transition: all 0.3s;
+}
+
+.ant-input:focus,
+.ant-input-affix-wrapper:focus,
+.ant-select-focused .ant-select-selector {
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+/* 图表容器样式 */
+.chart-container {
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 空状态样式 */
+.empty-state {
+  text-align: center;
+  padding: 60px 0;
+  color: #999;
+  font-size: 14px;
+}
+
+.empty-state .anticon {
+  font-size: 48px;
+  color: #d9d9d9;
+  margin-bottom: 16px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .metric-detail-page {
+    padding: 16px;
+  }
+  
+  .page-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  
+  .page-header .ant-space {
+    width: 100%;
+    justify-content: center;
+  }
+  
+  .ant-tabs-nav {
+    padding: 0 16px;
+  }
+  
+  .ant-tabs-tabpane {
+    padding: 16px;
+  }
+  
+  .ant-descriptions {
+    font-size: 14px;
+  }
+  
+  .ant-modal {
+    margin: 16px;
+    max-width: calc(100vw - 32px);
+  }
+}
+
+@media (max-width: 576px) {
+  .metric-detail-page {
+    padding: 12px;
+  }
+  
+  .page-header {
+    padding: 16px;
+  }
+  
+  .ant-card {
+    margin-bottom: 12px;
+  }
+  
+  .ant-tabs-tab {
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+  
+  .ant-descriptions-item-label,
+  .ant-descriptions-item-content {
+    padding: 8px 12px;
+  }
+  
+  .ant-table-pagination {
+    text-align: center;
+  }
+  
+  .ant-table-pagination .ant-pagination-options {
+    display: none;
+  }
+}
+
+/* 加载状态样式 */
+.ant-spin-container {
+  min-height: 200px;
+}
+
+/* 工具提示样式 */
+.ant-tooltip-inner {
+  background: rgba(0, 0, 0, 0.85);
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* 确认弹窗样式 */
+.ant-modal-confirm .ant-modal-body {
+  padding: 32px 32px 24px;
+}
+
+.ant-modal-confirm-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.ant-modal-confirm-content {
+  margin-top: 8px;
+  color: #666;
+}
+
+/* 代码块样式 */
+.ant-typography code {
+  background: #f5f5f5;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 12px;
+}

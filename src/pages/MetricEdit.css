@@ -1,0 +1,230 @@
+.metric-edit {
+  padding: 24px;
+  max-width: 800px;
+  margin: 0 auto;
+  min-height: calc(100vh - 64px);
+}
+
+.metric-edit-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  gap: 16px;
+}
+
+.metric-edit-loading p {
+  color: #8c8c8c;
+  font-size: 14px;
+  margin: 0;
+}
+
+.metric-edit-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.breadcrumb {
+  margin: 0;
+}
+
+.breadcrumb-link {
+  cursor: pointer;
+  color: var(--primary-color);
+  transition: color 0.3s;
+}
+
+.breadcrumb-link:hover {
+  color: var(--primary-color-hover);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.edit-form-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+}
+
+.form-title {
+  margin-bottom: 24px !important;
+  color: #262626;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metric-edit-form {
+  max-width: 600px;
+}
+
+.metric-edit-form .ant-form-item-label > label {
+  font-weight: 600;
+  color: #262626;
+}
+
+.metric-edit-form .ant-input,
+.metric-edit-form .ant-input:focus,
+.metric-edit-form .ant-input-focused,
+.metric-edit-form .ant-select-selector {
+  border-radius: 6px;
+}
+
+.metric-edit-form .ant-input:focus,
+.metric-edit-form .ant-input-focused,
+.metric-edit-form .ant-select-focused .ant-select-selector {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px var(--primary-shadow);
+}
+
+.form-actions {
+  margin-top: 32px;
+  margin-bottom: 0 !important;
+  text-align: right;
+}
+
+.form-actions .ant-btn {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .metric-edit {
+    padding: 16px;
+  }
+  
+  .metric-edit-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  
+  .header-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .metric-edit-form {
+    max-width: 100%;
+  }
+  
+  .form-actions {
+    text-align: center;
+  }
+  
+  .form-actions .ant-space {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* 表单验证样式 */
+.metric-edit-form .ant-form-item-has-error .ant-input,
+.metric-edit-form .ant-form-item-has-error .ant-input:focus,
+.metric-edit-form .ant-form-item-has-error .ant-input-focused,
+.metric-edit-form .ant-form-item-has-error .ant-select-selector {
+  border-color: #ff4d4f;
+  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2);
+}
+
+.metric-edit-form .ant-form-item-explain-error {
+  color: #ff4d4f;
+  font-size: 14px;
+}
+
+/* 成功状态样式 */
+.metric-edit-form .ant-form-item-has-success .ant-input,
+.metric-edit-form .ant-form-item-has-success .ant-input:focus,
+.metric-edit-form .ant-form-item-has-success .ant-input-focused,
+.metric-edit-form .ant-form-item-has-success .ant-select-selector {
+  border-color: #52c41a;
+  box-shadow: 0 0 0 2px rgba(82, 196, 26, 0.2);
+}
+
+/* 字符计数样式 */
+.metric-edit-form .ant-input-data-count {
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+/* 按钮样式优化 */
+.form-actions .ant-btn-primary {
+  background: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+  border: none;
+  box-shadow: 0 2px 4px rgba(24, 144, 255, 0.3);
+  transition: all 0.3s;
+}
+
+.form-actions .ant-btn-primary:hover {
+  background: linear-gradient(135deg, #40a9ff 0%, #1890ff 100%);
+  box-shadow: 0 4px 8px rgba(24, 144, 255, 0.4);
+  transform: translateY(-1px);
+}
+
+.form-actions .ant-btn-primary:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 4px rgba(24, 144, 255, 0.3);
+}
+
+/* 表单提示文本样式 */
+.metric-edit-form .ant-form-item-extra {
+  color: #8c8c8c;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+/* 输入框聚焦动画 */
+.metric-edit-form .ant-input,
+.metric-edit-form .ant-input-affix-wrapper,
+.metric-edit-form .ant-select-selector {
+  transition: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+}
+
+.metric-edit-form .ant-input:hover,
+.metric-edit-form .ant-input-affix-wrapper:hover,
+.metric-edit-form .ant-select:hover .ant-select-selector {
+  border-color: var(--primary-color-hover);
+}
+
+/* 卡片内容区域样式 */
+.edit-form-card .ant-card-body {
+  padding: 32px;
+}
+
+/* 标题图标样式 */
+.form-title .anticon {
+  color: var(--primary-color);
+  font-size: 18px;
+}
+
+/* 选择器样式优化 */
+.metric-edit-form .ant-select-dropdown {
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.metric-edit-form .ant-select-item-option-selected {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.metric-edit-form .ant-select-item-option:hover {
+  background-color: var(--primary-shadow);
+}
+
+/* 加载状态样式 */
+.metric-edit-loading .ant-spin {
+  color: var(--primary-color);
+}
+
+.metric-edit-loading .ant-spin-dot-item {
+  background-color: var(--primary-color);
+}

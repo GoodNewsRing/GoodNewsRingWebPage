@@ -1,0 +1,139 @@
+.http-api-metric-config {
+  margin-top: 16px;
+  padding: 20px;
+  background: #fafafa;
+  border-radius: 8px;
+  border: 1px solid #e8e8e8;
+}
+
+.config-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.config-icon {
+  font-size: 16px;
+  color: #52c41a;
+}
+
+.mode-config-card {
+  margin: 16px 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.mode-config-card .ant-card-head {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border-bottom: 1px solid #e1e5e9;
+}
+
+.mode-config-card .ant-card-head-title {
+  color: #1e40af;
+  font-weight: 600;
+}
+
+.http-api-metric-config .ant-form-item {
+  margin-bottom: 16px;
+}
+
+.http-api-metric-config .ant-form-item-label > label {
+  font-weight: 600;
+  color: #262626;
+}
+
+.http-api-metric-config .ant-input,
+.http-api-metric-config .ant-input-password,
+.http-api-metric-config .ant-select-selector,
+.http-api-metric-config .ant-input-number {
+  border-radius: 6px;
+}
+
+.http-api-metric-config .ant-input:focus,
+.http-api-metric-config .ant-input-focused,
+.http-api-metric-config .ant-input-password:focus,
+.http-api-metric-config .ant-input-password-focused,
+.http-api-metric-config .ant-select-focused .ant-select-selector,
+.http-api-metric-config .ant-input-number:focus,
+.http-api-metric-config .ant-input-number-focused {
+  border-color: #52c41a;
+  box-shadow: 0 0 0 2px rgba(82, 196, 26, 0.2);
+}
+
+.http-api-metric-config .ant-form-item-extra {
+  color: #8c8c8c;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.http-api-metric-config .ant-radio-button-wrapper {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.http-api-metric-config .ant-radio-button-wrapper-checked {
+  background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+  border-color: #52c41a;
+  color: white;
+  box-shadow: 0 2px 4px rgba(82, 196, 26, 0.3);
+}
+
+.http-api-metric-config .ant-radio-button-wrapper:hover {
+  border-color: #73d13d;
+  color: #52c41a;
+}
+
+.http-api-metric-config .ant-input-data-count {
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+/* 输入框前缀图标样式 */
+.http-api-metric-config .ant-input-prefix {
+  color: #8c8c8c;
+  margin-right: 8px;
+}
+
+/* 禁用状态样式 */
+.http-api-metric-config .ant-input[disabled] {
+  background: #f5f5f5;
+  color: #8c8c8c;
+  border-color: #d9d9d9;
+}
+
+/* JSON代码样式 */
+.http-api-metric-config .ant-input[placeholder*="json"],
+.http-api-metric-config .ant-input[placeholder*="JSON"] {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 13px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .http-api-metric-config {
+    padding: 16px;
+    margin-top: 12px;
+  }
+  
+  .config-header {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+  
+  .mode-config-card {
+    margin: 12px 0;
+  }
+  
+  .http-api-metric-config .ant-form-item {
+    margin-bottom: 12px;
+  }
+  
+  .http-api-metric-config .ant-radio-button-wrapper {
+    display: block;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+}

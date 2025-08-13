@@ -1,0 +1,137 @@
+.custom-metric-config {
+  margin-top: 16px;
+  padding: 20px;
+  background: #fafafa;
+  border-radius: 8px;
+  border: 1px solid #e8e8e8;
+}
+
+.config-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.config-icon {
+  font-size: 16px;
+  color: #722ed1;
+}
+
+.config-alert {
+  margin-bottom: 20px;
+  border-radius: 6px;
+}
+
+.config-alert .ant-alert-icon {
+  color: #1890ff;
+}
+
+.custom-metric-config .ant-form-item {
+  margin-bottom: 16px;
+}
+
+.custom-metric-config .ant-form-item-label > label {
+  font-weight: 600;
+  color: #262626;
+}
+
+.custom-metric-config .ant-input,
+.custom-metric-config .ant-input-number,
+.custom-metric-config .ant-select-selector {
+  border-radius: 6px;
+}
+
+.custom-metric-config .ant-input:focus,
+.custom-metric-config .ant-input-focused,
+.custom-metric-config .ant-input-number:focus,
+.custom-metric-config .ant-input-number-focused,
+.custom-metric-config .ant-select-focused .ant-select-selector {
+  border-color: #722ed1;
+  box-shadow: 0 0 0 2px rgba(114, 46, 209, 0.2);
+}
+
+.custom-metric-config .ant-form-item-extra {
+  color: #8c8c8c;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.custom-metric-config .ant-input-data-count {
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+/* 数字输入框样式 */
+.custom-metric-config .ant-input[type="number"] {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+/* 公式输入框样式 */
+.custom-metric-config .ant-input[placeholder*="公式"],
+.custom-metric-config .ant-input[placeholder*="formula"] {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 13px;
+  background: #f8f9fa;
+}
+
+/* 选择器选项样式 */
+.custom-metric-config .ant-select-dropdown {
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.custom-metric-config .ant-select-item-option-selected {
+  background-color: #722ed1;
+  color: white;
+}
+
+.custom-metric-config .ant-select-item-option:hover {
+  background-color: rgba(114, 46, 209, 0.1);
+}
+
+/* 标签输入框样式 */
+.custom-metric-config .ant-input[placeholder*="标签"] {
+  background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .custom-metric-config {
+    padding: 16px;
+    margin-top: 12px;
+  }
+  
+  .config-header {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+  
+  .config-alert {
+    margin-bottom: 16px;
+  }
+  
+  .custom-metric-config .ant-form-item {
+    margin-bottom: 12px;
+  }
+}
+
+/* 表单验证样式 */
+.custom-metric-config .ant-form-item-has-error .ant-input,
+.custom-metric-config .ant-form-item-has-error .ant-input:focus,
+.custom-metric-config .ant-form-item-has-error .ant-input-focused,
+.custom-metric-config .ant-form-item-has-error .ant-select-selector {
+  border-color: #ff4d4f;
+  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2);
+}
+
+/* 成功状态样式 */
+.custom-metric-config .ant-form-item-has-success .ant-input,
+.custom-metric-config .ant-form-item-has-success .ant-input:focus,
+.custom-metric-config .ant-form-item-has-success .ant-input-focused,
+.custom-metric-config .ant-form-item-has-success .ant-select-selector {
+  border-color: #52c41a;
+  box-shadow: 0 0 0 2px rgba(82, 196, 26, 0.2);
+}

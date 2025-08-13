@@ -8,14 +8,11 @@ import {
   Typography,
   message,
   Spin,
-  Space,
-  Breadcrumb
+  Space
 } from 'antd';
 import {
   ArrowLeftOutlined,
-  SaveOutlined,
-  HomeOutlined,
-  EditOutlined
+  SaveOutlined
 } from '@ant-design/icons';
 import './ProductEdit.css';
 
@@ -159,33 +156,10 @@ const ProductEdit: React.FC = () => {
   return (
     <div className="product-edit">
       <div className="product-edit-header">
-        <Breadcrumb className="breadcrumb">
-          <Breadcrumb.Item>
-            <HomeOutlined />
-            <span onClick={() => navigate('/dashboard')} className="breadcrumb-link">
-              首页
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <span onClick={() => navigate('/products')} className="breadcrumb-link">
-              产品管理
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <span onClick={handleBack} className="breadcrumb-link">
-              {product.name}
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <EditOutlined />
-            编辑产品
-          </Breadcrumb.Item>
-        </Breadcrumb>
-
         <div className="header-actions">
           <Space>
-            <Button 
-              icon={<ArrowLeftOutlined />} 
+            <Button
+              icon={<ArrowLeftOutlined />}
               onClick={handleBack}
             >
               返回
@@ -196,7 +170,7 @@ const ProductEdit: React.FC = () => {
 
       <Card className="edit-form-card">
         <Title level={3} className="form-title">
-          <EditOutlined /> 编辑产品信息
+          编辑产品信息
         </Title>
         
         <Form

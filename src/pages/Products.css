@@ -199,8 +199,7 @@
   margin-top: auto;
 }
 
-.github-info,
-.create-date {
+.github-info {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -213,8 +212,7 @@
   color: #333;
 }
 
-.github-icon,
-.date-icon {
+.github-icon {
   font-size: 14px;
   color: #999;
 }
@@ -289,18 +287,7 @@
   font-style: italic;
 }
 
-.date-cell {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #666;
-  font-size: 13px;
-}
 
-.date-icon {
-  color: #bfbfbf;
-  font-size: 12px;
-}
 
 .action-buttons {
   display: flex;

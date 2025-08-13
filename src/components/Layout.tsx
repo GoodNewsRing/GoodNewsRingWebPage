@@ -1,6 +1,6 @@
 import React from 'react';
 import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Typography, Tooltip } from 'antd';
-import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, EllipsisOutlined } from '@ant-design/icons';
+import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, EllipsisOutlined, ApiOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { usePinnedProducts } from '../contexts/PinnedProductContext';
@@ -47,6 +47,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const menuItems = [...baseMenuItems, ...pinnedMenuItems];
 
   const userMenuItems = [
+    {
+      key: 'api-docs',
+      icon: <ApiOutlined />,
+      label: 'API文档',
+      onClick: () => navigate('/api-docs'),
+    },
     {
       key: 'pinned-products',
       icon: <PushpinOutlined />,

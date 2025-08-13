@@ -12,6 +12,12 @@ import ProductDetail from './pages/ProductDetail';
 import ProductCreate from './pages/ProductCreate';
 import ProductEdit from './pages/ProductEdit';
 import ProductDashboard from './pages/ProductDashboard';
+import ProductMetrics from './pages/ProductMetrics';
+import MetricDetail from './pages/MetricDetail';
+import MetricAlerts from './pages/MetricAlerts';
+import MetricCreate from './pages/MetricCreate';
+import MetricEdit from './pages/MetricEdit';
+import ApiDocs from './pages/ApiDocs';
 import PinnedProductsManagement from './pages/PinnedProductsManagement';
 
 import './App.css';
@@ -83,6 +89,54 @@ const AppRoutes: React.FC = () => {
       <Route
         path="/products/:id/dashboard"
         element={<ProductDashboard />}
+      />
+      <Route
+        path="/products/:id/metrics"
+        element={
+          <ProtectedRoute>
+            <ProductMetrics />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products/:id/metrics/create"
+        element={
+          <ProtectedRoute>
+            <MetricCreate />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products/:id/metrics/:metricId/edit"
+        element={
+          <ProtectedRoute>
+            <MetricEdit />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products/:id/metrics/:metricId"
+        element={
+          <ProtectedRoute>
+            <MetricDetail />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products/:id/metrics/:metricId/alerts"
+        element={
+          <ProtectedRoute>
+            <MetricAlerts />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/api-docs"
+        element={
+          <ProtectedRoute>
+            <ApiDocs />
+          </ProtectedRoute>
+        }
       />
       <Route
         path="/pinned-products"

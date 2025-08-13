@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Button, Typography, Space, Empty, message, Spin, Table, Tag, Tooltip, Radio } from 'antd';
-import { PlusOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, GithubOutlined, UnorderedListOutlined, CalendarOutlined } from '@ant-design/icons';
+import { PlusOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, GithubOutlined, UnorderedListOutlined, BarChartOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import './Products.css';
 
@@ -99,17 +99,7 @@ const Products: React.FC = () => {
         <span className="no-repo">-</span>
       ),
     },
-    {
-      title: '创建时间',
-      dataIndex: 'created_at',
-      key: 'created_at',
-      render: (date: string) => (
-        <div className="date-cell">
-          <CalendarOutlined className="date-icon" />
-          <span>{new Date(date).toLocaleDateString()}</span>
-        </div>
-      ),
-    },
+
     {
       title: '操作',
       key: 'actions',
@@ -121,6 +111,13 @@ const Products: React.FC = () => {
               size="small"
               icon={<DashboardOutlined />}
               onClick={() => navigate(`/products/${record.id}/dashboard`)}
+            />
+          </Tooltip>
+          <Tooltip title="指标管理">
+            <Button
+              size="small"
+              icon={<BarChartOutlined />}
+              onClick={() => navigate(`/products/${record.id}/metrics`)}
             />
           </Tooltip>
           <Tooltip title="编辑">
@@ -222,6 +219,17 @@ const Products: React.FC = () => {
                         大屏监控
                       </Button>
                     </Tooltip>,
+                    <Tooltip title="指标管理" key="metrics">
+                      <Button
+                        icon={<BarChartOutlined />}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(`/products/${product.id}/metrics`);
+                        }}
+                      >
+                        指标管理
+                      </Button>
+                    </Tooltip>,
                     <Tooltip title="编辑" key="edit">
                       <Button
                         icon={<EditOutlined />}
@@ -262,10 +270,7 @@ const Products: React.FC = () => {
                               <span className="github-repo">{product.github_repo}</span>
                             </div>
                           )}
-                          <div className="create-date">
-                            <CalendarOutlined className="date-icon" />
-                            <span>{new Date(product.created_at).toLocaleDateString()}</span>
-                          </div>
+
                         </div>
                       </div>
                     }

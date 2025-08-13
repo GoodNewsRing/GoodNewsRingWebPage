@@ -1,0 +1,85 @@
+.github-metric-config {
+  margin-top: 16px;
+  padding: 20px;
+  background: #fafafa;
+  border-radius: 8px;
+  border: 1px solid #e8e8e8;
+}
+
+.config-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.config-icon {
+  font-size: 16px;
+  color: #1890ff;
+}
+
+.github-metric-config .ant-form-item {
+  margin-bottom: 16px;
+}
+
+.github-metric-config .ant-form-item-label > label {
+  font-weight: 600;
+  color: #262626;
+}
+
+.github-metric-config .ant-input,
+.github-metric-config .ant-input-password,
+.github-metric-config .ant-select-selector {
+  border-radius: 6px;
+}
+
+.github-metric-config .ant-input:focus,
+.github-metric-config .ant-input-focused,
+.github-metric-config .ant-input-password:focus,
+.github-metric-config .ant-input-password-focused,
+.github-metric-config .ant-select-focused .ant-select-selector {
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+.github-metric-config .ant-form-item-extra {
+  color: #8c8c8c;
+  font-size: 12px;
+  margin-top: 4px;
+}
+
+.github-metric-config .ant-select-multiple .ant-select-selection-item {
+  background: #e6f7ff;
+  border-color: #91d5ff;
+  color: #1890ff;
+}
+
+.github-metric-config .ant-input-data-count {
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+/* 输入框前缀图标样式 */
+.github-metric-config .ant-input-prefix {
+  color: #8c8c8c;
+  margin-right: 8px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .github-metric-config {
+    padding: 16px;
+    margin-top: 12px;
+  }
+  
+  .config-header {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+  
+  .github-metric-config .ant-form-item {
+    margin-bottom: 12px;
+  }
+}

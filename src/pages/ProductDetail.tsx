@@ -19,6 +19,7 @@ import {
   DashboardOutlined,
   EditOutlined,
   DeleteOutlined,
+  BarChartOutlined,
   GithubOutlined,
   CalendarOutlined,
   UserOutlined,
@@ -219,6 +220,13 @@ const ProductDetail: React.FC = () => {
             </Button>
 
             <Button
+              icon={<BarChartOutlined />}
+              onClick={() => navigate(`/products/${id}/metrics`)}
+            >
+              指标管理
+            </Button>
+
+            <Button
               icon={<EditOutlined />}
               onClick={handleEdit}
             >
@@ -378,6 +386,13 @@ const ProductDetail: React.FC = () => {
                 进入大屏监控
               </Button>
 
+              <Button
+                icon={<BarChartOutlined />}
+                onClick={() => navigate(`/products/${id}/metrics`)}
+                block
+              >
+                指标管理
+              </Button>
 
               <Button
                 icon={<EditOutlined />}
