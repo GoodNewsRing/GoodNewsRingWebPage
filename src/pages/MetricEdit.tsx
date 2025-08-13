@@ -8,15 +8,12 @@ import {
   Typography,
   message,
   Space,
-  Breadcrumb,
   Select,
   Spin
 } from 'antd';
 import {
   ArrowLeftOutlined,
   SaveOutlined,
-  HomeOutlined,
-  EditOutlined,
   GithubOutlined,
   ApiOutlined,
   BarChartOutlined
@@ -241,43 +238,10 @@ const MetricEdit: React.FC = () => {
   return (
     <div className="metric-edit">
       <div className="metric-edit-header">
-        <Breadcrumb className="breadcrumb">
-          <Breadcrumb.Item>
-            <HomeOutlined />
-            <span onClick={() => navigate('/dashboard')} className="breadcrumb-link">
-              首页
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <span onClick={() => navigate('/products')} className="breadcrumb-link">
-              产品管理
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <span onClick={() => navigate(`/products/${id}`)} className="breadcrumb-link">
-              {product?.name || '产品详情'}
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <span onClick={() => navigate(`/products/${id}/metrics`)} className="breadcrumb-link">
-              指标管理
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <span onClick={() => navigate(`/products/${id}/metrics/${metricId}`)} className="breadcrumb-link">
-              {metric?.name || '指标详情'}
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <EditOutlined />
-            编辑指标
-          </Breadcrumb.Item>
-        </Breadcrumb>
-
         <div className="header-actions">
           <Space>
-            <Button 
-              icon={<ArrowLeftOutlined />} 
+            <Button
+              icon={<ArrowLeftOutlined />}
               onClick={handleBack}
             >
               返回
@@ -288,7 +252,7 @@ const MetricEdit: React.FC = () => {
 
       <Card className="edit-form-card">
         <Title level={3} className="form-title">
-          <EditOutlined /> 编辑指标
+          编辑指标
         </Title>
         
         <Form
