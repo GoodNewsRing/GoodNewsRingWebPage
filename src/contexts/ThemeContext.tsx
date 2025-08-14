@@ -20,7 +20,11 @@ export interface ThemeConfig {
     textPrimary: string;
     textSecondary: string;
     textAccent: string;
-    
+
+    // 边框和背景颜色
+    borderPrimary: string;
+    bgSecondary: string;
+
     // 指标卡片颜色
     metricCard: {
       background: string;
@@ -103,6 +107,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
           textPrimary: '#ffffff',
           textSecondary: 'rgba(255, 255, 255, 0.8)',
           textAccent: '#ffffff',
+          borderPrimary: 'rgba(255, 255, 255, 0.2)',
+          bgSecondary: 'rgba(255, 255, 255, 0.1)',
           metricCard: {
             background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
             border: 'rgba(255, 255, 255, 0.2)',
@@ -153,6 +159,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
           textPrimary: '#ffffff',
           textSecondary: 'rgba(255, 255, 255, 0.8)',
           textAccent: '#ffffff',
+          borderPrimary: 'rgba(255, 255, 255, 0.2)',
+          bgSecondary: 'rgba(255, 255, 255, 0.1)',
           metricCard: {
             background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
             border: 'rgba(255, 255, 255, 0.2)',
@@ -203,6 +211,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
           textPrimary: '#ffffff',
           textSecondary: 'rgba(255, 255, 255, 0.65)',
           textAccent: '#ffffff',
+          borderPrimary: 'rgba(255, 255, 255, 0.15)',
+          bgSecondary: 'rgba(255, 255, 255, 0.05)',
           metricCard: {
             background: 'linear-gradient(135deg, #434343 0%, #262626 100%)',
             border: 'rgba(255, 255, 255, 0.1)',
@@ -253,6 +263,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
           textPrimary: '#ffffff',
           textSecondary: 'rgba(255, 255, 255, 0.8)',
           textAccent: '#ffffff',
+          borderPrimary: 'rgba(255, 255, 255, 0.2)',
+          bgSecondary: 'rgba(255, 255, 255, 0.1)',
           metricCard: {
             background: 'linear-gradient(135deg, #b37feb 0%, #722ed1 100%)',
             border: 'rgba(255, 255, 255, 0.2)',
@@ -303,6 +315,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
           textPrimary: '#ffffff',
           textSecondary: 'rgba(255, 255, 255, 0.8)',
           textAccent: '#ffffff',
+          borderPrimary: 'rgba(255, 255, 255, 0.2)',
+          bgSecondary: 'rgba(255, 255, 255, 0.1)',
           metricCard: {
             background: 'linear-gradient(135deg, #ffc069 0%, #fa8c16 100%)',
             border: 'rgba(255, 255, 255, 0.2)',
@@ -353,6 +367,8 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
           textPrimary: '#ffffff',
           textSecondary: 'rgba(255, 255, 255, 0.8)',
           textAccent: '#ffffff',
+          borderPrimary: 'rgba(255, 255, 255, 0.2)',
+          bgSecondary: 'rgba(255, 255, 255, 0.1)',
           metricCard: {
             background: 'linear-gradient(135deg, #ff7875 0%, #f5222d 100%)',
             border: 'rgba(255, 255, 255, 0.2)',
@@ -434,7 +450,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     root.style.setProperty('--theme-text-primary', theme.colors.textPrimary);
     root.style.setProperty('--theme-text-secondary', theme.colors.textSecondary);
     root.style.setProperty('--theme-text-accent', theme.colors.textAccent);
-    
+
+    // 边框和背景颜色
+    root.style.setProperty('--theme-border-primary', theme.colors.borderPrimary);
+    root.style.setProperty('--theme-bg-secondary', theme.colors.bgSecondary);
+
     // 指标卡片样式
     root.style.setProperty('--theme-metric-card-bg', theme.colors.metricCard.background);
     root.style.setProperty('--theme-metric-card-border', theme.colors.metricCard.border);
