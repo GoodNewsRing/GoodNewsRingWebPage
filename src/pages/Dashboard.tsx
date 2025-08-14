@@ -113,7 +113,7 @@ const Dashboard: React.FC = () => {
 
       <Row gutter={[16, 16]} style={{ marginBottom: '24px' }}>
         <Col xs={24} sm={12} md={6}>
-          <Card>
+          <Card hoverable onClick={() => navigate('/products')} style={{ cursor: 'pointer' }}>
             <Statistic
               title="我的产品"
               value={stats?.my_products || 0}

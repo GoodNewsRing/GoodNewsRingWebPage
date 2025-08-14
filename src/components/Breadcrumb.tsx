@@ -112,12 +112,12 @@ const CustomBreadcrumb: React.FC = () => {
     }
 
     if (pathname.startsWith('/products')) {
-      // 产品管理
+      // 产品列表
       items.push({
         title: (
           <span className="breadcrumb-item">
             <AppstoreOutlined />
-            <span>产品管理</span>
+            <span>产品列表</span>
           </span>
         ),
         onClick: () => navigate('/products'),

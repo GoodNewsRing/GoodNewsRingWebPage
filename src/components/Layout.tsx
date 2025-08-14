@@ -30,7 +30,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     {
       key: '/products',
       icon: <AppstoreOutlined />,
-      label: '产品管理',
+      label: '产品列表',
     },
   ];
 
