@@ -9,18 +9,14 @@ import {
   message,
   Space,
   Select,
-  Spin,
-  Breadcrumb
+  Spin
 } from 'antd';
 import {
   ArrowLeftOutlined,
   SaveOutlined,
   GithubOutlined,
   ApiOutlined,
-  BarChartOutlined,
-  HomeOutlined,
-  AppstoreOutlined,
-  EditOutlined
+  BarChartOutlined
 } from '@ant-design/icons';
 import GitHubMetricConfig from '../components/GitHubMetricConfig';
 import HttpApiMetricConfig from '../components/HttpApiMetricConfig';
@@ -241,42 +237,6 @@ const MetricEdit: React.FC = () => {
 
   return (
     <div className="metric-edit">
-      {/* 面包屑导航 */}
-      <Breadcrumb style={{ marginBottom: '24px' }}>
-        <Breadcrumb.Item>
-          <HomeOutlined />
-          <span onClick={() => navigate('/dashboard')} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            首页
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <AppstoreOutlined />
-          <span onClick={() => navigate('/products')} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            产品管理
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <span onClick={() => navigate(`/products/${id}`)} style={{ cursor: 'pointer' }}>
-            {product?.name || '产品详情'}
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <BarChartOutlined />
-          <span onClick={() => navigate(`/products/${id}/metrics`)} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            指标管理
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <span onClick={() => navigate(`/products/${id}/metrics/${metricId}`)} style={{ cursor: 'pointer' }}>
-            {metric?.name || '指标详情'}
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <EditOutlined />
-          <span style={{ marginLeft: '8px' }}>编辑指标</span>
-        </Breadcrumb.Item>
-      </Breadcrumb>
-
       <div className="metric-edit-header">
         <div className="header-actions">
           <Space>

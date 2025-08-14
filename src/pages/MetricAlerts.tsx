@@ -12,24 +12,14 @@ import {
   Tooltip,
   Modal,
   Form,
-  Input,
-  Select,
-  Radio,
-  Breadcrumb,
   Row,
   Col,
-  Statistic,
-  Divider,
-  Alert
+  Statistic
 } from 'antd';
 import {
   PlusOutlined,
   EditOutlined,
   DeleteOutlined,
-  SettingOutlined,
-  HomeOutlined,
-  AppstoreOutlined,
-  BarChartOutlined,
   SoundOutlined,
   AudioOutlined,
   PlayCircleOutlined,
@@ -39,8 +29,7 @@ import AlertForm from '../components/AlertForm';
 import './MetricAlerts.css';
 
 const { Title, Text } = Typography;
-const { Option } = Select;
-const { TextArea } = Input;
+
 
 interface MetricAlert {
   id: number;
@@ -629,42 +618,6 @@ const MetricAlerts: React.FC = () => {
 
   return (
     <div className="metric-alerts-page">
-      {/* 面包屑导航 */}
-      <Breadcrumb style={{ marginBottom: '24px' }}>
-        <Breadcrumb.Item>
-          <HomeOutlined />
-          <span onClick={() => navigate('/dashboard')} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            首页
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <AppstoreOutlined />
-          <span onClick={() => navigate('/products')} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            产品管理
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <span onClick={() => navigate(`/products/${productId}`)} style={{ cursor: 'pointer' }}>
-            {metric?.product?.name || '产品详情'}
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <BarChartOutlined />
-          <span onClick={() => navigate(`/products/${productId}/metrics`)} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            指标管理
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <span onClick={() => navigate(`/products/${productId}/metrics/${metricId}`)} style={{ cursor: 'pointer' }}>
-            {metric?.name || '指标详情'}
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <BellOutlined />
-          <span style={{ marginLeft: '8px' }}>提醒配置</span>
-        </Breadcrumb.Item>
-      </Breadcrumb>
-
       {/* 页面标题和操作 */}
       <div className="page-header">
         <div className="header-content">

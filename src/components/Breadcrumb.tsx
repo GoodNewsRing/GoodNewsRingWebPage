@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Breadcrumb as AntBreadcrumb } from 'antd';
-import { HomeOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, PlusOutlined } from '@ant-design/icons';
+import { HomeOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, PlusOutlined, BarChartOutlined, BellOutlined } from '@ant-design/icons';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import './Breadcrumb.css';
 
@@ -15,11 +15,18 @@ interface Product {
   name: string;
 }
 
+interface Metric {
+  id: number;
+  name: string;
+  product?: Product;
+}
+
 const CustomBreadcrumb: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const params = useParams();
   const [product, setProduct] = useState<Product | null>(null);
+  const [metric, setMetric] = useState<Metric | null>(null);
 
 
   // 获取产品信息
@@ -41,15 +48,46 @@ const CustomBreadcrumb: React.FC = () => {
     }
   };
 
-  // 当路由参数中有产品ID时，获取产品信息
+  // 获取指标信息
+  const fetchMetric = async (metricId: string) => {
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setMetric(data.metric);
+        // 如果指标有产品信息，也设置产品信息
+        if (data.metric.product) {
+          setProduct(data.metric.product);
+        }
+      }
+    } catch (error) {
+      console.error('获取指标信息失败:', error);
+    }
+  };
+
+  // 当路由参数中有产品ID或指标ID时，获取相关信息
   useEffect(() => {
     const productId = params.id || params.productId;
-    if (productId && productId !== 'create') {
+    const metricId = params.metricId;
+
+    // 重置状态
+    setProduct(null);
+    setMetric(null);
+
+    if (metricId && metricId !== 'create') {
+      // 如果有指标ID，获取指标信息（会同时获取产品信息）
+      fetchMetric(metricId);
+    } else if (productId && productId !== 'create') {
+      // 如果只有产品ID，获取产品信息
       fetchProduct(productId);
-    } else {
-      setProduct(null);
     }
-  }, [params.id, params.productId]);
+  }, [params.id, params.productId, params.metricId]);
 
   // 生成面包屑项目
   const generateBreadcrumbItems = (): BreadcrumbItem[] => {
@@ -144,6 +182,149 @@ const CustomBreadcrumb: React.FC = () => {
               </span>
             ),
           });
+        } else if (pathname === `/products/${params.id}/metrics`) {
+          // 指标管理
+          items.push({
+            title: (
+              <span className="breadcrumb-item">
+                <span>{productName}</span>
+              </span>
+            ),
+            onClick: () => navigate(`/products/${params.id}`),
+          });
+          items.push({
+            title: (
+              <span className="breadcrumb-item">
+                <BarChartOutlined />
+                <span>指标管理</span>
+              </span>
+            ),
+          });
+        } else if (pathname === `/products/${params.id}/metrics/create`) {
+          // 创建指标
+          items.push({
+            title: (
+              <span className="breadcrumb-item">
+                <span>{productName}</span>
+              </span>
+            ),
+            onClick: () => navigate(`/products/${params.id}`),
+          });
+          items.push({
+            title: (
+              <span className="breadcrumb-item">
+                <BarChartOutlined />
+                <span>指标管理</span>
+              </span>
+            ),
+            onClick: () => navigate(`/products/${params.id}/metrics`),
+          });
+          items.push({
+            title: (
+              <span className="breadcrumb-item">
+                <PlusOutlined />
+                <span>创建指标</span>
+              </span>
+            ),
+          });
+        } else if (params.metricId && pathname.includes('/metrics/')) {
+          // 指标相关页面
+          const metricName = metric?.name || `指标 ${params.metricId}`;
+
+          // 添加产品名称
+          items.push({
+            title: (
+              <span className="breadcrumb-item">
+                <span>{productName}</span>
+              </span>
+            ),
+            onClick: () => navigate(`/products/${params.id}`),
+          });
+
+          // 添加指标管理
+          items.push({
+            title: (
+              <span className="breadcrumb-item">
+                <BarChartOutlined />
+                <span>指标管理</span>
+              </span>
+            ),
+            onClick: () => navigate(`/products/${params.id}/metrics`),
+          });
+
+          if (pathname === `/products/${params.id}/metrics/${params.metricId}`) {
+            // 指标详情
+            items.push({
+              title: (
+                <span className="breadcrumb-item">
+                  <span>{metricName}</span>
+                </span>
+              ),
+            });
+          } else if (pathname === `/products/${params.id}/metrics/${params.metricId}/edit`) {
+            // 编辑指标
+            items.push({
+              title: (
+                <span className="breadcrumb-item">
+                  <span>{metricName}</span>
+                </span>
+              ),
+              onClick: () => navigate(`/products/${params.id}/metrics/${params.metricId}`),
+            });
+            items.push({
+              title: (
+                <span className="breadcrumb-item">
+                  <EditOutlined />
+                  <span>编辑指标</span>
+                </span>
+              ),
+            });
+          } else if (pathname === `/products/${params.id}/metrics/${params.metricId}/alerts`) {
+            // 提醒配置
+            items.push({
+              title: (
+                <span className="breadcrumb-item">
+                  <span>{metricName}</span>
+                </span>
+              ),
+              onClick: () => navigate(`/products/${params.id}/metrics/${params.metricId}`),
+            });
+            items.push({
+              title: (
+                <span className="breadcrumb-item">
+                  <BellOutlined />
+                  <span>提醒配置</span>
+                </span>
+              ),
+            });
+          } else if (pathname === `/products/${params.id}/metrics/${params.metricId}/alerts/create`) {
+            // 创建提醒
+            items.push({
+              title: (
+                <span className="breadcrumb-item">
+                  <span>{metricName}</span>
+                </span>
+              ),
+              onClick: () => navigate(`/products/${params.id}/metrics/${params.metricId}`),
+            });
+            items.push({
+              title: (
+                <span className="breadcrumb-item">
+                  <BellOutlined />
+                  <span>提醒配置</span>
+                </span>
+              ),
+              onClick: () => navigate(`/products/${params.id}/metrics/${params.metricId}/alerts`),
+            });
+            items.push({
+              title: (
+                <span className="breadcrumb-item">
+                  <PlusOutlined />
+                  <span>创建提醒</span>
+                </span>
+              ),
+            });
+          }
         }
       }
     }

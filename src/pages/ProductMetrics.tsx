@@ -11,8 +11,6 @@ import {
   Switch,
   Tag,
   Tooltip,
-
-  Breadcrumb,
   Row,
   Col,
   Statistic
@@ -23,8 +21,6 @@ import {
   DeleteOutlined,
   EyeOutlined,
   SettingOutlined,
-  HomeOutlined,
-  AppstoreOutlined,
   BarChartOutlined,
   ApiOutlined,
   GithubOutlined
@@ -306,31 +302,6 @@ const ProductMetrics: React.FC = () => {
 
   return (
     <div className="product-metrics-page">
-      {/* 面包屑导航 */}
-      <Breadcrumb style={{ marginBottom: '24px' }}>
-        <Breadcrumb.Item>
-          <HomeOutlined />
-          <span onClick={() => navigate('/dashboard')} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            首页
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <AppstoreOutlined />
-          <span onClick={() => navigate('/products')} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            产品管理
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <span onClick={() => navigate(`/products/${id}`)} style={{ cursor: 'pointer' }}>
-            {product?.name || '产品详情'}
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <BarChartOutlined />
-          <span style={{ marginLeft: '8px' }}>指标管理</span>
-        </Breadcrumb.Item>
-      </Breadcrumb>
-
       {/* 页面标题和统计 */}
       <div className="page-header">
         <div className="header-content">

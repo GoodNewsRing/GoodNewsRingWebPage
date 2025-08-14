@@ -13,7 +13,6 @@ import {
   Alert,
   Typography,
   Tag,
-  Breadcrumb,
   message
 } from 'antd';
 import {
@@ -21,11 +20,7 @@ import {
   AudioOutlined,
   PlayCircleOutlined,
   PlusOutlined,
-  ArrowLeftOutlined,
-  HomeOutlined,
-  AppstoreOutlined,
-  BarChartOutlined,
-  BellOutlined
+  ArrowLeftOutlined
 } from '@ant-design/icons';
 import './AlertCreate.css';
 
@@ -292,48 +287,6 @@ const AlertCreate: React.FC = () => {
 
   return (
     <div className="alert-create-page">
-      {/* 面包屑导航 */}
-      <Breadcrumb style={{ marginBottom: '24px' }}>
-        <Breadcrumb.Item>
-          <HomeOutlined />
-          <span onClick={() => navigate('/dashboard')} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            首页
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <AppstoreOutlined />
-          <span onClick={() => navigate('/products')} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            产品管理
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <span onClick={() => navigate(`/products/${productId}`)} style={{ cursor: 'pointer' }}>
-            {metric?.product?.name || '产品详情'}
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <BarChartOutlined />
-          <span onClick={() => navigate(`/products/${productId}/metrics`)} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            指标管理
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <span onClick={() => navigate(`/products/${productId}/metrics/${metricId}`)} style={{ cursor: 'pointer' }}>
-            {metric?.name || '指标详情'}
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <BellOutlined />
-          <span onClick={() => navigate(`/products/${productId}/metrics/${metricId}/alerts`)} style={{ cursor: 'pointer', marginLeft: '8px' }}>
-            提醒配置
-          </span>
-        </Breadcrumb.Item>
-        <Breadcrumb.Item>
-          <PlusOutlined />
-          <span style={{ marginLeft: '8px' }}>创建提醒</span>
-        </Breadcrumb.Item>
-      </Breadcrumb>
-
       {/* 页面标题和操作 */}
       <div className="page-header">
         <div className="header-content">
