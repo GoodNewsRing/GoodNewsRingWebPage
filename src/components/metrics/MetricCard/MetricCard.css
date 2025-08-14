@@ -1,8 +1,8 @@
 .metric-card {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--theme-card-gradient, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
   border: none;
-  border-radius: 16px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border-radius: var(--theme-border-radius, 16px);
+  box-shadow: var(--theme-card-shadow, 0 8px 32px rgba(0, 0, 0, 0.1));
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
@@ -23,7 +23,7 @@
 
 .metric-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--theme-card-shadow-hover, 0 12px 48px rgba(0, 0, 0, 0.15));
 }
 
 .metric-card .ant-card-body {
@@ -37,7 +37,7 @@
 }
 
 .metric-card .ant-statistic {
-  color: white;
+  color: var(--theme-text-primary, white);
 }
 
 .metric-card .ant-statistic-title {

@@ -1,0 +1,245 @@
+.theme-selector {
+  width: 100%;
+  padding: 24px;
+}
+
+.theme-selector.compact {
+  padding: 16px;
+}
+
+.theme-selector-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.theme-selector-header h4 {
+  margin-bottom: 8px;
+  color: var(--theme-text-primary, #262626);
+}
+
+.theme-selector-header .ant-typography {
+  color: var(--theme-text-secondary, #8c8c8c);
+}
+
+.theme-options {
+  margin-bottom: 24px;
+}
+
+.theme-option-card {
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.theme-option-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.theme-option-card.selected {
+  border-color: #52c41a;
+  box-shadow: 0 4px 16px rgba(82, 196, 26, 0.3);
+}
+
+.theme-option-card.selected:hover {
+  box-shadow: 0 8px 32px rgba(82, 196, 26, 0.4);
+}
+
+.theme-preview {
+  height: 120px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+}
+
+.preview-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+}
+
+.preview-card {
+  padding: 12px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.preview-metric {
+  text-align: center;
+}
+
+.preview-value {
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.preview-label {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.preview-charts {
+  display: flex;
+  gap: 4px;
+  height: 16px;
+  align-items: flex-end;
+}
+
+.preview-chart-bar {
+  flex: 1;
+  border-radius: 2px;
+  opacity: 0.8;
+  transition: all 0.3s ease;
+}
+
+.preview-chart-bar:nth-child(1) {
+  height: 60%;
+}
+
+.preview-chart-bar:nth-child(2) {
+  height: 100%;
+}
+
+.preview-chart-bar:nth-child(3) {
+  height: 40%;
+}
+
+.theme-option-card:hover .preview-chart-bar {
+  opacity: 1;
+  transform: scaleY(1.1);
+}
+
+.selected-indicator {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  background: #52c41a;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(82, 196, 26, 0.4);
+  animation: selectedPulse 2s ease-in-out infinite;
+}
+
+@keyframes selectedPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(82, 196, 26, 0.4);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 4px 16px rgba(82, 196, 26, 0.6);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(82, 196, 26, 0.4);
+  }
+}
+
+.theme-option-card .ant-card-meta-title {
+  color: var(--theme-text-primary, #262626);
+  font-weight: 600;
+}
+
+.theme-option-card .ant-card-meta-description {
+  color: var(--theme-text-secondary, #8c8c8c);
+  font-size: 13px;
+}
+
+.theme-selector-footer {
+  text-align: center;
+  padding-top: 16px;
+  border-top: 1px solid var(--theme-border-primary, #f0f0f0);
+}
+
+.theme-selector-footer .ant-typography {
+  color: var(--theme-text-secondary, #8c8c8c);
+  font-size: 13px;
+}
+
+/* 紧凑模式样式 */
+.theme-selector.compact .theme-selector-header {
+  margin-bottom: 16px;
+}
+
+.theme-selector.compact .theme-options {
+  margin-bottom: 16px;
+}
+
+.theme-selector.compact .theme-preview {
+  height: 80px;
+  padding: 12px;
+}
+
+.theme-selector.compact .preview-value {
+  font-size: 16px;
+}
+
+.theme-selector.compact .preview-label {
+  font-size: 11px;
+}
+
+.theme-selector.compact .preview-charts {
+  height: 12px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .theme-selector {
+    padding: 16px;
+  }
+  
+  .theme-preview {
+    height: 100px;
+    padding: 12px;
+  }
+  
+  .preview-value {
+    font-size: 18px;
+  }
+  
+  .preview-label {
+    font-size: 11px;
+  }
+  
+  .preview-charts {
+    height: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .theme-options .ant-col {
+    margin-bottom: 12px;
+  }
+  
+  .theme-preview {
+    height: 80px;
+    padding: 10px;
+  }
+  
+  .preview-value {
+    font-size: 16px;
+  }
+  
+  .preview-charts {
+    height: 12px;
+  }
+}

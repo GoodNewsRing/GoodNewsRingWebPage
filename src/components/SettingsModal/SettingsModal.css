@@ -1,0 +1,221 @@
+.settings-modal {
+  /* 模态框样式 */
+}
+
+.settings-modal .ant-modal-header {
+  border-bottom: 1px solid var(--theme-border-primary, #f0f0f0);
+  padding: 16px 24px;
+}
+
+.settings-modal .ant-modal-title {
+  color: var(--theme-text-primary, #262626);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.settings-modal .ant-modal-body {
+  padding: 0;
+}
+
+.settings-tabs {
+  min-height: 500px;
+}
+
+.settings-tabs .ant-tabs-nav {
+  padding: 0 24px;
+  margin-bottom: 0;
+}
+
+.settings-tabs .ant-tabs-tab {
+  padding: 16px 0;
+  margin-right: 32px;
+}
+
+.settings-tabs .ant-tabs-content-holder {
+  padding: 24px;
+}
+
+.settings-section {
+  width: 100%;
+}
+
+.section-header {
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.section-header h4 {
+  margin-bottom: 8px;
+  color: var(--theme-text-primary, #262626);
+}
+
+.section-header .ant-typography {
+  color: var(--theme-text-secondary, #8c8c8c);
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 16px 0;
+}
+
+.setting-label {
+  flex: 1;
+  margin-right: 24px;
+}
+
+.setting-label .ant-typography:first-child {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--theme-text-primary, #262626);
+}
+
+.setting-label .ant-typography:last-child {
+  color: var(--theme-text-secondary, #8c8c8c);
+  font-size: 13px;
+}
+
+.setting-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.setting-control .ant-typography {
+  color: var(--theme-text-secondary, #8c8c8c);
+  font-size: 13px;
+  min-width: 40px;
+  text-align: right;
+}
+
+/* 当前主题信息卡片 */
+.current-theme-info {
+  margin-top: 24px;
+}
+
+.theme-info-card {
+  background: var(--theme-bg-secondary, #fafafa);
+  border: 1px solid var(--theme-border-primary, #f0f0f0);
+  border-radius: 8px;
+}
+
+.theme-info-card .ant-card-body {
+  padding: 16px;
+}
+
+.theme-colors {
+  margin-top: 8px;
+}
+
+.color-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.color-dot:hover {
+  transform: scale(1.2);
+}
+
+/* 滑块样式优化 */
+.settings-section .ant-slider {
+  margin: 8px 0;
+}
+
+.settings-section .ant-slider-mark-text {
+  font-size: 12px;
+  color: var(--theme-text-secondary, #8c8c8c);
+}
+
+.settings-section .ant-slider-handle {
+  border-color: var(--theme-primary, #1890ff);
+}
+
+.settings-section .ant-slider-track {
+  background-color: var(--theme-primary, #1890ff);
+}
+
+.settings-section .ant-slider:hover .ant-slider-track {
+  background-color: var(--theme-primary-hover, #40a9ff);
+}
+
+/* 开关样式 */
+.settings-section .ant-switch-checked {
+  background-color: var(--theme-primary, #1890ff);
+}
+
+/* 分割线样式 */
+.settings-section .ant-divider {
+  border-color: var(--theme-border-primary, #f0f0f0);
+  margin: 16px 0;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .settings-modal {
+    width: 95% !important;
+    max-width: none !important;
+  }
+  
+  .settings-tabs .ant-tabs-nav {
+    padding: 0 16px;
+  }
+  
+  .settings-tabs .ant-tabs-tab {
+    margin-right: 16px;
+  }
+  
+  .settings-tabs .ant-tabs-content-holder {
+    padding: 16px;
+  }
+  
+  .setting-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  
+  .setting-label {
+    margin-right: 0;
+    margin-bottom: 8px;
+  }
+  
+  .setting-control {
+    justify-content: space-between;
+  }
+  
+  .setting-control .ant-slider {
+    flex: 1;
+    margin-right: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .settings-tabs .ant-tabs-tab {
+    margin-right: 8px;
+    font-size: 13px;
+  }
+  
+  .settings-tabs .ant-tabs-tab .anticon {
+    margin-right: 4px;
+  }
+  
+  .section-header h4 {
+    font-size: 16px;
+  }
+  
+  .setting-control .ant-slider {
+    width: 100%;
+  }
+  
+  .color-dot {
+    width: 14px;
+    height: 14px;
+  }
+}

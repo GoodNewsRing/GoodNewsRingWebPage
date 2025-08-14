@@ -1,12 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Row, Col, Typography, Button, message, Spin, Space } from 'antd';
-import { SoundOutlined, MutedOutlined } from '@ant-design/icons';
+import { Row, Col, Typography, Button, message, Spin, Space, Tooltip } from 'antd';
+import { SoundOutlined, MutedOutlined, SettingOutlined } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
 import PieChart from '../components/PieChart';
 import BarChart from '../components/BarChart';
 import { MetricCard, MetricGauge, MetricStatistics } from '../components/metrics';
 import { getMetricColor, generateRecentData } from '../utils/mockData';
+import { ThemeProvider } from '../contexts/ThemeContext';
+import SettingsModal from '../components/SettingsModal';
 import './ProductDashboard.css';
 
 const { Title, Text } = Typography;
@@ -37,6 +39,7 @@ const ProductDashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [isVoiceEnabled, setIsVoiceEnabled] = useState(true);
   const [isConnected, setIsConnected] = useState(false);
+  const [settingsVisible, setSettingsVisible] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
   const speechSynthesisRef = useRef<SpeechSynthesis | null>(null);
 
@@ -247,11 +250,21 @@ const ProductDashboard: React.FC = () => {
     }
   };
 
-  // 测试语音功能
+  // 测试语音功能（保留但不在UI中显示）
   const testVoice = () => {
     if (product) {
       speakMessage(`欢迎来到${product.name}的实时监控大屏！`);
     }
+  };
+
+  // 打开设置弹窗
+  const openSettings = () => {
+    setSettingsVisible(true);
+  };
+
+  // 关闭设置弹窗
+  const closeSettings = () => {
+    setSettingsVisible(false);
   };
 
   if (loading) {
@@ -273,31 +286,45 @@ const ProductDashboard: React.FC = () => {
   }
 
   return (
-    <div className="product-dashboard">
-      <div className="dashboard-header">
-        <div className="header-content">
-          <Title level={2}>{product.name} - 实时监控大屏</Title>
-          <Text type="secondary">{product.description}</Text>
+    <ThemeProvider>
+      <div className="product-dashboard">
+        <div className="dashboard-header">
+          <div className="header-content">
+            <Title level={2}>{product.name} - 实时监控大屏</Title>
+            <Text type="secondary">{product.description}</Text>
+          </div>
+          <div className="header-controls">
+            <Space size="middle">
+              {/* 语音开关 - 改为小图标按钮 */}
+              <Tooltip title={isVoiceEnabled ? '关闭语音播报' : '开启语音播报'}>
+                <Button
+                  type="text"
+                  size="small"
+                  icon={isVoiceEnabled ? <SoundOutlined /> : <MutedOutlined />}
+                  onClick={toggleVoice}
+                  className={`voice-toggle-btn ${isVoiceEnabled ? 'enabled' : 'disabled'}`}
+                />
+              </Tooltip>
+
+              {/* 设置按钮 */}
+              <Tooltip title="监控大屏设置">
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<SettingOutlined />}
+                  onClick={openSettings}
+                  className="settings-btn"
+                />
+              </Tooltip>
+
+              {/* 连接状态 */}
+              <div className={`connection-status ${isConnected ? 'connected' : 'disconnected'}`}>
+                <span className="status-dot"></span>
+                {isConnected ? '实时连接' : '连接断开'}
+              </div>
+            </Space>
+          </div>
         </div>
-        <div className="header-controls">
-          <Space>
-            <Button 
-              icon={isVoiceEnabled ? <SoundOutlined /> : <MutedOutlined />}
-              onClick={toggleVoice}
-              type={isVoiceEnabled ? 'primary' : 'default'}
-            >
-              {isVoiceEnabled ? '语音开启' : '语音关闭'}
-            </Button>
-            <Button onClick={testVoice} disabled={!isVoiceEnabled}>
-              测试语音
-            </Button>
-            <div className={`connection-status ${isConnected ? 'connected' : 'disconnected'}`}>
-              <span className="status-dot"></span>
-              {isConnected ? '实时连接' : '连接断开'}
-            </div>
-          </Space>
-        </div>
-      </div>
 
       <Row gutter={[24, 24]} className="metrics-grid">
         {metrics.map((metric) => (
@@ -405,7 +432,16 @@ const ProductDashboard: React.FC = () => {
           )}
         </Text>
       </div>
+
+      {/* 设置弹窗 */}
+      <SettingsModal
+        visible={settingsVisible}
+        onClose={closeSettings}
+        onVoiceToggle={setIsVoiceEnabled}
+        isVoiceEnabled={isVoiceEnabled}
+      />
     </div>
+    </ThemeProvider>
   );
 };
 

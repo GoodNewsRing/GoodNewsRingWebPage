@@ -1,8 +1,8 @@
 .product-dashboard {
   min-height: 100vh;
-  background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+  background: var(--theme-background-gradient, linear-gradient(135deg, #52c41a 0%, #389e0d 100%));
   padding: 24px;
-  color: white;
+  color: var(--theme-text-primary, white);
 }
 
 .product-dashboard-loading {
@@ -11,8 +11,8 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
-  color: white;
+  background: var(--theme-background-gradient, linear-gradient(135deg, #52c41a 0%, #389e0d 100%));
+  color: var(--theme-text-primary, white);
 }
 
 .product-dashboard-loading p {
@@ -49,14 +49,14 @@
 }
 
 .header-content h2 {
-  color: white !important;
+  color: var(--theme-text-primary, white) !important;
   margin-bottom: 8px;
   font-size: 2.5rem;
   font-weight: bold;
 }
 
 .header-content .ant-typography {
-  color: rgba(255, 255, 255, 0.8) !important;
+  color: var(--theme-text-secondary, rgba(255, 255, 255, 0.8)) !important;
   font-size: 1.1rem;
 }
 
@@ -281,4 +281,60 @@
 .header-controls .ant-btn:not([disabled]):hover {
   transform: scale(1.05);
   transition: transform 0.2s ease;
+}
+
+/* 新的小图标按钮样式 */
+.voice-toggle-btn,
+.settings-btn {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: rgba(255, 255, 255, 0.8) !important;
+  transition: all 0.3s ease !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+.voice-toggle-btn:hover,
+.settings-btn:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
+  transform: scale(1.1) !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2) !important;
+}
+
+.voice-toggle-btn.enabled {
+  background: rgba(82, 196, 26, 0.2) !important;
+  border-color: rgba(82, 196, 26, 0.4) !important;
+  color: #52c41a !important;
+}
+
+.voice-toggle-btn.enabled:hover {
+  background: rgba(82, 196, 26, 0.3) !important;
+  color: #73d13d !important;
+}
+
+.voice-toggle-btn.disabled {
+  background: rgba(255, 77, 79, 0.2) !important;
+  border-color: rgba(255, 77, 79, 0.4) !important;
+  color: #ff4d4f !important;
+}
+
+.voice-toggle-btn.disabled:hover {
+  background: rgba(255, 77, 79, 0.3) !important;
+  color: #ff7875 !important;
+}
+
+.settings-btn {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.settings-btn:hover {
+  background: rgba(255, 255, 255, 0.2) !important;
+  transform: scale(1.1) rotate(90deg) !important;
 }
