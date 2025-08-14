@@ -92,317 +92,267 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   // 获取所有可用主题
   const getAvailableThemes = (): ThemeConfig[] => {
     return [
-      // 默认主题 - 绿色科技风
+      // 科技蓝主题 - 深蓝色科技风格
       {
-        id: 'default',
-        name: 'default',
-        displayName: '科技绿',
-        description: '清新的绿色科技风格，适合数据监控',
+        id: 'tech-blue',
+        name: 'tech-blue',
+        displayName: '科技蓝',
+        description: '深蓝色科技风格，专业大屏监控首选',
         colors: {
-          primary: '#52c41a',
-          secondary: '#389e0d',
-          accent: '#73d13d',
-          backgroundGradient: 'linear-gradient(135deg, #52c41a 0%, #389e0d 100%)',
-          cardGradient: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+          primary: '#0066ff',
+          secondary: '#003d99',
+          accent: '#3399ff',
+          backgroundGradient: 'linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%)',
+          cardGradient: 'linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)',
           textPrimary: '#ffffff',
-          textSecondary: 'rgba(255, 255, 255, 0.8)',
-          textAccent: '#ffffff',
-          borderPrimary: 'rgba(255, 255, 255, 0.2)',
-          bgSecondary: 'rgba(255, 255, 255, 0.1)',
+          textSecondary: 'rgba(255, 255, 255, 0.85)',
+          textAccent: '#3399ff',
+          borderPrimary: 'rgba(51, 153, 255, 0.3)',
+          bgSecondary: 'rgba(30, 58, 138, 0.15)',
           metricCard: {
-            background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-            border: 'rgba(255, 255, 255, 0.2)',
-            shadow: '0 8px 32px rgba(0, 0, 0, 0.1)'
+            background: 'linear-gradient(135deg, rgba(30, 58, 138, 0.9) 0%, rgba(30, 64, 175, 0.9) 100%)',
+            border: 'rgba(51, 153, 255, 0.4)',
+            shadow: '0 4px 20px rgba(0, 102, 255, 0.2)'
           },
           chart: {
-            primary: '#667eea',
-            secondary: '#f39c12',
-            success: '#52c41a',
-            warning: '#faad14',
-            error: '#ff4d4f',
-            info: '#1890ff'
+            primary: '#3399ff',
+            secondary: '#00ccff',
+            success: '#00ff88',
+            warning: '#ffaa00',
+            error: '#ff4444',
+            info: '#66ccff'
           },
           status: {
-            connected: '#52c41a',
-            disconnected: '#ff4d4f',
-            increase: '#52c41a',
-            decrease: '#ff4d4f'
+            connected: '#00ff88',
+            disconnected: '#ff4444',
+            increase: '#00ff88',
+            decrease: '#ff4444'
           },
           button: {
-            primary: '#52c41a',
-            primaryHover: '#73d13d',
-            secondary: 'rgba(255, 255, 255, 0.1)',
-            secondaryHover: 'rgba(255, 255, 255, 0.2)'
+            primary: '#0066ff',
+            primaryHover: '#3399ff',
+            secondary: 'rgba(51, 153, 255, 0.15)',
+            secondaryHover: 'rgba(51, 153, 255, 0.25)'
           }
         },
         styles: {
-          borderRadius: '12px',
-          cardShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
-          cardShadowHover: '0 12px 48px rgba(0, 0, 0, 0.15)',
-          backdropFilter: 'blur(10px)',
-          cardOpacity: 0.1
+          borderRadius: '2px',
+          cardShadow: '0 4px 20px rgba(0, 102, 255, 0.15)',
+          cardShadowHover: '0 8px 30px rgba(0, 102, 255, 0.25)',
+          backdropFilter: 'blur(12px)',
+          cardOpacity: 0.05
         }
       },
-      
-      // 深蓝商务风
+
+      // 暗夜绿主题 - 深绿色科技风格
       {
-        id: 'business-blue',
-        name: 'business-blue',
-        displayName: '商务蓝',
-        description: '专业的深蓝色商务风格，稳重大气',
+        id: 'dark-green',
+        name: 'dark-green',
+        displayName: '暗夜绿',
+        description: '深绿色科技风格，护眼且具有科技感',
         colors: {
-          primary: '#1890ff',
-          secondary: '#0050b3',
-          accent: '#40a9ff',
-          backgroundGradient: 'linear-gradient(135deg, #1890ff 0%, #0050b3 100%)',
-          cardGradient: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+          primary: '#00cc66',
+          secondary: '#009944',
+          accent: '#33ff88',
+          backgroundGradient: 'linear-gradient(135deg, #0a0a0a 0%, #0d1b0d 50%, #1a2e1a 100%)',
+          cardGradient: 'linear-gradient(135deg, #1a4d3a 0%, #2d5a4d 100%)',
           textPrimary: '#ffffff',
-          textSecondary: 'rgba(255, 255, 255, 0.8)',
-          textAccent: '#ffffff',
-          borderPrimary: 'rgba(255, 255, 255, 0.2)',
-          bgSecondary: 'rgba(255, 255, 255, 0.1)',
+          textSecondary: 'rgba(255, 255, 255, 0.85)',
+          textAccent: '#33ff88',
+          borderPrimary: 'rgba(51, 255, 136, 0.3)',
+          bgSecondary: 'rgba(26, 77, 58, 0.15)',
           metricCard: {
-            background: 'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
-            border: 'rgba(255, 255, 255, 0.2)',
-            shadow: '0 8px 32px rgba(24, 144, 255, 0.2)'
+            background: 'linear-gradient(135deg, rgba(26, 77, 58, 0.9) 0%, rgba(45, 90, 77, 0.9) 100%)',
+            border: 'rgba(51, 255, 136, 0.4)',
+            shadow: '0 4px 20px rgba(0, 204, 102, 0.2)'
           },
           chart: {
-            primary: '#4facfe',
-            secondary: '#40a9ff',
-            success: '#52c41a',
-            warning: '#faad14',
-            error: '#ff4d4f',
-            info: '#1890ff'
+            primary: '#33ff88',
+            secondary: '#00ffcc',
+            success: '#00ff66',
+            warning: '#ffcc00',
+            error: '#ff4444',
+            info: '#66ffcc'
           },
           status: {
-            connected: '#52c41a',
-            disconnected: '#ff4d4f',
-            increase: '#52c41a',
-            decrease: '#ff4d4f'
+            connected: '#00ff66',
+            disconnected: '#ff4444',
+            increase: '#00ff66',
+            decrease: '#ff4444'
           },
           button: {
-            primary: '#1890ff',
-            primaryHover: '#40a9ff',
-            secondary: 'rgba(255, 255, 255, 0.1)',
-            secondaryHover: 'rgba(255, 255, 255, 0.2)'
+            primary: '#00cc66',
+            primaryHover: '#33ff88',
+            secondary: 'rgba(51, 255, 136, 0.15)',
+            secondaryHover: 'rgba(51, 255, 136, 0.25)'
           }
         },
         styles: {
-          borderRadius: '12px',
-          cardShadow: '0 8px 32px rgba(24, 144, 255, 0.2)',
-          cardShadowHover: '0 12px 48px rgba(24, 144, 255, 0.3)',
-          backdropFilter: 'blur(10px)',
-          cardOpacity: 0.1
+          borderRadius: '2px',
+          cardShadow: '0 4px 20px rgba(0, 204, 102, 0.15)',
+          cardShadowHover: '0 8px 30px rgba(0, 204, 102, 0.25)',
+          backdropFilter: 'blur(12px)',
+          cardOpacity: 0.05
         }
       },
-      
-      // 暗夜模式
+
+      // 赛博朋克主题 - 紫红色科技风格
       {
-        id: 'dark-night',
-        name: 'dark-night',
-        displayName: '暗夜模式',
-        description: '深色主题，护眼且专业',
+        id: 'cyberpunk',
+        name: 'cyberpunk',
+        displayName: '赛博朋克',
+        description: '紫红色赛博朋克风格，未来科技感十足',
         colors: {
-          primary: '#262626',
-          secondary: '#141414',
-          accent: '#434343',
-          backgroundGradient: 'linear-gradient(135deg, #262626 0%, #141414 100%)',
-          cardGradient: 'linear-gradient(135deg, #434343 0%, #262626 100%)',
+          primary: '#ff0080',
+          secondary: '#cc0066',
+          accent: '#ff33aa',
+          backgroundGradient: 'linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 50%, #2e1a2e 100%)',
+          cardGradient: 'linear-gradient(135deg, #4d1a4d 0%, #661a66 100%)',
           textPrimary: '#ffffff',
-          textSecondary: 'rgba(255, 255, 255, 0.65)',
+          textSecondary: 'rgba(255, 255, 255, 0.85)',
+          textAccent: '#ff33aa',
+          borderPrimary: 'rgba(255, 51, 170, 0.3)',
+          bgSecondary: 'rgba(77, 26, 77, 0.15)',
+          metricCard: {
+            background: 'linear-gradient(135deg, rgba(77, 26, 77, 0.9) 0%, rgba(102, 26, 102, 0.9) 100%)',
+            border: 'rgba(255, 51, 170, 0.4)',
+            shadow: '0 4px 20px rgba(255, 0, 128, 0.2)'
+          },
+          chart: {
+            primary: '#ff33aa',
+            secondary: '#cc00ff',
+            success: '#00ff99',
+            warning: '#ffaa00',
+            error: '#ff4444',
+            info: '#aa33ff'
+          },
+          status: {
+            connected: '#00ff99',
+            disconnected: '#ff4444',
+            increase: '#00ff99',
+            decrease: '#ff4444'
+          },
+          button: {
+            primary: '#ff0080',
+            primaryHover: '#ff33aa',
+            secondary: 'rgba(255, 51, 170, 0.15)',
+            secondaryHover: 'rgba(255, 51, 170, 0.25)'
+          }
+        },
+        styles: {
+          borderRadius: '2px',
+          cardShadow: '0 4px 20px rgba(255, 0, 128, 0.15)',
+          cardShadowHover: '0 8px 30px rgba(255, 0, 128, 0.25)',
+          backdropFilter: 'blur(12px)',
+          cardOpacity: 0.05
+        }
+      },
+
+      // 极简黑主题 - 黑白极简科技风格
+      {
+        id: 'minimal-black',
+        name: 'minimal-black',
+        displayName: '极简黑',
+        description: '黑白极简科技风格，专业且现代',
+        colors: {
+          primary: '#ffffff',
+          secondary: '#cccccc',
+          accent: '#666666',
+          backgroundGradient: 'linear-gradient(135deg, #000000 0%, #1a1a1a 50%, #333333 100%)',
+          cardGradient: 'linear-gradient(135deg, #2a2a2a 0%, #3a3a3a 100%)',
+          textPrimary: '#ffffff',
+          textSecondary: 'rgba(255, 255, 255, 0.85)',
           textAccent: '#ffffff',
-          borderPrimary: 'rgba(255, 255, 255, 0.15)',
+          borderPrimary: 'rgba(255, 255, 255, 0.2)',
           bgSecondary: 'rgba(255, 255, 255, 0.05)',
           metricCard: {
-            background: 'linear-gradient(135deg, #434343 0%, #262626 100%)',
-            border: 'rgba(255, 255, 255, 0.1)',
-            shadow: '0 8px 32px rgba(0, 0, 0, 0.3)'
+            background: 'linear-gradient(135deg, rgba(42, 42, 42, 0.9) 0%, rgba(58, 58, 58, 0.9) 100%)',
+            border: 'rgba(255, 255, 255, 0.3)',
+            shadow: '0 4px 20px rgba(0, 0, 0, 0.4)'
           },
           chart: {
-            primary: '#722ed1',
-            secondary: '#eb2f96',
-            success: '#52c41a',
-            warning: '#faad14',
-            error: '#ff4d4f',
-            info: '#1890ff'
+            primary: '#ffffff',
+            secondary: '#cccccc',
+            success: '#00ff00',
+            warning: '#ffaa00',
+            error: '#ff4444',
+            info: '#66ccff'
           },
           status: {
-            connected: '#52c41a',
-            disconnected: '#ff4d4f',
-            increase: '#52c41a',
-            decrease: '#ff4d4f'
+            connected: '#00ff00',
+            disconnected: '#ff4444',
+            increase: '#00ff00',
+            decrease: '#ff4444'
           },
           button: {
-            primary: '#722ed1',
-            primaryHover: '#9254de',
+            primary: '#ffffff',
+            primaryHover: '#cccccc',
             secondary: 'rgba(255, 255, 255, 0.1)',
             secondaryHover: 'rgba(255, 255, 255, 0.2)'
           }
         },
         styles: {
-          borderRadius: '12px',
-          cardShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
-          cardShadowHover: '0 12px 48px rgba(0, 0, 0, 0.4)',
-          backdropFilter: 'blur(10px)',
-          cardOpacity: 0.1
+          borderRadius: '0px',
+          cardShadow: '0 4px 20px rgba(0, 0, 0, 0.3)',
+          cardShadowHover: '0 8px 30px rgba(0, 0, 0, 0.4)',
+          backdropFilter: 'blur(12px)',
+          cardOpacity: 0.05
         }
       },
 
-      // 紫色梦幻风
+      // 量子橙主题 - 橙色科技风格
       {
-        id: 'purple-dream',
-        name: 'purple-dream',
-        displayName: '紫色梦幻',
-        description: '神秘的紫色梦幻风格，充满科技感',
+        id: 'quantum-orange',
+        name: 'quantum-orange',
+        displayName: '量子橙',
+        description: '橙色科技风格，充满活力和创新感',
         colors: {
-          primary: '#722ed1',
-          secondary: '#531dab',
-          accent: '#9254de',
-          backgroundGradient: 'linear-gradient(135deg, #722ed1 0%, #531dab 100%)',
-          cardGradient: 'linear-gradient(135deg, #b37feb 0%, #722ed1 100%)',
+          primary: '#ff6600',
+          secondary: '#cc5200',
+          accent: '#ff9933',
+          backgroundGradient: 'linear-gradient(135deg, #0a0a0a 0%, #1a0f0a 50%, #2e1a0a 100%)',
+          cardGradient: 'linear-gradient(135deg, #4d2a1a 0%, #662a1a 100%)',
           textPrimary: '#ffffff',
-          textSecondary: 'rgba(255, 255, 255, 0.8)',
-          textAccent: '#ffffff',
-          borderPrimary: 'rgba(255, 255, 255, 0.2)',
-          bgSecondary: 'rgba(255, 255, 255, 0.1)',
+          textSecondary: 'rgba(255, 255, 255, 0.85)',
+          textAccent: '#ff9933',
+          borderPrimary: 'rgba(255, 153, 51, 0.3)',
+          bgSecondary: 'rgba(77, 42, 26, 0.15)',
           metricCard: {
-            background: 'linear-gradient(135deg, #b37feb 0%, #722ed1 100%)',
-            border: 'rgba(255, 255, 255, 0.2)',
-            shadow: '0 8px 32px rgba(114, 46, 209, 0.2)'
+            background: 'linear-gradient(135deg, rgba(77, 42, 26, 0.9) 0%, rgba(102, 42, 26, 0.9) 100%)',
+            border: 'rgba(255, 153, 51, 0.4)',
+            shadow: '0 4px 20px rgba(255, 102, 0, 0.2)'
           },
           chart: {
-            primary: '#b37feb',
-            secondary: '#eb2f96',
-            success: '#52c41a',
-            warning: '#faad14',
-            error: '#ff4d4f',
-            info: '#1890ff'
+            primary: '#ff9933',
+            secondary: '#ffcc00',
+            success: '#00ff99',
+            warning: '#ffaa00',
+            error: '#ff4444',
+            info: '#ff6600'
           },
           status: {
-            connected: '#52c41a',
-            disconnected: '#ff4d4f',
-            increase: '#52c41a',
-            decrease: '#ff4d4f'
+            connected: '#00ff99',
+            disconnected: '#ff4444',
+            increase: '#00ff99',
+            decrease: '#ff4444'
           },
           button: {
-            primary: '#722ed1',
-            primaryHover: '#9254de',
-            secondary: 'rgba(255, 255, 255, 0.1)',
-            secondaryHover: 'rgba(255, 255, 255, 0.2)'
+            primary: '#ff6600',
+            primaryHover: '#ff9933',
+            secondary: 'rgba(255, 153, 51, 0.15)',
+            secondaryHover: 'rgba(255, 153, 51, 0.25)'
           }
         },
         styles: {
-          borderRadius: '12px',
-          cardShadow: '0 8px 32px rgba(114, 46, 209, 0.2)',
-          cardShadowHover: '0 12px 48px rgba(114, 46, 209, 0.3)',
-          backdropFilter: 'blur(10px)',
-          cardOpacity: 0.1
+          borderRadius: '2px',
+          cardShadow: '0 4px 20px rgba(255, 102, 0, 0.15)',
+          cardShadowHover: '0 8px 30px rgba(255, 102, 0, 0.25)',
+          backdropFilter: 'blur(12px)',
+          cardOpacity: 0.05
         }
       },
 
-      // 橙色活力风
-      {
-        id: 'orange-energy',
-        name: 'orange-energy',
-        displayName: '橙色活力',
-        description: '充满活力的橙色主题，温暖而富有激情',
-        colors: {
-          primary: '#fa8c16',
-          secondary: '#d46b08',
-          accent: '#ffa940',
-          backgroundGradient: 'linear-gradient(135deg, #fa8c16 0%, #d46b08 100%)',
-          cardGradient: 'linear-gradient(135deg, #ffc069 0%, #fa8c16 100%)',
-          textPrimary: '#ffffff',
-          textSecondary: 'rgba(255, 255, 255, 0.8)',
-          textAccent: '#ffffff',
-          borderPrimary: 'rgba(255, 255, 255, 0.2)',
-          bgSecondary: 'rgba(255, 255, 255, 0.1)',
-          metricCard: {
-            background: 'linear-gradient(135deg, #ffc069 0%, #fa8c16 100%)',
-            border: 'rgba(255, 255, 255, 0.2)',
-            shadow: '0 8px 32px rgba(250, 140, 22, 0.2)'
-          },
-          chart: {
-            primary: '#ffc069',
-            secondary: '#faad14',
-            success: '#52c41a',
-            warning: '#faad14',
-            error: '#ff4d4f',
-            info: '#1890ff'
-          },
-          status: {
-            connected: '#52c41a',
-            disconnected: '#ff4d4f',
-            increase: '#52c41a',
-            decrease: '#ff4d4f'
-          },
-          button: {
-            primary: '#fa8c16',
-            primaryHover: '#ffa940',
-            secondary: 'rgba(255, 255, 255, 0.1)',
-            secondaryHover: 'rgba(255, 255, 255, 0.2)'
-          }
-        },
-        styles: {
-          borderRadius: '12px',
-          cardShadow: '0 8px 32px rgba(250, 140, 22, 0.2)',
-          cardShadowHover: '0 12px 48px rgba(250, 140, 22, 0.3)',
-          backdropFilter: 'blur(10px)',
-          cardOpacity: 0.1
-        }
-      },
 
-      // 红色喜庆风
-      {
-        id: 'festive-red',
-        name: 'festive-red',
-        displayName: '喜庆红',
-        description: '红红火火的喜庆主题，寓意吉祥如意',
-        colors: {
-          primary: '#f5222d',
-          secondary: '#cf1322',
-          accent: '#ff4d4f',
-          backgroundGradient: 'linear-gradient(135deg, #f5222d 0%, #cf1322 100%)',
-          cardGradient: 'linear-gradient(135deg, #ff7875 0%, #f5222d 100%)',
-          textPrimary: '#ffffff',
-          textSecondary: 'rgba(255, 255, 255, 0.8)',
-          textAccent: '#ffffff',
-          borderPrimary: 'rgba(255, 255, 255, 0.2)',
-          bgSecondary: 'rgba(255, 255, 255, 0.1)',
-          metricCard: {
-            background: 'linear-gradient(135deg, #ff7875 0%, #f5222d 100%)',
-            border: 'rgba(255, 255, 255, 0.2)',
-            shadow: '0 8px 32px rgba(245, 34, 45, 0.2)'
-          },
-          chart: {
-            primary: '#ff7875',
-            secondary: '#faad14',
-            success: '#52c41a',
-            warning: '#faad14',
-            error: '#ff4d4f',
-            info: '#1890ff'
-          },
-          status: {
-            connected: '#52c41a',
-            disconnected: '#ff4d4f',
-            increase: '#52c41a',
-            decrease: '#ff4d4f'
-          },
-          button: {
-            primary: '#f5222d',
-            primaryHover: '#ff4d4f',
-            secondary: 'rgba(255, 255, 255, 0.1)',
-            secondaryHover: 'rgba(255, 255, 255, 0.2)'
-          }
-        },
-        styles: {
-          borderRadius: '12px',
-          cardShadow: '0 8px 32px rgba(245, 34, 45, 0.2)',
-          cardShadowHover: '0 12px 48px rgba(245, 34, 45, 0.3)',
-          backdropFilter: 'blur(10px)',
-          cardOpacity: 0.1
-        }
-      }
     ];
   };
 
@@ -411,10 +361,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   // 从本地存储加载主题
   const loadThemeFromStorage = (): string => {
     try {
-      return localStorage.getItem('dashboard-theme') || 'default';
+      return localStorage.getItem('dashboard-theme') || 'tech-blue';
     } catch (error) {
       console.warn('Failed to load theme from localStorage:', error);
-      return 'default';
+      return 'tech-blue';
     }
   };
 

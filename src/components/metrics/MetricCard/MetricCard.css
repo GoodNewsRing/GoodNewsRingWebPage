@@ -1,12 +1,13 @@
 .metric-card {
   background: var(--theme-card-gradient, linear-gradient(135deg, #667eea 0%, #764ba2 100%));
-  border: none;
-  border-radius: var(--theme-border-radius, 16px);
-  box-shadow: var(--theme-card-shadow, 0 8px 32px rgba(0, 0, 0, 0.1));
-  transition: all 0.3s ease;
+  border: 1px solid var(--theme-border-primary, rgba(255, 255, 255, 0.2));
+  border-radius: var(--theme-border-radius, 2px);
+  box-shadow: var(--theme-card-shadow, 0 4px 20px rgba(0, 0, 0, 0.15));
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
   height: 140px;
+  backdrop-filter: var(--theme-backdrop-filter, blur(12px));
 }
 
 .metric-card::before {
@@ -16,14 +17,15 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(10px);
+  background: var(--theme-bg-secondary, rgba(255, 255, 255, 0.05));
   z-index: 1;
+  pointer-events: none;
 }
 
 .metric-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--theme-card-shadow-hover, 0 12px 48px rgba(0, 0, 0, 0.15));
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: var(--theme-card-shadow-hover, 0 8px 30px rgba(0, 0, 0, 0.25));
+  border-color: var(--theme-accent, #3399ff);
 }
 
 .metric-card .ant-card-body {
@@ -74,25 +76,29 @@
 
 .change-indicator {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  padding: 4px 8px;
-  border-radius: 12px;
-  font-size: 12px;
-  font-weight: 600;
-  backdrop-filter: blur(10px);
+  top: 12px;
+  right: 12px;
+  padding: 3px 6px;
+  border-radius: var(--theme-border-radius, 2px);
+  font-size: 11px;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .change-indicator.increase {
-  background: rgba(63, 134, 0, 0.2);
-  color: #52c41a;
-  border: 1px solid rgba(82, 196, 26, 0.3);
+  background: var(--theme-status-increase, #00ff66);
+  color: #000000;
+  border: 1px solid var(--theme-status-increase, #00ff66);
+  box-shadow: 0 0 8px rgba(0, 255, 102, 0.3);
 }
 
 .change-indicator.decrease {
-  background: rgba(207, 19, 34, 0.2);
-  color: #ff4d4f;
-  border: 1px solid rgba(255, 77, 79, 0.3);
+  background: var(--theme-status-decrease, #ff4444);
+  color: #ffffff;
+  border: 1px solid var(--theme-status-decrease, #ff4444);
+  box-shadow: 0 0 8px rgba(255, 68, 68, 0.3);
 }
 
 /* 响应式设计 */
