@@ -251,11 +251,11 @@ const ProductDashboard: React.FC = () => {
   };
 
   // 测试语音功能（保留但不在UI中显示）
-  const testVoice = () => {
-    if (product) {
-      speakMessage(`欢迎来到${product.name}的实时监控大屏！`);
-    }
-  };
+  // const testVoice = () => {
+  //   if (product) {
+  //     speakMessage(`欢迎来到${product.name}的实时监控大屏！`);
+  //   }
+  // };
 
   // 打开设置弹窗
   const openSettings = () => {

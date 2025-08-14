@@ -13,6 +13,7 @@ import {
   Alert,
   Typography,
   Tag,
+  Switch,
   message
 } from 'antd';
 import {
@@ -179,7 +180,15 @@ const AlertCreate: React.FC = () => {
       }
 
       const data = await response.json();
-      setSpeechTemplates(data.templates || []);
+      const templates = data.templates || [];
+      setSpeechTemplates(templates);
+
+      // 如果有模板且表单中的播报文本为空，则自动填充第一个模板
+      if (templates.length > 0 && !form.getFieldValue('speech_text')) {
+        form.setFieldsValue({
+          speech_text: templates[0]
+        });
+      }
     } catch (error) {
       console.error('获取语音模板失败:', error);
     }
@@ -404,10 +413,11 @@ const AlertCreate: React.FC = () => {
             label="启用状态"
             valuePropName="checked"
           >
-            <Radio.Group>
-              <Radio value={true}>启用</Radio>
-              <Radio value={false}>禁用</Radio>
-            </Radio.Group>
+            <Switch
+              checkedChildren="启用"
+              unCheckedChildren="禁用"
+              defaultChecked={true}
+            />
           </Form.Item>
 
           {/* 触发条件 */}

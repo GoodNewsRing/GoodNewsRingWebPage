@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, Row, Col, Typography, Button, Space, Tooltip } from 'antd';
+import { Card, Row, Col, Typography, Space } from 'antd';
 import { CheckOutlined } from '@ant-design/icons';
 import { useTheme } from '../../hooks/useTheme';
 import './ThemeSelector.css';

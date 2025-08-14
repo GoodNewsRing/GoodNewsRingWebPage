@@ -11,7 +11,8 @@ import {
   Divider,
   Alert,
   Typography,
-  Tag
+  Tag,
+  Switch
 } from 'antd';
 import {
   SoundOutlined,
@@ -72,6 +73,15 @@ const AlertForm: React.FC<AlertFormProps> = ({
   const [form] = Form.useForm();
   const [, setAlertType] = useState<string>('speech');
   const [, setAudioType] = useState<string>('builtin');
+
+  // 当语音模板加载完成且没有初始值时，自动填充第一个模板
+  React.useEffect(() => {
+    if (speechTemplates.length > 0 && !initialValues?.speech_text && !form.getFieldValue('speech_text')) {
+      form.setFieldsValue({
+        speech_text: speechTemplates[0]
+      });
+    }
+  }, [speechTemplates, initialValues, form]);
 
   // 监听提醒类型变化
   const handleAlertTypeChange = (value: string) => {
@@ -196,10 +206,11 @@ const AlertForm: React.FC<AlertFormProps> = ({
           valuePropName="checked"
           initialValue={true}
         >
-          <Radio.Group>
-            <Radio value={true}>启用</Radio>
-            <Radio value={false}>禁用</Radio>
-          </Radio.Group>
+          <Switch
+            checkedChildren="启用"
+            unCheckedChildren="禁用"
+            defaultChecked={true}
+          />
         </Form.Item>
 
         {/* 触发条件 */}
