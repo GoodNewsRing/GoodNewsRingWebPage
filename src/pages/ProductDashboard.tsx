@@ -385,86 +385,76 @@ const ProductDashboard: React.FC = () => {
           />
         </Col>
 
-        {/* 仪表盘 - GitHub Stars */}
-        <Col xs={24} lg={8}>
-          <GaugeChart
-            title="GitHub Stars 热度"
-            value={metrics.find(m => m.name === 'GitHub Stars')?.value || 0}
-            max={200}
-            unit="个"
-            color="#f39c12"
-            height={280}
-          />
-        </Col>
+        {/* 动态仪表盘 - 根据实际指标生成 */}
+        {metrics.slice(0, 3).map((metric, index) => {
+          // 根据指标类型设置最大值和颜色
+          const getMaxAndColor = (metricName: string, value: number) => {
+            if (metricName.includes('Stars') || metricName.includes('star')) {
+              return { max: Math.max(200, value * 1.5), color: '#f39c12' };
+            } else if (metricName.includes('Forks') || metricName.includes('fork')) {
+              return { max: Math.max(100, value * 1.5), color: '#3498db' };
+            } else if (metricName.includes('Issues') || metricName.includes('issue')) {
+              return { max: Math.max(50, value * 1.5), color: '#e74c3c' };
+            } else {
+              const colors = ['#1890ff', '#52c41a', '#faad14'];
+              return { max: Math.max(100, value * 1.5), color: colors[index % colors.length] };
+            }
+          };
 
-        {/* 仪表盘 - GitHub Forks */}
-        <Col xs={24} lg={8}>
-          <GaugeChart
-            title="GitHub Forks 活跃度"
-            value={metrics.find(m => m.name === 'GitHub Forks')?.value || 0}
-            max={100}
-            unit="个"
-            color="#3498db"
-            height={280}
-          />
-        </Col>
+          const { max, color } = getMaxAndColor(metric.name, metric.value);
 
-        {/* 仪表盘 - Issues */}
-        <Col xs={24} lg={8}>
-          <GaugeChart
-            title="Issues 处理率"
-            value={metrics.find(m => m.name === 'Issues')?.value || 0}
-            max={50}
-            unit="个"
-            color="#e74c3c"
-            height={280}
-          />
-        </Col>
+          return (
+            <Col xs={24} lg={8} key={`gauge-${metric.id}`}>
+              <GaugeChart
+                title={`${metric.name} 监控`}
+                value={metric.value}
+                max={max}
+                unit={metric.unit}
+                color={color}
+                height={280}
+              />
+            </Col>
+          );
+        })}
 
-        {/* 统计面板 */}
-        <Col xs={24}>
-          <StatisticsPanel
-            title="项目综合统计"
-            statistics={[
-              {
-                title: 'GitHub Stars',
-                value: metrics.find(m => m.name === 'GitHub Stars')?.value || 0,
-                unit: '个',
-                change: metrics.find(m => m.name === 'GitHub Stars')?.change || 0,
-                changeType: metrics.find(m => m.name === 'GitHub Stars')?.changeType || 'increase',
-                color: '#f39c12',
-                icon: <StarOutlined />
-              },
-              {
-                title: 'GitHub Forks',
-                value: metrics.find(m => m.name === 'GitHub Forks')?.value || 0,
-                unit: '个',
-                change: metrics.find(m => m.name === 'GitHub Forks')?.change || 0,
-                changeType: metrics.find(m => m.name === 'GitHub Forks')?.changeType || 'increase',
-                color: '#3498db',
-                icon: <TrophyOutlined />
-              },
-              {
-                title: 'Issues',
-                value: metrics.find(m => m.name === 'Issues')?.value || 0,
-                unit: '个',
-                change: metrics.find(m => m.name === 'Issues')?.change || 0,
-                changeType: metrics.find(m => m.name === 'Issues')?.changeType || 'decrease',
-                color: '#e74c3c',
-                icon: <BugOutlined />
-              },
-              {
-                title: 'Pull Requests',
-                value: metrics.find(m => m.name === 'Pull Requests')?.value || 0,
-                unit: '个',
-                change: metrics.find(m => m.name === 'Pull Requests')?.change || 0,
-                changeType: metrics.find(m => m.name === 'Pull Requests')?.changeType || 'increase',
-                color: '#2ecc71',
-                icon: <FireOutlined />
-              }
-            ]}
-          />
-        </Col>
+        {/* 统计面板 - 只有当有指标数据时才显示 */}
+        {metrics.length > 0 && (
+          <Col xs={24}>
+            <StatisticsPanel
+              title="项目综合统计"
+              statistics={metrics.map((metric, index) => {
+                // 根据指标类型选择合适的图标和颜色
+                const getIconAndColor = (metricName: string) => {
+                  if (metricName.includes('Stars') || metricName.includes('star')) {
+                    return { icon: <StarOutlined />, color: '#f39c12' };
+                  } else if (metricName.includes('Forks') || metricName.includes('fork')) {
+                    return { icon: <TrophyOutlined />, color: '#3498db' };
+                  } else if (metricName.includes('Issues') || metricName.includes('issue')) {
+                    return { icon: <BugOutlined />, color: '#e74c3c' };
+                  } else if (metricName.includes('Pull') || metricName.includes('PR')) {
+                    return { icon: <FireOutlined />, color: '#2ecc71' };
+                  } else {
+                    // 默认图标和颜色
+                    const colors = ['#1890ff', '#52c41a', '#faad14', '#722ed1', '#eb2f96'];
+                    return { icon: <TrophyOutlined />, color: colors[index % colors.length] };
+                  }
+                };
+
+                const { icon, color } = getIconAndColor(metric.name);
+
+                return {
+                  title: metric.name,
+                  value: metric.value,
+                  unit: metric.unit,
+                  change: metric.change,
+                  changeType: metric.changeType,
+                  color: color,
+                  icon: icon
+                };
+              })}
+            />
+          </Col>
+        )}
       </Row>
 
       <div className="dashboard-footer">
