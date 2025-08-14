@@ -148,6 +148,7 @@ const ProductCreate: React.FC = () => {
           <Form.Item
             name="githubRepo"
             label="GitHub 仓库 (可选)"
+            tooltip="配置GitHub仓库后，系统将自动创建Stars、Forks、Issues、Pull Requests等监控指标，每5分钟更新一次"
             rules={[
               {
                 pattern: /^https:\/\/github\.com\/[\w\-\.]+\/[\w\-\.]+$/,
@@ -158,6 +159,11 @@ const ProductCreate: React.FC = () => {
             <Input
               placeholder="https://github.com/username/repo"
               size="large"
+              suffix={
+                <span style={{ color: '#999', fontSize: '12px' }}>
+                  自动创建监控指标
+                </span>
+              }
             />
           </Form.Item>
 
