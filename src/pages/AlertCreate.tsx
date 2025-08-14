@@ -59,8 +59,8 @@ const AlertCreate: React.FC = () => {
   const [builtinAudios, setBuiltinAudios] = useState<BuiltinAudio[]>([]);
   const [speechTemplates, setSpeechTemplates] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
-  const [alertType, setAlertType] = useState<string>('speech');
-  const [audioType, setAudioType] = useState<string>('builtin');
+  const [, setAlertType] = useState<string>('speech');
+  const [, setAudioType] = useState<string>('builtin');
 
   // 获取指标信息
   const fetchMetric = async () => {

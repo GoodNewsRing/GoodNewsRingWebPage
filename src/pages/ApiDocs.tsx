@@ -9,12 +9,12 @@ import {
   message,
   Breadcrumb,
   Alert,
-  Divider,
+
   Tag,
   Row,
   Col,
   Input,
-  Select,
+
   Table
 } from 'antd';
 import {
@@ -30,7 +30,7 @@ import './ApiDocs.css';
 
 const { Title, Text, Paragraph } = Typography;
 const { TabPane } = Tabs;
-const { Option } = Select;
+
 
 interface User {
   id: number;

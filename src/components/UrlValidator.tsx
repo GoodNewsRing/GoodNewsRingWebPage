@@ -49,7 +49,7 @@ const UrlValidator: React.FC<UrlValidatorProps> = ({ url, onValidationChange }) 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000); // 5秒超时
 
-      const response = await fetch(urlToValidate, {
+      await fetch(urlToValidate, {
         method: 'HEAD',
         mode: 'no-cors', // 避免CORS问题
         signal: controller.signal,

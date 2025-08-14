@@ -112,7 +112,7 @@ const KeyValueEditor: React.FC<KeyValueEditorProps> = ({
       )}
       
       <div className="key-value-editor-content">
-        {pairs.map((pair, index) => (
+        {pairs.map((pair) => (
           <Card 
             key={pair.id} 
             size="small" 

@@ -11,7 +11,7 @@ import {
   Row,
   Col,
   Statistic,
-  Divider,
+
   Empty,
   Modal
 } from 'antd';
@@ -21,7 +21,7 @@ import {
   EditOutlined,
   DeleteOutlined,
   BarChartOutlined,
-  GithubOutlined,
+
   CalendarOutlined,
   UserOutlined,
   TeamOutlined,
@@ -329,12 +329,10 @@ const ProductDetail: React.FC = () => {
                       href={product.github_repo}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="github-link"
+                      className="github-url"
                     >
-                      <GithubOutlined className="github-icon" />
-                      <span className="github-text">查看仓库</span>
+                      {product.github_repo}
                     </a>
-                    <div className="github-url">{product.github_repo}</div>
                   </div>
                 </Descriptions.Item>
               )}

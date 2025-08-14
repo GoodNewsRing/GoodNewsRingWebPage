@@ -52,8 +52,8 @@ const AlertForm: React.FC<AlertFormProps> = ({
   loading = false,
 }) => {
   const [form] = Form.useForm();
-  const [alertType, setAlertType] = useState<string>('speech');
-  const [audioType, setAudioType] = useState<string>('builtin');
+  const [, setAlertType] = useState<string>('speech');
+  const [, setAudioType] = useState<string>('builtin');
 
   // 监听提醒类型变化
   const handleAlertTypeChange = (value: string) => {

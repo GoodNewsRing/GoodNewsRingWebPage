@@ -79,7 +79,7 @@ const Products: React.FC = () => {
   };
 
   // 处理页码大小变化
-  const handlePageSizeChange = (current: number, size: number) => {
+  const handlePageSizeChange = (_current: number, size: number) => {
     setPageSize(size);
     localStorage.setItem('products-page-size', size.toString());
   };

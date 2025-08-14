@@ -38,7 +38,7 @@ const MetricCreate: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const [form] = Form.useForm();
   const [creating, setCreating] = useState(false);
-  const [product, setProduct] = useState<Product | null>(null);
+  const [, setProduct] = useState<Product | null>(null);
   const [selectedType, setSelectedType] = useState<string>('');
 
   // 获取产品信息

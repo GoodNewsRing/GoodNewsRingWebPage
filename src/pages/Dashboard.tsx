@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Row, Col, Statistic, Typography, Space, Button, Spin, message, List, Avatar } from 'antd';
-import { PlusOutlined, TrophyOutlined, RiseOutlined, TeamOutlined, ClockCircleOutlined, ProjectOutlined, BarChartOutlined, UserAddOutlined } from '@ant-design/icons';
+import { PlusOutlined, TrophyOutlined, RiseOutlined, TeamOutlined, ClockCircleOutlined, ProjectOutlined, BarChartOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 
 const { Title, Text } = Typography;

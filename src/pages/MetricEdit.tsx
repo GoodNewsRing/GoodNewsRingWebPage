@@ -50,8 +50,8 @@ const MetricEdit: React.FC = () => {
   const [form] = Form.useForm();
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [product, setProduct] = useState<Product | null>(null);
-  const [metric, setMetric] = useState<Metric | null>(null);
+  const [, setProduct] = useState<Product | null>(null);
+  const [, setMetric] = useState<Metric | null>(null);
   const [selectedType, setSelectedType] = useState<string>('');
 
   // 获取产品信息

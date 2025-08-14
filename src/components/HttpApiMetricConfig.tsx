@@ -8,7 +8,7 @@ import './HttpApiMetricConfig.css';
 
 const { TextArea } = Input;
 const { Option } = Select;
-const { Text, Title } = Typography;
+const { Text } = Typography;
 
 interface HttpApiMetricConfigProps {
   // 可以添加props如果需要

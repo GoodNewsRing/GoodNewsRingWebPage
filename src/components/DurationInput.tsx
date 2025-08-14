@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Input, Select, Space, Form } from 'antd';
+import { Input, Select, Space } from 'antd';
 import './DurationInput.css';
 
 const { Option } = Select;
@@ -80,7 +80,6 @@ const validateDuration = (value: number, unit: string): { valid: boolean; messag
 const DurationInput: React.FC<DurationInputProps> = ({
   value,
   onChange,
-  placeholder = '请输入时长',
   size = 'large'
 }) => {
   const [inputValue, setInputValue] = useState<number>(1);

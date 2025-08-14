@@ -1,6 +1,6 @@
 .metric-edit {
   padding: 24px;
-  max-width: 800px;
+  width: 80%;
   margin: 0 auto;
   min-height: calc(100vh - 64px);
 }
@@ -62,7 +62,7 @@
 }
 
 .metric-edit-form {
-  max-width: 240%;
+  max-width: 100%;
 }
 
 .metric-edit-form .ant-form-item-label > label {

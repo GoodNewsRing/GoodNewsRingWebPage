@@ -144,97 +144,9 @@ const MetricAlerts: React.FC = () => {
     }
   };
 
-  // 创建默认提醒配置
-  const createDefaultAlert = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token || !metric) {
-        return;
-      }
 
-      // 根据指标类型创建默认配置
-      const defaultConfig = getDefaultAlertConfig(metric.name);
 
-      const alertData = {
-        name: defaultConfig.name,
-        alert_type: 'speech',
-        enabled: true,
-        trigger_condition: JSON.stringify({
-          type: 'any',
-          threshold: 0,
-          time_window: 60,
-          description: '任何增长',
-        }),
-        speech_text: defaultConfig.speechText,
-        audio_file: '',
-        audio_type: 'builtin',
-      };
 
-      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}/alerts`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(alertData),
-      });
-
-      if (response.ok) {
-        console.log('默认提醒配置创建成功');
-        // 重新获取提醒配置列表
-        const updatedResponse = await fetch(`http://localhost:58306/api/metrics/${metricId}/alerts`, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-        });
-
-        if (updatedResponse.ok) {
-          const updatedData = await updatedResponse.json();
-          setAlerts(updatedData.alerts || []);
-        }
-      }
-    } catch (error) {
-      console.error('创建默认提醒配置失败:', error);
-    }
-  };
-
-  // 获取默认提醒配置
-  const getDefaultAlertConfig = (metricName: string) => {
-    const lowerName = metricName.toLowerCase();
-
-    if (lowerName.includes('star')) {
-      return {
-        name: 'GitHub Stars增长提醒',
-        speechText: '恭喜！GitHub Stars增加了，当前数值为$current_value个',
-      };
-    } else if (lowerName.includes('fork')) {
-      return {
-        name: 'GitHub Forks增长提醒',
-        speechText: '太棒了！GitHub Forks增加了，当前数值为$current_value个',
-      };
-    } else if (lowerName.includes('watch')) {
-      return {
-        name: 'GitHub Watchers增长提醒',
-        speechText: '好消息！GitHub Watchers增加了，当前数值为$current_value个',
-      };
-    } else if (lowerName.includes('issue')) {
-      return {
-        name: 'GitHub Issues变化提醒',
-        speechText: 'GitHub Issues有新变化，当前数值为$current_value个',
-      };
-    } else if (lowerName.includes('pr') || lowerName.includes('pull')) {
-      return {
-        name: 'GitHub Pull Requests变化提醒',
-        speechText: 'GitHub Pull Requests有新变化，当前数值为$current_value个',
-      };
-    } else {
-      return {
-        name: `${metricName}变化提醒`,
-        speechText: `${metricName}有新变化，当前数值为$current_value`,
-      };
-    }
-  };
 
   // 获取内置音频列表
   const fetchBuiltinAudios = async () => {
