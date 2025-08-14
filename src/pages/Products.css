@@ -190,6 +190,17 @@
   color: #333;
 }
 
+/* 空描述样式 */
+.product-description.empty-description {
+  color: #bfbfbf;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+.product-description.empty-description:hover {
+  color: #999;
+}
+
 .product-meta {
   display: flex;
   flex-direction: column;

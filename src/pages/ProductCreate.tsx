@@ -7,14 +7,13 @@ import {
   Card,
   Typography,
   message,
-  Space,
-  Breadcrumb
+  Space
 } from 'antd';
 import {
   ArrowLeftOutlined,
-  PlusOutlined,
-  HomeOutlined
+  PlusOutlined
 } from '@ant-design/icons';
+import UrlValidator from '../components/UrlValidator';
 import './ProductCreate.css';
 
 const { Title } = Typography;
@@ -24,6 +23,7 @@ const ProductCreate: React.FC = () => {
   const navigate = useNavigate();
   const [form] = Form.useForm();
   const [creating, setCreating] = useState(false);
+  const [homepageUrl, setHomepageUrl] = useState<string>('');
 
   // 创建产品
   const handleCreateProduct = async (values: any) => {
@@ -75,28 +75,10 @@ const ProductCreate: React.FC = () => {
   return (
     <div className="product-create">
       <div className="product-create-header">
-        <Breadcrumb className="breadcrumb">
-          <Breadcrumb.Item>
-            <HomeOutlined />
-            <span onClick={() => navigate('/dashboard')} className="breadcrumb-link">
-              首页
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <span onClick={() => navigate('/products')} className="breadcrumb-link">
-              产品管理
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <PlusOutlined />
-            创建产品
-          </Breadcrumb.Item>
-        </Breadcrumb>
-
         <div className="header-actions">
           <Space>
-            <Button 
-              icon={<ArrowLeftOutlined />} 
+            <Button
+              icon={<ArrowLeftOutlined />}
               onClick={handleBack}
             >
               返回
@@ -133,24 +115,22 @@ const ProductCreate: React.FC = () => {
 
           <Form.Item
             name="description"
-            label="产品描述"
-            rules={[
-              { required: true, message: '请输入产品描述' },
-              { min: 10, message: '产品描述至少10个字符' },
-              { max: 1000, message: '产品描述不能超过1000个字符' }
-            ]}
+            label="产品描述 (可选)"
           >
             <TextArea
               rows={6}
               placeholder="详细描述您的产品..."
-              showCount
-              maxLength={1000}
             />
           </Form.Item>
 
           <Form.Item
             name="homepageUrl"
-            label="产品首页 (可选)"
+            label={
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                产品首页 (可选)
+                <UrlValidator url={homepageUrl} />
+              </div>
+            }
             rules={[
               {
                 type: 'url',
@@ -161,6 +141,7 @@ const ProductCreate: React.FC = () => {
             <Input
               placeholder="https://example.com"
               size="large"
+              onChange={(e) => setHomepageUrl(e.target.value)}
             />
           </Form.Item>
 

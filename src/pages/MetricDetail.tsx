@@ -9,16 +9,13 @@ import {
   Descriptions,
   Tag,
   Switch,
-  Modal,
-  Form,
-  Input,
-  Select,
   Breadcrumb,
   Row,
   Col,
   Statistic,
   Table,
-  Tabs
+  Tabs,
+  Modal
 } from 'antd';
 import {
   EditOutlined,
@@ -36,7 +33,6 @@ import MetricChart from '../components/MetricChart';
 import './MetricDetail.css';
 
 const { Title, Text } = Typography;
-const { Option } = Select;
 const { TabPane } = Tabs;
 
 interface Metric {
@@ -69,8 +65,6 @@ const MetricDetail: React.FC = () => {
   const [metric, setMetric] = useState<Metric | null>(null);
   const [reports, setReports] = useState<MetricReport[]>([]);
   const [loading, setLoading] = useState(true);
-  const [editModalVisible, setEditModalVisible] = useState(false);
-  const [form] = Form.useForm();
 
   // 获取指标详情
   const fetchMetric = async () => {
@@ -95,15 +89,6 @@ const MetricDetail: React.FC = () => {
 
       const data = await response.json();
       setMetric(data.metric);
-      
-      // 设置表单初始值
-      form.setFieldsValue({
-        name: data.metric.name,
-        description: data.metric.description,
-        type: data.metric.type,
-        unit: data.metric.unit,
-        config: data.metric.config,
-      });
     } catch (error) {
       console.error('获取指标详情失败:', error);
       message.error('获取指标详情失败');
@@ -139,36 +124,7 @@ const MetricDetail: React.FC = () => {
     }
   };
 
-  // 更新指标
-  const handleUpdateMetric = async (values: any) => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        message.error('请先登录');
-        return;
-      }
 
-      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(values),
-      });
-
-      if (!response.ok) {
-        throw new Error('更新指标失败');
-      }
-
-      message.success('指标更新成功');
-      setEditModalVisible(false);
-      fetchMetric();
-    } catch (error) {
-      console.error('更新指标失败:', error);
-      message.error('更新指标失败');
-    }
-  };
 
   // 切换指标状态
   const handleToggleStatus = async (enabled: boolean) => {
@@ -349,7 +305,7 @@ const MetricDetail: React.FC = () => {
           </Button>
           <Button
             icon={<EditOutlined />}
-            onClick={() => setEditModalVisible(true)}
+            onClick={() => navigate(`/products/${productId}/metrics/${metricId}/edit`)}
           >
             编辑
           </Button>
@@ -500,103 +456,7 @@ const MetricDetail: React.FC = () => {
         </TabPane>
       </Tabs>
 
-      {/* 编辑指标弹窗 */}
-      <Modal
-        title="编辑指标"
-        open={editModalVisible}
-        onCancel={() => {
-          setEditModalVisible(false);
-          form.resetFields();
-        }}
-        footer={null}
-        width={600}
-      >
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleUpdateMetric}
-        >
-          <Form.Item
-            name="name"
-            label="指标名称"
-            rules={[{ required: true, message: '请输入指标名称' }]}
-          >
-            <Input placeholder="例如：GitHub Stars" />
-          </Form.Item>
 
-          <Form.Item
-            name="description"
-            label="指标描述"
-          >
-            <Input.TextArea
-              placeholder="描述这个指标的用途和意义"
-              rows={3}
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="type"
-            label="数据采集方式"
-            rules={[{ required: true, message: '请选择数据采集方式' }]}
-          >
-            <Select placeholder="选择数据采集方式">
-              <Option value="github_star">
-                <GithubOutlined /> GitHub Stars
-              </Option>
-              <Option value="github_fork">
-                <GithubOutlined /> GitHub Forks
-              </Option>
-              <Option value="github_watch">
-                <GithubOutlined /> GitHub Watchers
-              </Option>
-              <Option value="github_issue">
-                <GithubOutlined /> GitHub Issues
-              </Option>
-              <Option value="github_pr">
-                <GithubOutlined /> GitHub Pull Requests
-              </Option>
-              <Option value="http_api">
-                <ApiOutlined /> HTTP API
-              </Option>
-              <Option value="custom">
-                <BarChartOutlined /> 自定义
-              </Option>
-            </Select>
-          </Form.Item>
-
-          <Form.Item
-            name="unit"
-            label="单位"
-          >
-            <Input placeholder="例如：个、次、人" />
-          </Form.Item>
-
-          <Form.Item
-            name="config"
-            label="配置信息"
-            help="对于GitHub类型，请输入仓库URL；对于HTTP API，可以留空"
-          >
-            <Input.TextArea
-              placeholder="例如：https://github.com/owner/repo"
-              rows={2}
-            />
-          </Form.Item>
-
-          <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
-            <Space>
-              <Button onClick={() => {
-                setEditModalVisible(false);
-                form.resetFields();
-              }}>
-                取消
-              </Button>
-              <Button type="primary" htmlType="submit">
-                保存
-              </Button>
-            </Space>
-          </Form.Item>
-        </Form>
-      </Modal>
     </div>
   );
 };

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Form, Input, Select, Typography } from 'antd';
 import { GithubOutlined } from '@ant-design/icons';
+import DurationInput from './DurationInput';
 import './GitHubMetricConfig.css';
 
 const { TextArea } = Input;
@@ -87,14 +88,15 @@ const GitHubMetricConfig: React.FC<GitHubMetricConfigProps> = ({ metricType }) =
       <Form.Item
         name={['config', 'syncInterval']}
         label="同步频率"
-        extra="数据同步的时间间隔"
+        extra="数据同步的时间间隔，最低1秒，最长1年"
+        rules={[
+          { required: true, message: '请设置同步频率' }
+        ]}
       >
-        <Select placeholder="选择同步频率" size="large" defaultValue="hourly">
-          <Option value="realtime">实时</Option>
-          <Option value="hourly">每小时</Option>
-          <Option value="daily">每天</Option>
-          <Option value="weekly">每周</Option>
-        </Select>
+        <DurationInput
+          placeholder="请输入同步频率"
+          size="large"
+        />
       </Form.Item>
 
       <Form.Item

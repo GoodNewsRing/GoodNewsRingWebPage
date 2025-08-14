@@ -1,0 +1,43 @@
+.url-validator {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+}
+
+.url-validator-icon {
+  font-size: 16px;
+  transition: all 0.3s ease;
+}
+
+.url-validator-icon.loading {
+  color: #1890ff;
+  animation: spin 1s linear infinite;
+}
+
+.url-validator-icon.success {
+  color: #52c41a;
+}
+
+.url-validator-icon.error {
+  color: #ff4d4f;
+}
+
+.url-validator-icon:hover {
+  transform: scale(1.1);
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .url-validator-icon {
+    font-size: 14px;
+  }
+}

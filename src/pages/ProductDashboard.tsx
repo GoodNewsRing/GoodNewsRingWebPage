@@ -51,25 +51,30 @@ const ProductDashboard: React.FC = () => {
     }
   }, []);
 
-  // 获取产品信息
-  const fetchProduct = async () => {
+  // 获取产品信息和指标数据
+  const fetchProductAndMetrics = async () => {
     try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        message.error('请先登录');
-        navigate('/login');
-        return;
-      }
-
-      const response = await fetch(`http://localhost:58306/api/products/${id}`, {
+      const response = await fetch(`http://localhost:58306/api/products/${id}/dashboard-metrics`, {
         headers: {
-          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
         },
       });
 
       if (response.ok) {
         const data = await response.json();
         setProduct(data.product);
+
+        // 转换指标数据格式
+        const formattedMetrics = data.metrics.map((metric: any) => ({
+          id: metric.id,
+          name: metric.name,
+          value: metric.value,
+          unit: metric.unit || '个',
+          change: metric.change,
+          changeType: metric.changeType
+        }));
+
+        setMetrics(formattedMetrics);
       } else {
         message.error('获取产品信息失败');
         navigate('/products');
@@ -215,16 +220,7 @@ const ProductDashboard: React.FC = () => {
   useEffect(() => {
     const initDashboard = async () => {
       setLoading(true);
-      await fetchProduct();
-      
-      // 模拟初始指标数据
-      setMetrics([
-        { id: 1, name: 'GitHub Stars', value: 128, unit: '个', change: 0, changeType: 'increase' },
-        { id: 2, name: 'GitHub Forks', value: 45, unit: '个', change: 0, changeType: 'increase' },
-        { id: 3, name: 'Issues', value: 12, unit: '个', change: 0, changeType: 'decrease' },
-        { id: 4, name: 'Pull Requests', value: 8, unit: '个', change: 0, changeType: 'increase' },
-      ]);
-      
+      await fetchProductAndMetrics();
       setLoading(false);
       connectWebSocket();
     };

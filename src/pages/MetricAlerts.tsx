@@ -87,7 +87,6 @@ const MetricAlerts: React.FC = () => {
   const [builtinAudios, setBuiltinAudios] = useState<BuiltinAudio[]>([]);
   const [speechTemplates, setSpeechTemplates] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [createModalVisible, setCreateModalVisible] = useState(false);
   const [editModalVisible, setEditModalVisible] = useState(false);
   const [currentAlert, setCurrentAlert] = useState<MetricAlert | null>(null);
   const [form] = Form.useForm();
@@ -141,12 +140,110 @@ const MetricAlerts: React.FC = () => {
       }
 
       const data = await response.json();
-      setAlerts(data.alerts || []);
+      const alertsList = data.alerts || [];
+      setAlerts(alertsList);
+
+      // 如果没有提醒配置，创建默认配置
+      // if (alertsList.length === 0 && metric) {
+      //   await createDefaultAlert();
+      // }
     } catch (error) {
       console.error('获取提醒配置失败:', error);
       message.error('获取提醒配置失败');
     } finally {
       setLoading(false);
+    }
+  };
+
+  // 创建默认提醒配置
+  const createDefaultAlert = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token || !metric) {
+        return;
+      }
+
+      // 根据指标类型创建默认配置
+      const defaultConfig = getDefaultAlertConfig(metric.name);
+
+      const alertData = {
+        name: defaultConfig.name,
+        alert_type: 'speech',
+        enabled: true,
+        trigger_condition: JSON.stringify({
+          type: 'any',
+          threshold: 0,
+          time_window: 60,
+          description: '任何增长',
+        }),
+        speech_text: defaultConfig.speechText,
+        audio_file: '',
+        audio_type: 'builtin',
+      };
+
+      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}/alerts`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(alertData),
+      });
+
+      if (response.ok) {
+        console.log('默认提醒配置创建成功');
+        // 重新获取提醒配置列表
+        const updatedResponse = await fetch(`http://localhost:58306/api/metrics/${metricId}/alerts`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        if (updatedResponse.ok) {
+          const updatedData = await updatedResponse.json();
+          setAlerts(updatedData.alerts || []);
+        }
+      }
+    } catch (error) {
+      console.error('创建默认提醒配置失败:', error);
+    }
+  };
+
+  // 获取默认提醒配置
+  const getDefaultAlertConfig = (metricName: string) => {
+    const lowerName = metricName.toLowerCase();
+
+    if (lowerName.includes('star')) {
+      return {
+        name: 'GitHub Stars增长提醒',
+        speechText: '恭喜！GitHub Stars增加了，当前数值为$current_value个',
+      };
+    } else if (lowerName.includes('fork')) {
+      return {
+        name: 'GitHub Forks增长提醒',
+        speechText: '太棒了！GitHub Forks增加了，当前数值为$current_value个',
+      };
+    } else if (lowerName.includes('watch')) {
+      return {
+        name: 'GitHub Watchers增长提醒',
+        speechText: '好消息！GitHub Watchers增加了，当前数值为$current_value个',
+      };
+    } else if (lowerName.includes('issue')) {
+      return {
+        name: 'GitHub Issues变化提醒',
+        speechText: 'GitHub Issues有新变化，当前数值为$current_value个',
+      };
+    } else if (lowerName.includes('pr') || lowerName.includes('pull')) {
+      return {
+        name: 'GitHub Pull Requests变化提醒',
+        speechText: 'GitHub Pull Requests有新变化，当前数值为$current_value个',
+      };
+    } else {
+      return {
+        name: `${metricName}变化提醒`,
+        speechText: `${metricName}有新变化，当前数值为$current_value`,
+      };
     }
   };
 
@@ -202,55 +299,7 @@ const MetricAlerts: React.FC = () => {
     }
   };
 
-  // 创建提醒配置
-  const handleCreateAlert = async (values: any) => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        message.error('请先登录');
-        return;
-      }
 
-      // 构造触发条件
-      const triggerCondition: TriggerCondition = {
-        type: values.trigger_type,
-        threshold: values.threshold || 0,
-        time_window: values.time_window || 60,
-        description: getTriggerDescription(values.trigger_type, values.threshold),
-      };
-
-      const alertData = {
-        name: values.name,
-        alert_type: values.alert_type,
-        enabled: values.enabled !== false,
-        trigger_condition: JSON.stringify(triggerCondition),
-        speech_text: values.speech_text || '',
-        audio_file: values.audio_file || '',
-        audio_type: values.audio_type || 'builtin',
-      };
-
-      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}/alerts`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(alertData),
-      });
-
-      if (!response.ok) {
-        throw new Error('创建提醒配置失败');
-      }
-
-      message.success('提醒配置创建成功');
-      setCreateModalVisible(false);
-      form.resetFields();
-      fetchAlerts();
-    } catch (error) {
-      console.error('创建提醒配置失败:', error);
-      message.error('创建提醒配置失败');
-    }
-  };
 
   // 更新提醒配置
   const handleUpdateAlert = async (values: any) => {
@@ -566,11 +615,17 @@ const MetricAlerts: React.FC = () => {
   useEffect(() => {
     if (metricId) {
       fetchMetric();
-      fetchAlerts();
       fetchBuiltinAudios();
       fetchSpeechTemplates();
     }
   }, [metricId]);
+
+  // 在metric加载完成后获取提醒配置
+  useEffect(() => {
+    if (metric && metricId) {
+      fetchAlerts();
+    }
+  }, [metric, metricId]);
 
   return (
     <div className="metric-alerts-page">
@@ -623,9 +678,10 @@ const MetricAlerts: React.FC = () => {
         <Button
           type="primary"
           icon={<PlusOutlined />}
-          onClick={() => setCreateModalVisible(true)}
+          onClick={() => navigate(`/products/${productId}/metrics/${metricId}/alerts/create`)}
+          disabled={alerts.length > 0}
         >
-          创建提醒
+          {alerts.length > 0 ? '已有提醒配置' : '创建提醒'}
         </Button>
       </div>
 
@@ -681,19 +737,6 @@ const MetricAlerts: React.FC = () => {
           }}
         />
       </Card>
-
-      {/* 创建提醒配置模态框 */}
-      <AlertForm
-        visible={createModalVisible}
-        title="创建提醒配置"
-        builtinAudios={builtinAudios}
-        speechTemplates={speechTemplates}
-        onSubmit={handleCreateAlert}
-        onCancel={() => {
-          setCreateModalVisible(false);
-          form.resetFields();
-        }}
-      />
 
       {/* 编辑提醒配置模态框 */}
       <AlertForm

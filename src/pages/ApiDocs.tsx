@@ -74,8 +74,8 @@ const ApiDocs: React.FC = () => {
     }
   };
 
-  // 续期API Token
-  const renewApiToken = async () => {
+  // 重新生成API Token
+  const regenerateApiToken = async () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
@@ -92,15 +92,15 @@ const ApiDocs: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('续期API Token失败');
+        throw new Error('重新生成API Token失败');
       }
 
       const data = await response.json();
       setUser(prev => prev ? { ...prev, api_token: data.api_token } : null);
-      message.success('API Token已续期');
+      message.success('API Token已重新生成');
     } catch (error) {
-      console.error('续期API Token失败:', error);
-      message.error('续期API Token失败');
+      console.error('重新生成API Token失败:', error);
+      message.error('重新生成API Token失败');
     }
   };
 
@@ -215,7 +215,7 @@ const ApiDocs: React.FC = () => {
       <Card title={<><KeyOutlined /> API Token管理</>} style={{ marginBottom: '24px' }}>
         <Alert
           message="API Token用于身份验证"
-          description="请妥善保管您的API Token，不要在公开场所泄露。如果Token泄露，请立即续期。"
+          description="请妥善保管您的API Token，不要在公开场所泄露。如果Token泄露，请立即重新生成。"
           type="warning"
           showIcon
           style={{ marginBottom: '16px' }}
@@ -245,10 +245,10 @@ const ApiDocs: React.FC = () => {
             <Button
               type="primary"
               icon={<ReloadOutlined />}
-              onClick={renewApiToken}
+              onClick={regenerateApiToken}
               block
             >
-              续期Token
+              重新生成Token
             </Button>
           </Col>
         </Row>

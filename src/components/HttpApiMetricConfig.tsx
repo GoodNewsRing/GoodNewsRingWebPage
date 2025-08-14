@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { Form, Input, Select, Radio, Typography, Card, Space } from 'antd';
 import { ApiOutlined, SendOutlined, DownloadOutlined } from '@ant-design/icons';
+import DurationInput from './DurationInput';
+import KeyValueEditor from './KeyValueEditor';
+import CurlImporter from './CurlImporter';
 import './HttpApiMetricConfig.css';
 
 const { TextArea } = Input;
@@ -13,6 +16,22 @@ interface HttpApiMetricConfigProps {
 
 const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
   const [apiMode, setApiMode] = useState<string>('push');
+  const form = Form.useFormInstance();
+
+  // 处理curl导入
+  const handleCurlImport = (curlData: any) => {
+    // 自动填充表单字段
+    const currentConfig = form.getFieldValue('config') || {};
+    form.setFieldsValue({
+      config: {
+        ...currentConfig,
+        apiUrl: curlData.url,
+        method: curlData.method,
+        headers: curlData.headers,
+        requestBody: curlData.body || ''
+      }
+    });
+  };
 
   return (
     <div className="http-api-metric-config">
@@ -99,12 +118,18 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
       )}
 
       {apiMode === 'pull' && (
-        <Card 
+        <Card
           title={
             <Space>
               <DownloadOutlined />
               <span>拉取模式配置</span>
             </Space>
+          }
+          extra={
+            <CurlImporter
+              onImport={handleCurlImport}
+              size="middle"
+            />
           }
           className="mode-config-card"
         >
@@ -138,11 +163,16 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
           <Form.Item
             name={['config', 'headers']}
             label="请求头 (可选)"
-            extra='JSON格式的请求头，例如：{"Authorization": "Bearer token"}'
+            extra="设置HTTP请求头，支持多个键值对"
           >
-            <TextArea
-              rows={3}
-              placeholder='{"Content-Type": "application/json", "Authorization": "Bearer your-token"}'
+            <KeyValueEditor
+              placeholder={{
+                key: '请输入请求头名称',
+                value: '请输入请求头值'
+              }}
+              title="HTTP请求头"
+              description="例如：Authorization、Content-Type等"
+              size="large"
             />
           </Form.Item>
 
@@ -172,14 +202,15 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
           <Form.Item
             name={['config', 'pullInterval']}
             label="拉取频率"
-            extra="数据拉取的时间间隔"
+            extra="数据拉取的时间间隔，最低1秒，最长1年"
+            rules={[
+              { required: true, message: '请设置拉取频率' }
+            ]}
           >
-            <Select placeholder="选择拉取频率" size="large" defaultValue="hourly">
-              <Option value="minute">每分钟</Option>
-              <Option value="hourly">每小时</Option>
-              <Option value="daily">每天</Option>
-              <Option value="weekly">每周</Option>
-            </Select>
+            <DurationInput
+              placeholder="请输入拉取频率"
+              size="large"
+            />
           </Form.Item>
         </Card>
       )}

@@ -12,7 +12,8 @@ import {
   Col,
   Statistic,
   Divider,
-  Empty
+  Empty,
+  Modal
 } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -69,6 +70,7 @@ const ProductDetail: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [isPinned, setIsPinned] = useState(false);
   const [pinLoading, setPinLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
   const { pinProduct, unpinProduct, checkPinStatus } = usePinnedProducts();
 
   // 获取产品详情
@@ -165,7 +167,44 @@ const ProductDetail: React.FC = () => {
 
   // 删除产品
   const handleDelete = () => {
-    message.info('删除功能开发中...');
+    Modal.confirm({
+      title: '确认删除产品',
+      content: `确定要删除产品"${product?.name}"吗？此操作不可恢复。`,
+      okText: '确认删除',
+      cancelText: '取消',
+      okType: 'danger',
+      onOk: async () => {
+        try {
+          setDeleteLoading(true);
+          const token = localStorage.getItem('token');
+          if (!token) {
+            message.error('请先登录');
+            navigate('/login');
+            return;
+          }
+
+          const response = await fetch(`http://localhost:58306/api/products/${id}`, {
+            method: 'DELETE',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+            },
+          });
+
+          if (response.ok) {
+            message.success('产品删除成功');
+            navigate('/products');
+          } else {
+            const errorData = await response.json();
+            message.error(errorData.error || '删除产品失败');
+          }
+        } catch (error) {
+          console.error('删除产品失败:', error);
+          message.error('删除产品失败');
+        } finally {
+          setDeleteLoading(false);
+        }
+      },
+    });
   };
 
   if (loading) {
@@ -236,6 +275,7 @@ const ProductDetail: React.FC = () => {
               danger
               icon={<DeleteOutlined />}
               onClick={handleDelete}
+              loading={deleteLoading}
             >
               删除
             </Button>
@@ -250,17 +290,12 @@ const ProductDetail: React.FC = () => {
             className="info-card"
             extra={
               <Button
-                type={isPinned ? "default" : "primary"}
+                type="default"
                 icon={isPinned ? <PushpinFilled /> : <PushpinOutlined />}
                 onClick={handlePinToggle}
                 loading={pinLoading}
                 size="small"
-                className="pin-button"
-                style={{
-                  backgroundColor: isPinned ? '#f6ffed' : undefined,
-                  borderColor: isPinned ? '#52c41a' : undefined,
-                  color: isPinned ? '#52c41a' : undefined
-                }}
+                className={`pin-button ${isPinned ? 'pinned' : 'unpinned'}`}
               />
             }
           >
@@ -326,7 +361,12 @@ const ProductDetail: React.FC = () => {
               <Row gutter={[16, 16]}>
                 {product.metrics.map((metric) => (
                   <Col xs={12} sm={8} md={6} key={metric.id}>
-                    <Card size="small" className="metric-item">
+                    <Card
+                      size="small"
+                      className="metric-item clickable"
+                      onClick={() => navigate(`/products/${product.id}/metrics/${metric.id}`)}
+                      hoverable
+                    >
                       <Statistic
                         title={metric.name}
                         value={metric.current_value}
@@ -400,15 +440,6 @@ const ProductDetail: React.FC = () => {
                 block
               >
                 编辑产品信息
-              </Button>
-              <Divider />
-              <Button
-                danger
-                icon={<DeleteOutlined />}
-                onClick={handleDelete}
-                block
-              >
-                删除产品
               </Button>
             </Space>
           </Card>

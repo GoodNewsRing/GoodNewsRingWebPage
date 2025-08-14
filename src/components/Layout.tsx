@@ -1,6 +1,6 @@
 import React from 'react';
 import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Typography, Tooltip } from 'antd';
-import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, EllipsisOutlined, ApiOutlined } from '@ant-design/icons';
+import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { usePinnedProducts } from '../contexts/PinnedProductContext';
@@ -8,7 +8,7 @@ import CustomBreadcrumb from './Breadcrumb';
 import './Layout.css';
 
 const { Header, Content } = AntLayout;
-const { Title } = Typography;
+// const { Title } = Typography;
 
 interface LayoutProps {
   children: React.ReactNode;

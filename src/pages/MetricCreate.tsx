@@ -158,38 +158,10 @@ const MetricCreate: React.FC = () => {
   return (
     <div className="metric-create">
       <div className="metric-create-header">
-        <Breadcrumb className="breadcrumb">
-          <Breadcrumb.Item>
-            <HomeOutlined />
-            <span onClick={() => navigate('/dashboard')} className="breadcrumb-link">
-              首页
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <span onClick={() => navigate('/products')} className="breadcrumb-link">
-              产品管理
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <span onClick={() => navigate(`/products/${id}`)} className="breadcrumb-link">
-              {product?.name || '产品详情'}
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <span onClick={() => navigate(`/products/${id}/metrics`)} className="breadcrumb-link">
-              指标管理
-            </span>
-          </Breadcrumb.Item>
-          <Breadcrumb.Item>
-            <PlusOutlined />
-            创建指标
-          </Breadcrumb.Item>
-        </Breadcrumb>
-
         <div className="header-actions">
           <Space>
-            <Button 
-              icon={<ArrowLeftOutlined />} 
+            <Button
+              icon={<ArrowLeftOutlined />}
               onClick={handleBack}
             >
               返回

@@ -21,7 +21,21 @@ const Products: React.FC = () => {
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
-  const [viewType, setViewType] = useState<ViewType>('card');
+
+  // 从LocalStorage读取用户偏好设置
+  const getStoredViewType = (): ViewType => {
+    const stored = localStorage.getItem('products-view-type');
+    return (stored === 'card' || stored === 'list') ? stored : 'card';
+  };
+
+  const getStoredPageSize = (): number => {
+    const stored = localStorage.getItem('products-page-size');
+    const parsed = parseInt(stored || '10');
+    return [10, 20, 50, 100].includes(parsed) ? parsed : 10;
+  };
+
+  const [viewType, setViewType] = useState<ViewType>(getStoredViewType());
+  const [pageSize, setPageSize] = useState<number>(getStoredPageSize());
 
   // 获取产品列表
   const fetchProducts = async () => {
@@ -58,6 +72,18 @@ const Products: React.FC = () => {
     navigate('/products/create');
   };
 
+  // 处理视图类型变化
+  const handleViewTypeChange = (newViewType: ViewType) => {
+    setViewType(newViewType);
+    localStorage.setItem('products-view-type', newViewType);
+  };
+
+  // 处理页码大小变化
+  const handlePageSizeChange = (current: number, size: number) => {
+    setPageSize(size);
+    localStorage.setItem('products-page-size', size.toString());
+  };
+
   // 表格列定义
   const columns = [
     {
@@ -81,11 +107,19 @@ const Products: React.FC = () => {
       dataIndex: 'description',
       key: 'description',
       ellipsis: true,
-      render: (text: string) => (
-        <Tooltip title={text}>
-          <span className="product-description">{text}</span>
-        </Tooltip>
-      ),
+      render: (text: string) => {
+        const displayText = text && text.trim() ? text : '暂无产品描述';
+        const isEmptyDescription = !text || !text.trim();
+        return (
+          <Tooltip title={displayText}>
+            <span
+              className={`product-description ${isEmptyDescription ? 'empty-description' : ''}`}
+            >
+              {displayText}
+            </span>
+          </Tooltip>
+        );
+      },
     },
     {
       title: 'GitHub仓库',
@@ -151,13 +185,13 @@ const Products: React.FC = () => {
       <div className="products-header">
         <div className="header-info">
           <Title level={2}>产品管理</Title>
-          <p className="header-description">管理您的产品和量化指标</p>
+          <p className="header-description">管理您的产品和增长指标</p>
         </div>
         <div className="header-actions">
           <Space size="middle">
             <Radio.Group
               value={viewType}
-              onChange={(e) => setViewType(e.target.value)}
+              onChange={(e) => handleViewTypeChange(e.target.value)}
               className="view-toggle"
             >
               <Radio.Button value="card">
@@ -260,9 +294,19 @@ const Products: React.FC = () => {
                     }
                     description={
                       <div className="card-content">
-                        <Tooltip title={product.description} placement="top">
-                          <p className="product-description">{product.description}</p>
-                        </Tooltip>
+                        {(() => {
+                          const displayDescription = product.description && product.description.trim()
+                            ? product.description
+                            : '暂无产品描述';
+                          const isEmptyDescription = !product.description || !product.description.trim();
+                          return (
+                            <Tooltip title={displayDescription} placement="top">
+                              <p className={`product-description ${isEmptyDescription ? 'empty-description' : ''}`}>
+                                {displayDescription}
+                              </p>
+                            </Tooltip>
+                          );
+                        })()}
                         <div className="product-meta">
                           {product.github_repo && (
                             <div className="github-info">
@@ -285,9 +329,12 @@ const Products: React.FC = () => {
               rowKey="id"
               className="products-table"
               pagination={{
+                pageSize: pageSize,
                 showSizeChanger: true,
                 showQuickJumper: true,
                 showTotal: (total, range) => `第 ${range[0]}-${range[1]} 条，共 ${total} 条`,
+                pageSizeOptions: ['10', '20', '50', '100'],
+                onShowSizeChange: handlePageSizeChange,
               }}
             />
           )}

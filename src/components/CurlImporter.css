@@ -1,0 +1,87 @@
+.curl-import-button {
+  border-style: dashed;
+  border-color: #1890ff;
+  color: #1890ff;
+  background-color: #f6ffed;
+  transition: all 0.3s;
+}
+
+.curl-import-button:hover {
+  border-color: #40a9ff;
+  color: #40a9ff;
+  background-color: #e6f7ff;
+}
+
+.curl-import-modal .ant-modal-header {
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.curl-import-content {
+  padding: 8px 0;
+}
+
+.curl-example {
+  background-color: #f6f8fa;
+  border: 1px solid #e1e4e8;
+  border-radius: 6px;
+  padding: 12px;
+  margin: 8px 0;
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #24292e;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.curl-input-section {
+  margin-top: 16px;
+}
+
+.curl-textarea {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.curl-textarea:focus {
+  border-color: #40a9ff;
+  box-shadow: 0 0 0 2px rgba(64, 169, 255, 0.2);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .curl-import-modal {
+    width: 95% !important;
+    margin: 10px auto;
+  }
+  
+  .curl-example {
+    font-size: 11px;
+    padding: 8px;
+  }
+  
+  .curl-textarea {
+    font-size: 12px;
+  }
+}
+
+/* 滚动条样式 */
+.curl-example::-webkit-scrollbar {
+  height: 6px;
+}
+
+.curl-example::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.curl-example::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.curl-example::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}

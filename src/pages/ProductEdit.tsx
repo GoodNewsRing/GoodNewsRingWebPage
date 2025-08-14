@@ -14,6 +14,7 @@ import {
   ArrowLeftOutlined,
   SaveOutlined
 } from '@ant-design/icons';
+import UrlValidator from '../components/UrlValidator';
 import './ProductEdit.css';
 
 const { Title } = Typography;
@@ -36,6 +37,7 @@ const ProductEdit: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [product, setProduct] = useState<Product | null>(null);
+  const [homepageUrl, setHomepageUrl] = useState<string>('');
 
   // 获取产品详情
   const fetchProductDetail = async () => {
@@ -58,10 +60,12 @@ const ProductEdit: React.FC = () => {
         const data = await response.json();
         setProduct(data.product);
         // 设置表单初始值
+        const initialHomepageUrl = data.product.homepage_url || '';
+        setHomepageUrl(initialHomepageUrl);
         form.setFieldsValue({
           name: data.product.name,
           description: data.product.description,
-          homepageUrl: data.product.homepage_url || '',
+          homepageUrl: initialHomepageUrl,
           githubRepo: data.product.github_repo || '',
         });
       } else if (response.status === 404) {
@@ -213,7 +217,12 @@ const ProductEdit: React.FC = () => {
 
           <Form.Item
             name="homepageUrl"
-            label="产品首页 (可选)"
+            label={
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                产品首页 (可选)
+                <UrlValidator url={homepageUrl} />
+              </div>
+            }
             rules={[
               {
                 type: 'url',
@@ -224,6 +233,7 @@ const ProductEdit: React.FC = () => {
             <Input
               placeholder="https://example.com"
               size="large"
+              onChange={(e) => setHomepageUrl(e.target.value)}
             />
           </Form.Item>
 

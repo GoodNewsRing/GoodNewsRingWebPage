@@ -1,0 +1,128 @@
+.key-value-editor {
+  width: 100%;
+}
+
+.key-value-editor-header {
+  margin-bottom: 12px;
+}
+
+.key-value-editor-description {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.key-value-editor-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.key-value-pair-card {
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  transition: all 0.3s;
+}
+
+.key-value-pair-card:hover {
+  border-color: #40a9ff;
+  box-shadow: 0 2px 4px rgba(64, 169, 255, 0.1);
+}
+
+.key-input {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+
+.value-input {
+  border-radius: 0 !important;
+  border-left: 0;
+  border-right: 0;
+}
+
+.delete-button {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+  border-left: 1px solid #d9d9d9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.delete-button:hover {
+  background-color: #fff2f0;
+  border-color: #ff4d4f;
+}
+
+.delete-button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.add-pair-button {
+  margin-top: 8px;
+  border-style: dashed;
+  border-color: #d9d9d9;
+  color: #8c8c8c;
+  transition: all 0.3s;
+}
+
+.add-pair-button:hover {
+  border-color: #40a9ff;
+  color: #40a9ff;
+}
+
+/* 聚焦状态 */
+.key-value-pair-card .ant-input:focus,
+.key-value-pair-card .ant-input-focused {
+  border-color: #40a9ff;
+  box-shadow: 0 0 0 2px rgba(64, 169, 255, 0.2);
+  z-index: 1;
+}
+
+/* 错误状态 */
+.key-value-pair-card .ant-input-status-error {
+  border-color: #ff4d4f;
+}
+
+.key-value-pair-card .ant-input-status-error:focus,
+.key-value-pair-card .ant-input-status-error.ant-input-focused {
+  border-color: #ff4d4f;
+  box-shadow: 0 0 0 2px rgba(255, 77, 79, 0.2);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .key-value-pair-card .ant-space-compact {
+    flex-direction: column;
+  }
+  
+  .key-input,
+  .value-input,
+  .delete-button {
+    width: 100% !important;
+    border-radius: 6px !important;
+    border: 1px solid #d9d9d9 !important;
+    margin-bottom: 8px;
+  }
+  
+  .delete-button {
+    margin-bottom: 0;
+  }
+}
+
+/* 动画效果 */
+.key-value-pair-card {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

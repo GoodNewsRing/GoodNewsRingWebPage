@@ -1,0 +1,63 @@
+.alert-create-page {
+  padding: 24px;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.header-content {
+  flex: 1;
+}
+
+.header-content h2 {
+  margin-bottom: 8px;
+  color: #1890ff;
+}
+
+.header-content .ant-typography {
+  color: #666;
+  font-size: 14px;
+}
+
+/* 表单样式 */
+.ant-form-item-label > label {
+  font-weight: 500;
+}
+
+.ant-divider {
+  margin: 24px 0 16px 0;
+  font-weight: 500;
+  color: #1890ff;
+}
+
+/* 变量标签样式 */
+.ant-tag {
+  margin-bottom: 8px;
+}
+
+/* 按钮组样式 */
+.ant-space {
+  flex-wrap: wrap;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .alert-create-page {
+    padding: 16px;
+  }
+  
+  .page-header {
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .header-content h2 {
+    font-size: 20px;
+  }
+}

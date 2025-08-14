@@ -15,6 +15,7 @@ import ProductDashboard from './pages/ProductDashboard';
 import ProductMetrics from './pages/ProductMetrics';
 import MetricDetail from './pages/MetricDetail';
 import MetricAlerts from './pages/MetricAlerts';
+import AlertCreate from './pages/AlertCreate';
 import MetricCreate from './pages/MetricCreate';
 import MetricEdit from './pages/MetricEdit';
 import ApiDocs from './pages/ApiDocs';
@@ -127,6 +128,14 @@ const AppRoutes: React.FC = () => {
         element={
           <ProtectedRoute>
             <MetricAlerts />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products/:id/metrics/:metricId/alerts/create"
+        element={
+          <ProtectedRoute>
+            <AlertCreate />
           </ProtectedRoute>
         }
       />

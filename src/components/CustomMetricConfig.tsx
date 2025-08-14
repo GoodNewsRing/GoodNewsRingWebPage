@@ -1,6 +1,7 @@
 import React from 'react';
 import { Form, Input, Select, Typography, Alert } from 'antd';
 import { BarChartOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import DurationInput from './DurationInput';
 import './CustomMetricConfig.css';
 
 const { TextArea } = Input;
@@ -44,16 +45,15 @@ const CustomMetricConfig: React.FC<CustomMetricConfigProps> = () => {
       <Form.Item
         name={['config', 'updateFrequency']}
         label="更新频率"
-        extra="指标数据的预期更新频率"
+        extra="指标数据的预期更新频率，最低1秒，最长1年"
+        rules={[
+          { required: true, message: '请设置更新频率' }
+        ]}
       >
-        <Select placeholder="选择更新频率" size="large" defaultValue="daily">
-          <Option value="realtime">实时</Option>
-          <Option value="hourly">每小时</Option>
-          <Option value="daily">每天</Option>
-          <Option value="weekly">每周</Option>
-          <Option value="monthly">每月</Option>
-          <Option value="manual">手动更新</Option>
-        </Select>
+        <DurationInput
+          placeholder="请输入更新频率"
+          size="large"
+        />
       </Form.Item>
 
       <Form.Item
