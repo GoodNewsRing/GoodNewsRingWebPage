@@ -47,7 +47,7 @@
 }
 
 .metric-create-form {
-  max-width: 900px;
+  max-width: 240%;
 }
 
 .metric-create-form .ant-form-item-label > label {

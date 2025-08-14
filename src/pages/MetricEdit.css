@@ -62,7 +62,7 @@
 }
 
 .metric-edit-form {
-  max-width: 600px;
+  max-width: 240%;
 }
 
 .metric-edit-form .ant-form-item-label > label {
