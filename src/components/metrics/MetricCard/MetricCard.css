@@ -1,0 +1,151 @@
+.metric-card {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  height: 140px;
+}
+
+.metric-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  z-index: 1;
+}
+
+.metric-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+}
+
+.metric-card .ant-card-body {
+  position: relative;
+  z-index: 2;
+  padding: 20px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.metric-card .ant-statistic {
+  color: white;
+}
+
+.metric-card .ant-statistic-title {
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.metric-card .ant-statistic-content {
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metric-card .ant-statistic-content-value {
+  color: white !important;
+  font-size: 2rem !important;
+  font-weight: bold !important;
+  line-height: 1.2;
+}
+
+.metric-card .ant-statistic-content-suffix {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 1rem;
+  font-weight: normal;
+}
+
+.metric-card .ant-statistic-content-prefix {
+  color: white;
+  font-size: 1.5rem;
+}
+
+.change-indicator {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+}
+
+.change-indicator.increase {
+  background: rgba(63, 134, 0, 0.2);
+  color: #52c41a;
+  border: 1px solid rgba(82, 196, 26, 0.3);
+}
+
+.change-indicator.decrease {
+  background: rgba(207, 19, 34, 0.2);
+  color: #ff4d4f;
+  border: 1px solid rgba(255, 77, 79, 0.3);
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .metric-card {
+    height: 120px;
+  }
+  
+  .metric-card .ant-card-body {
+    padding: 16px;
+  }
+  
+  .metric-card .ant-statistic-content-value {
+    font-size: 1.5rem !important;
+  }
+  
+  .change-indicator {
+    top: 12px;
+    right: 12px;
+    font-size: 11px;
+  }
+}
+
+/* 动画效果 */
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.metric-card.animated {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+/* 主题变化 */
+.metric-card.theme-blue {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.metric-card.theme-green {
+  background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+}
+
+.metric-card.theme-orange {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.metric-card.theme-purple {
+  background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}

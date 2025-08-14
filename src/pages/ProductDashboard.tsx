@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Card, Row, Col, Statistic, Typography, Button, message, Spin, Space } from 'antd';
-import { ArrowUpOutlined, ArrowDownOutlined, SoundOutlined, MutedOutlined, TrophyOutlined, FireOutlined, StarOutlined, BugOutlined } from '@ant-design/icons';
+import { Row, Col, Typography, Button, message, Spin, Space } from 'antd';
+import { SoundOutlined, MutedOutlined } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
 import PieChart from '../components/PieChart';
 import BarChart from '../components/BarChart';
-import GaugeChart from '../components/GaugeChart';
-import StatisticsPanel from '../components/StatisticsPanel';
+import { MetricCard, MetricGauge, MetricStatistics } from '../components/metrics';
 import { getMetricColor, generateRecentData } from '../utils/mockData';
 import './ProductDashboard.css';
 
@@ -303,30 +302,14 @@ const ProductDashboard: React.FC = () => {
       <Row gutter={[24, 24]} className="metrics-grid">
         {metrics.map((metric) => (
           <Col xs={24} sm={12} lg={6} key={metric.id}>
-            <Card className="metric-card">
-              <Statistic
-                title={metric.name}
-                value={metric.value}
-                suffix={metric.unit}
-                valueStyle={{
-                  color: metric.changeType === 'increase' ? '#3f8600' : '#cf1322',
-                  fontSize: '2rem',
-                  fontWeight: 'bold'
-                }}
-                prefix={
-                  metric.change !== 0 ? (
-                    metric.changeType === 'increase' ?
-                      <ArrowUpOutlined /> :
-                      <ArrowDownOutlined />
-                  ) : null
-                }
-              />
-              {metric.change !== 0 && (
-                <div className={`change-indicator ${metric.changeType}`}>
-                  {metric.changeType === 'increase' ? '+' : ''}{metric.change}
-                </div>
-              )}
-            </Card>
+            <MetricCard
+              id={metric.id}
+              name={metric.name}
+              value={metric.value}
+              unit={metric.unit}
+              change={metric.change}
+              changeType={metric.changeType}
+            />
           </Col>
         ))}
       </Row>
@@ -386,72 +369,24 @@ const ProductDashboard: React.FC = () => {
         </Col>
 
         {/* 动态仪表盘 - 根据实际指标生成 */}
-        {metrics.slice(0, 3).map((metric, index) => {
-          // 根据指标类型设置最大值和颜色
-          const getMaxAndColor = (metricName: string, value: number) => {
-            if (metricName.includes('Stars') || metricName.includes('star')) {
-              return { max: Math.max(200, value * 1.5), color: '#f39c12' };
-            } else if (metricName.includes('Forks') || metricName.includes('fork')) {
-              return { max: Math.max(100, value * 1.5), color: '#3498db' };
-            } else if (metricName.includes('Issues') || metricName.includes('issue')) {
-              return { max: Math.max(50, value * 1.5), color: '#e74c3c' };
-            } else {
-              const colors = ['#1890ff', '#52c41a', '#faad14'];
-              return { max: Math.max(100, value * 1.5), color: colors[index % colors.length] };
-            }
-          };
-
-          const { max, color } = getMaxAndColor(metric.name, metric.value);
-
-          return (
-            <Col xs={24} lg={8} key={`gauge-${metric.id}`}>
-              <GaugeChart
-                title={`${metric.name} 监控`}
-                value={metric.value}
-                max={max}
-                unit={metric.unit}
-                color={color}
-                height={280}
-              />
-            </Col>
-          );
-        })}
+        {metrics.slice(0, 3).map((metric) => (
+          <Col xs={24} lg={8} key={`gauge-${metric.id}`}>
+            <MetricGauge
+              id={metric.id}
+              name={metric.name}
+              value={metric.value}
+              unit={metric.unit}
+              height={280}
+            />
+          </Col>
+        ))}
 
         {/* 统计面板 - 只有当有指标数据时才显示 */}
         {metrics.length > 0 && (
           <Col xs={24}>
-            <StatisticsPanel
+            <MetricStatistics
+              metrics={metrics}
               title="项目综合统计"
-              statistics={metrics.map((metric, index) => {
-                // 根据指标类型选择合适的图标和颜色
-                const getIconAndColor = (metricName: string) => {
-                  if (metricName.includes('Stars') || metricName.includes('star')) {
-                    return { icon: <StarOutlined />, color: '#f39c12' };
-                  } else if (metricName.includes('Forks') || metricName.includes('fork')) {
-                    return { icon: <TrophyOutlined />, color: '#3498db' };
-                  } else if (metricName.includes('Issues') || metricName.includes('issue')) {
-                    return { icon: <BugOutlined />, color: '#e74c3c' };
-                  } else if (metricName.includes('Pull') || metricName.includes('PR')) {
-                    return { icon: <FireOutlined />, color: '#2ecc71' };
-                  } else {
-                    // 默认图标和颜色
-                    const colors = ['#1890ff', '#52c41a', '#faad14', '#722ed1', '#eb2f96'];
-                    return { icon: <TrophyOutlined />, color: colors[index % colors.length] };
-                  }
-                };
-
-                const { icon, color } = getIconAndColor(metric.name);
-
-                return {
-                  title: metric.name,
-                  value: metric.value,
-                  unit: metric.unit,
-                  change: metric.change,
-                  changeType: metric.changeType,
-                  color: color,
-                  icon: icon
-                };
-              })}
             />
           </Col>
         )}

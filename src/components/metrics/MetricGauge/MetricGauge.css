@@ -1,0 +1,128 @@
+.metric-gauge {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.metric-gauge .gauge-chart {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.metric-gauge .gauge-chart:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+}
+
+.metric-gauge .gauge-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #262626;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.metric-gauge .gauge-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 20px;
+}
+
+.metric-gauge .gauge-value {
+  font-size: 24px;
+  font-weight: bold;
+  color: #1890ff;
+  margin-top: 12px;
+  text-align: center;
+}
+
+.metric-gauge .gauge-unit {
+  font-size: 14px;
+  color: #8c8c8c;
+  margin-left: 4px;
+}
+
+.metric-gauge .gauge-progress {
+  margin-top: 16px;
+  width: 100%;
+}
+
+.metric-gauge .gauge-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  width: 100%;
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.metric-gauge .gauge-min {
+  text-align: left;
+}
+
+.metric-gauge .gauge-max {
+  text-align: right;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .metric-gauge .gauge-container {
+    padding: 16px;
+  }
+  
+  .metric-gauge .gauge-title {
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  
+  .metric-gauge .gauge-value {
+    font-size: 20px;
+    margin-top: 8px;
+  }
+  
+  .metric-gauge .gauge-unit {
+    font-size: 12px;
+  }
+}
+
+/* 加载动画 */
+@keyframes gaugeLoad {
+  0% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.metric-gauge.loading {
+  animation: gaugeLoad 0.5s ease-out;
+}
+
+/* 主题变化 */
+.metric-gauge.theme-dark .gauge-chart {
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.metric-gauge.theme-dark .gauge-title {
+  color: #ffffff;
+}
+
+.metric-gauge.theme-dark .gauge-value {
+  color: #1890ff;
+}
+
+.metric-gauge.theme-dark .gauge-unit,
+.metric-gauge.theme-dark .gauge-info {
+  color: rgba(255, 255, 255, 0.6);
+}

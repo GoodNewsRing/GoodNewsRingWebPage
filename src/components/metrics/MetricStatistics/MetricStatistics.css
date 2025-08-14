@@ -1,0 +1,211 @@
+.metric-statistics {
+  width: 100%;
+  margin: 24px 0;
+}
+
+.metric-statistics .statistics-panel {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.metric-statistics .statistics-panel:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15);
+}
+
+.metric-statistics .statistics-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #262626;
+  margin-bottom: 20px;
+  text-align: center;
+  padding: 20px 20px 0;
+}
+
+.metric-statistics .statistics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+  padding: 0 20px 20px;
+}
+
+.metric-statistics .statistic-item {
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 12px;
+  padding: 16px;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.metric-statistics .statistic-item:hover {
+  background: rgba(255, 255, 255, 1);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.metric-statistics .statistic-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.metric-statistics .statistic-icon-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.metric-statistics .statistic-icon {
+  font-size: 16px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(24, 144, 255, 0.1);
+  color: #1890ff;
+}
+
+.metric-statistics .statistic-title-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #262626;
+}
+
+.metric-statistics .statistic-value {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.metric-statistics .statistic-number {
+  font-size: 24px;
+  font-weight: bold;
+  color: #262626;
+}
+
+.metric-statistics .statistic-unit {
+  font-size: 14px;
+  color: #8c8c8c;
+}
+
+.metric-statistics .statistic-progress {
+  margin-bottom: 8px;
+}
+
+.metric-statistics .statistic-change {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.metric-statistics .statistic-change.increase {
+  background: rgba(82, 196, 26, 0.1);
+  color: #52c41a;
+}
+
+.metric-statistics .statistic-change.decrease {
+  background: rgba(255, 77, 79, 0.1);
+  color: #ff4d4f;
+}
+
+.metric-statistics .statistics-summary {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 0 0 16px 16px;
+}
+
+.metric-statistics .summary-total {
+  font-size: 16px;
+  font-weight: 600;
+  color: #262626;
+  margin-bottom: 4px;
+}
+
+.metric-statistics .summary-time {
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .metric-statistics .statistics-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 0 16px 16px;
+  }
+  
+  .metric-statistics .statistics-title {
+    font-size: 16px;
+    padding: 16px 16px 0;
+  }
+  
+  .metric-statistics .statistic-item {
+    padding: 12px;
+  }
+  
+  .metric-statistics .statistic-number {
+    font-size: 20px;
+  }
+  
+  .metric-statistics .statistics-summary {
+    padding: 12px 16px;
+  }
+}
+
+/* 加载动画 */
+@keyframes statisticsLoad {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.metric-statistics.loading {
+  animation: statisticsLoad 0.6s ease-out;
+}
+
+/* 主题变化 */
+.metric-statistics.theme-dark .statistics-panel {
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+}
+
+.metric-statistics.theme-dark .statistics-title {
+  color: #ffffff;
+}
+
+.metric-statistics.theme-dark .statistic-item {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.metric-statistics.theme-dark .statistic-title-text,
+.metric-statistics.theme-dark .statistic-number {
+  color: #ffffff;
+}
+
+.metric-statistics.theme-dark .statistic-unit {
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.metric-statistics.theme-dark .statistics-summary {
+  background: rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.metric-statistics.theme-dark .summary-total {
+  color: #ffffff;
+}
+
+.metric-statistics.theme-dark .summary-time {
+  color: rgba(255, 255, 255, 0.6);
+}

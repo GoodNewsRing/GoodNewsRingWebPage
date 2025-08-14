@@ -146,54 +146,7 @@
   font-size: 1rem;
 }
 
-.metric-card {
-  background: rgba(255, 255, 255, 0.95) !important;
-  border-radius: 16px !important;
-  border: none !important;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1) !important;
-  backdrop-filter: blur(10px);
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.metric-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15) !important;
-}
-
-.metric-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, #52c41a, #389e0d);
-}
-
-.metric-card .ant-card-body {
-  padding: 24px !important;
-}
-
-.metric-card .ant-statistic-title {
-  color: #666 !important;
-  font-size: 14px !important;
-  font-weight: 600 !important;
-  margin-bottom: 8px !important;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.metric-card .ant-statistic-content {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.metric-card .ant-statistic-content-value {
-  font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif !important;
-}
+/* Metric card styles moved to MetricCard component */
 
 .change-indicator {
   position: absolute;
@@ -294,9 +247,7 @@
     gap: 12px;
   }
 
-  .metric-card .ant-card-body {
-    padding: 16px !important;
-  }
+  /* Metric card responsive styles moved to MetricCard component */
 
   .charts-section-title h3 {
     font-size: 1.3rem;
@@ -307,27 +258,9 @@
   }
 }
 
-/* 深色模式适配 */
-@media (prefers-color-scheme: dark) {
-  .metric-card {
-    background: rgba(0, 0, 0, 0.6) !important;
-    color: white;
-  }
-  
-  .metric-card .ant-statistic-title {
-    color: rgba(255, 255, 255, 0.7) !important;
-  }
-}
+/* 深色模式适配 - metric-card styles moved to MetricCard component */
 
-/* 动画效果 */
-.metric-card {
-  animation: slideInUp 0.6s ease;
-}
-
-.metric-card:nth-child(1) { animation-delay: 0.1s; }
-.metric-card:nth-child(2) { animation-delay: 0.2s; }
-.metric-card:nth-child(3) { animation-delay: 0.3s; }
-.metric-card:nth-child(4) { animation-delay: 0.4s; }
+/* 动画效果 - metric-card animations moved to MetricCard component */
 
 @keyframes slideInUp {
   0% {
