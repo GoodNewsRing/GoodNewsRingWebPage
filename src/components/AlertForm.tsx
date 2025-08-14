@@ -30,11 +30,28 @@ interface BuiltinAudio {
   file: string;
 }
 
+interface VoiceType {
+  id: string;
+  name: string;
+  display_name: string;
+  lang: string;
+  gender: string;
+  age: string;
+  style: string;
+  rate: number;
+  pitch: number;
+  volume: number;
+  is_default: boolean;
+  is_system: boolean;
+  description: string;
+}
+
 interface AlertFormProps {
   visible: boolean;
   title: string;
   initialValues?: any;
   builtinAudios: BuiltinAudio[];
+  voiceTypes: VoiceType[];
   speechTemplates: string[];
   onSubmit: (values: any) => void;
   onCancel: () => void;
@@ -46,6 +63,7 @@ const AlertForm: React.FC<AlertFormProps> = ({
   title,
   initialValues,
   builtinAudios,
+  voiceTypes,
   speechTemplates,
   onSubmit,
   onCancel,
@@ -84,6 +102,8 @@ const AlertForm: React.FC<AlertFormProps> = ({
   // 预览语音
   const previewSpeech = () => {
     const speechText = form.getFieldValue('speech_text');
+    const voiceTypeId = form.getFieldValue('voice_type') || 'zh-CN-XiaoxiaoNeural';
+
     if (!speechText) {
       return;
     }
@@ -99,7 +119,33 @@ const AlertForm: React.FC<AlertFormProps> = ({
 
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(previewText);
-      utterance.lang = 'zh-CN';
+
+      // 查找对应的语音类型配置
+      const voiceType = voiceTypes.find(v => v.id === voiceTypeId);
+      if (voiceType) {
+        utterance.lang = voiceType.lang;
+        utterance.rate = voiceType.rate;
+        utterance.pitch = voiceType.pitch;
+        utterance.volume = voiceType.volume;
+
+        // 如果不是系统语音，尝试使用浏览器的语音
+        if (!voiceType.is_system) {
+          const voices = speechSynthesis.getVoices();
+          // 尝试匹配语音名称或语言
+          const matchedVoice = voices.find(voice =>
+            voice.name.includes(voiceType.name) ||
+            voice.lang === voiceType.lang ||
+            (voiceType.gender === 'female' && voice.name.toLowerCase().includes('female')) ||
+            (voiceType.gender === 'male' && voice.name.toLowerCase().includes('male'))
+          );
+          if (matchedVoice) {
+            utterance.voice = matchedVoice;
+          }
+        }
+      } else {
+        utterance.lang = 'zh-CN';
+      }
+
       speechSynthesis.speak(utterance);
     }
   };
@@ -292,6 +338,25 @@ const AlertForm: React.FC<AlertFormProps> = ({
                       </Space>
                     </div>
                   </div>
+
+                  <Form.Item
+                    name="voice_type"
+                    label="语音类型"
+                    initialValue="zh-CN-XiaoxiaoNeural"
+                  >
+                    <Select placeholder="选择语音类型" showSearch optionFilterProp="children">
+                      {voiceTypes.map((voice) => (
+                        <Option key={voice.id} value={voice.id}>
+                          <div>
+                            <div style={{ fontWeight: 'bold' }}>{voice.display_name}</div>
+                            <div style={{ fontSize: '12px', color: '#666' }}>
+                              {voice.description}
+                            </div>
+                          </div>
+                        </Option>
+                      ))}
+                    </Select>
+                  </Form.Item>
 
                   <Button
                     icon={<PlayCircleOutlined />}

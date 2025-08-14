@@ -34,6 +34,22 @@ interface BuiltinAudio {
   file: string;
 }
 
+interface VoiceType {
+  id: string;
+  name: string;
+  display_name: string;
+  lang: string;
+  gender: string;
+  age: string;
+  style: string;
+  rate: number;
+  pitch: number;
+  volume: number;
+  is_default: boolean;
+  is_system: boolean;
+  description: string;
+}
+
 interface Metric {
   id: number;
   name: string;
@@ -57,6 +73,7 @@ const AlertCreate: React.FC = () => {
   const [form] = Form.useForm();
   const [metric, setMetric] = useState<Metric | null>(null);
   const [builtinAudios, setBuiltinAudios] = useState<BuiltinAudio[]>([]);
+  const [voiceTypes, setVoiceTypes] = useState<VoiceType[]>([]);
   const [speechTemplates, setSpeechTemplates] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [, setAlertType] = useState<string>('speech');
@@ -116,6 +133,32 @@ const AlertCreate: React.FC = () => {
     }
   };
 
+  // 获取语音类型列表
+  const fetchVoiceTypes = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        return;
+      }
+
+      const response = await fetch('http://localhost:58306/api/voice-types', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('获取语音类型失败');
+      }
+
+      const data = await response.json();
+      setVoiceTypes(data.voice_types || []);
+    } catch (error) {
+      console.error('获取语音类型失败:', error);
+    }
+  };
+
   // 获取语音模板
   const fetchSpeechTemplates = async () => {
     try {
@@ -146,6 +189,7 @@ const AlertCreate: React.FC = () => {
     if (metricId) {
       fetchMetric();
       fetchBuiltinAudios();
+      fetchVoiceTypes();
       fetchSpeechTemplates();
     }
   }, [metricId]);
@@ -190,6 +234,7 @@ const AlertCreate: React.FC = () => {
         speech_text: values.speech_text || '',
         audio_file: values.audio_file || '',
         audio_type: values.audio_type || 'builtin',
+        voice_type: values.voice_type || 'zh-CN-XiaoxiaoNeural',
       };
 
       const response = await fetch(`http://localhost:58306/api/metrics/${metricId}/alerts`, {
@@ -244,6 +289,8 @@ const AlertCreate: React.FC = () => {
   // 预览语音
   const previewSpeech = () => {
     const speechText = form.getFieldValue('speech_text');
+    const voiceTypeId = form.getFieldValue('voice_type') || 'zh-CN-XiaoxiaoNeural';
+
     if (!speechText) {
       return;
     }
@@ -259,7 +306,33 @@ const AlertCreate: React.FC = () => {
 
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(previewText);
-      utterance.lang = 'zh-CN';
+
+      // 查找对应的语音类型配置
+      const voiceType = voiceTypes.find(v => v.id === voiceTypeId);
+      if (voiceType) {
+        utterance.lang = voiceType.lang;
+        utterance.rate = voiceType.rate;
+        utterance.pitch = voiceType.pitch;
+        utterance.volume = voiceType.volume;
+
+        // 如果不是系统语音，尝试使用浏览器的语音
+        if (!voiceType.is_system) {
+          const voices = speechSynthesis.getVoices();
+          // 尝试匹配语音名称或语言
+          const matchedVoice = voices.find(voice =>
+            voice.name.includes(voiceType.name) ||
+            voice.lang === voiceType.lang ||
+            (voiceType.gender === 'female' && voice.name.toLowerCase().includes('female')) ||
+            (voiceType.gender === 'male' && voice.name.toLowerCase().includes('male'))
+          );
+          if (matchedVoice) {
+            utterance.voice = matchedVoice;
+          }
+        }
+      } else {
+        utterance.lang = 'zh-CN';
+      }
+
       speechSynthesis.speak(utterance);
     }
   };
@@ -471,6 +544,25 @@ const AlertCreate: React.FC = () => {
                         </Space>
                       </div>
                     </div>
+
+                    <Form.Item
+                      name="voice_type"
+                      label="语音类型"
+                      initialValue="zh-CN-XiaoxiaoNeural"
+                    >
+                      <Select placeholder="选择语音类型" showSearch optionFilterProp="children">
+                        {voiceTypes.map((voice) => (
+                          <Option key={voice.id} value={voice.id}>
+                            <div>
+                              <div style={{ fontWeight: 'bold' }}>{voice.display_name}</div>
+                              <div style={{ fontSize: '12px', color: '#666' }}>
+                                {voice.description}
+                              </div>
+                            </div>
+                          </Option>
+                        ))}
+                      </Select>
+                    </Form.Item>
 
                     <Button
                       icon={<PlayCircleOutlined />}

@@ -41,6 +41,7 @@ interface MetricAlert {
   speech_text: string;
   audio_file: string;
   audio_type: string;
+  voice_type?: string;
   created_at: string;
   updated_at: string;
 }
@@ -61,6 +62,22 @@ interface BuiltinAudio {
   file: string;
 }
 
+interface VoiceType {
+  id: string;
+  name: string;
+  display_name: string;
+  lang: string;
+  gender: string;
+  age: string;
+  style: string;
+  rate: number;
+  pitch: number;
+  volume: number;
+  is_default: boolean;
+  is_system: boolean;
+  description: string;
+}
+
 interface TriggerCondition {
   type: string;
   threshold: number;
@@ -74,6 +91,7 @@ const MetricAlerts: React.FC = () => {
   const [alerts, setAlerts] = useState<MetricAlert[]>([]);
   const [metric, setMetric] = useState<Metric | null>(null);
   const [builtinAudios, setBuiltinAudios] = useState<BuiltinAudio[]>([]);
+  const [voiceTypes, setVoiceTypes] = useState<VoiceType[]>([]);
   const [speechTemplates, setSpeechTemplates] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [editModalVisible, setEditModalVisible] = useState(false);
@@ -174,6 +192,32 @@ const MetricAlerts: React.FC = () => {
     }
   };
 
+  // 获取语音类型列表
+  const fetchVoiceTypes = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        return;
+      }
+
+      const response = await fetch('http://localhost:58306/api/voice-types', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('获取语音类型失败');
+      }
+
+      const data = await response.json();
+      setVoiceTypes(data.voice_types || []);
+    } catch (error) {
+      console.error('获取语音类型失败:', error);
+    }
+  };
+
   // 获取语音模板
   const fetchSpeechTemplates = async () => {
     try {
@@ -229,6 +273,7 @@ const MetricAlerts: React.FC = () => {
         speech_text: values.speech_text || '',
         audio_file: values.audio_file || '',
         audio_type: values.audio_type || 'builtin',
+        voice_type: values.voice_type || 'zh-CN-XiaoxiaoNeural',
       };
 
       const response = await fetch(`http://localhost:58306/api/alerts/${currentAlert.id}`, {
@@ -517,6 +562,7 @@ const MetricAlerts: React.FC = () => {
     if (metricId) {
       fetchMetric();
       fetchBuiltinAudios();
+      fetchVoiceTypes();
       fetchSpeechTemplates();
     }
   }, [metricId]);
@@ -614,8 +660,10 @@ const MetricAlerts: React.FC = () => {
           speech_text: currentAlert.speech_text,
           audio_file: currentAlert.audio_file,
           audio_type: currentAlert.audio_type,
+          voice_type: currentAlert.voice_type || 'zh-CN-XiaoxiaoNeural',
         } : undefined}
         builtinAudios={builtinAudios}
+        voiceTypes={voiceTypes}
         speechTemplates={speechTemplates}
         onSubmit={handleUpdateAlert}
         onCancel={() => {

@@ -204,7 +204,13 @@ const ProductMetrics: React.FC = () => {
       key: 'name',
       render: (text: string, record: Metric) => (
         <div>
-          <Text strong>{text}</Text>
+          <Text
+            strong
+            style={{ cursor: 'pointer', color: '#1890ff' }}
+            onClick={() => navigate(`/products/${id}/metrics/${record.id}`)}
+          >
+            {text}
+          </Text>
           {record.description && (
             <div>
               <Text type="secondary" style={{ fontSize: '12px' }}>
