@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { message } from 'antd';
+import { API_URL } from '../config/api';
 
 interface User {
   id: number;
@@ -7,6 +8,7 @@ interface User {
   email: string;
   avatar?: string;
   githubId?: string;
+  is_admin?: boolean;
 }
 
 interface AuthContextType {
@@ -47,7 +49,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const fetchUserInfo = async (token: string) => {
     try {
-      const response = await fetch('http://localhost:58306/api/user', {
+      const response = await fetch(`${API_URL}/user`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },

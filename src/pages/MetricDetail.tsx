@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { API_URL, API_BASE_URL } from '../config/api';
 import {
   Card,
   Button,
@@ -73,7 +74,7 @@ const MetricDetail: React.FC = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}`, {
+      const response = await fetch(`${API_URL}/metrics/${metricId}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -100,7 +101,7 @@ const MetricDetail: React.FC = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}/history?days=30`, {
+      const response = await fetch(`${API_URL}/metrics/${metricId}/history?days=30`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -132,7 +133,7 @@ const MetricDetail: React.FC = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}/status`, {
+      const response = await fetch(`${API_URL}/metrics/${metricId}/status`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -162,7 +163,7 @@ const MetricDetail: React.FC = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}`, {
+      const response = await fetch(`${API_URL}/metrics/${metricId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,

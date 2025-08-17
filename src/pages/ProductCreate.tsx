@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { API_URL, API_BASE_URL } from '../config/api';
 import {
   Form,
   Input,
@@ -36,7 +37,8 @@ const ProductCreate: React.FC = () => {
         return;
       }
 
-      const response = await fetch('http://localhost:58306/api/products', {
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+      const response = await fetch(`${apiBaseUrl}/api/products`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

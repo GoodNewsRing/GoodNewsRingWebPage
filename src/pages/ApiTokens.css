@@ -1,0 +1,268 @@
+.api-tokens-page {
+  padding: 24px;
+  background: #f5f5f5;
+  min-height: 100vh;
+}
+
+.api-tokens-page .ant-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.page-header h3 {
+  margin-bottom: 8px;
+  color: #1890ff;
+}
+
+.page-header .ant-typography {
+  margin-bottom: 0;
+}
+
+/* Token表格样式 */
+.api-tokens-page .ant-table {
+  background: white;
+  border-radius: 6px;
+}
+
+.api-tokens-page .ant-table-thead > tr > th {
+  background: #fafafa;
+  font-weight: 600;
+  color: #262626;
+  border-bottom: 2px solid #f0f0f0;
+}
+
+.api-tokens-page .ant-table-tbody > tr:hover > td {
+  background: #f5f5f5;
+}
+
+/* Token类型标签样式 */
+.api-tokens-page .ant-tag {
+  border-radius: 4px;
+  font-weight: 500;
+  padding: 2px 8px;
+}
+
+/* Token值显示样式 */
+.api-tokens-page .ant-typography code {
+  background: #f6f8fa;
+  border: 1px solid #e1e4e8;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+  font-size: 12px;
+  color: #24292e;
+}
+
+/* 操作按钮样式 */
+.api-tokens-page .ant-btn-text {
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+.api-tokens-page .ant-btn-text:hover {
+  background: #f0f0f0;
+  transform: scale(1.1);
+}
+
+.api-tokens-page .ant-btn-text.ant-btn-dangerous:hover {
+  background: #fff2f0;
+  color: #ff4d4f;
+}
+
+/* 模态框样式 */
+.api-tokens-page .ant-modal-header {
+  border-bottom: 1px solid #f0f0f0;
+  padding: 16px 24px;
+}
+
+.api-tokens-page .ant-modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.api-tokens-page .ant-modal-body {
+  padding: 24px;
+}
+
+/* 表单样式 */
+.api-tokens-page .ant-form-item-label > label {
+  font-weight: 500;
+  color: #262626;
+}
+
+.api-tokens-page .ant-select,
+.api-tokens-page .ant-input,
+.api-tokens-page .ant-picker {
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+  transition: all 0.3s ease;
+}
+
+.api-tokens-page .ant-select:hover,
+.api-tokens-page .ant-input:hover,
+.api-tokens-page .ant-picker:hover {
+  border-color: #40a9ff;
+}
+
+.api-tokens-page .ant-select-focused,
+.api-tokens-page .ant-input-focused,
+.api-tokens-page .ant-picker-focused {
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+}
+
+/* 权限设置样式 */
+.api-tokens-page .ant-space-vertical {
+  width: 100%;
+}
+
+.api-tokens-page .ant-space-vertical .ant-space-item {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  background: #fafafa;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  border: 1px solid #f0f0f0;
+  transition: all 0.3s ease;
+}
+
+.api-tokens-page .ant-space-vertical .ant-space-item:hover {
+  background: #f0f0f0;
+  border-color: #d9d9d9;
+}
+
+.api-tokens-page .ant-switch {
+  margin-right: 12px;
+}
+
+/* Token显示区域样式 */
+.api-tokens-page .ant-input {
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+  font-size: 13px;
+  line-height: 1.4;
+  background: #f6f8fa;
+  border: 1px solid #e1e4e8;
+}
+
+/* 状态标签样式 */
+.api-tokens-page .ant-tag.ant-tag-success {
+  background: #f6ffed;
+  border-color: #b7eb8f;
+  color: #52c41a;
+}
+
+.api-tokens-page .ant-tag.ant-tag-error {
+  background: #fff2f0;
+  border-color: #ffccc7;
+  color: #ff4d4f;
+}
+
+/* 分页样式 */
+.api-tokens-page .ant-pagination {
+  margin-top: 24px;
+  text-align: right;
+}
+
+.api-tokens-page .ant-pagination-total-text {
+  color: #8c8c8c;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .api-tokens-page {
+    padding: 16px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .page-header .ant-btn {
+    width: 100%;
+  }
+
+  .api-tokens-page .ant-table {
+    font-size: 12px;
+  }
+
+  .api-tokens-page .ant-modal {
+    margin: 0;
+    max-width: 100vw;
+    top: 0;
+  }
+
+  .api-tokens-page .ant-modal-body {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .api-tokens-page .ant-table-thead > tr > th,
+  .api-tokens-page .ant-table-tbody > tr > td {
+    padding: 8px 4px;
+    font-size: 11px;
+  }
+
+  .api-tokens-page .ant-typography code {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+
+  .api-tokens-page .ant-btn-text {
+    padding: 2px 4px;
+  }
+}
+
+/* 加载状态样式 */
+.api-tokens-page .ant-spin-container {
+  min-height: 200px;
+}
+
+/* 空状态样式 */
+.api-tokens-page .ant-empty {
+  margin: 40px 0;
+}
+
+.api-tokens-page .ant-empty-description {
+  color: #8c8c8c;
+}
+
+/* 工具提示样式 */
+.api-tokens-page .ant-tooltip-inner {
+  background: #262626;
+  color: white;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+/* 确认弹窗样式 */
+.api-tokens-page .ant-popconfirm-message {
+  font-size: 14px;
+  color: #262626;
+}
+
+.api-tokens-page .ant-popconfirm-buttons {
+  margin-top: 12px;
+}
+
+/* 成功/错误消息样式 */
+.ant-message-success .anticon {
+  color: #52c41a;
+}
+
+.ant-message-error .anticon {
+  color: #ff4d4f;
+}

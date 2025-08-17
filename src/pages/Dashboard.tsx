@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, Row, Col, Statistic, Typography, Space, Button, Spin, message, List, Avatar } from 'antd';
 import { PlusOutlined, TrophyOutlined, RiseOutlined, TeamOutlined, ClockCircleOutlined, ProjectOutlined, BarChartOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
+import { API_BASE_URL } from '../config/api';
 
 const { Title, Text } = Typography;
 
@@ -37,7 +38,7 @@ const Dashboard: React.FC = () => {
         return;
       }
 
-      const response = await fetch('http://localhost:58306/api/dashboard/stats', {
+      const response = await fetch(`${API_BASE_URL}/api/dashboard/stats`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { API_URL, API_BASE_URL } from '../config/api';
 import {
   Card,
   Table,
@@ -54,6 +55,9 @@ const ProductMetrics: React.FC = () => {
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // API基础URL配置
+  const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+
 
   // 获取产品信息
   const fetchProduct = async () => {
@@ -65,7 +69,7 @@ const ProductMetrics: React.FC = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:58306/api/products/${id}`, {
+      const response = await fetch(`${apiBaseUrl}/api/products/${id}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -94,7 +98,7 @@ const ProductMetrics: React.FC = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:58306/api/products/${id}/metrics`, {
+      const response = await fetch(`${apiBaseUrl}/api/products/${id}/metrics`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -126,7 +130,7 @@ const ProductMetrics: React.FC = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}`, {
+      const response = await fetch(`${apiBaseUrl}/api/metrics/${metricId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -155,7 +159,7 @@ const ProductMetrics: React.FC = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}/status`, {
+      const response = await fetch(`${apiBaseUrl}/api/metrics/${metricId}/status`, {
         method: 'PATCH',
         headers: {
           'Authorization': `Bearer ${token}`,

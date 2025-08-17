@@ -3,6 +3,7 @@ import { Card, Button, Typography, Space, Divider } from 'antd';
 import { GithubOutlined } from '@ant-design/icons';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { API_BASE_URL } from '../config/api';
 
 const { Title, Paragraph } = Typography;
 
@@ -24,7 +25,7 @@ const Login: React.FC = () => {
   const handleGitHubLogin = () => {
     // 重定向到GitHub OAuth
     const clientId = import.meta.env.VITE_GITHUB_CLIENT_ID || 'your-github-client-id';
-    const redirectUri = encodeURIComponent('http://localhost:58306/api/auth/github/callback');
+    const redirectUri = encodeURIComponent(`${API_BASE_URL}/api/auth/github/callback`);
     const scope = 'user:email';
 
     window.location.href = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}`;

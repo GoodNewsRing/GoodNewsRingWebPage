@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Breadcrumb as AntBreadcrumb } from 'antd';
 import { HomeOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, PlusOutlined, BarChartOutlined, BellOutlined } from '@ant-design/icons';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { API_URL, API_BASE_URL } from '../config/api';
 import './Breadcrumb.css';
 
 interface BreadcrumbItem {
@@ -33,7 +34,8 @@ const CustomBreadcrumb: React.FC = () => {
   const fetchProduct = async (productId: string) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:58306/api/products/${productId}`, {
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+      const response = await fetch(`${apiBaseUrl}/api/products/${productId}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -52,7 +54,8 @@ const CustomBreadcrumb: React.FC = () => {
   const fetchMetric = async (metricId: string) => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}`, {
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+      const response = await fetch(`${apiBaseUrl}/api/metrics/${metricId}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { API_BASE_URL, API_URL } from '../config/api';
 import {
   Card,
   Typography,
@@ -53,7 +54,7 @@ const ApiDocs: React.FC = () => {
         return;
       }
 
-      const response = await fetch('http://localhost:58306/api/user', {
+      const response = await fetch(`${API_URL}/user`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -83,7 +84,7 @@ const ApiDocs: React.FC = () => {
         return;
       }
 
-      const response = await fetch('http://localhost:58306/api/user/renew-token', {
+      const response = await fetch(`${API_URL}/user/renew-token`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -279,7 +280,7 @@ const ApiDocs: React.FC = () => {
 
             <Title level={4}>基础信息</Title>
             <ul>
-              <li><Text strong>Base URL:</Text> <Text code>http://localhost:58306</Text></li>
+              <li><Text strong>Base URL:</Text> <Text code>{API_BASE_URL}</Text></li>
               <li><Text strong>Content-Type:</Text> <Text code>application/json</Text></li>
               <li><Text strong>字符编码:</Text> <Text code>UTF-8</Text></li>
             </ul>
@@ -341,7 +342,7 @@ Content-Type: application/json`}
 
             <Title level={4}>cURL示例</Title>
             <pre className="code-block">
-{`curl -X POST "http://localhost:58306/api-token/metrics/1/report" \\
+{`curl -X POST "${API_BASE_URL}/api-token/metrics/1/report" \\
   -H "Authorization: Bearer ${user?.api_token || 'YOUR_API_TOKEN'}" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -352,7 +353,7 @@ Content-Type: application/json`}
 
             <Button
               icon={<CopyOutlined />}
-              onClick={() => copyToClipboard(`curl -X POST "http://localhost:58306/api-token/metrics/1/report" \\
+              onClick={() => copyToClipboard(`curl -X POST "${API_BASE_URL}/api-token/metrics/1/report" \\
   -H "Authorization: Bearer ${user?.api_token || 'YOUR_API_TOKEN'}" \\
   -H "Content-Type: application/json" \\
   -d '{
@@ -376,7 +377,7 @@ Content-Type: application/json`}
             <Title level={4}>基础封装</Title>
             <pre className="code-block">
 {`class GoodNewsRingAPI {
-  constructor(apiToken, baseURL = 'http://localhost:58306') {
+  constructor(apiToken, baseURL = '${API_BASE_URL}') {
     this.apiToken = apiToken;
     this.baseURL = baseURL;
   }
@@ -415,7 +416,7 @@ api.reportMetric(1, 150, 'GitHub Stars增加')
 class MetricsReporter {
   constructor(apiToken) {
     this.apiToken = apiToken;
-    this.baseURL = 'http://localhost:58306';
+    this.baseURL = '${API_BASE_URL}';
   }
 
   async reportGitHubStars(metricId, repoOwner, repoName) {
@@ -460,7 +461,7 @@ reporter.reportGitHubStars(1, 'facebook', 'react');`}
 class MetricsReporter {
   constructor(apiToken) {
     this.apiToken = apiToken;
-    this.baseURL = 'http://localhost:58306';
+    this.baseURL = '${API_BASE_URL}';
   }
 
   async reportGitHubStars(metricId, repoOwner, repoName) {
@@ -516,7 +517,7 @@ reporter.reportGitHubStars(1, 'facebook', 'react');`)}
 import json
 
 class GoodNewsRingAPI:
-    def __init__(self, api_token, base_url='http://localhost:58306'):
+    def __init__(self, api_token, base_url='${API_BASE_URL}'):
         self.api_token = api_token
         self.base_url = base_url
         self.headers = {
@@ -556,7 +557,7 @@ from datetime import datetime
 class MetricsReporter:
     def __init__(self, api_token):
         self.api_token = api_token
-        self.base_url = 'http://localhost:58306'
+        self.base_url = '${API_BASE_URL}'
         self.headers = {
             'Authorization': f'Bearer {api_token}',
             'Content-Type': 'application/json'
@@ -612,7 +613,7 @@ while True:
 import json
 
 class GoodNewsRingAPI:
-    def __init__(self, api_token, base_url='http://localhost:58306'):
+    def __init__(self, api_token, base_url='${API_BASE_URL}'):
         self.api_token = api_token
         self.base_url = base_url
         self.headers = {
