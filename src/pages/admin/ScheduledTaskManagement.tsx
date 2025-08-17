@@ -28,6 +28,7 @@ import {
 } from '@ant-design/icons';
 import api from '../../services/api';
 import CronEditor from '../../components/CronEditor';
+import Breadcrumb from '../../components/Breadcrumb';
 
 const { Option } = Select;
 const { Title, Text } = Typography;
@@ -424,6 +425,7 @@ const ScheduledTaskManagement: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
+      <Breadcrumb />
       <Title level={2}>定时任务管理</Title>
       
       {/* 统计信息 */}

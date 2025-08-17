@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Breadcrumb as AntBreadcrumb } from 'antd';
-import { HomeOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, PlusOutlined, BarChartOutlined, BellOutlined } from '@ant-design/icons';
+import { HomeOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, PlusOutlined, BarChartOutlined, BellOutlined, SettingOutlined, UserOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { API_URL, API_BASE_URL } from '../config/api';
 import './Breadcrumb.css';
@@ -8,6 +8,7 @@ import './Breadcrumb.css';
 interface BreadcrumbItem {
   title: React.ReactNode;
   href?: string;
+  path?: string;
   onClick?: () => void;
 }
 
@@ -22,7 +23,11 @@ interface Metric {
   product?: Product;
 }
 
-const CustomBreadcrumb: React.FC = () => {
+interface CustomBreadcrumbProps {
+  items?: BreadcrumbItem[];
+}
+
+const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const params = useParams();
@@ -332,23 +337,72 @@ const CustomBreadcrumb: React.FC = () => {
       }
     }
 
+    // 管理员页面
+    if (pathname.startsWith('/admin')) {
+      // 管理员
+      items.push({
+        title: (
+          <span className="breadcrumb-item">
+            <SettingOutlined />
+            <span>管理员</span>
+          </span>
+        ),
+        onClick: () => navigate('/admin'),
+      });
+
+      if (pathname === '/admin/users') {
+        // 用户管理
+        items.push({
+          title: (
+            <span className="breadcrumb-item">
+              <UserOutlined />
+              <span>用户管理</span>
+            </span>
+          ),
+        });
+      } else if (pathname === '/admin/scheduled-tasks') {
+        // 定时任务管理
+        items.push({
+          title: (
+            <span className="breadcrumb-item">
+              <ClockCircleOutlined />
+              <span>定时任务</span>
+            </span>
+          ),
+        });
+      } else if (pathname.startsWith('/admin/scheduled-tasks/') && params.taskId) {
+        // 定时任务详情
+        items.push({
+          title: (
+            <span className="breadcrumb-item">
+              <ClockCircleOutlined />
+              <span>定时任务</span>
+            </span>
+          ),
+          onClick: () => navigate('/admin/scheduled-tasks'),
+        });
+        // 这里任务名称会在手动模式下传入
+      }
+    }
+
     return items;
   };
 
-  const breadcrumbItems = generateBreadcrumbItems();
+  // 如果传入了手动items，使用手动items；否则使用自动生成的
+  const finalItems = items || generateBreadcrumbItems();
 
   // 如果只有首页一个项目，不显示面包屑
-  if (breadcrumbItems.length <= 1) {
+  if (finalItems.length <= 1) {
     return null;
   }
 
   return (
     <div className="custom-breadcrumb">
       <AntBreadcrumb
-        items={breadcrumbItems.map((item, index) => ({
+        items={finalItems.map((item, index) => ({
           title: item.title,
-          onClick: item.onClick,
-          className: index === breadcrumbItems.length - 1 ? 'breadcrumb-current' : 'breadcrumb-link',
+          onClick: item.onClick || (item.path ? () => navigate(item.path!) : undefined),
+          className: index === finalItems.length - 1 ? 'breadcrumb-current' : 'breadcrumb-link',
         }))}
         separator=">"
       />
