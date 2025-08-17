@@ -47,7 +47,7 @@
 }
 
 .product-edit-form {
-  max-width: 600px;
+  width: 100%;
 }
 
 .product-edit-form .ant-form-item-label > label {
