@@ -25,6 +25,7 @@ import {
 } from '@ant-design/icons';
 import { useAuth } from '../../contexts/AuthContext';
 import api from '../../services/api';
+import Breadcrumb from '../../components/Breadcrumb';
 
 const { Search } = Input;
 const { Option } = Select;
@@ -289,6 +290,7 @@ const UserManagement: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
+      <Breadcrumb />
       <Title level={2}>用户管理</Title>
       
       {/* 统计信息 */}
