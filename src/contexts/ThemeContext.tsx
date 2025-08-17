@@ -352,6 +352,58 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
         }
       },
 
+      // 霓虹科技主题 - 炫酷的霓虹科技风格
+      {
+        id: 'neon-tech',
+        name: 'neon-tech',
+        displayName: '霓虹科技',
+        description: '炫酷的霓虹科技风格，极具未来感的大屏展示',
+        colors: {
+          primary: '#00ffff',
+          secondary: '#0099cc',
+          accent: '#66ffff',
+          backgroundGradient: 'linear-gradient(135deg, #000011 0%, #001122 25%, #002244 50%, #001133 75%, #000022 100%)',
+          cardGradient: 'linear-gradient(135deg, #003366 0%, #004477 100%)',
+          textPrimary: '#ffffff',
+          textSecondary: 'rgba(255, 255, 255, 0.9)',
+          textAccent: '#00ffff',
+          borderPrimary: 'rgba(0, 255, 255, 0.5)',
+          bgSecondary: 'rgba(0, 51, 102, 0.2)',
+          metricCard: {
+            background: 'linear-gradient(135deg, rgba(0, 51, 102, 0.95) 0%, rgba(0, 68, 119, 0.95) 100%)',
+            border: 'rgba(0, 255, 255, 0.6)',
+            shadow: '0 0 30px rgba(0, 255, 255, 0.3), 0 4px 20px rgba(0, 153, 204, 0.2)'
+          },
+          chart: {
+            primary: '#00ffff',
+            secondary: '#0099ff',
+            success: '#00ff99',
+            warning: '#ffcc00',
+            error: '#ff3366',
+            info: '#66ccff'
+          },
+          status: {
+            connected: '#00ff99',
+            disconnected: '#ff3366',
+            increase: '#00ff99',
+            decrease: '#ff3366'
+          },
+          button: {
+            primary: '#00ffff',
+            primaryHover: '#66ffff',
+            secondary: 'rgba(0, 255, 255, 0.2)',
+            secondaryHover: 'rgba(0, 255, 255, 0.3)'
+          }
+        },
+        styles: {
+          borderRadius: '4px',
+          cardShadow: '0 0 25px rgba(0, 255, 255, 0.2), 0 4px 20px rgba(0, 153, 204, 0.15)',
+          cardShadowHover: '0 0 40px rgba(0, 255, 255, 0.4), 0 8px 30px rgba(0, 153, 204, 0.25)',
+          backdropFilter: 'blur(15px)',
+          cardOpacity: 0.08
+        }
+      },
+
 
     ];
   };

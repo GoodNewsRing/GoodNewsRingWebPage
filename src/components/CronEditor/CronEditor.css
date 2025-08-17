@@ -1,0 +1,109 @@
+.cron-editor-modal .ant-modal-body {
+  padding: 24px;
+}
+
+.cron-editor {
+  min-height: 400px;
+}
+
+.cron-visual-editor {
+  margin-bottom: 20px;
+}
+
+.cron-visual-editor .ant-form-item {
+  margin-bottom: 16px;
+}
+
+.cron-visual-editor .ant-form-item-label > label {
+  font-weight: 500;
+  color: #262626;
+}
+
+.cron-preview {
+  margin-top: 24px;
+  padding: 16px;
+  background: #f5f5f5;
+  border-radius: 6px;
+  border: 1px solid #d9d9d9;
+}
+
+.cron-expression {
+  margin-top: 12px;
+  padding: 8px 12px;
+  background: #fff;
+  border-radius: 4px;
+  border: 1px solid #e8e8e8;
+}
+
+.cron-expression code {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 14px;
+  color: #1890ff;
+  background: transparent;
+  padding: 0;
+}
+
+.cron-editor .ant-tabs-content-holder {
+  padding-top: 16px;
+}
+
+.cron-editor .ant-alert {
+  margin-bottom: 16px;
+}
+
+.cron-editor .ant-alert-description {
+  margin-top: 8px;
+}
+
+.cron-editor .ant-alert-description p {
+  margin: 4px 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.cron-editor .ant-input {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+.cron-editor .ant-select {
+  width: 100%;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .cron-editor-modal {
+    width: 90% !important;
+    max-width: 500px;
+  }
+  
+  .cron-preview {
+    padding: 12px;
+  }
+  
+  .cron-expression {
+    padding: 6px 8px;
+  }
+  
+  .cron-expression code {
+    font-size: 12px;
+    word-break: break-all;
+  }
+}
+
+/* 深色主题支持 */
+@media (prefers-color-scheme: dark) {
+  .cron-preview {
+    background: #1f1f1f;
+    border-color: #434343;
+  }
+  
+  .cron-expression {
+    background: #262626;
+    border-color: #434343;
+    color: #fff;
+  }
+  
+  .cron-expression code {
+    color: #69c0ff;
+  }
+}

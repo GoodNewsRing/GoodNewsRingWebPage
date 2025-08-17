@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { API_URL, API_BASE_URL } from '../config/api';
 import {
   Form,
   Input,
@@ -50,7 +51,8 @@ const ProductEdit: React.FC = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:58306/api/products/${id}`, {
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+      const response = await fetch(`${apiBaseUrl}/api/products/${id}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -95,7 +97,8 @@ const ProductEdit: React.FC = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:58306/api/products/${id}`, {
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+      const response = await fetch(`${apiBaseUrl}/api/products/${id}`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Tooltip } from 'antd';
-import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined } from '@ant-design/icons';
+import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { usePinnedProducts } from '../contexts/PinnedProductContext';
@@ -54,10 +54,37 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       onClick: () => navigate('/api-docs'),
     },
     {
+      key: 'api-tokens',
+      icon: <KeyOutlined />,
+      label: 'API Token管理',
+      onClick: () => navigate('/api-tokens'),
+    },
+    {
       key: 'pinned-products',
       icon: <PushpinOutlined />,
       label: '固定产品管理',
       onClick: () => navigate('/pinned-products'),
+    },
+    // 管理员菜单项
+    ...(user?.is_admin ? [
+      {
+        type: 'divider' as const,
+      },
+      {
+        key: 'admin-users',
+        icon: <UserOutlined />,
+        label: '用户管理',
+        onClick: () => navigate('/admin/users'),
+      },
+      {
+        key: 'admin-tasks',
+        icon: <ClockCircleOutlined />,
+        label: '定时任务',
+        onClick: () => navigate('/admin/scheduled-tasks'),
+      },
+    ] : []),
+    {
+      type: 'divider' as const,
     },
     {
       key: 'logout',

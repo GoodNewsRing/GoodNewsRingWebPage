@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { API_URL, API_BASE_URL } from '../config/api';
 import {
   Card,
   Form,
@@ -89,7 +90,7 @@ const AlertCreate: React.FC = () => {
         return;
       }
 
-      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}`, {
+      const response = await fetch(`${API_URL}/metrics/${metricId}`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -116,7 +117,7 @@ const AlertCreate: React.FC = () => {
         return;
       }
 
-      const response = await fetch('http://localhost:58306/api/builtin-audios', {
+      const response = await fetch('${API_URL}/builtin-audios', {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -142,7 +143,7 @@ const AlertCreate: React.FC = () => {
         return;
       }
 
-      const response = await fetch('http://localhost:58306/api/voice-types', {
+      const response = await fetch('${API_URL}/voice-types', {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -168,7 +169,7 @@ const AlertCreate: React.FC = () => {
         return;
       }
 
-      const response = await fetch('http://localhost:58306/api/speech-templates', {
+      const response = await fetch('${API_URL}/speech-templates', {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -246,7 +247,7 @@ const AlertCreate: React.FC = () => {
         voice_type: values.voice_type || 'zh-CN-XiaoxiaoNeural',
       };
 
-      const response = await fetch(`http://localhost:58306/api/metrics/${metricId}/alerts`, {
+      const response = await fetch(`${API_URL}/metrics/${metricId}/alerts`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,

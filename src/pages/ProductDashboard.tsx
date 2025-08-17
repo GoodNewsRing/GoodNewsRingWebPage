@@ -3,13 +3,13 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { Row, Col, Typography, Button, message, Spin, Space, Tooltip } from 'antd';
 import { SoundOutlined, MutedOutlined, SettingOutlined } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
-import PieChart from '../components/PieChart';
-import BarChart from '../components/BarChart';
-import { MetricCard, MetricGauge, MetricStatistics } from '../components/metrics';
+import { MetricCard } from '../components/metrics';
 import { getMetricColor, generateRecentData } from '../utils/mockData';
-import { ThemeProvider } from '../contexts/ThemeContext';
+import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
 import SettingsModal from '../components/SettingsModal';
+import { API_URL } from '../config/api';
 import './ProductDashboard.css';
+import '../styles/themes/neon-tech.css';
 
 const { Title, Text } = Typography;
 
@@ -31,9 +31,10 @@ interface Product {
   owner_id: number;
 }
 
-const ProductDashboard: React.FC = () => {
+const ProductDashboardContent: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { currentTheme } = useTheme();
   const [product, setProduct] = useState<Product | null>(null);
   const [metrics, setMetrics] = useState<Metric[]>([]);
   const [loading, setLoading] = useState(true);
@@ -56,7 +57,7 @@ const ProductDashboard: React.FC = () => {
   // 获取产品信息和指标数据
   const fetchProductAndMetrics = async () => {
     try {
-      const response = await fetch(`http://localhost:58306/api/products/${id}/dashboard-metrics`, {
+      const response = await fetch(`${API_URL}/products/${id}/dashboard-metrics`, {
         headers: {
           'Content-Type': 'application/json',
         },
@@ -188,6 +189,9 @@ const ProductDashboard: React.FC = () => {
           changeType: change > 0 ? 'increase' : 'decrease'
         };
         console.log('指标已更新:', updatedMetrics[metricIndex]);
+
+        // 触发视觉特效
+        triggerVisualEffect(metricIndex, change > 0 ? 'increase' : 'decrease');
       } else {
         console.log('未找到匹配的指标:', displayName, '可用指标:', prevMetrics.map(m => m.name));
       }
@@ -206,15 +210,45 @@ const ProductDashboard: React.FC = () => {
         }
       } else {
         if (change > 0) {
-          message = `${metric_name}增加了${change}，恭喜恭喜！`;
+          message = `${displayName}增加了${change}，恭喜恭喜！`;
         } else if (change < 0) {
-          message = `${metric_name}减少了${Math.abs(change)}`;
+          message = `${displayName}减少了${Math.abs(change)}`;
         }
       }
-      
+
       if (message) {
         speakMessage(message);
       }
+    }
+  };
+
+  // 触发视觉特效
+  const triggerVisualEffect = (metricIndex: number, changeType: 'increase' | 'decrease') => {
+    // 添加页面闪烁效果
+    const dashboard = document.querySelector('.product-dashboard');
+    if (dashboard) {
+      dashboard.classList.add(`flash-${changeType}`);
+      setTimeout(() => {
+        dashboard.classList.remove(`flash-${changeType}`);
+      }, 1000);
+    }
+
+    // 添加指标卡片特效
+    const metricCards = document.querySelectorAll('.metric-card');
+    if (metricCards[metricIndex]) {
+      metricCards[metricIndex].classList.add(`pulse-${changeType}`);
+      setTimeout(() => {
+        metricCards[metricIndex].classList.remove(`pulse-${changeType}`);
+      }, 2000);
+    }
+
+    // 添加全屏特效（如果是重要指标增长）
+    if (changeType === 'increase') {
+      const body = document.body;
+      body.classList.add('celebration-effect');
+      setTimeout(() => {
+        body.classList.remove('celebration-effect');
+      }, 3000);
     }
   };
 
@@ -286,8 +320,7 @@ const ProductDashboard: React.FC = () => {
   }
 
   return (
-    <ThemeProvider>
-      <div className="product-dashboard">
+    <div className={`product-dashboard theme-${currentTheme.id}`}>
         <div className="dashboard-header">
           <div className="header-content">
             <Title level={2}>{product.name} - 实时监控大屏</Title>
@@ -362,62 +395,7 @@ const ProductDashboard: React.FC = () => {
         ))}
       </Row>
 
-      {/* 增强图表区域 */}
-      <div className="charts-section-title" style={{ marginTop: '48px' }}>
-        <Title level={3}>数据分析大屏</Title>
-        <Text>多维度数据可视化分析</Text>
-      </div>
 
-      <Row gutter={[24, 24]} className="charts-section">
-        {/* 饼图 - 指标分布 */}
-        <Col xs={24} lg={12}>
-          <PieChart
-            title="指标分布占比"
-            data={metrics.map(metric => ({
-              name: metric.name,
-              value: metric.value,
-              color: getMetricColor(metric.name)
-            }))}
-            height={320}
-          />
-        </Col>
-
-        {/* 柱状图 - 指标对比 */}
-        <Col xs={24} lg={12}>
-          <BarChart
-            title="指标数值对比"
-            data={metrics.map(metric => ({
-              name: metric.name,
-              value: metric.value,
-              color: getMetricColor(metric.name)
-            }))}
-            height={320}
-          />
-        </Col>
-
-        {/* 动态仪表盘 - 根据实际指标生成 */}
-        {metrics.slice(0, 3).map((metric) => (
-          <Col xs={24} lg={8} key={`gauge-${metric.id}`}>
-            <MetricGauge
-              id={metric.id}
-              name={metric.name}
-              value={metric.value}
-              unit={metric.unit}
-              height={280}
-            />
-          </Col>
-        ))}
-
-        {/* 统计面板 - 只有当有指标数据时才显示 */}
-        {metrics.length > 0 && (
-          <Col xs={24}>
-            <MetricStatistics
-              metrics={metrics}
-              title="项目综合统计"
-            />
-          </Col>
-        )}
-      </Row>
 
       <div className="dashboard-footer">
         <Text type="secondary">
@@ -441,6 +419,13 @@ const ProductDashboard: React.FC = () => {
         isVoiceEnabled={isVoiceEnabled}
       />
     </div>
+  );
+};
+
+const ProductDashboard: React.FC = () => {
+  return (
+    <ThemeProvider>
+      <ProductDashboardContent />
     </ThemeProvider>
   );
 };

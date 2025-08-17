@@ -3,6 +3,7 @@ import { Card, Button, Typography, Space, Empty, message, Spin, Table, Tag, Tool
 import { PlusOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, GithubOutlined, UnorderedListOutlined, BarChartOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import './Products.css';
+import { API_URL } from '../config/api';
 
 const { Title } = Typography;
 
@@ -11,6 +12,7 @@ interface Product {
   name: string;
   description: string;
   github_repo?: string;
+  github_stars?: number;
   created_at: string;
   owner_id: number;
 }
@@ -47,7 +49,7 @@ const Products: React.FC = () => {
         return;
       }
 
-      const response = await fetch('http://localhost:58306/api/products', {
+      const response = await fetch(`${API_URL}/products`, {
         headers: {
           'Authorization': `Bearer ${token}`,
         },
@@ -184,7 +186,7 @@ const Products: React.FC = () => {
     <div className="products-page">
       <div className="products-header">
         <div className="header-info">
-          <Title level={2}>产品管理</Title>
+          <Title level={2}>产品列表</Title>
           <p className="header-description">管理您的产品和增长指标</p>
         </div>
         <div className="header-actions">
@@ -201,13 +203,16 @@ const Products: React.FC = () => {
                 <UnorderedListOutlined /> 列表视图
               </Radio.Button>
             </Radio.Group>
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={handleCreateProduct}
-            >
-              创建产品
-            </Button>
+            {/* 只有当产品列表不为空时才显示创建按钮，避免与空状态的创建按钮重复 */}
+            {products.length > 0 && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                onClick={handleCreateProduct}
+              >
+                创建产品
+              </Button>
+            )}
           </Space>
         </div>
       </div>
@@ -223,7 +228,6 @@ const Products: React.FC = () => {
                     <span>还没有产品</span>
                     <Button
                       type="primary"
-                      icon={<PlusOutlined />}
                       onClick={handleCreateProduct}
                     >
                       创建第一个产品
@@ -309,9 +313,14 @@ const Products: React.FC = () => {
                         })()}
                         <div className="product-meta">
                           {product.github_repo && (
-                            <div className="github-info">
+                            <div className="github-info" onClick={(e) => {
+                              e.stopPropagation();
+                              window.open(product.github_repo, '_blank');
+                            }}>
                               <GithubOutlined className="github-icon" />
-                              <span className="github-repo">{product.github_repo}</span>
+                              <span className="github-stars">
+                                ⭐ {product.github_stars || 0}
+                              </span>
                             </div>
                           )}
 

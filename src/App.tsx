@@ -19,7 +19,11 @@ import AlertCreate from './pages/AlertCreate';
 import MetricCreate from './pages/MetricCreate';
 import MetricEdit from './pages/MetricEdit';
 import ApiDocs from './pages/ApiDocs';
+import ApiTokens from './pages/ApiTokens';
 import PinnedProductsManagement from './pages/PinnedProductsManagement';
+import UserManagement from './pages/admin/UserManagement';
+import ScheduledTaskManagement from './pages/admin/ScheduledTaskManagement';
+import ScheduledTaskDetail from './pages/admin/ScheduledTaskDetail';
 
 import './App.css';
 
@@ -33,6 +37,25 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) =
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  return <Layout>{children}</Layout>;
+};
+
+// 管理员路由组件
+const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <div>加载中...</div>;
+  }
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!user.is_admin) {
+    return <Navigate to="/dashboard" replace />;
   }
 
   return <Layout>{children}</Layout>;
@@ -153,6 +176,40 @@ const AppRoutes: React.FC = () => {
           <ProtectedRoute>
             <PinnedProductsManagement />
           </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/api-tokens"
+        element={
+          <ProtectedRoute>
+            <ApiTokens />
+          </ProtectedRoute>
+        }
+      />
+
+      {/* 管理员路由 */}
+      <Route
+        path="/admin/users"
+        element={
+          <AdminRoute>
+            <UserManagement />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/scheduled-tasks"
+        element={
+          <AdminRoute>
+            <ScheduledTaskManagement />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/scheduled-tasks/:taskId"
+        element={
+          <AdminRoute>
+            <ScheduledTaskDetail />
+          </AdminRoute>
         }
       />
 

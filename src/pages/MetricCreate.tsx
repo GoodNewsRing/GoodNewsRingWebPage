@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { API_URL, API_BASE_URL } from '../config/api';
 import {
   Form,
   Input,
@@ -52,7 +53,7 @@ const MetricCreate: React.FC = () => {
           return;
         }
 
-        const response = await fetch(`http://localhost:58306/api/products/${id}`, {
+        const response = await fetch(`${API_URL}/products/${id}`, {
           headers: {
             'Authorization': `Bearer ${token}`,
           },
@@ -101,7 +102,7 @@ const MetricCreate: React.FC = () => {
         config: values.config ? JSON.stringify(values.config) : ''
       };
 
-      const response = await fetch(`http://localhost:58306/api/products/${id}/metrics`, {
+      const response = await fetch(`${API_URL}/products/${id}/metrics`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
