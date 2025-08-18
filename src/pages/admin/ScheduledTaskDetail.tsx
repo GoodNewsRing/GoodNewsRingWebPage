@@ -20,6 +20,7 @@ import {
   EditOutlined,
   ReloadOutlined,
   EyeOutlined,
+  DeleteOutlined,
 } from '@ant-design/icons';
 import api from '../../services/api';
 import CronEditor from '../../components/CronEditor/CronEditor';
@@ -123,7 +124,7 @@ const ScheduledTaskDetail: React.FC = () => {
   // 更新Cron表达式
   const handleUpdateCron = async (cronExpr: string) => {
     if (!taskId) return;
-    
+
     try {
       const response = await api.put(`/admin/scheduled-tasks/${taskId}/cron`, {
         cron_expr: cronExpr
@@ -139,6 +140,33 @@ const ScheduledTaskDetail: React.FC = () => {
       console.error('更新Cron表达式失败:', error);
       message.error('更新失败');
     }
+  };
+
+  // 清空任务日志
+  const handleClearLogs = async () => {
+    if (!taskId) return;
+
+    Modal.confirm({
+      title: '确认清空日志',
+      content: '此操作将删除该任务的所有执行日志，且无法恢复。确定要继续吗？',
+      okText: '确定',
+      cancelText: '取消',
+      okType: 'danger',
+      onOk: async () => {
+        try {
+          const response = await api.delete(`/admin/scheduled-tasks/${taskId}/logs`);
+          if (response.data.success) {
+            message.success('任务日志清空成功');
+            fetchTaskLogs(1); // 重新获取日志列表
+          } else {
+            message.error('清空日志失败');
+          }
+        } catch (error) {
+          console.error('清空日志失败:', error);
+          message.error('清空日志失败');
+        }
+      },
+    });
   };
 
   useEffect(() => {
@@ -354,13 +382,22 @@ const ScheduledTaskDetail: React.FC = () => {
         title="执行日志"
         style={{ marginTop: 16 }}
         extra={
-          <Button
-            icon={<ReloadOutlined />}
-            onClick={() => fetchTaskLogs(logsPage)}
-            loading={logsLoading}
-          >
-            刷新日志
-          </Button>
+          <Space>
+            <Button
+              icon={<DeleteOutlined />}
+              onClick={handleClearLogs}
+              danger
+            >
+              清空日志
+            </Button>
+            <Button
+              icon={<ReloadOutlined />}
+              onClick={() => fetchTaskLogs(logsPage)}
+              loading={logsLoading}
+            >
+              刷新日志
+            </Button>
+          </Space>
         }
       >
         <Table
@@ -381,19 +418,13 @@ const ScheduledTaskDetail: React.FC = () => {
       </Card>
 
       {/* Cron编辑器对话框 */}
-      <Modal
-        title={`编辑任务执行周期 - ${task.name}`}
-        open={cronEditorVisible}
+      <CronEditor
+        visible={cronEditorVisible}
+        initialValue={task.cron_expr}
+        onOk={handleUpdateCron}
         onCancel={() => setCronEditorVisible(false)}
-        footer={null}
-        width={800}
-      >
-        <CronEditor
-          initialValue={task.cron_expr}
-          onSave={handleUpdateCron}
-          onCancel={() => setCronEditorVisible(false)}
-        />
-      </Modal>
+        title={`编辑任务执行周期 - ${task.name}`}
+      />
     </div>
   );
 };
