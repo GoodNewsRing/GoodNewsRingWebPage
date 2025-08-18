@@ -15,7 +15,10 @@ import {
   Statistic,
   Table,
   Tabs,
-  Modal
+  Modal,
+  Input,
+  Alert,
+  Divider
 } from 'antd';
 import {
   EditOutlined,
@@ -25,7 +28,9 @@ import {
   ApiOutlined,
   GithubOutlined,
   HistoryOutlined,
-  ReloadOutlined
+  ReloadOutlined,
+  CopyOutlined,
+  SendOutlined
 } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
 import './MetricDetail.css';
@@ -196,6 +201,100 @@ const MetricDetail: React.FC = () => {
     };
 
     return typeMap[type] || typeMap['custom'];
+  };
+
+  // 复制到剪贴板
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      message.success(`${label}已复制到剪贴板`);
+    }).catch(() => {
+      message.error('复制失败');
+    });
+  };
+
+  // 渲染HTTP推送配置信息
+  const renderHttpPushConfig = () => {
+    if (metric?.type !== 'http_api') return null;
+
+    try {
+      const config = JSON.parse(metric.config || '{}');
+      if (config.mode !== 'push') return null;
+
+      return (
+        <Card
+          title={
+            <Space>
+              <SendOutlined />
+              <span>HTTP推送配置</span>
+            </Space>
+          }
+          style={{ marginTop: '16px' }}
+        >
+          <Alert
+            message="推送说明"
+            description="使用以下信息向您的指标推送数据。请妥善保管认证令牌，不要泄露给他人。"
+            type="info"
+            showIcon
+            style={{ marginBottom: '16px' }}
+          />
+
+          <Descriptions column={1} bordered>
+            <Descriptions.Item label="Webhook URL">
+              <Input.Group compact>
+                <Input
+                  value={config.webhookUrl || '未生成'}
+                  readOnly
+                  style={{ width: 'calc(100% - 32px)' }}
+                />
+                <Button
+                  icon={<CopyOutlined />}
+                  onClick={() => copyToClipboard(config.webhookUrl || '', 'Webhook URL')}
+                  disabled={!config.webhookUrl}
+                />
+              </Input.Group>
+            </Descriptions.Item>
+
+            <Descriptions.Item label="认证令牌">
+              <Input.Group compact>
+                <Input.Password
+                  value={config.authToken || '未生成'}
+                  readOnly
+                  style={{ width: 'calc(100% - 32px)' }}
+                />
+                <Button
+                  icon={<CopyOutlined />}
+                  onClick={() => copyToClipboard(config.authToken || '', '认证令牌')}
+                  disabled={!config.authToken}
+                />
+              </Input.Group>
+            </Descriptions.Item>
+
+            <Descriptions.Item label="数据格式">
+              {config.dataFormat || 'JSON'}
+            </Descriptions.Item>
+
+            <Descriptions.Item label="数值字段名">
+              {config.valueField || '未配置'}
+            </Descriptions.Item>
+          </Descriptions>
+
+          <Divider />
+
+          <Typography.Title level={5}>推送示例</Typography.Title>
+          <Typography.Text code style={{ display: 'block', whiteSpace: 'pre-wrap', backgroundColor: '#f5f5f5', padding: '12px', borderRadius: '4px' }}>
+{`curl -X POST "${config.webhookUrl || 'YOUR_WEBHOOK_URL'}" \\
+  -H "Content-Type: application/json" \\
+  -H "Authorization: Bearer ${config.authToken || 'YOUR_AUTH_TOKEN'}" \\
+  -d '{
+    "${config.valueField || 'value'}": 123,
+    "message": "数据更新说明（可选）"
+  }'`}
+          </Typography.Text>
+        </Card>
+      );
+    } catch (error) {
+      return null;
+    }
   };
 
   // 历史数据表格列
@@ -380,6 +479,9 @@ const MetricDetail: React.FC = () => {
               </Descriptions.Item>
             </Descriptions>
           </Card>
+
+          {/* HTTP推送配置信息 */}
+          {renderHttpPushConfig()}
         </TabPane>
 
         <TabPane tab="趋势图表" key="chart">

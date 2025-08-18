@@ -1,0 +1,106 @@
+/* GitHub Star Icon 组件样式 */
+.github-star-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+  background: linear-gradient(135deg, #f6f8fa 0%, #ffffff 100%);
+  border: 1px solid #d1d9e0;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  cursor: default;
+  color: #24292f;
+}
+
+.github-star-icon:hover {
+  background: linear-gradient(135deg, #f1f3f4 0%, #f6f8fa 100%);
+  border-color: #c9d1d9;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* 星星SVG图标 */
+.star-svg {
+  width: 14px;
+  height: 14px;
+  color: #656d76;
+  transition: color 0.2s ease;
+}
+
+.github-star-icon:hover .star-svg {
+  color: #0969da;
+}
+
+/* 星星数量文本 */
+.star-count {
+  font-size: 12px;
+  line-height: 1;
+  color: #656d76;
+  transition: color 0.2s ease;
+}
+
+.github-star-icon:hover .star-count {
+  color: #0969da;
+}
+
+/* 尺寸变体 */
+.github-star-icon.small {
+  padding: 2px 6px;
+  gap: 3px;
+}
+
+.github-star-icon.small .star-svg {
+  width: 12px;
+  height: 12px;
+}
+
+.github-star-icon.small .star-count {
+  font-size: 11px;
+}
+
+.github-star-icon.medium {
+  padding: 4px 8px;
+  gap: 4px;
+}
+
+.github-star-icon.medium .star-svg {
+  width: 14px;
+  height: 14px;
+}
+
+.github-star-icon.medium .star-count {
+  font-size: 12px;
+}
+
+.github-star-icon.large {
+  padding: 6px 10px;
+  gap: 5px;
+}
+
+.github-star-icon.large .star-svg {
+  width: 16px;
+  height: 16px;
+}
+
+.github-star-icon.large .star-count {
+  font-size: 13px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .github-star-icon {
+    padding: 3px 6px;
+    gap: 3px;
+  }
+  
+  .star-svg {
+    width: 12px;
+    height: 12px;
+  }
+  
+  .star-count {
+    font-size: 11px;
+  }
+}

@@ -22,12 +22,13 @@ import {
   EditOutlined,
   DeleteOutlined,
   BarChartOutlined,
-
   CalendarOutlined,
   UserOutlined,
   TeamOutlined,
   PushpinOutlined,
   PushpinFilled,
+  CopyOutlined,
+  LinkOutlined,
 } from '@ant-design/icons';
 import { usePinnedProducts } from '../contexts/PinnedProductContext';
 import './ProductDetail.css';
@@ -72,6 +73,8 @@ const ProductDetail: React.FC = () => {
   const [isPinned, setIsPinned] = useState(false);
   const [pinLoading, setPinLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  const [webhookUrl, setWebhookUrl] = useState<string>('');
+  const [webhookLoading, setWebhookLoading] = useState(false);
   const { pinProduct, unpinProduct, checkPinStatus } = usePinnedProducts();
 
   // 获取产品详情
@@ -121,12 +124,45 @@ const ProductDetail: React.FC = () => {
     }
   };
 
+  // 获取webhook URL
+  const fetchWebhookUrl = async () => {
+    if (!id || !product?.github_repo) return;
+
+    try {
+      setWebhookLoading(true);
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+      const response = await fetch(`${apiBaseUrl}/api/products/${id}/webhook-url`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setWebhookUrl(data.webhook_url);
+      }
+    } catch (error) {
+      console.error('Failed to fetch webhook URL:', error);
+    } finally {
+      setWebhookLoading(false);
+    }
+  };
+
   useEffect(() => {
     if (id) {
       fetchProductDetail();
       checkProductPinStatus();
     }
   }, [id]);
+
+  useEffect(() => {
+    if (product?.github_repo) {
+      fetchWebhookUrl();
+    }
+  }, [product?.github_repo]);
 
   // 返回产品列表
   const handleBack = () => {
@@ -212,6 +248,19 @@ const ProductDetail: React.FC = () => {
     });
   };
 
+  // 复制webhook URL
+  const handleCopyWebhookUrl = async () => {
+    if (!webhookUrl) return;
+
+    try {
+      await navigator.clipboard.writeText(webhookUrl);
+      message.success('Webhook URL 已复制到剪贴板');
+    } catch (error) {
+      console.error('复制失败:', error);
+      message.error('复制失败，请手动复制');
+    }
+  };
+
   if (loading) {
     return (
       <div className="product-detail-loading">
@@ -268,6 +317,13 @@ const ProductDetail: React.FC = () => {
               onClick={() => navigate(`/products/${id}/metrics`)}
             >
               指标管理
+            </Button>
+
+            <Button
+              icon={<TeamOutlined />}
+              onClick={() => navigate(`/products/${id}/team`)}
+            >
+              团队管理
             </Button>
 
             <Button
@@ -338,6 +394,43 @@ const ProductDetail: React.FC = () => {
                     >
                       {product.github_repo}
                     </a>
+                  </div>
+                </Descriptions.Item>
+              )}
+              {product.github_repo && (
+                <Descriptions.Item label="GitHub Webhook">
+                  <div className="webhook-container">
+                    {webhookLoading ? (
+                      <Spin size="small" />
+                    ) : webhookUrl ? (
+                      <div className="webhook-url-container">
+                        <div className="webhook-url-display">
+                          <LinkOutlined style={{ marginRight: 8, color: '#1890ff' }} />
+                          <Text code copyable={false} className="webhook-url-text">
+                            {webhookUrl}
+                          </Text>
+                        </div>
+                        <div className="webhook-actions">
+                          <Button
+                            type="primary"
+                            size="small"
+                            icon={<CopyOutlined />}
+                            onClick={handleCopyWebhookUrl}
+                            style={{ marginTop: 8 }}
+                          >
+                            复制 Webhook URL
+                          </Button>
+                        </div>
+                        <div className="webhook-instructions">
+                          <Text type="secondary" style={{ fontSize: '12px' }}>
+                            将此URL配置到GitHub仓库的Webhook设置中，选择'application/json'格式，
+                            并选择您需要监听的事件（如star、fork、issues、pull_request等）。
+                          </Text>
+                        </div>
+                      </div>
+                    ) : (
+                      <Text type="secondary">无法获取 Webhook URL</Text>
+                    )}
                   </div>
                 </Descriptions.Item>
               )}
@@ -438,6 +531,14 @@ const ProductDetail: React.FC = () => {
               </Button>
 
               <Button
+                icon={<TeamOutlined />}
+                onClick={() => navigate(`/products/${id}/team`)}
+                block
+              >
+                团队管理
+              </Button>
+
+              <Button
                 icon={<EditOutlined />}
                 onClick={handleEdit}
                 block
@@ -453,3 +554,51 @@ const ProductDetail: React.FC = () => {
 };
 
 export default ProductDetail;
+
+// 添加样式
+const styles = `
+.webhook-container {
+  width: 100%;
+}
+
+.webhook-url-container {
+  background: #f5f5f5;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  padding: 12px;
+  margin-top: 8px;
+}
+
+.webhook-url-display {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.webhook-url-text {
+  flex: 1;
+  word-break: break-all;
+  font-size: 12px;
+  background: #fff !important;
+  border: 1px solid #d9d9d9 !important;
+  padding: 4px 8px !important;
+  border-radius: 4px !important;
+}
+
+.webhook-actions {
+  margin-bottom: 8px;
+}
+
+.webhook-instructions {
+  border-top: 1px solid #e8e8e8;
+  padding-top: 8px;
+  line-height: 1.4;
+}
+`;
+
+// 注入样式
+if (typeof document !== 'undefined') {
+  const styleElement = document.createElement('style');
+  styleElement.textContent = styles;
+  document.head.appendChild(styleElement);
+}

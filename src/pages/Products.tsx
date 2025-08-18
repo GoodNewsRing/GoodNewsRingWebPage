@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, Button, Typography, Space, Empty, message, Spin, Table, Tag, Tooltip, Radio } from 'antd';
 import { PlusOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, GithubOutlined, UnorderedListOutlined, BarChartOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
+import GitHubStarIcon from '../components/GitHubStarIcon';
 import './Products.css';
 import { API_URL } from '../config/api';
 
@@ -130,10 +131,13 @@ const Products: React.FC = () => {
       title: 'GitHub仓库',
       dataIndex: 'github_repo',
       key: 'github_repo',
-      render: (repo: string) => repo ? (
-        <Tag icon={<GithubOutlined />} color="default" className="github-tag">
-          {repo}
-        </Tag>
+      render: (repo: string, record: Product) => repo ? (
+        <div className="github-repo-cell">
+          <Tag icon={<GithubOutlined />} color="default" className="github-tag">
+            {repo}
+          </Tag>
+          <GitHubStarIcon count={record.github_stars || 0} size="small" />
+        </div>
       ) : (
         <span className="no-repo">-</span>
       ),
@@ -333,9 +337,7 @@ const Products: React.FC = () => {
                               window.open(product.github_repo, '_blank');
                             }}>
                               <GithubOutlined className="github-icon" />
-                              <span className="github-stars">
-                                ⭐ {product.github_stars || 0}
-                              </span>
+                              <GitHubStarIcon count={product.github_stars || 0} size="small" />
                             </div>
                           )}
 
