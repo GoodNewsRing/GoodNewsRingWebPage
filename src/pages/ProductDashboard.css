@@ -574,3 +574,39 @@
     box-shadow: 0 0 0 8px rgba(82, 196, 26, 0);
   }
 }
+
+/* 事件列表区域样式 */
+.events-section {
+  margin: 32px 0 24px 0;
+  padding: 0;
+}
+
+.events-section .event-list-container {
+  background: var(--theme-bg-card, rgba(255, 255, 255, 0.1));
+  border: 1px solid var(--theme-border-primary, rgba(255, 255, 255, 0.2));
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.events-section .event-list-header {
+  background: var(--theme-bg-secondary, rgba(255, 255, 255, 0.05));
+  border-bottom: 1px solid var(--theme-border-primary, rgba(255, 255, 255, 0.2));
+}
+
+.events-section .event-list-header h4 {
+  color: var(--theme-text-primary, #fff) !important;
+  font-weight: bold;
+}
+
+.events-section .event-item {
+  border-bottom-color: var(--theme-border-secondary, rgba(255, 255, 255, 0.1)) !important;
+}
+
+.events-section .event-item:hover {
+  background: var(--theme-bg-hover, rgba(255, 255, 255, 0.05));
+}
+
+.events-section .event-item.unread {
+  background: rgba(24, 144, 255, 0.1);
+  border-left-color: var(--theme-primary, #1890ff);
+}

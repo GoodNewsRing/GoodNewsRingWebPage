@@ -4,6 +4,7 @@ import { Row, Col, Typography, Button, message, Spin, Space, Tooltip } from 'ant
 import { SoundOutlined, MutedOutlined, SettingOutlined } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
 import { MetricCard } from '../components/metrics';
+import EventList from '../components/EventList';
 import { getMetricColor } from '../utils/mockData';
 import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
 import SettingsModal from '../components/SettingsModal';
@@ -456,7 +457,15 @@ const ProductDashboardContent: React.FC = () => {
         })}
       </Row>
 
-
+      {/* 事件列表区域 */}
+      <div className="events-section">
+        <EventList
+          productId={parseInt(id!)}
+          limit={20}
+          showTitle={true}
+          height={400}
+        />
+      </div>
 
       <div className="dashboard-footer">
         <Text type="secondary">

@@ -29,6 +29,15 @@
 .settings-tabs .ant-tabs-tab {
   padding: 16px 0;
   margin-right: 32px;
+  color: var(--theme-text-primary, #262626) !important;
+}
+
+.settings-tabs .ant-tabs-tab:hover {
+  color: var(--theme-primary, #1890ff) !important;
+}
+
+.settings-tabs .ant-tabs-tab.ant-tabs-tab-active {
+  color: var(--theme-primary, #1890ff) !important;
 }
 
 .settings-tabs .ant-tabs-content-holder {
