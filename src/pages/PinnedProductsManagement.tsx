@@ -108,7 +108,7 @@ const PinnedProductsManagement: React.FC = () => {
             返回
           </Button>
           <div className="header-info">
-            <Title level={2} className="page-title">固定产品管理</Title>
+            <Title level={2} className="page-title">导航栏固定产品管理</Title>
             <Text type="secondary">拖拽调整导航栏中产品的显示顺序</Text>
           </div>
         </div>

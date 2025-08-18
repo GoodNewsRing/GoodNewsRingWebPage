@@ -27,8 +27,6 @@ import {
   DeleteOutlined,
 } from '@ant-design/icons';
 import api from '../../services/api';
-import CronEditor from '../../components/CronEditor';
-import Breadcrumb from '../../components/Breadcrumb';
 
 const { Option } = Select;
 const { Title, Text } = Typography;
@@ -94,8 +92,6 @@ const ScheduledTaskManagement: React.FC = () => {
   const [logsModalVisible, setLogsModalVisible] = useState(false);
   const [taskLogs, setTaskLogs] = useState<TaskLog[]>([]);
   const [logsLoading, setLogsLoading] = useState(false);
-  const [editModalVisible, setEditModalVisible] = useState(false);
-  const [editingTask, setEditingTask] = useState<ScheduledTask | null>(null);
 
   // 获取任务统计信息
   const fetchTaskStats = async () => {
@@ -218,37 +214,7 @@ const ScheduledTaskManagement: React.FC = () => {
     return Math.round((task.success_count / task.run_count) * 100);
   };
 
-  // 显示编辑对话框
-  const showEditModal = (task: ScheduledTask) => {
-    setEditingTask(task);
-    setEditModalVisible(true);
-  };
 
-  // 处理编辑确认
-  const handleEditConfirm = async (cronExpression: string) => {
-    if (!editingTask) return;
-
-    try {
-      const response = await api.put(`/admin/scheduled-tasks/${editingTask.id}/cron`, {
-        cron_expr: cronExpression,
-      });
-
-      if (response.data.success) {
-        message.success('任务执行周期更新成功');
-        setEditModalVisible(false);
-        setEditingTask(null);
-        fetchTasks(); // 重新加载任务列表
-      }
-    } catch (error: any) {
-      message.error(error.response?.data?.error || '更新失败');
-    }
-  };
-
-  // 处理编辑取消
-  const handleEditCancel = () => {
-    setEditModalVisible(false);
-    setEditingTask(null);
-  };
 
   // 删除任务
   const handleDeleteTask = async (task: ScheduledTask) => {
@@ -342,13 +308,6 @@ const ScheduledTaskManagement: React.FC = () => {
               onClick={() => navigate(`/admin/scheduled-tasks/${record.id}`)}
             />
           </Tooltip>
-          <Tooltip title="编辑执行周期">
-            <Button
-              size="small"
-              icon={<EditOutlined />}
-              onClick={() => showEditModal(record)}
-            />
-          </Tooltip>
           <Tooltip title="查看日志">
             <Button
               type="primary"
@@ -425,7 +384,6 @@ const ScheduledTaskManagement: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
-      <Breadcrumb />
       <Title level={2}>定时任务管理</Title>
       
       {/* 统计信息 */}
@@ -529,15 +487,6 @@ const ScheduledTaskManagement: React.FC = () => {
           }}
         />
       </Modal>
-
-      {/* Cron编辑器 */}
-      <CronEditor
-        visible={editModalVisible}
-        initialValue={editingTask?.cron_expr}
-        onOk={handleEditConfirm}
-        onCancel={handleEditCancel}
-        title={`编辑任务执行周期 - ${editingTask?.name}`}
-      />
     </div>
   );
 };

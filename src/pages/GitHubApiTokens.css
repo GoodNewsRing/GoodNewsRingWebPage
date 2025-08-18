@@ -1,0 +1,187 @@
+.github-api-tokens-page {
+  padding: 24px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+}
+
+.page-header h3 {
+  margin-bottom: 8px;
+}
+
+.page-header .ant-typography {
+  margin-bottom: 0;
+}
+
+.token-display {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+  font-size: 12px;
+  background-color: #f5f5f5;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid #d9d9d9;
+}
+
+.status-column {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rate-limit-bar {
+  width: 60px;
+  height: 4px;
+  background-color: #f0f0f0;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.rate-limit-progress {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+
+.rate-limit-progress.low {
+  background-color: #52c41a;
+}
+
+.rate-limit-progress.medium {
+  background-color: #faad14;
+}
+
+.rate-limit-progress.high {
+  background-color: #ff4d4f;
+}
+
+.actions-column {
+  display: flex;
+  gap: 4px;
+}
+
+.token-form .ant-form-item-label {
+  font-weight: 500;
+}
+
+.token-form .ant-input-password {
+  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+}
+
+.usage-info {
+  background-color: #f6f8fa;
+  border: 1px solid #e1e4e8;
+  border-radius: 6px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.usage-info h4 {
+  margin-bottom: 8px;
+  color: #24292e;
+}
+
+.usage-info ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.usage-info li {
+  margin-bottom: 4px;
+  color: #586069;
+}
+
+.test-result {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+}
+
+.test-result.success {
+  background-color: #f6ffed;
+  border: 1px solid #b7eb8f;
+  color: #389e0d;
+}
+
+.test-result.error {
+  background-color: #fff2f0;
+  border: 1px solid #ffccc7;
+  color: #cf1322;
+}
+
+.test-result.pending {
+  background-color: #e6f7ff;
+  border: 1px solid #91d5ff;
+  color: #0958d9;
+}
+
+.token-stats {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.token-stat-item {
+  flex: 1;
+  text-align: center;
+  padding: 16px;
+  background-color: #fafafa;
+  border-radius: 6px;
+  border: 1px solid #f0f0f0;
+}
+
+.token-stat-item .stat-number {
+  font-size: 24px;
+  font-weight: bold;
+  color: #1890ff;
+  display: block;
+}
+
+.token-stat-item .stat-label {
+  font-size: 12px;
+  color: #8c8c8c;
+  margin-top: 4px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: #8c8c8c;
+}
+
+.empty-state .ant-empty-image {
+  margin-bottom: 16px;
+}
+
+.empty-state h4 {
+  color: #262626;
+  margin-bottom: 8px;
+}
+
+.empty-state p {
+  margin-bottom: 24px;
+}
+
+@media (max-width: 768px) {
+  .github-api-tokens-page {
+    padding: 16px;
+  }
+  
+  .page-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+  
+  .token-stats {
+    flex-direction: column;
+  }
+  
+  .actions-column {
+    flex-direction: column;
+  }
+}

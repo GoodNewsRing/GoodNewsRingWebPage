@@ -23,7 +23,6 @@ import {
 } from '@ant-design/icons';
 import api from '../../services/api';
 import CronEditor from '../../components/CronEditor/CronEditor';
-import Breadcrumb from '../../components/Breadcrumb';
 import './ScheduledTaskDetail.css';
 
 const { Title, Text } = Typography;
@@ -258,14 +257,6 @@ const ScheduledTaskDetail: React.FC = () => {
 
   return (
     <div className="scheduled-task-detail">
-      <Breadcrumb
-        items={[
-          { title: '管理员', path: '/admin' },
-          { title: '定时任务', path: '/admin/scheduled-tasks' },
-          { title: task.name },
-        ]}
-      />
-
       <div className="page-header">
         <Space>
           <Button

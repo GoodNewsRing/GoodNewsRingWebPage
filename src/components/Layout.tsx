@@ -56,13 +56,19 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     {
       key: 'api-tokens',
       icon: <KeyOutlined />,
-      label: 'API Token管理',
+      label: '捷音坊API Token管理',
       onClick: () => navigate('/api-tokens'),
+    },
+    {
+      key: 'github-api-tokens',
+      icon: <GithubOutlined />,
+      label: 'GitHub API Token',
+      onClick: () => navigate('/github-api-tokens'),
     },
     {
       key: 'pinned-products',
       icon: <PushpinOutlined />,
-      label: '固定产品管理',
+      label: '导航栏固定产品管理',
       onClick: () => navigate('/pinned-products'),
     },
     // 管理员菜单项

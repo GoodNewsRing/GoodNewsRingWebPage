@@ -96,7 +96,10 @@ const Products: React.FC = () => {
         <div className="product-name-cell">
           <Button
             type="link"
-            onClick={() => navigate(`/products/${record.id}`)}
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate(`/products/${record.id}`);
+            }}
             className="product-name-link"
           >
             {text}
@@ -146,28 +149,40 @@ const Products: React.FC = () => {
               type="primary"
               size="small"
               icon={<DashboardOutlined />}
-              onClick={() => navigate(`/products/${record.id}/dashboard`)}
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/products/${record.id}/dashboard`);
+              }}
             />
           </Tooltip>
           <Tooltip title="指标管理">
             <Button
               size="small"
               icon={<BarChartOutlined />}
-              onClick={() => navigate(`/products/${record.id}/metrics`)}
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/products/${record.id}/metrics`);
+              }}
             />
           </Tooltip>
           <Tooltip title="编辑">
             <Button
               size="small"
               icon={<EditOutlined />}
-              onClick={() => navigate(`/products/${record.id}/edit`)}
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/products/${record.id}/edit`);
+              }}
             />
           </Tooltip>
           <Tooltip title="查看详情">
             <Button
               size="small"
               type="link"
-              onClick={() => navigate(`/products/${record.id}`)}
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/products/${record.id}`);
+              }}
             >
               详情
             </Button>
@@ -345,6 +360,10 @@ const Products: React.FC = () => {
                 pageSizeOptions: ['10', '20', '50', '100'],
                 onShowSizeChange: handlePageSizeChange,
               }}
+              onRow={(record) => ({
+                onClick: () => navigate(`/products/${record.id}`),
+                style: { cursor: 'pointer' },
+              })}
             />
           )}
         </Spin>
