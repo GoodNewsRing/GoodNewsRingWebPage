@@ -1,8 +1,35 @@
 .product-dashboard {
   min-height: 100vh;
-  background: var(--theme-background-gradient, linear-gradient(135deg, #52c41a 0%, #389e0d 100%));
-  padding: 24px;
+  background: var(--theme-background-gradient,
+    linear-gradient(135deg,
+      #667eea 0%,
+      #764ba2 25%,
+      #52c41a 50%,
+      #389e0d 75%,
+      #1890ff 100%
+    )
+  );
+  background-size: 400% 400%;
+  animation: backgroundFlow 15s ease-in-out infinite;
+  padding: 32px;
   color: var(--theme-text-primary, white);
+  position: relative;
+  overflow-x: hidden;
+}
+
+@keyframes backgroundFlow {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  25% {
+    background-position: 100% 50%;
+  }
+  50% {
+    background-position: 50% 100%;
+  }
+  75% {
+    background-position: 50% 0%;
+  }
 }
 
 .product-dashboard-loading {
@@ -40,31 +67,73 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 32px;
-  padding: 24px;
-  background: var(--theme-bg-secondary, rgba(255, 255, 255, 0.05));
-  border-radius: var(--theme-border-radius, 2px);
-  backdrop-filter: var(--theme-backdrop-filter, blur(12px));
-  border: 1px solid var(--theme-border-primary, rgba(255, 255, 255, 0.2));
-  box-shadow: var(--theme-card-shadow, 0 4px 20px rgba(0, 0, 0, 0.15));
+  margin-bottom: 40px;
+  padding: 32px;
+  background: var(--theme-bg-secondary, rgba(255, 255, 255, 0.1));
+  border-radius: var(--theme-border-radius, 24px);
+  backdrop-filter: var(--theme-backdrop-filter, blur(20px));
+  border: 1px solid var(--theme-border-primary, rgba(255, 255, 255, 0.3));
+  box-shadow: var(--theme-card-shadow, 0 8px 32px rgba(0, 0, 0, 0.2));
+  position: relative;
+  overflow: hidden;
+}
+
+.dashboard-header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(45deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.05) 100%
+  );
+  pointer-events: none;
+}
+
+.header-content {
+  position: relative;
+  z-index: 2;
 }
 
 .header-content h2 {
   color: var(--theme-text-primary, white) !important;
-  margin-bottom: 8px;
-  font-size: 2.5rem;
-  font-weight: bold;
+  margin-bottom: 12px;
+  font-size: 3rem;
+  font-weight: 800;
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
+  background: linear-gradient(45deg, #ffffff, #f0f0f0, #ffffff);
+  background-size: 200% 200%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: titleShimmer 4s ease-in-out infinite;
+}
+
+@keyframes titleShimmer {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
 }
 
 .header-content .ant-typography {
-  color: var(--theme-text-secondary, rgba(255, 255, 255, 0.8)) !important;
-  font-size: 1.1rem;
+  color: var(--theme-text-secondary, rgba(255, 255, 255, 0.9)) !important;
+  font-size: 1.2rem;
+  font-weight: 500;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 .header-controls {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
+  position: relative;
+  z-index: 2;
 }
 
 .connection-status {
@@ -126,15 +195,49 @@
 }
 
 .metrics-grid {
-  margin-bottom: 32px;
+  margin-bottom: 48px;
+  position: relative;
+}
+
+.metrics-grid::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  right: -20px;
+  bottom: -20px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.05) 0%,
+    transparent 70%
+  );
+  border-radius: 32px;
+  pointer-events: none;
 }
 
 .charts-section {
-  margin-top: 32px;
+  margin-top: 48px;
+  position: relative;
+}
+
+.charts-section::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  left: -20px;
+  right: -20px;
+  bottom: -20px;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.03) 0%,
+    transparent 70%
+  );
+  border-radius: 32px;
+  pointer-events: none;
 }
 
 .charts-section .ant-col {
-  margin-bottom: 24px;
+  margin-bottom: 32px;
 }
 
 /* 图表区域标题 */
