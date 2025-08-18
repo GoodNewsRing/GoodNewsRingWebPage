@@ -133,9 +133,11 @@ const ProductDetail: React.FC = () => {
     navigate('/products');
   };
 
-  // 跳转到大屏监控
+  // 跳转到大屏监控（在新标签页打开）
   const handleGoToDashboard = () => {
-    navigate(`/products/${id}/dashboard`);
+    const dashboardUrl = `/products/${id}/dashboard`;
+    // 在新标签页打开大屏监控页面
+    window.open(dashboardUrl, '_blank');
   };
 
   // 处理pin/unpin操作
