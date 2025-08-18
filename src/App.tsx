@@ -20,6 +20,7 @@ import MetricCreate from './pages/MetricCreate';
 import MetricEdit from './pages/MetricEdit';
 import ApiDocs from './pages/ApiDocs';
 import ApiTokens from './pages/ApiTokens';
+import GitHubApiTokens from './pages/GitHubApiTokens';
 import PinnedProductsManagement from './pages/PinnedProductsManagement';
 import UserManagement from './pages/admin/UserManagement';
 import ScheduledTaskManagement from './pages/admin/ScheduledTaskManagement';
@@ -183,6 +184,14 @@ const AppRoutes: React.FC = () => {
         element={
           <ProtectedRoute>
             <ApiTokens />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/github-api-tokens"
+        element={
+          <ProtectedRoute>
+            <GitHubApiTokens />
           </ProtectedRoute>
         }
       />
