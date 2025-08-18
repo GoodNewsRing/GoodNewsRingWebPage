@@ -212,6 +212,21 @@ const MetricDetail: React.FC = () => {
     });
   };
 
+  // 生成嵌套JSON结构
+  const generateNestedJson = (path: string, value: any) => {
+    const parts = path.split('.');
+    const result: any = {};
+    let current = result;
+
+    for (let i = 0; i < parts.length - 1; i++) {
+      current[parts[i]] = {};
+      current = current[parts[i]];
+    }
+
+    current[parts[parts.length - 1]] = value;
+    return result;
+  };
+
   // 渲染HTTP推送配置信息
   const renderHttpPushConfig = () => {
     if (metric?.type !== 'http_api') return null;
@@ -219,6 +234,24 @@ const MetricDetail: React.FC = () => {
     try {
       const config = JSON.parse(metric.config || '{}');
       if (config.mode !== 'push') return null;
+
+      // 生成推送数据示例
+      const valueField = config.valueField || 'value';
+      let pushDataExample: any;
+
+      if (valueField.includes('.')) {
+        // 如果是JSON path selector（包含点），生成嵌套结构
+        pushDataExample = {
+          ...generateNestedJson(valueField, 123),
+          message: "数据更新说明（可选）"
+        };
+      } else {
+        // 如果是简单字段名，直接使用
+        pushDataExample = {
+          [valueField]: 123,
+          message: "数据更新说明（可选）"
+        };
+      }
 
       return (
         <Card
@@ -273,7 +306,7 @@ const MetricDetail: React.FC = () => {
               {config.dataFormat || 'JSON'}
             </Descriptions.Item>
 
-            <Descriptions.Item label="数值字段名">
+            <Descriptions.Item label="字段JSON Path Selector">
               {config.valueField || '未配置'}
             </Descriptions.Item>
           </Descriptions>
@@ -285,10 +318,7 @@ const MetricDetail: React.FC = () => {
 {`curl -X POST "${config.webhookUrl || 'YOUR_WEBHOOK_URL'}" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer ${config.authToken || 'YOUR_AUTH_TOKEN'}" \\
-  -d '{
-    "${config.valueField || 'value'}": 123,
-    "message": "数据更新说明（可选）"
-  }'`}
+  -d '${JSON.stringify(pushDataExample, null, 2)}'`}
           </Typography.Text>
         </Card>
       );

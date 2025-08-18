@@ -379,6 +379,10 @@ const ProductMetrics: React.FC = () => {
           locale={{
             emptyText: '暂无指标数据，点击上方按钮创建第一个指标',
           }}
+          onRow={(record) => ({
+            onClick: () => navigate(`/products/${id}/metrics/${record.id}`),
+            style: { cursor: 'pointer' },
+          })}
         />
       </Card>
 

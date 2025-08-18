@@ -105,12 +105,12 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
 
           <Form.Item
             name={['config', 'valueField']}
-            label="数值字段名"
-            extra="推送数据中包含指标数值的字段名"
-            rules={[{ required: true, message: '请输入数值字段名' }]}
+            label="字段JSON Path Selector"
+            extra="推送数据中包含指标数值的JSON路径表达式，支持使用gjson语法"
+            rules={[{ required: true, message: '请输入字段JSON路径选择器' }]}
           >
             <Input
-              placeholder="例如：value, count, number"
+              placeholder="例如：value, data.count, result.metrics.total"
               size="large"
             />
           </Form.Item>
