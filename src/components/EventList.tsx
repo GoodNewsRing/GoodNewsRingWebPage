@@ -1,0 +1,255 @@
+import React, { useState, useEffect } from 'react';
+import { List, Typography, Tag, Button, Space, message, Spin, Empty } from 'antd';
+import { ClockCircleOutlined, CheckOutlined, ReloadOutlined } from '@ant-design/icons';
+import { apiService } from '../services/api';
+import './EventList.css';
+
+const { Title, Text } = Typography;
+
+interface ScreenEvent {
+  id: number;
+  product_id: number;
+  metric_id: number;
+  event_type: string;
+  title: string;
+  message: string;
+  old_value: number;
+  new_value: number;
+  change: number;
+  is_read: boolean;
+  audio_file: string;
+  created_at: string;
+  updated_at: string;
+}
+
+interface EventListProps {
+  productId: number;
+  limit?: number;
+  showTitle?: boolean;
+  height?: number;
+}
+
+const EventList: React.FC<EventListProps> = ({ 
+  productId, 
+  limit = 20, 
+  showTitle = true,
+  height = 400 
+}) => {
+  const [events, setEvents] = useState<ScreenEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // 获取事件列表
+  const fetchEvents = async (showLoading = true) => {
+    try {
+      if (showLoading) {
+        setLoading(true);
+      } else {
+        setRefreshing(true);
+      }
+
+      const response = await apiService.getProductRecentEvents(productId, limit);
+      setEvents(response.events || []);
+    } catch (error) {
+      console.error('获取事件列表失败:', error);
+      message.error('获取事件列表失败');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
+
+  // 标记事件为已读
+  const markAsRead = async (eventId: number) => {
+    try {
+      await apiService.markEventAsRead(eventId);
+      setEvents(prevEvents => 
+        prevEvents.map(event => 
+          event.id === eventId ? { ...event, is_read: true } : event
+        )
+      );
+      message.success('已标记为已读');
+    } catch (error) {
+      console.error('标记已读失败:', error);
+      message.error('标记已读失败');
+    }
+  };
+
+  // 标记所有事件为已读
+  const markAllAsRead = async () => {
+    try {
+      await apiService.markAllEventsAsRead(productId);
+      setEvents(prevEvents => 
+        prevEvents.map(event => ({ ...event, is_read: true }))
+      );
+      message.success('已标记所有事件为已读');
+    } catch (error) {
+      console.error('标记所有已读失败:', error);
+      message.error('标记所有已读失败');
+    }
+  };
+
+  // 获取事件类型的显示名称
+  const getEventTypeDisplay = (eventType: string) => {
+    const typeMap: { [key: string]: { name: string; color: string } } = {
+      'github_star': { name: 'Star', color: 'gold' },
+      'github_fork': { name: 'Fork', color: 'blue' },
+      'github_watch': { name: 'Watch', color: 'green' },
+      'github_issue': { name: 'Issue', color: 'orange' },
+      'github_pr': { name: 'PR', color: 'purple' },
+      'custom': { name: '自定义', color: 'default' },
+      'http_api': { name: 'API', color: 'cyan' }
+    };
+    return typeMap[eventType] || { name: eventType, color: 'default' };
+  };
+
+  // 格式化时间
+  const formatTime = (timeStr: string) => {
+    const time = new Date(timeStr);
+    const now = new Date();
+    const diff = now.getTime() - time.getTime();
+    
+    if (diff < 60000) { // 1分钟内
+      return '刚刚';
+    } else if (diff < 3600000) { // 1小时内
+      return `${Math.floor(diff / 60000)}分钟前`;
+    } else if (diff < 86400000) { // 24小时内
+      return `${Math.floor(diff / 3600000)}小时前`;
+    } else {
+      return time.toLocaleDateString() + ' ' + time.toLocaleTimeString();
+    }
+  };
+
+  useEffect(() => {
+    fetchEvents();
+  }, [productId, limit]);
+
+  const unreadCount = events.filter(event => !event.is_read).length;
+
+  if (loading) {
+    return (
+      <div className="event-list-container">
+        {showTitle && (
+          <div className="event-list-header">
+            <Title level={4}>最近事件</Title>
+          </div>
+        )}
+        <div className="event-list-loading">
+          <Spin size="large" />
+          <Text>加载事件中...</Text>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="event-list-container">
+      {showTitle && (
+        <div className="event-list-header">
+          <div className="header-left">
+            <Title level={4}>最近事件</Title>
+            {unreadCount > 0 && (
+              <Tag color="red" className="unread-badge">
+                {unreadCount} 条未读
+              </Tag>
+            )}
+          </div>
+          <div className="header-right">
+            <Space>
+              {unreadCount > 0 && (
+                <Button 
+                  size="small" 
+                  icon={<CheckOutlined />}
+                  onClick={markAllAsRead}
+                >
+                  全部已读
+                </Button>
+              )}
+              <Button 
+                size="small" 
+                icon={<ReloadOutlined />}
+                loading={refreshing}
+                onClick={() => fetchEvents(false)}
+              >
+                刷新
+              </Button>
+            </Space>
+          </div>
+        </div>
+      )}
+      
+      <div className="event-list-content" style={{ height: height }}>
+        {events.length === 0 ? (
+          <Empty 
+            description="暂无事件"
+            image={Empty.PRESENTED_IMAGE_SIMPLE}
+          />
+        ) : (
+          <List
+            dataSource={events}
+            renderItem={(event) => {
+              const eventTypeInfo = getEventTypeDisplay(event.event_type);
+              
+              return (
+                <List.Item 
+                  className={`event-item ${!event.is_read ? 'unread' : ''}`}
+                  actions={[
+                    !event.is_read && (
+                      <Button 
+                        type="link" 
+                        size="small"
+                        onClick={() => markAsRead(event.id)}
+                      >
+                        标记已读
+                      </Button>
+                    )
+                  ].filter(Boolean)}
+                >
+                  <List.Item.Meta
+                    avatar={
+                      <div className="event-avatar">
+                        <Tag color={eventTypeInfo.color}>
+                          {eventTypeInfo.name}
+                        </Tag>
+                      </div>
+                    }
+                    title={
+                      <div className="event-title">
+                        <Text strong={!event.is_read}>
+                          {event.title}
+                        </Text>
+                        {!event.is_read && <div className="unread-dot" />}
+                      </div>
+                    }
+                    description={
+                      <div className="event-description">
+                        <Text type="secondary">{event.message}</Text>
+                        <div className="event-meta">
+                          <Space size="small">
+                            <ClockCircleOutlined />
+                            <Text type="secondary" className="event-time">
+                              {formatTime(event.created_at)}
+                            </Text>
+                            {event.change !== 0 && (
+                              <Text 
+                                className={`change-value ${event.change > 0 ? 'positive' : 'negative'}`}
+                              >
+                                {event.change > 0 ? '+' : ''}{event.change}
+                              </Text>
+                            )}
+                          </Space>
+                        </div>
+                      </div>
+                    }
+                  />
+                </List.Item>
+              );
+            }}
+          />
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default EventList;

@@ -67,6 +67,30 @@ export const apiService = {
   async syncGitHubData(metricId: number) {
     const response = await api.post(`/metrics/${metricId}/sync-github`);
     return response.data;
+  },
+
+  // 获取产品最近事件
+  async getProductRecentEvents(productId: number, limit: number = 20) {
+    const response = await api.get(`/screen-events/products/${productId}/recent?limit=${limit}`);
+    return response.data;
+  },
+
+  // 获取产品未读事件
+  async getProductUnreadEvents(productId: number) {
+    const response = await api.get(`/screen-events/products/${productId}/unread`);
+    return response.data;
+  },
+
+  // 标记事件为已读
+  async markEventAsRead(eventId: number) {
+    const response = await api.put(`/screen-events/${eventId}/read`);
+    return response.data;
+  },
+
+  // 标记所有事件为已读
+  async markAllEventsAsRead(productId: number) {
+    const response = await api.put(`/screen-events/products/${productId}/read-all`);
+    return response.data;
   }
 };
 
