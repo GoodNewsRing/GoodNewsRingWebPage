@@ -13,6 +13,8 @@ import ProductCreate from './pages/ProductCreate';
 import ProductEdit from './pages/ProductEdit';
 import ProductDashboard from './pages/ProductDashboard';
 import ProductMetrics from './pages/ProductMetrics';
+import TeamManagement from './pages/TeamManagement';
+import Messages from './pages/Messages';
 import MetricDetail from './pages/MetricDetail';
 import MetricAlerts from './pages/MetricAlerts';
 import AlertCreate from './pages/AlertCreate';
@@ -125,6 +127,14 @@ const AppRoutes: React.FC = () => {
         }
       />
       <Route
+        path="/products/:id/team"
+        element={
+          <ProtectedRoute>
+            <TeamManagement />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/products/:id/metrics/create"
         element={
           <ProtectedRoute>
@@ -185,6 +195,14 @@ const AppRoutes: React.FC = () => {
         element={
           <ProtectedRoute>
             <ApiTokens />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/messages"
+        element={
+          <ProtectedRoute>
+            <Messages />
           </ProtectedRoute>
         }
       />

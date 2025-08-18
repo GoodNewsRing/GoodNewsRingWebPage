@@ -1,9 +1,10 @@
 import React from 'react';
-import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Tooltip } from 'antd';
-import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined } from '@ant-design/icons';
+import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Tooltip, Badge } from 'antd';
+import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined, MailOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { usePinnedProducts } from '../contexts/PinnedProductContext';
+import { useUnreadMessages } from '../hooks/useUnreadMessages';
 import CustomBreadcrumb from './Breadcrumb';
 import './Layout.css';
 
@@ -19,6 +20,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
   const { user, logout } = useAuth();
   const { pinnedProducts } = usePinnedProducts();
+  const { unreadCount } = useUnreadMessages();
 
   // 基础菜单项
   const baseMenuItems = [
@@ -47,6 +49,22 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const menuItems = [...baseMenuItems, ...pinnedMenuItems];
 
   const userMenuItems = [
+    {
+      key: 'messages',
+      icon: <MailOutlined />,
+      label: (
+        <Space>
+          站内消息
+          {unreadCount > 0 && (
+            <Badge count={unreadCount} size="small" />
+          )}
+        </Space>
+      ),
+      onClick: () => navigate('/messages'),
+    },
+    {
+      type: 'divider' as const,
+    },
     {
       key: 'api-docs',
       icon: <ApiOutlined />,
@@ -141,11 +159,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               placement="bottomRight"
             >
               <Space className="user-info">
-                <Avatar
-                  size="small"
-                  icon={<UserOutlined />}
-                  src={user?.avatar}
-                />
+                <Badge count={unreadCount} size="small" offset={[-5, 5]}>
+                  <Avatar
+                    size="small"
+                    icon={<UserOutlined />}
+                    src={user?.avatar}
+                  />
+                </Badge>
                 <span className="username">{user?.username}</span>
               </Space>
             </Dropdown>

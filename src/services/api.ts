@@ -91,6 +91,103 @@ export const apiService = {
   async markAllEventsAsRead(productId: number) {
     const response = await api.put(`/screen-events/products/${productId}/read-all`);
     return response.data;
+  },
+
+  // 产品团队管理相关API
+  // 获取产品成员列表
+  async getProductMembers(productId: number) {
+    const response = await api.get(`/products/${productId}/members`);
+    return response.data;
+  },
+
+  // 邀请成员加入产品
+  async inviteProductMember(productId: number, inviteeEmail: string, role: string, message?: string) {
+    const response = await api.post(`/products/${productId}/invitations`, {
+      invitee_email: inviteeEmail,
+      role,
+      message
+    });
+    return response.data;
+  },
+
+  // 移除产品成员
+  async removeProductMember(productId: number, memberId: number) {
+    const response = await api.delete(`/products/${productId}/members/${memberId}`);
+    return response.data;
+  },
+
+  // 获取产品邀请列表
+  async getProductInvitations(productId: number) {
+    const response = await api.get(`/products/${productId}/invitations`);
+    return response.data;
+  },
+
+  // 取消邀请
+  async cancelInvitation(invitationId: number) {
+    const response = await api.delete(`/invitations/${invitationId}`);
+    return response.data;
+  },
+
+  // 根据UUID获取邀请详情
+  async getInvitationByUUID(uuid: string) {
+    const response = await api.get(`/invitations/${uuid}`);
+    return response.data;
+  },
+
+  // 接受邀请
+  async acceptInvitation(uuid: string) {
+    const response = await api.post(`/invitations/${uuid}/accept`);
+    return response.data;
+  },
+
+  // 拒绝邀请
+  async rejectInvitation(uuid: string) {
+    const response = await api.post(`/invitations/${uuid}/reject`);
+    return response.data;
+  },
+
+  // 消息相关API
+  // 获取用户消息列表
+  async getUserMessages(page: number = 1, pageSize: number = 20, status?: string) {
+    const params = new URLSearchParams({
+      page: page.toString(),
+      page_size: pageSize.toString()
+    });
+    if (status) {
+      params.append('status', status);
+    }
+    const response = await api.get(`/messages?${params.toString()}`);
+    return response.data;
+  },
+
+  // 获取未读消息数量
+  async getUnreadMessageCount() {
+    const response = await api.get('/messages/unread-count');
+    return response.data;
+  },
+
+  // 获取消息详情
+  async getMessageById(messageId: number) {
+    const response = await api.get(`/messages/${messageId}`);
+    return response.data;
+  },
+
+  // 标记消息为已读
+  async markMessageAsRead(messageId: number) {
+    const response = await api.put(`/messages/${messageId}/read`);
+    return response.data;
+  },
+
+  // 标记所有消息为已读
+  async markAllMessagesAsRead() {
+    const response = await api.put('/messages/read-all');
+    return response.data;
+  },
+
+  // 删除消息
+  async deleteMessage(messageId: number) {
+    const response = await api.delete(`/messages/${messageId}`);
+    return response.data;
   }
 };
 

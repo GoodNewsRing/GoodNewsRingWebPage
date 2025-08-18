@@ -27,13 +27,15 @@ interface EventListProps {
   limit?: number;
   showTitle?: boolean;
   height?: number;
+  websocket?: WebSocket | null; // 可选的WebSocket连接
 }
 
-const EventList: React.FC<EventListProps> = ({ 
-  productId, 
-  limit = 20, 
+const EventList: React.FC<EventListProps> = ({
+  productId,
+  limit = 20,
   showTitle = true,
-  height = 400 
+  height = 400,
+  websocket = null
 }) => {
   const [events, setEvents] = useState<ScreenEvent[]>([]);
   const [loading, setLoading] = useState(true);
@@ -119,6 +121,55 @@ const EventList: React.FC<EventListProps> = ({
       return time.toLocaleDateString() + ' ' + time.toLocaleTimeString();
     }
   };
+
+  // 处理WebSocket事件消息
+  const handleWebSocketMessage = (data: any) => {
+    if (data.type === 'screen_event' && data.product_id === productId) {
+      // 创建新的事件对象
+      const newEvent: ScreenEvent = {
+        id: data.event_id,
+        product_id: data.product_id,
+        metric_id: data.metric_id || 0,
+        event_type: data.event_type,
+        title: data.title,
+        message: data.message,
+        old_value: data.old_value,
+        new_value: data.new_value,
+        change: data.change,
+        is_read: false,
+        audio_file: data.audio_file || '',
+        created_at: data.timestamp,
+        updated_at: data.timestamp
+      };
+
+      // 将新事件添加到列表顶部
+      setEvents(prevEvents => {
+        const updatedEvents = [newEvent, ...prevEvents];
+        // 如果有限制，保持在限制范围内
+        return limit > 0 ? updatedEvents.slice(0, limit) : updatedEvents;
+      });
+    }
+  };
+
+  // 监听WebSocket消息
+  useEffect(() => {
+    if (websocket) {
+      const handleMessage = (event: MessageEvent) => {
+        try {
+          const data = JSON.parse(event.data);
+          handleWebSocketMessage(data);
+        } catch (error) {
+          console.error('解析WebSocket事件消息失败:', error);
+        }
+      };
+
+      websocket.addEventListener('message', handleMessage);
+
+      return () => {
+        websocket.removeEventListener('message', handleMessage);
+      };
+    }
+  }, [websocket, productId, limit]);
 
   useEffect(() => {
     fetchEvents();

@@ -229,21 +229,7 @@
   color: #999;
 }
 
-.github-stars {
-  font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
-  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
-  border: 1px solid #e9ecef;
-  transition: all 0.3s ease;
-  font-weight: 500;
-}
 
-.github-stars:hover {
-  background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
-  border-color: #dee2e6;
-}
 
 /* 列表视图样式 */
 .products-table {
@@ -289,11 +275,26 @@
   line-height: 1.4;
 }
 
+/* 表格中的产品描述居中对齐 */
+.products-table .product-description {
+  text-align: center;
+  display: block;
+  width: 100%;
+}
+
 .github-tag {
   font-size: 12px;
   border-radius: 4px;
   font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
 }
+
+.github-repo-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+
 
 .no-repo {
   color: #bfbfbf;

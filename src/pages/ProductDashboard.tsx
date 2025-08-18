@@ -191,7 +191,7 @@ const ProductDashboardContent: React.FC = () => {
     wsRef.current.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
-        handleMetricUpdate(data);
+        handleWebSocketMessage(data);
       } catch (error) {
         console.error('解析WebSocket消息失败:', error);
       }
@@ -217,11 +217,24 @@ const ProductDashboardContent: React.FC = () => {
     };
   };
 
+  // 处理WebSocket消息
+  const handleWebSocketMessage = (data: any) => {
+    console.log('收到WebSocket消息:', data);
+
+    // 处理不同类型的消息
+    if (data.type === 'metric_update') {
+      handleMetricUpdate(data);
+    } else if (data.type === 'screen_event') {
+      // screen_event消息会被EventList组件处理
+      console.log('收到大屏事件:', data);
+    }
+  };
+
   // 处理指标更新
   const handleMetricUpdate = (data: any) => {
     const { metric_name, new_value, change } = data;
 
-    console.log('收到指标更新:', data);
+    console.log('处理指标更新:', data);
 
     // 指标名称映射
     const metricNameMap: { [key: string]: string } = {
@@ -464,6 +477,7 @@ const ProductDashboardContent: React.FC = () => {
           limit={20}
           showTitle={true}
           height={400}
+          websocket={wsRef.current}
         />
       </div>
 
