@@ -208,6 +208,24 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
               </span>
             ),
           });
+        } else if (pathname === `/products/${params.id}/team`) {
+          // 团队管理
+          items.push({
+            title: (
+              <span className="breadcrumb-item">
+                <span>{productName}</span>
+              </span>
+            ),
+            onClick: () => navigate(`/products/${params.id}`),
+          });
+          items.push({
+            title: (
+              <span className="breadcrumb-item">
+                <UserOutlined />
+                <span>团队管理</span>
+              </span>
+            ),
+          });
         } else if (pathname === `/products/${params.id}/metrics/create`) {
           // 创建指标
           items.push({
