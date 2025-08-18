@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Breadcrumb as AntBreadcrumb } from 'antd';
 import { HomeOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, PlusOutlined, BarChartOutlined, BellOutlined, SettingOutlined, UserOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { API_URL, API_BASE_URL } from '../config/api';
+import { API_BASE_URL } from '../config/api';
 import './Breadcrumb.css';
 
 interface BreadcrumbItem {

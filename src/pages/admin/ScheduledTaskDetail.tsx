@@ -11,7 +11,7 @@ import {
   Space,
   Modal,
   Typography,
-  Divider,
+
   Row,
   Col,
 } from 'antd';
@@ -19,7 +19,7 @@ import {
   ArrowLeftOutlined,
   EditOutlined,
   ReloadOutlined,
-  EyeOutlined,
+
   DeleteOutlined,
 } from '@ant-design/icons';
 import api from '../../services/api';

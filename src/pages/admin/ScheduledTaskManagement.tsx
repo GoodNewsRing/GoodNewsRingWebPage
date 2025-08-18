@@ -21,7 +21,7 @@ import {
   ExclamationCircleOutlined,
   ReloadOutlined,
   EyeOutlined,
-  EditOutlined,
+
   PauseCircleOutlined,
   InfoCircleOutlined,
   DeleteOutlined,

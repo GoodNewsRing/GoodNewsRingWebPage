@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { API_URL, API_BASE_URL } from '../config/api';
+import { API_URL } from '../config/api';
 import {
   Card,
   Table,
