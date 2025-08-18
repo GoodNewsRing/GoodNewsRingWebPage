@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Form, Input, Select, InputNumber, Radio, Space, Tabs, Alert, Button } from 'antd';
+import { Modal, Form, Input, Select, Tabs, Alert } from 'antd';
 import { InfoCircleOutlined } from '@ant-design/icons';
 import './CronEditor.css';
 
@@ -30,7 +30,7 @@ const CronEditor: React.FC<CronEditorProps> = ({
   onCancel,
   title = '编辑定时任务执行周期'
 }) => {
-  const [form] = Form.useForm();
+
   const [cronExpression, setCronExpression] = useState(initialValue);
   const [editMode, setEditMode] = useState<'visual' | 'manual'>('visual');
   const [cronParts, setCronParts] = useState<CronParts>({

@@ -4,10 +4,11 @@ import { Row, Col, Typography, Button, message, Spin, Space, Tooltip } from 'ant
 import { SoundOutlined, MutedOutlined, SettingOutlined } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
 import { MetricCard } from '../components/metrics';
-import { getMetricColor, generateRecentData } from '../utils/mockData';
+import { getMetricColor } from '../utils/mockData';
 import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
 import SettingsModal from '../components/SettingsModal';
 import { API_URL } from '../config/api';
+import { apiService } from '../services/api';
 import './ProductDashboard.css';
 import '../styles/themes/neon-tech.css';
 
@@ -31,12 +32,20 @@ interface Product {
   owner_id: number;
 }
 
+interface MetricHistoryData {
+  [metricId: number]: {
+    date: string;
+    value: number;
+  }[];
+}
+
 const ProductDashboardContent: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { currentTheme } = useTheme();
   const [product, setProduct] = useState<Product | null>(null);
   const [metrics, setMetrics] = useState<Metric[]>([]);
+  const [metricsHistory, setMetricsHistory] = useState<MetricHistoryData>({});
   const [loading, setLoading] = useState(true);
   const [isVoiceEnabled, setIsVoiceEnabled] = useState(true);
   const [isConnected, setIsConnected] = useState(false);
@@ -78,6 +87,9 @@ const ProductDashboardContent: React.FC = () => {
         }));
 
         setMetrics(formattedMetrics);
+
+        // 获取历史数据
+        await fetchMetricsHistory(formattedMetrics);
       } else {
         message.error('获取产品信息失败');
         navigate('/products');
@@ -86,6 +98,50 @@ const ProductDashboardContent: React.FC = () => {
       console.error('获取产品信息失败:', error);
       message.error('获取产品信息失败');
       navigate('/products');
+    }
+  };
+
+  // 获取指标历史数据
+  const fetchMetricsHistory = async (_metrics: Metric[]) => {
+    try {
+      if (!id) return;
+
+      const historyData = await apiService.getProductMetricsHistory(parseInt(id), 7);
+
+      // 转换历史数据格式
+      const formattedHistory: MetricHistoryData = {};
+
+      // 检查返回的数据格式
+      console.log('历史数据API返回:', historyData);
+
+      if (historyData.data && historyData.data.history && Array.isArray(historyData.data.history)) {
+        historyData.data.history.forEach((item: any) => {
+          if (!formattedHistory[item.metric_id]) {
+            formattedHistory[item.metric_id] = [];
+          }
+          formattedHistory[item.metric_id].push({
+            date: item.date,
+            value: item.value
+          });
+        });
+      } else if (historyData.history && Array.isArray(historyData.history)) {
+        historyData.history.forEach((item: any) => {
+          if (!formattedHistory[item.metric_id]) {
+            formattedHistory[item.metric_id] = [];
+          }
+          formattedHistory[item.metric_id].push({
+            date: item.date,
+            value: item.value
+          });
+        });
+      } else {
+        console.log('历史数据格式不正确或为空:', historyData);
+      }
+
+      setMetricsHistory(formattedHistory);
+    } catch (error) {
+      console.error('获取历史数据失败:', error);
+      // 如果获取历史数据失败，不影响主要功能，只记录错误
     }
   };
 
@@ -382,17 +438,22 @@ const ProductDashboardContent: React.FC = () => {
 
       {/* 折线图区域 */}
       <Row gutter={[24, 24]} className="charts-section">
-        {metrics.map((metric) => (
-          <Col xs={24} lg={12} key={`chart-${metric.id}`}>
-            <MetricChart
-              title={`${metric.name} 趋势`}
-              data={generateRecentData(metric.name)}
-              unit={metric.unit}
-              color={getMetricColor(metric.name)}
-              height={280}
-            />
-          </Col>
-        ))}
+        {metrics.map((metric) => {
+          // 获取该指标的历史数据，如果没有则使用空数组
+          const historyData = metricsHistory[metric.id] || [];
+
+          return (
+            <Col xs={24} lg={12} key={`chart-${metric.id}`}>
+              <MetricChart
+                title={`${metric.name} 趋势`}
+                data={historyData}
+                unit={metric.unit}
+                color={getMetricColor(metric.name)}
+                height={280}
+              />
+            </Col>
+          );
+        })}
       </Row>
 
 

@@ -49,4 +49,25 @@ api.interceptors.response.use(
   }
 );
 
+// API服务函数
+export const apiService = {
+  // 获取产品指标历史数据
+  async getProductMetricsHistory(productId: number, days: number = 7) {
+    const response = await api.get(`/products/${productId}/metrics/history?days=${days}`);
+    return response.data;
+  },
+
+  // 获取单个指标历史数据
+  async getMetricHistory(metricId: number, days: number = 7) {
+    const response = await api.get(`/metrics/${metricId}/history?days=${days}`);
+    return response.data;
+  },
+
+  // 同步GitHub数据
+  async syncGitHubData(metricId: number) {
+    const response = await api.post(`/metrics/${metricId}/sync-github`);
+    return response.data;
+  }
+};
+
 export default api;
