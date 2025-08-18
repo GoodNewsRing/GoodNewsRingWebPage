@@ -25,6 +25,7 @@ import PinnedProductsManagement from './pages/PinnedProductsManagement';
 import UserManagement from './pages/admin/UserManagement';
 import ScheduledTaskManagement from './pages/admin/ScheduledTaskManagement';
 import ScheduledTaskDetail from './pages/admin/ScheduledTaskDetail';
+import AdminDashboard from './pages/admin/AdminDashboard';
 
 import './App.css';
 
@@ -197,6 +198,14 @@ const AppRoutes: React.FC = () => {
       />
 
       {/* 管理员路由 */}
+      <Route
+        path="/admin"
+        element={
+          <AdminRoute>
+            <AdminDashboard />
+          </AdminRoute>
+        }
+      />
       <Route
         path="/admin/users"
         element={
