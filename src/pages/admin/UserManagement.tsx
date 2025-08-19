@@ -217,18 +217,44 @@ const UserManagement: React.FC = () => {
       title: '最后登录时间',
       dataIndex: 'last_login_at',
       key: 'last_login_at',
+      sorter: (a: User, b: User) => {
+        if (!a.last_login_at && !b.last_login_at) return 0;
+        if (!a.last_login_at) return 1;
+        if (!b.last_login_at) return -1;
+        return new Date(a.last_login_at).getTime() - new Date(b.last_login_at).getTime();
+      },
       render: (text: string | null) => {
         if (!text) {
           return <span style={{ color: '#999' }}>从未登录</span>;
         }
-        return new Date(text).toLocaleString();
+        const date = new Date(text);
+        return (
+          <div>
+            <div>{date.toLocaleDateString()}</div>
+            <div style={{ fontSize: '12px', color: '#666' }}>
+              {date.toLocaleTimeString()}
+            </div>
+          </div>
+        );
       },
     },
     {
       title: '注册时间',
       dataIndex: 'created_at',
       key: 'created_at',
-      render: (text: string) => new Date(text).toLocaleString(),
+      sorter: (a: User, b: User) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
+      defaultSortOrder: 'descend' as const,
+      render: (text: string) => {
+        const date = new Date(text);
+        return (
+          <div>
+            <div>{date.toLocaleDateString()}</div>
+            <div style={{ fontSize: '12px', color: '#666' }}>
+              {date.toLocaleTimeString()}
+            </div>
+          </div>
+        );
+      },
     },
     {
       title: '操作',
@@ -291,6 +317,9 @@ const UserManagement: React.FC = () => {
   return (
     <div style={{ padding: '24px' }}>
       <Title level={2}>用户管理</Title>
+      <div style={{ marginBottom: '16px', color: '#666' }}>
+        用户列表默认按注册时间由近及远排序，点击列标题可重新排序
+      </div>
       
       {/* 统计信息 */}
       {stats && (
