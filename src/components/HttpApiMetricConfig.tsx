@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Form, Input, Select, Radio, Typography, Card, Space } from 'antd';
 import { ApiOutlined, SendOutlined, DownloadOutlined } from '@ant-design/icons';
 import DurationInput from './DurationInput';
@@ -16,7 +16,16 @@ interface HttpApiMetricConfigProps {
 
 const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
   const [apiMode, setApiMode] = useState<string>('push');
+  const [httpMethod, setHttpMethod] = useState<string>('POST');
   const form = Form.useFormInstance();
+
+  // 监听表单中httpMethod字段的变化
+  useEffect(() => {
+    const currentHttpMethod = form.getFieldValue(['config', 'httpMethod']);
+    if (currentHttpMethod && currentHttpMethod !== httpMethod) {
+      setHttpMethod(currentHttpMethod);
+    }
+  }, [form, httpMethod]);
 
   // 处理curl导入
   const handleCurlImport = (curlData: any) => {
@@ -92,28 +101,63 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
           </Form.Item>
 
           <Form.Item
-            name={['config', 'dataFormat']}
-            label="数据格式"
-            extra="推送数据时使用的格式"
+            name={['config', 'httpMethod']}
+            label="HTTP方法"
+            extra="选择推送数据时使用的HTTP方法"
+            rules={[{ required: true, message: '请选择HTTP方法' }]}
+            initialValue="POST"
           >
-            <Select placeholder="选择数据格式" size="large" defaultValue="json">
-              <Option value="json">JSON</Option>
-              <Option value="form">Form Data</Option>
-              <Option value="xml">XML</Option>
-            </Select>
+            <Radio.Group
+              onChange={(e) => setHttpMethod(e.target.value)}
+              size="large"
+              value={httpMethod}
+            >
+              <Radio.Button value="POST">POST</Radio.Button>
+              <Radio.Button value="GET">GET</Radio.Button>
+            </Radio.Group>
           </Form.Item>
 
-          <Form.Item
-            name={['config', 'valueField']}
-            label="字段JSON Path Selector"
-            extra="推送数据中包含指标数值的JSON路径表达式，支持使用gjson语法"
-            rules={[{ required: true, message: '请输入字段JSON路径选择器' }]}
-          >
-            <Input
-              placeholder="例如：value, data.count, result.metrics.total"
-              size="large"
-            />
-          </Form.Item>
+          {httpMethod === 'POST' && (
+            <>
+              <Form.Item
+                name={['config', 'dataFormat']}
+                label="数据格式"
+                extra="推送数据时使用的格式"
+              >
+                <Select placeholder="选择数据格式" size="large" defaultValue="json">
+                  <Option value="json">JSON</Option>
+                  <Option value="form">Form Data</Option>
+                  <Option value="xml">XML</Option>
+                </Select>
+              </Form.Item>
+
+              <Form.Item
+                name={['config', 'valueField']}
+                label="字段JSON Path Selector"
+                extra="推送数据中包含指标数值的JSON路径表达式，支持使用gjson语法"
+                rules={[{ required: true, message: '请输入字段JSON路径选择器' }]}
+              >
+                <Input
+                  placeholder="例如：value, data.count, result.metrics.total"
+                  size="large"
+                />
+              </Form.Item>
+            </>
+          )}
+
+          {httpMethod === 'GET' && (
+            <Form.Item
+              name={['config', 'valueParam']}
+              label="数值参数名"
+              extra="GET请求中包含指标数值的query string参数名称"
+              rules={[{ required: true, message: '请输入数值参数名' }]}
+            >
+              <Input
+                placeholder="例如：value, count, total"
+                size="large"
+              />
+            </Form.Item>
+          )}
         </Card>
       )}
 

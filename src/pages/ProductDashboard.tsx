@@ -10,6 +10,7 @@ import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
 import SettingsModal from '../components/SettingsModal';
 import { API_URL } from '../config/api';
 import { apiService } from '../services/api';
+import productDashboardUserSettingsService, { ProductDashboardUserSettings } from '../services/productDashboardUserSettingsService';
 import './ProductDashboard.css';
 import '../styles/themes/neon-tech.css';
 
@@ -51,6 +52,8 @@ const ProductDashboardContent: React.FC = () => {
   const [isVoiceEnabled, setIsVoiceEnabled] = useState(true);
   const [isConnected, setIsConnected] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
+  const [userSettings, setUserSettings] = useState<ProductDashboardUserSettings | null>(null);
+  const [settingsLoading, setSettingsLoading] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
   const speechSynthesisRef = useRef<SpeechSynthesis | null>(null);
   const productRef = useRef<Product | null>(null);
@@ -64,6 +67,47 @@ const ProductDashboardContent: React.FC = () => {
       setIsVoiceEnabled(false);
     }
   }, []);
+
+  // 加载用户设置
+  const loadUserSettings = async () => {
+    if (!id) return;
+
+    try {
+      setSettingsLoading(true);
+      const settings = await productDashboardUserSettingsService.getUserSettings(parseInt(id));
+      setUserSettings(settings);
+
+      // 应用设置到当前状态
+      setIsVoiceEnabled(settings.voice_enabled);
+
+      console.log('用户设置已加载:', settings);
+    } catch (error) {
+      console.error('加载用户设置失败:', error);
+      // 使用默认设置
+      setIsVoiceEnabled(true);
+    } finally {
+      setSettingsLoading(false);
+    }
+  };
+
+  // 保存用户设置
+  const saveUserSettings = async (newSettings: Partial<ProductDashboardUserSettings>) => {
+    if (!id) return;
+
+    try {
+      const updatedSettings = await productDashboardUserSettingsService.updateUserSettings(
+        parseInt(id),
+        newSettings
+      );
+      setUserSettings(updatedSettings);
+      console.log('用户设置已保存:', updatedSettings);
+      return updatedSettings;
+    } catch (error) {
+      console.error('保存用户设置失败:', error);
+      message.error('保存设置失败');
+      throw error;
+    }
+  };
 
   // 获取产品信息和指标数据
   const fetchProductAndMetrics = async () => {
@@ -482,7 +526,13 @@ const ProductDashboardContent: React.FC = () => {
   useEffect(() => {
     const initDashboard = async () => {
       setLoading(true);
-      await fetchProductAndMetrics();
+
+      // 并行加载产品数据和用户设置
+      await Promise.all([
+        fetchProductAndMetrics(),
+        loadUserSettings()
+      ]);
+
       setLoading(false);
       connectWebSocket();
     };
@@ -501,9 +551,20 @@ const ProductDashboardContent: React.FC = () => {
   }, [id]);
 
   // 切换语音开关
-  const toggleVoice = () => {
-    setIsVoiceEnabled(!isVoiceEnabled);
-    if (!isVoiceEnabled) {
+  const toggleVoice = async () => {
+    const newVoiceEnabled = !isVoiceEnabled;
+    setIsVoiceEnabled(newVoiceEnabled);
+
+    // 保存到数据库
+    try {
+      await saveUserSettings({ voice_enabled: newVoiceEnabled });
+    } catch (error) {
+      // 如果保存失败，回滚状态
+      setIsVoiceEnabled(!newVoiceEnabled);
+      return;
+    }
+
+    if (newVoiceEnabled) {
       speakMessage('语音播报已开启');
     } else {
       speechSynthesisRef.current?.cancel();
@@ -667,12 +728,32 @@ const ProductDashboardContent: React.FC = () => {
       </div>
 
       {/* 设置弹窗 */}
-      <SettingsModal
-        visible={settingsVisible}
-        onClose={closeSettings}
-        onVoiceToggle={setIsVoiceEnabled}
-        isVoiceEnabled={isVoiceEnabled}
-      />
+      {!settingsLoading && (
+        <SettingsModal
+          visible={settingsVisible}
+          onClose={closeSettings}
+          onVoiceToggle={async (enabled) => {
+            setIsVoiceEnabled(enabled);
+            await saveUserSettings({ voice_enabled: enabled });
+          }}
+          isVoiceEnabled={isVoiceEnabled}
+          onThemeChange={async (themeId) => {
+            await saveUserSettings({ theme_id: themeId });
+          }}
+          onVoiceSettingsChange={async (settings) => {
+            await saveUserSettings(settings);
+          }}
+          onDisplaySettingsChange={async (settings) => {
+            await saveUserSettings(settings);
+          }}
+          userSettings={userSettings ? {
+            voice_speed: userSettings.voice_speed,
+            voice_volume: userSettings.voice_volume,
+            auto_refresh: userSettings.auto_refresh,
+            refresh_interval: userSettings.refresh_interval
+          } : undefined}
+        />
+      )}
     </div>
   );
 };

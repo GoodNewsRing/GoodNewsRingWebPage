@@ -1,4 +1,5 @@
 import axios from 'axios';
+// import { isTokenExpired } from '../utils/jwt';
 
 // 获取API基础URL
 const getApiBaseUrl = () => {
@@ -18,6 +19,13 @@ const api = axios.create({
   withCredentials: true, // 支持跨域cookie
 });
 
+// 用于防止多个请求同时刷新token
+let isRefreshing = false;
+let failedQueue: Array<{
+  resolve: (value?: any) => void;
+  reject: (reason?: any) => void;
+}> = [];
+
 // 请求拦截器
 api.interceptors.request.use(
   (config) => {
@@ -33,18 +41,95 @@ api.interceptors.request.use(
   }
 );
 
+// 处理队列中的请求
+const processQueue = (error: any, token: string | null = null) => {
+  failedQueue.forEach(({ resolve, reject }) => {
+    if (error) {
+      reject(error);
+    } else {
+      resolve(token);
+    }
+  });
+
+  failedQueue = [];
+};
+
+// 刷新token的函数
+const refreshToken = async (): Promise<string | null> => {
+  const currentToken = localStorage.getItem('token');
+  if (!currentToken) {
+    return null;
+  }
+
+  try {
+    const response = await axios.post(`${getApiBaseUrl()}/auth/refresh`, {}, {
+      headers: {
+        'Authorization': `Bearer ${currentToken}`,
+      },
+    });
+
+    if (response.data && response.data.token) {
+      const newToken = response.data.token;
+      localStorage.setItem('token', newToken);
+      return newToken;
+    }
+    return null;
+  } catch (error) {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    return null;
+  }
+};
+
 // 响应拦截器
 api.interceptors.response.use(
   (response) => {
     return response;
   },
-  (error) => {
-    if (error.response?.status === 401) {
-      // Token过期或无效，清除本地存储并跳转到登录页
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      window.location.href = '/login';
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      if (isRefreshing) {
+        // 如果正在刷新token，将请求加入队列
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        }).then(token => {
+          originalRequest.headers['Authorization'] = `Bearer ${token}`;
+          return api(originalRequest);
+        }).catch(err => {
+          return Promise.reject(err);
+        });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        const newToken = await refreshToken();
+
+        if (newToken) {
+          // 刷新成功，处理队列中的请求
+          processQueue(null, newToken);
+          originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
+          return api(originalRequest);
+        } else {
+          // 刷新失败，清除token并跳转登录
+          processQueue(new Error('Token refresh failed'), null);
+          window.location.href = '/login';
+          return Promise.reject(error);
+        }
+      } catch (refreshError) {
+        processQueue(refreshError, null);
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        window.location.href = '/login';
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
+      }
     }
+
     return Promise.reject(error);
   }
 );

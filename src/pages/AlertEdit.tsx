@@ -1,0 +1,1070 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { API_URL } from '../config/api';
+import {
+  Card,
+  Form,
+  Input,
+  Select,
+  Radio,
+  InputNumber,
+  Button,
+  Space,
+  Divider,
+  Alert,
+  Typography,
+  Tag,
+  Switch,
+  message,
+  Breadcrumb
+} from 'antd';
+import {
+  SoundOutlined,
+  AudioOutlined,
+  PlayCircleOutlined,
+  EditOutlined,
+  ArrowLeftOutlined,
+  HomeOutlined,
+  AppstoreOutlined,
+  BarChartOutlined,
+  BellOutlined,
+  CopyOutlined
+} from '@ant-design/icons';
+import './AlertEdit.css';
+
+const { Option } = Select;
+const { TextArea } = Input;
+const { Text, Title } = Typography;
+
+interface BuiltinAudio {
+  id: string;
+  name: string;
+  file: string;
+}
+
+interface VoiceType {
+  id: string;
+  name: string;
+  display_name: string;
+  lang: string;
+  gender: string;
+  age: string;
+  style: string;
+  rate: number;
+  pitch: number;
+  volume: number;
+  is_default: boolean;
+  is_system: boolean;
+  description: string;
+}
+
+interface Metric {
+  id: number;
+  name: string;
+  description: string;
+  product: {
+    id: number;
+    name: string;
+  };
+}
+
+interface MetricAlert {
+  id: number;
+  metric_id: number;
+  name: string;
+  alert_type: string;
+  enabled: boolean;
+  trigger_condition: string;
+  speech_text: string;
+  audio_file: string;
+  audio_type: string;
+  voice_type?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+interface TriggerCondition {
+  type: string;
+  threshold: number;
+  time_window: number;
+  description: string;
+}
+
+interface SpeechTemplate {
+  id: number;
+  text: string;
+  preview: string;
+  category: string;
+}
+
+const AlertEdit: React.FC = () => {
+  const { id: productId, metricId, alertId } = useParams<{
+    id: string;
+    metricId: string;
+    alertId: string;
+  }>();
+  const navigate = useNavigate();
+  const [form] = Form.useForm();
+
+  // 内置模板数据
+  const builtinTemplates: SpeechTemplate[] = [
+    {
+      id: 1,
+      text: "${product_name}的${metric_name}增加了${change_value}${unit}",
+      preview: "测试GitHub自动指标创建的GitHub Stars增加了5${unit}",
+      category: "基础"
+    },
+    {
+      id: 2,
+      text: "恭喜！${metric_name}达到了${current_value}${unit}",
+      preview: "恭喜！GitHub Stars达到了100${unit}",
+      category: "庆祝"
+    },
+    {
+      id: 3,
+      text: "GitHub仓库${repo_name}的${metric_name}增长了${change_value}个",
+      preview: "GitHub仓库示例仓库的GitHub Stars增长了5个",
+      category: "GitHub"
+    },
+    {
+      id: 4,
+      text: "太棒了！${product_name}又有新的增长，${metric_name}增加了${change_value}${unit}",
+      preview: "太棒了！测试GitHub自动指标创建又有新的增长，GitHub Stars增加了5${unit}",
+      category: "激励"
+    },
+    {
+      id: 5,
+      text: "好消息！${metric_name}在${timestamp}增长了${change_value}${unit}",
+      preview: "好消息！GitHub Stars在2025-08-13 15:30:00增长了5${unit}",
+      category: "时间"
+    },
+    {
+      id: 6,
+      text: "🎉 庆祝！${product_name}的${metric_name}突破了${current_value}${unit}！",
+      preview: "🎉 庆祝！测试GitHub自动指标创建的GitHub Stars突破了100${unit}！",
+      category: "里程碑"
+    },
+    {
+      id: 7,
+      text: "🚀 厉害了！${metric_name}又增长了${change_value}${unit}，继续加油！",
+      preview: "🚀 厉害了！GitHub Stars又增长了5${unit}，继续加油！",
+      category: "激励"
+    },
+    {
+      id: 8,
+      text: "✨ 太棒了！${product_name}在${metric_name}方面取得了新突破！",
+      preview: "✨ 太棒了！测试GitHub自动指标创建在GitHub Stars方面取得了新突破！",
+      category: "突破"
+    },
+    {
+      id: 9,
+      text: "🎊 恭喜恭喜！${metric_name}增长了${change_value}${unit}，值得庆祝！",
+      preview: "🎊 恭喜恭喜！GitHub Stars增长了5${unit}，值得庆祝！",
+      category: "庆祝"
+    },
+    {
+      id: 10,
+      text: "🌟 好消息！${product_name}的${metric_name}达到了新高度：${current_value}${unit}！",
+      preview: "🌟 好消息！测试GitHub自动指标创建的GitHub Stars达到了新高度：100${unit}！",
+      category: "成就"
+    },
+    {
+      id: 11,
+      text: "💪 加油！${product_name}的${metric_name}正在稳步增长，已达${current_value}${unit}！",
+      preview: "💪 加油！测试GitHub自动指标创建的GitHub Stars正在稳步增长，已达100${unit}！",
+      category: "进步"
+    },
+    {
+      id: 12,
+      text: "🔥 热烈祝贺！${metric_name}增长了${change_value}${unit}，势头很好！",
+      preview: "🔥 热烈祝贺！GitHub Stars增长了5${unit}，势头很好！",
+      category: "热烈"
+    },
+    {
+      id: 13,
+      text: "⭐ 优秀！${product_name}在${timestamp}实现了${metric_name}的新增长！",
+      preview: "⭐ 优秀！测试GitHub自动指标创建在2025-08-13 15:30:00实现了GitHub Stars的新增长！",
+      category: "优秀"
+    },
+    {
+      id: 14,
+      text: "🎯 目标达成！${metric_name}成功增长${change_value}${unit}！",
+      preview: "🎯 目标达成！GitHub Stars成功增长5${unit}！",
+      category: "目标"
+    },
+    {
+      id: 15,
+      text: "📈 数据喜人！${product_name}的${metric_name}持续上升，现已达${current_value}${unit}！",
+      preview: "📈 数据喜人！测试GitHub自动指标创建的GitHub Stars持续上升，现已达100${unit}！",
+      category: "数据"
+    },
+    {
+      id: 16,
+      text: "👨‍💻 开源项目${repo_name}获得了${change_value}个新的${metric_name}！",
+      preview: "👨‍💻 开源项目示例仓库获得了5个新的GitHub Stars！",
+      category: "开源"
+    },
+    {
+      id: 17,
+      text: "🌟 GitHub仓库${repo_name}的${metric_name}突破${current_value}个，太棒了！",
+      preview: "🌟 GitHub仓库示例仓库的GitHub Stars突破100个，太棒了！",
+      category: "GitHub"
+    },
+    {
+      id: 18,
+      text: "🚀 开源力量！${repo_name}项目的${metric_name}增长了${change_value}个！",
+      preview: "🚀 开源力量！示例仓库项目的GitHub Stars增长了5个！",
+      category: "开源"
+    },
+    {
+      id: 19,
+      text: "💻 代码的魅力！${repo_name}仓库${metric_name}达到${current_value}个里程碑！",
+      preview: "💻 代码的魅力！示例仓库仓库GitHub Stars达到100个里程碑！",
+      category: "代码"
+    },
+    {
+      id: 20,
+      text: "🎉 开源社区的认可！${repo_name}的${metric_name}又增加了${change_value}个！",
+      preview: "🎉 开源社区的认可！示例仓库的GitHub Stars又增加了5个！",
+      category: "社区"
+    },
+    {
+      id: 21,
+      text: "📊 数据报告：${product_name}的${metric_name}指标在${timestamp}增长${change_value}${unit}",
+      preview: "📊 数据报告：测试GitHub自动指标创建的GitHub Stars指标在2025-08-13 15:30:00增长5${unit}",
+      category: "报告"
+    },
+    {
+      id: 22,
+      text: "📈 增长分析：${metric_name}表现优异，当前值为${current_value}${unit}",
+      preview: "📈 增长分析：GitHub Stars表现优异，当前值为100${unit}",
+      category: "分析"
+    },
+    {
+      id: 23,
+      text: "🎯 业绩提升：${product_name}在${metric_name}方面实现${change_value}${unit}的增长",
+      preview: "🎯 业绩提升：测试GitHub自动指标创建在GitHub Stars方面实现5${unit}的增长",
+      category: "业绩"
+    },
+    {
+      id: 24,
+      text: "💼 商业成功：${metric_name}指标持续向好，已达${current_value}${unit}",
+      preview: "💼 商业成功：GitHub Stars指标持续向好，已达100${unit}",
+      category: "商业"
+    },
+    {
+      id: 25,
+      text: "🏆 成就解锁：${product_name}的${metric_name}创下${current_value}${unit}新纪录！",
+      preview: "🏆 成就解锁：测试GitHub自动指标创建的GitHub Stars创下100${unit}新纪录！",
+      category: "成就"
+    }
+  ];
+  const [metric, setMetric] = useState<Metric | null>(null);
+  const [alert, setAlert] = useState<MetricAlert | null>(null);
+  const [builtinAudios, setBuiltinAudios] = useState<BuiltinAudio[]>([]);
+  const [voiceTypes, setVoiceTypes] = useState<VoiceType[]>([]);
+  // const [, setSpeechTemplates] = useState<SpeechTemplate[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [pageLoading, setPageLoading] = useState(true);
+  const [, setAlertType] = useState<string>('speech');
+  const [, setAudioType] = useState<string>('builtin');
+  const [selectedTemplate, setSelectedTemplate] = useState<number | null>(null);
+
+  // 获取浏览器可用语音
+  const getBrowserVoices = () => {
+    return speechSynthesis.getVoices();
+  };
+
+  // 智能语音匹配函数
+  const findBestVoice = (voiceTypeId: string) => {
+    const voices = getBrowserVoices();
+    console.log('可用语音列表:', voices.map(v => ({ name: v.name, lang: v.lang })));
+    console.log('当前语音类型:', voiceTypeId);
+
+    // 语音映射表
+    const voiceMapping: { [key: string]: string[] } = {
+      // 女声映射
+      'zh-CN-XiaoxiaoNeural': ['婷婷', '语舒', 'Flo (中文（中国大陆）)', 'Tingting', 'Yaoyao', 'Xiaoyi'],
+      'zh-CN-XiaoyiNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoyi', 'Tingting', 'Yaoyao'],
+      'zh-CN-XiaochenNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaochen', 'Tingting', 'Yaoyao'],
+
+      // 男声映射
+      'zh-CN-YunxiNeural': ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Yunxi', 'Kangkang'],
+      'zh-CN-YunyangNeural': ['Eddy (中文（中国大陆）)', 'Li-Mu', 'Reed (中文（中国大陆）)', 'Yunyang', 'Kangkang'],
+      'zh-CN-YunjianNeural': ['Reed (中文（中国大陆）)', 'Eddy (中文（中国大陆）)', 'Li-Mu', 'Yunjian', 'Kangkang'],
+
+      // 特殊风格映射
+      'zh-CN-XiaoxuanNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoxuan', 'Tingting'],
+      'zh-CN-XiaohanNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaohan', 'Tingting'],
+      'zh-CN-XiaomoNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaomo', 'Tingting'],
+      'zh-CN-XiaoqiuNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoqiu', 'Tingting'],
+      'zh-CN-XiaoruiNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaorui', 'Tingting'],
+      'zh-CN-XiaoshuangNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoshuang', 'Tingting'],
+      'zh-CN-XiaoyanNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoyan', 'Tingting'],
+      'zh-CN-XiaoyouNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoyou', 'Tingting'],
+      'zh-CN-XiaozhenNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaozhen', 'Tingting'],
+      'zh-CN-YunfengNeural': ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Yunfeng', 'Kangkang'],
+      'zh-CN-YunhaoNeural': ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Yunhao', 'Kangkang'],
+      'zh-CN-YunzeNeural': ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Yunze', 'Kangkang']
+    };
+
+    // 第一层：精确匹配预定义映射
+    const preferredNames = voiceMapping[voiceTypeId] || [];
+    for (const preferredName of preferredNames) {
+      const exactMatch = voices.find(voice => voice.name === preferredName);
+      if (exactMatch) {
+        console.log(`找到精确匹配的语音: ${exactMatch.name} for ${voiceTypeId}`);
+        return exactMatch;
+      }
+    }
+
+    // 第二层：根据性别和语言进行模糊匹配
+    const isFemaleVoice = voiceTypeId.includes('Xiaoxiao') || voiceTypeId.includes('Xiaoyi') ||
+                         voiceTypeId.includes('Xiaochen') || voiceTypeId.includes('Xiaoxuan') ||
+                         voiceTypeId.includes('Xiaohan') || voiceTypeId.includes('Xiaomo') ||
+                         voiceTypeId.includes('Xiaoqiu') || voiceTypeId.includes('Xiaorui') ||
+                         voiceTypeId.includes('Xiaoshuang') || voiceTypeId.includes('Xiaoyan') ||
+                         voiceTypeId.includes('Xiaoyou') || voiceTypeId.includes('Xiaozhen');
+
+    const isMaleVoice = voiceTypeId.includes('Yunxi') || voiceTypeId.includes('Yunyang') ||
+                       voiceTypeId.includes('Yunjian') || voiceTypeId.includes('Yunfeng') ||
+                       voiceTypeId.includes('Yunhao') || voiceTypeId.includes('Yunze');
+
+    // 中文语音过滤
+    const chineseVoices = voices.filter(voice =>
+      voice.lang.includes('zh') || voice.lang.includes('CN') ||
+      voice.name.includes('中文') || voice.name.includes('Chinese')
+    );
+
+    if (isFemaleVoice) {
+      // 查找女声
+      const femaleVoice = chineseVoices.find(voice =>
+        voice.name.includes('婷婷') || voice.name.includes('语舒') ||
+        voice.name.includes('Flo') || voice.name.includes('Tingting') ||
+        voice.name.includes('Yaoyao') || voice.name.includes('Xiaoyi') ||
+        voice.name.includes('female') || voice.name.includes('Female')
+      );
+      if (femaleVoice) {
+        console.log(`找到女声匹配: ${femaleVoice.name} for ${voiceTypeId}`);
+        return femaleVoice;
+      }
+    } else if (isMaleVoice) {
+      // 查找男声
+      const maleVoice = chineseVoices.find(voice =>
+        voice.name.includes('Li-Mu') || voice.name.includes('Eddy') ||
+        voice.name.includes('Reed') || voice.name.includes('Kangkang') ||
+        voice.name.includes('male') || voice.name.includes('Male')
+      );
+      if (maleVoice) {
+        console.log(`找到男声匹配: ${maleVoice.name} for ${voiceTypeId}`);
+        return maleVoice;
+      }
+    }
+
+    // 第三层：备选默认语音
+    const defaultVoice = chineseVoices[0] || voices.find(voice => voice.default) || voices[0];
+    if (defaultVoice) {
+      console.log(`使用默认语音: ${defaultVoice.name} for ${voiceTypeId}`);
+      return defaultVoice;
+    }
+
+    console.log(`未找到合适的语音 for ${voiceTypeId}`);
+    return null;
+  };
+
+  // 获取指标信息
+  const fetchMetric = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        message.error('请先登录');
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/metrics/${metricId}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('获取指标信息失败');
+      }
+
+      const data = await response.json();
+      setMetric(data.metric);
+    } catch (error) {
+      console.error('获取指标信息失败:', error);
+      message.error('获取指标信息失败');
+    }
+  };
+
+  // 获取提醒配置详情
+  const fetchAlert = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        message.error('请先登录');
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/alerts/${alertId}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('获取提醒配置失败');
+      }
+
+      const data = await response.json();
+      const alertData = data.alert;
+      setAlert(alertData);
+
+      // 解析触发条件
+      let triggerCondition: TriggerCondition = {
+        type: 'any',
+        threshold: 0,
+        time_window: 60,
+        description: '任何增长',
+      };
+
+      if (alertData.trigger_condition) {
+        try {
+          triggerCondition = JSON.parse(alertData.trigger_condition);
+        } catch (e) {
+          console.error('解析触发条件失败:', e);
+        }
+      }
+
+      // 设置表单初始值
+      form.setFieldsValue({
+        name: alertData.name,
+        enabled: alertData.enabled,
+        trigger_type: triggerCondition.type,
+        threshold: triggerCondition.threshold,
+        time_window: triggerCondition.time_window,
+        alert_type: alertData.alert_type,
+        speech_text: alertData.speech_text,
+        audio_file: alertData.audio_file,
+        audio_type: alertData.audio_type || 'builtin',
+        voice_type: alertData.voice_type || 'zh-CN-XiaoxiaoNeural',
+      });
+
+      setAlertType(alertData.alert_type);
+      setAudioType(alertData.audio_type || 'builtin');
+    } catch (error) {
+      console.error('获取提醒配置失败:', error);
+      message.error('获取提醒配置失败');
+    } finally {
+      setPageLoading(false);
+    }
+  };
+
+  // 获取内置音频列表
+  const fetchBuiltinAudios = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        return;
+      }
+
+      const response = await fetch('${API_URL}/builtin-audios', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('获取内置音频失败');
+      }
+
+      const data = await response.json();
+      setBuiltinAudios(data.audios || []);
+    } catch (error) {
+      console.error('获取内置音频失败:', error);
+    }
+  };
+
+  // 获取语音类型列表
+  const fetchVoiceTypes = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        return;
+      }
+
+      const response = await fetch('${API_URL}/voice-types', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('获取语音类型失败');
+      }
+
+      const data = await response.json();
+      setVoiceTypes(data.voice_types || []);
+    } catch (error) {
+      console.error('获取语音类型失败:', error);
+    }
+  };
+
+
+
+  useEffect(() => {
+    if (metricId && alertId) {
+      fetchMetric();
+      fetchAlert();
+      fetchBuiltinAudios();
+      fetchVoiceTypes();
+    }
+  }, [metricId, alertId]);
+
+  // 获取触发描述
+  const getTriggerDescription = (type: string, threshold?: number) => {
+    switch (type) {
+      case 'any':
+        return '任何增长';
+      case 'absolute':
+        return `绝对增长超过${threshold || 0}个`;
+      case 'relative':
+        return `相对增长超过${threshold || 0}%`;
+      default:
+        return '任何增长';
+    }
+  };
+
+  // 更新提醒配置
+  const handleUpdateAlert = async (values: any) => {
+    try {
+      setLoading(true);
+      const token = localStorage.getItem('token');
+      if (!token) {
+        message.error('请先登录');
+        return;
+      }
+
+      // 构造触发条件
+      const triggerCondition: TriggerCondition = {
+        type: values.trigger_type,
+        threshold: values.threshold || 0,
+        time_window: values.time_window || 60,
+        description: getTriggerDescription(values.trigger_type, values.threshold),
+      };
+
+      const alertData = {
+        name: values.name,
+        alert_type: values.alert_type,
+        enabled: values.enabled !== false,
+        trigger_condition: JSON.stringify(triggerCondition),
+        speech_text: values.speech_text || '',
+        audio_file: values.audio_file || '',
+        audio_type: values.audio_type || 'builtin',
+        voice_type: values.voice_type || 'zh-CN-XiaoxiaoNeural',
+      };
+
+      const response = await fetch(`${API_URL}/alerts/${alertId}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(alertData),
+      });
+
+      if (!response.ok) {
+        throw new Error('更新提醒配置失败');
+      }
+
+      message.success('提醒配置更新成功');
+      navigate(`/products/${productId}/metrics/${metricId}/alerts`);
+    } catch (error) {
+      console.error('更新提醒配置失败:', error);
+      message.error('更新提醒配置失败');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 监听提醒类型变化
+  const handleAlertTypeChange = (value: string) => {
+    setAlertType(value);
+  };
+
+  // 监听音频类型变化
+  const handleAudioTypeChange = (value: string) => {
+    setAudioType(value);
+  };
+
+  // 插入语音模板
+  const insertTemplate = (template: SpeechTemplate) => {
+    form.setFieldsValue({
+      speech_text: template.text,
+    });
+    setSelectedTemplate(template.id);
+    message.success('模板已应用');
+  };
+
+  // 复制模板到剪贴板
+  const copyTemplate = async (template: SpeechTemplate, event: React.MouseEvent) => {
+    event.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(template.text);
+      message.success('模板已复制到剪贴板');
+    } catch (err) {
+      console.error('复制失败:', err);
+      message.error('复制失败');
+    }
+  };
+
+  // 插入变量
+  const insertVariable = (variable: string) => {
+    const currentText = form.getFieldValue('speech_text') || '';
+    const newText = currentText + `\${${variable}}`;
+    form.setFieldsValue({
+      speech_text: newText,
+    });
+  };
+
+  // 预览语音
+  const previewSpeech = () => {
+    const speechText = form.getFieldValue('speech_text');
+    const voiceTypeId = form.getFieldValue('voice_type') || 'zh-CN-XiaoxiaoNeural';
+
+    if (!speechText) {
+      return;
+    }
+
+    // 替换变量为示例值
+    const previewText = speechText
+      .replace(/\$\{metric_name\}/g, metric?.name || '示例指标')
+      .replace(/\$\{product_name\}/g, metric?.product?.name || '示例产品')
+      .replace(/\$\{current_value\}/g, '100')
+      .replace(/\$\{change_value\}/g, '5')
+      .replace(/\$\{repo_name\}/g, '示例仓库')
+      .replace(/\$\{timestamp\}/g, '2025-08-13 15:30:00');
+
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance(previewText);
+
+      // 使用智能语音匹配
+      const bestVoice = findBestVoice(voiceTypeId);
+      if (bestVoice) {
+        utterance.voice = bestVoice;
+        console.log(`使用语音: ${bestVoice.name} (${bestVoice.lang}) for ${voiceTypeId}`);
+      }
+
+      // 查找对应的语音类型配置以设置参数
+      const voiceType = voiceTypes.find(v => v.id === voiceTypeId);
+      if (voiceType) {
+        utterance.lang = voiceType.lang;
+        utterance.rate = voiceType.rate;
+        utterance.pitch = voiceType.pitch;
+        utterance.volume = voiceType.volume;
+      } else {
+        utterance.lang = 'zh-CN';
+        utterance.rate = 1.0;
+        utterance.pitch = 1.0;
+        utterance.volume = 1.0;
+      }
+
+      speechSynthesis.speak(utterance);
+    }
+  };
+
+  // 预览音频
+  const previewAudio = (audioFile: string) => {
+    const audio = new Audio(audioFile);
+    audio.play().catch(console.error);
+  };
+
+  // 返回上一页
+  const handleBack = () => {
+    navigate(`/products/${productId}/metrics/${metricId}/alerts`);
+  };
+
+  // 支持的变量列表
+  const variables = [
+    { key: 'metric_name', label: '指标名称' },
+    { key: 'product_name', label: '产品名称' },
+    { key: 'current_value', label: '当前数值' },
+    { key: 'change_value', label: '变化数值' },
+    { key: 'repo_name', label: '仓库名称' },
+    { key: 'timestamp', label: '时间戳' },
+  ];
+
+  if (pageLoading) {
+    return <div>加载中...</div>;
+  }
+
+  return (
+    <div className="alert-edit-page">
+      {/* 面包屑导航 */}
+      <Breadcrumb style={{ marginBottom: '24px' }}>
+        <Breadcrumb.Item>
+          <HomeOutlined />
+          <span>首页</span>
+        </Breadcrumb.Item>
+        <Breadcrumb.Item>
+          <AppstoreOutlined />
+          <span>产品</span>
+        </Breadcrumb.Item>
+        <Breadcrumb.Item>
+          <span>{metric?.product?.name}</span>
+        </Breadcrumb.Item>
+        <Breadcrumb.Item>
+          <BarChartOutlined />
+          <span>指标</span>
+        </Breadcrumb.Item>
+        <Breadcrumb.Item>
+          <span>{metric?.name}</span>
+        </Breadcrumb.Item>
+        <Breadcrumb.Item>
+          <BellOutlined />
+          <span>提醒配置</span>
+        </Breadcrumb.Item>
+        <Breadcrumb.Item>
+          <EditOutlined />
+          <span>编辑提醒</span>
+        </Breadcrumb.Item>
+      </Breadcrumb>
+
+      {/* 页面标题和操作 */}
+      <div className="page-header">
+        <div className="header-content">
+          <Title level={2}>
+            <EditOutlined /> 编辑提醒配置
+          </Title>
+          <Text type="secondary">
+            编辑 {metric?.name} 的提醒配置：{alert?.name}
+          </Text>
+        </div>
+        <Button
+          icon={<ArrowLeftOutlined />}
+          onClick={handleBack}
+        >
+          返回
+        </Button>
+      </div>
+
+      <Card>
+        <Form
+          form={form}
+          layout="vertical"
+          onFinish={handleUpdateAlert}
+        >
+          {/* 基础设置 */}
+          <Form.Item
+            name="name"
+            label="提醒名称"
+            rules={[{ required: true, message: '请输入提醒名称' }]}
+          >
+            <Input placeholder="例如：GitHub Stars增长提醒" />
+          </Form.Item>
+
+          <Form.Item
+            name="enabled"
+            label="启用状态"
+            valuePropName="checked"
+          >
+            <Switch
+              checkedChildren="启用"
+              unCheckedChildren="禁用"
+            />
+          </Form.Item>
+
+          {/* 触发条件 */}
+          <Divider>触发条件</Divider>
+
+          <Form.Item
+            name="trigger_type"
+            label="触发类型"
+            rules={[{ required: true, message: '请选择触发类型' }]}
+          >
+            <Radio.Group>
+              <Radio value="any">任何增长</Radio>
+              <Radio value="absolute">绝对增长</Radio>
+              <Radio value="relative">相对增长</Radio>
+            </Radio.Group>
+          </Form.Item>
+
+          <Form.Item
+            noStyle
+            shouldUpdate={(prevValues, currentValues) =>
+              prevValues.trigger_type !== currentValues.trigger_type
+            }
+          >
+            {({ getFieldValue }) => {
+              const triggerType = getFieldValue('trigger_type');
+              if (triggerType === 'absolute') {
+                return (
+                  <Form.Item
+                    name="threshold"
+                    label="增长阈值"
+                    rules={[{ required: true, message: '请输入增长阈值' }]}
+                  >
+                    <InputNumber
+                      min={0}
+                      placeholder="例如：5"
+                      addonAfter="个"
+                      style={{ width: '100%' }}
+                    />
+                  </Form.Item>
+                );
+              } else if (triggerType === 'relative') {
+                return (
+                  <Form.Item
+                    name="threshold"
+                    label="增长百分比"
+                    rules={[{ required: true, message: '请输入增长百分比' }]}
+                  >
+                    <InputNumber
+                      min={0}
+                      max={1000}
+                      placeholder="例如：10"
+                      addonAfter="%"
+                      style={{ width: '100%' }}
+                    />
+                  </Form.Item>
+                );
+              }
+              return null;
+            }}
+          </Form.Item>
+
+          {/* 提醒方式 */}
+          <Divider>提醒方式</Divider>
+
+          <Form.Item
+            name="alert_type"
+            label="提醒类型"
+            rules={[{ required: true, message: '请选择提醒类型' }]}
+          >
+            <Radio.Group onChange={(e) => handleAlertTypeChange(e.target.value)}>
+              <Radio value="speech">
+                <SoundOutlined /> 语音播报
+              </Radio>
+              <Radio value="audio">
+                <AudioOutlined /> 音频播放
+              </Radio>
+            </Radio.Group>
+          </Form.Item>
+
+          {/* 语音播报配置 */}
+          <Form.Item
+            noStyle
+            shouldUpdate={(prevValues, currentValues) =>
+              prevValues.alert_type !== currentValues.alert_type
+            }
+          >
+            {({ getFieldValue }) => {
+              const currentAlertType = getFieldValue('alert_type');
+              if (currentAlertType === 'speech') {
+                return (
+                  <>
+                    <Form.Item
+                      name="speech_text"
+                      label="播报文本"
+                      rules={[{ required: true, message: '请输入播报文本' }]}
+                    >
+                      <TextArea
+                        rows={4}
+                        placeholder="例如：${product_name}的${metric_name}增加了${change_value}个"
+                      />
+                    </Form.Item>
+
+                    <div className="template-cards-container">
+                      <Text strong>播报文本模板：</Text>
+                      <div className="template-cards-grid">
+                        {builtinTemplates.map((template) => (
+                          <div
+                            key={template.id}
+                            className={`template-card ${selectedTemplate === template.id ? 'selected' : ''}`}
+                            onClick={() => insertTemplate(template)}
+                          >
+                            <div className="template-card-content">
+                              <div className="template-card-text">
+                                {template.text}
+                              </div>
+                              <div className="template-card-preview">
+                                预览：{template.preview}
+                              </div>
+                            </div>
+                            <div className="template-card-footer">
+                              <span className="template-card-label">
+                                模板 {template.id}
+                              </span>
+                              <div>
+                                <CopyOutlined
+                                  className="template-card-icon"
+                                  onClick={(e) => copyTemplate(template, e)}
+                                  title="复制模板"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div style={{ marginBottom: '16px' }}>
+                      <Text strong>支持变量：</Text>
+                      <div style={{ marginTop: '8px' }}>
+                        <Space wrap>
+                          {variables.map((variable) => (
+                            <Tag
+                              key={variable.key}
+                              color="blue"
+                              style={{ cursor: 'pointer' }}
+                              onClick={() => insertVariable(variable.key)}
+                            >
+                              ${variable.key} ({variable.label})
+                            </Tag>
+                          ))}
+                        </Space>
+                      </div>
+                    </div>
+
+                    <Form.Item
+                      name="voice_type"
+                      label="语音类型"
+                    >
+                      <Select placeholder="选择语音类型" showSearch optionFilterProp="children">
+                        {voiceTypes.map((voice) => (
+                          <Option key={voice.id} value={voice.id}>
+                            <div>
+                              <div style={{ fontWeight: 'bold' }}>{voice.display_name}</div>
+                              <div style={{ fontSize: '12px', color: '#666' }}>
+                                {voice.description}
+                              </div>
+                            </div>
+                          </Option>
+                        ))}
+                      </Select>
+                    </Form.Item>
+
+                    <Button
+                      icon={<PlayCircleOutlined />}
+                      onClick={previewSpeech}
+                      style={{ marginBottom: '16px' }}
+                    >
+                      预览语音
+                    </Button>
+                  </>
+                );
+              }
+              return null;
+            }}
+          </Form.Item>
+
+          {/* 音频播放配置 */}
+          <Form.Item
+            noStyle
+            shouldUpdate={(prevValues, currentValues) =>
+              prevValues.alert_type !== currentValues.alert_type
+            }
+          >
+            {({ getFieldValue }) => {
+              const currentAlertType = getFieldValue('alert_type');
+              if (currentAlertType === 'audio') {
+                return (
+                  <>
+                    <Form.Item
+                      name="audio_type"
+                      label="音频类型"
+                    >
+                      <Radio.Group onChange={(e) => handleAudioTypeChange(e.target.value)}>
+                        <Radio value="builtin">内置音频</Radio>
+                        <Radio value="custom">自定义音频</Radio>
+                      </Radio.Group>
+                    </Form.Item>
+
+                    <Form.Item
+                      noStyle
+                      shouldUpdate={(prevValues, currentValues) =>
+                        prevValues.audio_type !== currentValues.audio_type
+                      }
+                    >
+                      {({ getFieldValue }) => {
+                        const currentAudioType = getFieldValue('audio_type');
+                        if (currentAudioType === 'builtin') {
+                          return (
+                            <Form.Item
+                              name="audio_file"
+                              label="选择音频"
+                              rules={[{ required: true, message: '请选择音频文件' }]}
+                            >
+                              <Select placeholder="选择内置音频">
+                                {builtinAudios.map((audio) => (
+                                  <Option key={audio.id} value={audio.file}>
+                                    <Space>
+                                      {audio.name}
+                                      <Button
+                                        type="link"
+                                        size="small"
+                                        icon={<PlayCircleOutlined />}
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          previewAudio(audio.file);
+                                        }}
+                                      />
+                                    </Space>
+                                  </Option>
+                                ))}
+                              </Select>
+                            </Form.Item>
+                          );
+                        } else {
+                          return (
+                            <Form.Item
+                              name="audio_file"
+                              label="音频文件"
+                              rules={[{ required: true, message: '请上传音频文件' }]}
+                            >
+                              <Input
+                                placeholder="音频文件URL或路径"
+                              />
+                            </Form.Item>
+                          );
+                        }
+                      }}
+                    </Form.Item>
+                  </>
+                );
+              }
+              return null;
+            }}
+          </Form.Item>
+
+          <Alert
+            message="提醒说明"
+            description="语音播报使用浏览器内置的语音合成功能，音频播放支持常见的音频格式。变量会在触发时自动替换为实际值。"
+            type="info"
+            showIcon
+            style={{ marginBottom: '24px' }}
+          />
+
+          <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
+            <Space>
+              <Button onClick={handleBack}>
+                取消
+              </Button>
+              <Button type="primary" htmlType="submit" loading={loading}>
+                更新提醒
+              </Button>
+            </Space>
+          </Form.Item>
+        </Form>
+      </Card>
+    </div>
+  );
+};
+
+export default AlertEdit;

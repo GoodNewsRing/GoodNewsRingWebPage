@@ -29,6 +29,7 @@ import {
   PushpinFilled,
   CopyOutlined,
   LinkOutlined,
+  NotificationOutlined,
 } from '@ant-design/icons';
 import { usePinnedProducts } from '../contexts/PinnedProductContext';
 import './ProductDetail.css';
@@ -327,6 +328,13 @@ const ProductDetail: React.FC = () => {
             </Button>
 
             <Button
+              icon={<NotificationOutlined />}
+              onClick={() => navigate(`/products/${id}/notifications`)}
+            >
+              外部通知
+            </Button>
+
+            <Button
               icon={<EditOutlined />}
               onClick={handleEdit}
             >
@@ -510,43 +518,7 @@ const ProductDetail: React.FC = () => {
             )}
           </Card>
 
-          <Card title="快速操作" className="actions-card">
-            <Space direction="vertical" style={{ width: '100%' }}>
-              <Button
-                type="primary"
-                icon={<DashboardOutlined />}
-                onClick={handleGoToDashboard}
-                block
-                size="large"
-              >
-                进入大屏监控
-              </Button>
 
-              <Button
-                icon={<BarChartOutlined />}
-                onClick={() => navigate(`/products/${id}/metrics`)}
-                block
-              >
-                指标管理
-              </Button>
-
-              <Button
-                icon={<TeamOutlined />}
-                onClick={() => navigate(`/products/${id}/team`)}
-                block
-              >
-                团队管理
-              </Button>
-
-              <Button
-                icon={<EditOutlined />}
-                onClick={handleEdit}
-                block
-              >
-                编辑产品信息
-              </Button>
-            </Space>
-          </Card>
         </Col>
       </Row>
     </div>
