@@ -1,14 +1,35 @@
 .settings-modal {
-  /* 模态框样式 */
+  /* 强制设置模态框样式，确保在所有主题下都可见 */
+}
+
+/* 强制设置模态框内容的文字颜色，防止主题冲突 */
+.settings-modal .ant-modal-content {
+  background: var(--bg-primary, #ffffff) !important;
+  color: var(--text-primary, #262626) !important;
+}
+
+.settings-modal .ant-modal-body {
+  color: var(--text-primary, #262626) !important;
+}
+
+/* 强制设置所有文字元素的颜色 */
+.settings-modal .ant-typography,
+.settings-modal .ant-typography-title,
+.settings-modal .ant-typography-text {
+  color: var(--text-primary, #262626) !important;
+}
+
+.settings-modal .ant-typography.ant-typography-secondary {
+  color: var(--text-secondary, #8c8c8c) !important;
 }
 
 .settings-modal .ant-modal-header {
-  border-bottom: 1px solid var(--theme-border-primary, #f0f0f0);
+  border-bottom: 1px solid var(--border-primary, #f0f0f0);
   padding: 16px 24px;
 }
 
 .settings-modal .ant-modal-title {
-  color: var(--theme-text-primary, #262626);
+  color: var(--text-primary, #262626) !important;
   font-size: 16px;
   font-weight: 600;
 }
@@ -29,15 +50,15 @@
 .settings-tabs .ant-tabs-tab {
   padding: 16px 0;
   margin-right: 32px;
-  color: var(--theme-text-primary, #262626) !important;
+  color: var(--text-primary, #262626) !important;
 }
 
 .settings-tabs .ant-tabs-tab:hover {
-  color: var(--theme-primary, #1890ff) !important;
+  color: var(--primary-color, #1890ff) !important;
 }
 
 .settings-tabs .ant-tabs-tab.ant-tabs-tab-active {
-  color: var(--theme-primary, #1890ff) !important;
+  color: var(--primary-color, #1890ff) !important;
 }
 
 .settings-tabs .ant-tabs-content-holder {
@@ -55,11 +76,11 @@
 
 .section-header h4 {
   margin-bottom: 8px;
-  color: var(--theme-text-primary, #262626);
+  color: var(--text-primary, #262626) !important;
 }
 
 .section-header .ant-typography {
-  color: var(--theme-text-secondary, #8c8c8c);
+  color: var(--text-secondary, #8c8c8c) !important;
 }
 
 .setting-item {
@@ -77,11 +98,11 @@
 .setting-label .ant-typography:first-child {
   display: block;
   margin-bottom: 4px;
-  color: var(--theme-text-primary, #262626);
+  color: var(--text-primary, #262626) !important;
 }
 
 .setting-label .ant-typography:last-child {
-  color: var(--theme-text-secondary, #8c8c8c);
+  color: var(--text-secondary, #8c8c8c) !important;
   font-size: 13px;
 }
 
@@ -93,7 +114,7 @@
 }
 
 .setting-control .ant-typography {
-  color: var(--theme-text-secondary, #8c8c8c);
+  color: var(--text-secondary, #8c8c8c) !important;
   font-size: 13px;
   min-width: 40px;
   text-align: right;
@@ -105,8 +126,8 @@
 }
 
 .theme-info-card {
-  background: var(--theme-bg-secondary, #fafafa);
-  border: 1px solid var(--theme-border-primary, #f0f0f0);
+  background: var(--bg-secondary, #fafafa) !important;
+  border: 1px solid var(--border-primary, #f0f0f0) !important;
   border-radius: 8px;
 }
 
@@ -139,29 +160,29 @@
 
 .settings-section .ant-slider-mark-text {
   font-size: 12px;
-  color: var(--theme-text-secondary, #8c8c8c);
+  color: var(--text-secondary, #8c8c8c) !important;
 }
 
 .settings-section .ant-slider-handle {
-  border-color: var(--theme-primary, #1890ff);
+  border-color: var(--primary-color, #1890ff) !important;
 }
 
 .settings-section .ant-slider-track {
-  background-color: var(--theme-primary, #1890ff);
+  background-color: var(--primary-color, #1890ff) !important;
 }
 
 .settings-section .ant-slider:hover .ant-slider-track {
-  background-color: var(--theme-primary-hover, #40a9ff);
+  background-color: var(--primary-color-hover, #40a9ff) !important;
 }
 
 /* 开关样式 */
 .settings-section .ant-switch-checked {
-  background-color: var(--theme-primary, #1890ff);
+  background-color: var(--primary-color, #1890ff) !important;
 }
 
 /* 分割线样式 */
 .settings-section .ant-divider {
-  border-color: var(--theme-border-primary, #f0f0f0);
+  border-color: var(--border-primary, #f0f0f0) !important;
   margin: 16px 0;
 }
 
