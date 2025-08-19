@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode, useRef } from 'react';
 import { pinnedProductService, PinnedProduct } from '../services/pinnedProductService';
 import { useAuth } from './AuthContext';
 
@@ -22,6 +22,7 @@ export const PinnedProductProvider: React.FC<PinnedProductProviderProps> = ({ ch
   const [pinnedProducts, setPinnedProducts] = useState<PinnedProduct[]>([]);
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
+  const refreshTimeoutRef = useRef<number | null>(null);
 
   // 获取pin的产品列表
   const refreshPinnedProducts = async () => {
@@ -85,10 +86,31 @@ export const PinnedProductProvider: React.FC<PinnedProductProviderProps> = ({ ch
     }
   };
 
+  // 防抖刷新函数
+  const debouncedRefresh = () => {
+    if (refreshTimeoutRef.current) {
+      clearTimeout(refreshTimeoutRef.current);
+    }
+    refreshTimeoutRef.current = setTimeout(() => {
+      refreshPinnedProducts();
+    }, 300); // 300ms防抖
+  };
+
   // 当用户登录状态变化时，刷新pin列表
   useEffect(() => {
-    refreshPinnedProducts();
-  }, [user]);
+    if (user?.id) {
+      debouncedRefresh();
+    } else {
+      setPinnedProducts([]);
+    }
+
+    // 清理定时器
+    return () => {
+      if (refreshTimeoutRef.current) {
+        clearTimeout(refreshTimeoutRef.current);
+      }
+    };
+  }, [user?.id]); // 只监听用户ID变化，避免token刷新时的频繁调用
 
   const value: PinnedProductContextType = {
     pinnedProducts,
