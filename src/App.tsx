@@ -18,12 +18,14 @@ import Messages from './pages/Messages';
 import MetricDetail from './pages/MetricDetail';
 import MetricAlerts from './pages/MetricAlerts';
 import AlertCreate from './pages/AlertCreate';
+import AlertEdit from './pages/AlertEdit';
 import MetricCreate from './pages/MetricCreate';
 import MetricEdit from './pages/MetricEdit';
 import ApiDocs from './pages/ApiDocs';
 import ApiTokens from './pages/ApiTokens';
 import GitHubApiTokens from './pages/GitHubApiTokens';
 import PinnedProductsManagement from './pages/PinnedProductsManagement';
+import ProductNotifications from './pages/ProductNotifications';
 import UserManagement from './pages/admin/UserManagement';
 import ScheduledTaskManagement from './pages/admin/ScheduledTaskManagement';
 import ScheduledTaskDetail from './pages/admin/ScheduledTaskDetail';
@@ -135,6 +137,14 @@ const AppRoutes: React.FC = () => {
         }
       />
       <Route
+        path="/products/:id/notifications"
+        element={
+          <ProtectedRoute>
+            <ProductNotifications />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/products/:id/metrics/create"
         element={
           <ProtectedRoute>
@@ -171,6 +181,14 @@ const AppRoutes: React.FC = () => {
         element={
           <ProtectedRoute>
             <AlertCreate />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/products/:id/metrics/:metricId/alerts/:alertId/edit"
+        element={
+          <ProtectedRoute>
+            <AlertEdit />
           </ProtectedRoute>
         }
       />

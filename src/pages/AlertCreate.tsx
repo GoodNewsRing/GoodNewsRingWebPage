@@ -22,7 +22,9 @@ import {
   AudioOutlined,
   PlayCircleOutlined,
   PlusOutlined,
-  ArrowLeftOutlined
+  ArrowLeftOutlined,
+  CheckCircleOutlined,
+  CopyOutlined
 } from '@ant-design/icons';
 import './AlertCreate.css';
 
@@ -80,6 +82,8 @@ const AlertCreate: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [, setAlertType] = useState<string>('speech');
   const [, setAudioType] = useState<string>('builtin');
+  const [uploading, setUploading] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<string>('');
 
   // 获取指标信息
   const fetchMetric = async () => {
@@ -117,7 +121,7 @@ const AlertCreate: React.FC = () => {
         return;
       }
 
-      const response = await fetch('${API_URL}/builtin-audios', {
+      const response = await fetch(`${API_URL}/builtin-audios`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -143,7 +147,7 @@ const AlertCreate: React.FC = () => {
         return;
       }
 
-      const response = await fetch('${API_URL}/voice-types', {
+      const response = await fetch(`${API_URL}/voice-types`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -169,7 +173,7 @@ const AlertCreate: React.FC = () => {
         return;
       }
 
-      const response = await fetch('${API_URL}/speech-templates', {
+      const response = await fetch(`${API_URL}/speech-templates`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -285,6 +289,18 @@ const AlertCreate: React.FC = () => {
     form.setFieldsValue({
       speech_text: template,
     });
+    setSelectedTemplate(template);
+  };
+
+  // 生成模板预览文本
+  const generatePreviewText = (template: string) => {
+    return template
+      .replace(/\$\{metric_name\}/g, metric?.name || '示例指标')
+      .replace(/\$\{product_name\}/g, metric?.product?.name || '示例产品')
+      .replace(/\$\{current_value\}/g, '100')
+      .replace(/\$\{change_value\}/g, '5')
+      .replace(/\$\{repo_name\}/g, '示例仓库')
+      .replace(/\$\{timestamp\}/g, '2025-08-13 15:30:00');
   };
 
   // 插入变量
@@ -296,12 +312,108 @@ const AlertCreate: React.FC = () => {
     });
   };
 
+  // 获取浏览器可用的语音列表
+  const getBrowserVoices = () => {
+    if ('speechSynthesis' in window) {
+      return speechSynthesis.getVoices();
+    }
+    return [];
+  };
+
+  // 智能匹配语音
+  const findBestVoice = (voiceTypeId: string) => {
+    const voices = getBrowserVoices();
+    if (voices.length === 0) return null;
+
+    // 语音映射规则 - 将Azure语音ID映射到浏览器实际可用的语音
+    const voiceMapping: { [key: string]: string[] } = {
+      // 女声映射
+      'zh-CN-XiaoxiaoNeural': ['婷婷', '语舒', 'Flo (中文（中国大陆）)', 'Sandy (中文（中国大陆）)', 'Shelley (中文（中国大陆）)'],
+      'zh-CN-XiaoyiNeural': ['语舒', 'Sandy (中文（中国大陆）)', 'Flo (中文（中国大陆）)', '婷婷'],
+      'zh-CN-XiaochenNeural': ['Flo (中文（中国大陆）)', 'Sandy (中文（中国大陆）)', '语舒', 'Shelley (中文（中国大陆）)'],
+      'zh-CN-XiaomengNeural': ['Shelley (中文（中国大陆）)', 'Sandy (中文（中国大陆）)', '婷婷', '语舒'],
+      'zh-CN-XiaoruiNeural': ['Shelley (中文（中国大陆）)', 'Flo (中文（中国大陆）)', '语舒', '婷婷'],
+
+      // 男声映射
+      'zh-CN-YunxiNeural': ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Rocko (中文（中国大陆）)'],
+      'zh-CN-YunyangNeural': ['Reed (中文（中国大陆）)', 'Rocko (中文（中国大陆）)', 'Grandpa (中文（中国大陆）)', 'Li-Mu'],
+      'zh-CN-YunjianNeural': ['Grandpa (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Rocko (中文（中国大陆）)', 'Li-Mu'],
+      'zh-CN-YunyeNeural': ['Rocko (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Grandpa (中文（中国大陆）)', 'Li-Mu'],
+      'zh-CN-YunfengNeural': ['Reed (中文（中国大陆）)', 'Eddy (中文（中国大陆）)', 'Li-Mu', 'Rocko (中文（中国大陆）)'],
+
+      // 特殊风格映射
+      'zh-CN-Narrator': ['Reed (中文（中国大陆）)', 'Grandpa (中文（中国大陆）)', 'Rocko (中文（中国大陆）)'],
+      'zh-CN-NewsAnchor': ['Shelley (中文（中国大陆）)', '婷婷', 'Flo (中文（中国大陆）)'],
+      'zh-CN-Happy': ['Flo (中文（中国大陆）)', 'Sandy (中文（中国大陆）)', 'Eddy (中文（中国大陆）)'],
+      'zh-CN-Calm': ['Reed (中文（中国大陆）)', 'Grandpa (中文（中国大陆）)', 'Shelley (中文（中国大陆）)'],
+      'zh-CN-Energetic': ['Eddy (中文（中国大陆）)', 'Flo (中文（中国大陆）)', 'Sandy (中文（中国大陆）)'],
+      'zh-CN-Gentle': ['婷婷', 'Shelley (中文（中国大陆）)', '语舒'],
+      'zh-CN-Confident': ['Reed (中文（中国大陆）)', 'Li-Mu', 'Rocko (中文（中国大陆）)'],
+
+      // 默认映射
+      'system-default': ['婷婷', '语舒', 'Li-Mu']
+    };
+
+    // 尝试精确匹配
+    const preferredVoices = voiceMapping[voiceTypeId] || [];
+    for (const preferredName of preferredVoices) {
+      const voice = voices.find(v => v.name === preferredName);
+      if (voice) {
+        console.log(`找到精确匹配的语音: ${voice.name} for ${voiceTypeId}`);
+        return voice;
+      }
+    }
+
+    // 根据性别和语言进行模糊匹配
+    const voiceConfig = voiceTypes.find(vt => vt.id === voiceTypeId);
+    if (voiceConfig) {
+      // 优先匹配中文语音
+      const chineseVoices = voices.filter(v => v.lang === 'zh-CN' || v.lang.startsWith('zh'));
+
+      if (voiceConfig.gender === 'male') {
+        // 男声优先级：Li-Mu > Eddy > Reed > Rocko > Grandpa
+        const maleVoices = ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Rocko (中文（中国大陆）)', 'Grandpa (中文（中国大陆）)'];
+        for (const maleName of maleVoices) {
+          const voice = chineseVoices.find(v => v.name === maleName);
+          if (voice) {
+            console.log(`找到男声匹配: ${voice.name} for ${voiceTypeId}`);
+            return voice;
+          }
+        }
+      } else if (voiceConfig.gender === 'female') {
+        // 女声优先级：婷婷 > 语舒 > Flo > Sandy > Shelley > Grandma
+        const femaleVoices = ['婷婷', '语舒', 'Flo (中文（中国大陆）)', 'Sandy (中文（中国大陆）)', 'Shelley (中文（中国大陆）)', 'Grandma (中文（中国大陆）)'];
+        for (const femaleName of femaleVoices) {
+          const voice = chineseVoices.find(v => v.name === femaleName);
+          if (voice) {
+            console.log(`找到女声匹配: ${voice.name} for ${voiceTypeId}`);
+            return voice;
+          }
+        }
+      }
+
+      // 如果没有找到性别匹配的，返回第一个中文语音
+      if (chineseVoices.length > 0) {
+        console.log(`使用第一个中文语音: ${chineseVoices[0].name} for ${voiceTypeId}`);
+        return chineseVoices[0];
+      }
+    }
+
+    // 最后的备选：返回默认语音或第一个可用语音
+    const fallbackVoice = voices.find(v => v.default) || voices[0] || null;
+    if (fallbackVoice) {
+      console.log(`使用备选语音: ${fallbackVoice.name} for ${voiceTypeId}`);
+    }
+    return fallbackVoice;
+  };
+
   // 预览语音
   const previewSpeech = () => {
     const speechText = form.getFieldValue('speech_text');
     const voiceTypeId = form.getFieldValue('voice_type') || 'zh-CN-XiaoxiaoNeural';
 
     if (!speechText) {
+      message.warning('请先输入播报文本');
       return;
     }
 
@@ -315,35 +427,36 @@ const AlertCreate: React.FC = () => {
       .replace(/\$\{timestamp\}/g, '2025-08-13 15:30:00');
 
     if ('speechSynthesis' in window) {
+      // 停止当前播放
+      speechSynthesis.cancel();
+
       const utterance = new SpeechSynthesisUtterance(previewText);
+      const voice = findBestVoice(voiceTypeId);
 
-      // 查找对应的语音类型配置
-      const voiceType = voiceTypes.find(v => v.id === voiceTypeId);
-      if (voiceType) {
-        utterance.lang = voiceType.lang;
-        utterance.rate = voiceType.rate;
-        utterance.pitch = voiceType.pitch;
-        utterance.volume = voiceType.volume;
-
-        // 如果不是系统语音，尝试使用浏览器的语音
-        if (!voiceType.is_system) {
-          const voices = speechSynthesis.getVoices();
-          // 尝试匹配语音名称或语言
-          const matchedVoice = voices.find(voice =>
-            voice.name.includes(voiceType.name) ||
-            voice.lang === voiceType.lang ||
-            (voiceType.gender === 'female' && voice.name.toLowerCase().includes('female')) ||
-            (voiceType.gender === 'male' && voice.name.toLowerCase().includes('male'))
-          );
-          if (matchedVoice) {
-            utterance.voice = matchedVoice;
-          }
-        }
+      if (voice) {
+        utterance.voice = voice;
+        console.log(`使用语音: ${voice.name} (${voice.lang}) for ${voiceTypeId}`);
       } else {
+        console.log('未找到匹配的语音，使用系统默认');
+      }
+
+      // 根据语音类型配置调整参数
+      const voiceConfig = voiceTypes.find(vt => vt.id === voiceTypeId);
+      if (voiceConfig) {
+        utterance.rate = voiceConfig.rate || 1.0;
+        utterance.pitch = voiceConfig.pitch || 1.0;
+        utterance.volume = voiceConfig.volume || 1.0;
+        utterance.lang = voiceConfig.lang || 'zh-CN';
+      } else {
+        utterance.rate = 1.0;
+        utterance.pitch = 1.0;
+        utterance.volume = 1.0;
         utterance.lang = 'zh-CN';
       }
 
       speechSynthesis.speak(utterance);
+    } else {
+      message.error('您的浏览器不支持语音合成功能');
     }
   };
 
@@ -351,6 +464,57 @@ const AlertCreate: React.FC = () => {
   const previewAudio = (audioFile: string) => {
     const audio = new Audio(audioFile);
     audio.play().catch(console.error);
+  };
+
+  // 处理文件上传
+  const handleFileUpload = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.mp3,.wav,.ogg,.m4a,.aac';
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+
+      // 检查文件大小（10MB限制）
+      if (file.size > 10 * 1024 * 1024) {
+        message.error('文件大小不能超过10MB');
+        return;
+      }
+
+      setUploading(true);
+      try {
+        const formData = new FormData();
+        formData.append('audio', file);
+
+        const token = localStorage.getItem('token');
+        const response = await fetch(`${API_URL}/upload-audio`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+          },
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error('文件上传失败');
+        }
+
+        const data = await response.json();
+
+        // 更新表单字段
+        form.setFieldsValue({
+          audio_file: data.file_path
+        });
+
+        message.success('文件上传成功');
+      } catch (error) {
+        console.error('文件上传失败:', error);
+        message.error('文件上传失败');
+      } finally {
+        setUploading(false);
+      }
+    };
+    input.click();
   };
 
   // 返回上一页
@@ -521,21 +685,51 @@ const AlertCreate: React.FC = () => {
                       />
                     </Form.Item>
 
-                    <div style={{ marginBottom: '16px' }}>
-                      <Text strong>快速插入：</Text>
-                      <div style={{ marginTop: '8px' }}>
-                        <Space wrap>
-                          {speechTemplates.map((template, index) => (
-                            <Button
+                    <div className="template-cards-container">
+                      <Text strong>播报文本模板：</Text>
+                      <div className="template-cards-grid">
+                        {speechTemplates.map((template, index) => {
+                          const isSelected = selectedTemplate === template;
+                          const previewText = generatePreviewText(template);
+
+                          return (
+                            <div
                               key={index}
-                              size="small"
+                              className={`template-card ${isSelected ? 'selected' : ''}`}
                               onClick={() => insertTemplate(template)}
                             >
-                              模板{index + 1}
-                            </Button>
-                          ))}
-                        </Space>
+                              <div className="template-card-content">
+                                <div className="template-card-text">
+                                  {template}
+                                </div>
+                                <div className="template-card-preview">
+                                  预览：{previewText}
+                                </div>
+                              </div>
+                              <div className="template-card-footer">
+                                <span className="template-card-label">
+                                  模板 {index + 1}
+                                </span>
+                                <span className="template-card-icon">
+                                  {isSelected ? <CheckCircleOutlined /> : <CopyOutlined />}
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        })}
                       </div>
+                      {speechTemplates.length === 0 && (
+                        <div style={{
+                          textAlign: 'center',
+                          color: '#999',
+                          padding: '20px',
+                          border: '1px dashed #d9d9d9',
+                          borderRadius: '6px',
+                          marginTop: '12px'
+                        }}>
+                          暂无可用模板
+                        </div>
+                      )}
                     </div>
 
                     <div style={{ marginBottom: '16px' }}>
@@ -656,7 +850,12 @@ const AlertCreate: React.FC = () => {
                               <Input
                                 placeholder="音频文件URL或路径"
                                 addonAfter={
-                                  <Button icon={<PlusOutlined />} size="small">
+                                  <Button
+                                    icon={<PlusOutlined />}
+                                    size="small"
+                                    loading={uploading}
+                                    onClick={handleFileUpload}
+                                  >
                                     上传
                                   </Button>
                                 }

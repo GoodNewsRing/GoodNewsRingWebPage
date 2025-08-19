@@ -13,20 +13,39 @@ interface SettingsModalProps {
   onClose: () => void;
   onVoiceToggle?: (enabled: boolean) => void;
   isVoiceEnabled?: boolean;
+  onThemeChange?: (themeId: string) => void;
+  onVoiceSettingsChange?: (settings: {
+    voice_speed?: number;
+    voice_volume?: number;
+  }) => void;
+  onDisplaySettingsChange?: (settings: {
+    auto_refresh?: boolean;
+    refresh_interval?: number;
+  }) => void;
+  userSettings?: {
+    voice_speed: number;
+    voice_volume: number;
+    auto_refresh: boolean;
+    refresh_interval: number;
+  };
 }
 
 const SettingsModal: React.FC<SettingsModalProps> = ({
   visible,
   onClose,
   onVoiceToggle,
-  isVoiceEnabled = false
+  isVoiceEnabled = false,
+  onThemeChange,
+  onVoiceSettingsChange,
+  onDisplaySettingsChange,
+  userSettings
 }) => {
   const { currentTheme } = useTheme();
   const [localVoiceEnabled, setLocalVoiceEnabled] = useState(isVoiceEnabled);
-  const [voiceVolume, setVoiceVolume] = useState(80);
-  const [voiceSpeed, setVoiceSpeed] = useState(1.0);
-  const [autoRefresh, setAutoRefresh] = useState(true);
-  const [refreshInterval, setRefreshInterval] = useState(5);
+  const [voiceVolume, setVoiceVolume] = useState(userSettings?.voice_volume || 1.0);
+  const [voiceSpeed, setVoiceSpeed] = useState(userSettings?.voice_speed || 1.0);
+  const [autoRefresh, setAutoRefresh] = useState(userSettings?.auto_refresh ?? true);
+  const [refreshInterval, setRefreshInterval] = useState(userSettings?.refresh_interval || 30);
 
   const handleVoiceToggle = (enabled: boolean) => {
     setLocalVoiceEnabled(enabled);
@@ -36,6 +55,27 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   const handleThemeChange = (themeId: string) => {
     // 主题切换已经在ThemeSelector中处理
     console.log('Theme changed to:', themeId);
+    onThemeChange?.(themeId);
+  };
+
+  const handleVoiceVolumeChange = (value: number) => {
+    setVoiceVolume(value);
+    onVoiceSettingsChange?.({ voice_volume: value });
+  };
+
+  const handleVoiceSpeedChange = (value: number) => {
+    setVoiceSpeed(value);
+    onVoiceSettingsChange?.({ voice_speed: value });
+  };
+
+  const handleAutoRefreshChange = (enabled: boolean) => {
+    setAutoRefresh(enabled);
+    onDisplaySettingsChange?.({ auto_refresh: enabled });
+  };
+
+  const handleRefreshIntervalChange = (value: number) => {
+    setRefreshInterval(value);
+    onDisplaySettingsChange?.({ refresh_interval: value });
   };
 
   return (
@@ -149,8 +189,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
                 <div className="setting-control">
                   <Slider
-                    value={voiceVolume}
-                    onChange={setVoiceVolume}
+                    value={voiceVolume * 100}
+                    onChange={(value) => handleVoiceVolumeChange(value / 100)}
                     min={0}
                     max={100}
                     marks={{
@@ -161,7 +201,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     disabled={!localVoiceEnabled}
                     style={{ width: 200 }}
                   />
-                  <Text type="secondary">{voiceVolume}%</Text>
+                  <Text type="secondary">{Math.round(voiceVolume * 100)}%</Text>
                 </div>
               </div>
               
@@ -173,7 +213,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="setting-control">
                   <Slider
                     value={voiceSpeed}
-                    onChange={setVoiceSpeed}
+                    onChange={handleVoiceSpeedChange}
                     min={0.5}
                     max={2.0}
                     step={0.1}
@@ -217,7 +257,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
                 <Switch
                   checked={autoRefresh}
-                  onChange={setAutoRefresh}
+                  onChange={handleAutoRefreshChange}
                   checkedChildren="开启"
                   unCheckedChildren="关闭"
                 />
@@ -233,7 +273,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="setting-control">
                   <Slider
                     value={refreshInterval}
-                    onChange={setRefreshInterval}
+                    onChange={handleRefreshIntervalChange}
                     min={1}
                     max={60}
                     marks={{

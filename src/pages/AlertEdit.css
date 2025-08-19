@@ -1,0 +1,420 @@
+/* 提醒编辑页面样式 */
+.alert-edit-page {
+  padding: 0;
+}
+
+/* 页面头部 */
+.alert-edit-page .page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.alert-edit-page .header-content h2 {
+  margin-bottom: 8px;
+  color: #262626;
+  font-weight: 600;
+}
+
+.alert-edit-page .header-content .ant-typography {
+  color: #666;
+  margin: 0;
+  font-size: 14px;
+}
+
+.alert-edit-page .header-actions {
+  display: flex;
+  align-items: center;
+}
+
+/* 表单样式 */
+.alert-edit-page .ant-form {
+  max-width: 800px;
+}
+
+.alert-edit-page .ant-form-item-label > label {
+  font-weight: 600;
+  color: #262626;
+}
+
+.alert-edit-page .ant-divider {
+  margin: 32px 0 24px 0;
+  font-weight: 600;
+  color: #262626;
+}
+
+/* 触发条件样式 */
+.alert-edit-page .ant-radio-group {
+  display: flex;
+  gap: 16px;
+}
+
+.alert-edit-page .ant-radio-wrapper {
+  display: flex;
+  align-items: center;
+  padding: 8px 16px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.alert-edit-page .ant-radio-wrapper:hover {
+  border-color: var(--primary-color);
+  background-color: var(--primary-bg);
+}
+
+.alert-edit-page .ant-radio-wrapper-checked {
+  border-color: var(--primary-color);
+  background-color: var(--primary-bg);
+}
+
+/* 提醒类型样式 */
+.alert-edit-page .ant-radio-wrapper .anticon {
+  margin-right: 6px;
+  font-size: 16px;
+}
+
+/* 模板卡片样式 */
+.alert-edit-page .template-cards-container {
+  margin-top: 8px;
+  margin-bottom: 16px;
+}
+
+.alert-edit-page .template-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.alert-edit-page .template-card {
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  padding: 12px;
+  background: #fafafa;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.alert-edit-page .template-card:hover {
+  border-color: #1890ff;
+  background: #f0f8ff;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.15);
+}
+
+.alert-edit-page .template-card.selected {
+  border-color: #1890ff;
+  background: #e6f7ff;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+}
+
+.alert-edit-page .template-card-content {
+  flex: 1;
+  margin-bottom: 8px;
+}
+
+.alert-edit-page .template-card-text {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #333;
+  margin-bottom: 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 36px;
+}
+
+.alert-edit-page .template-card-preview {
+  font-size: 12px;
+  color: #666;
+  font-style: italic;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.alert-edit-page .template-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #e8e8e8;
+}
+
+.alert-edit-page .template-card-label {
+  font-size: 11px;
+  color: #999;
+  font-weight: 500;
+}
+
+.alert-edit-page .template-card-icon {
+  color: #1890ff;
+  font-size: 14px;
+}
+
+.alert-edit-page .template-card.selected .template-card-icon {
+  color: #52c41a;
+}
+
+/* 语音模板和变量样式 */
+.alert-edit-page .ant-tag {
+  margin: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.alert-edit-page .ant-tag:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+/* 语音类型选择样式 */
+.alert-edit-page .ant-select-selector {
+  border-radius: 6px;
+}
+
+.alert-edit-page .ant-select-item-option-content > div:first-child {
+  font-weight: 600;
+  color: #262626;
+}
+
+.alert-edit-page .ant-select-item-option-content > div:last-child {
+  color: #666;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* 音频选择样式 */
+.alert-edit-page .ant-select-item-option .ant-space {
+  width: 100%;
+  justify-content: space-between;
+}
+
+/* 预览按钮样式 */
+.alert-edit-page .ant-btn[data-icon="play-circle"] {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+/* 提示信息样式 */
+.alert-edit-page .ant-alert {
+  border-radius: 8px;
+  border: 1px solid #e6f7ff;
+}
+
+/* 表单操作按钮样式 */
+.alert-edit-page .ant-form-item:last-child {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.alert-edit-page .ant-btn {
+  border-radius: 6px;
+  font-weight: 500;
+  min-width: 80px;
+}
+
+.alert-edit-page .ant-btn-primary {
+  box-shadow: 0 2px 4px var(--primary-shadow);
+}
+
+.alert-edit-page .ant-btn-primary:hover {
+  box-shadow: 0 4px 8px var(--primary-shadow-hover);
+  transform: translateY(-1px);
+}
+
+/* 面包屑导航样式 */
+.alert-edit-page .ant-breadcrumb {
+  font-size: 14px;
+}
+
+.alert-edit-page .ant-breadcrumb-link {
+  color: #666;
+  transition: color 0.3s ease;
+}
+
+.alert-edit-page .ant-breadcrumb-link:hover {
+  color: var(--primary-color);
+}
+
+.alert-edit-page .ant-breadcrumb-separator {
+  color: #bfbfbf;
+}
+
+/* 开关样式 */
+.alert-edit-page .ant-switch {
+  border-radius: 12px;
+}
+
+.alert-edit-page .ant-switch-checked {
+  background-color: var(--primary-color);
+}
+
+/* 输入框样式 */
+.alert-edit-page .ant-input,
+.alert-edit-page .ant-input-number,
+.alert-edit-page .ant-select-selector {
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+
+.alert-edit-page .ant-input:focus,
+.alert-edit-page .ant-input-number:focus,
+.alert-edit-page .ant-select-focused .ant-select-selector {
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px var(--primary-shadow);
+}
+
+/* 文本域样式 */
+.alert-edit-page .ant-input {
+  line-height: 1.5;
+}
+
+/* 数字输入框样式 */
+.alert-edit-page .ant-input-number {
+  width: 100%;
+}
+
+.alert-edit-page .ant-input-number-group-addon {
+  background-color: #fafafa;
+  border-color: #d9d9d9;
+  color: #666;
+  font-weight: 500;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .alert-edit-page .page-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .alert-edit-page .header-actions {
+    justify-content: flex-end;
+  }
+
+  .alert-edit-page .ant-radio-group {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .alert-edit-page .ant-form {
+    max-width: 100%;
+  }
+
+  .alert-edit-page .ant-form-item:last-child {
+    text-align: center;
+  }
+
+  .alert-edit-page .ant-space {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .alert-edit-page .template-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .alert-edit-page .template-card {
+    min-height: 70px;
+    padding: 10px;
+  }
+
+  .alert-edit-page .template-card-text {
+    font-size: 12px;
+    min-height: 32px;
+  }
+}
+
+@media (max-width: 480px) {
+  .alert-edit-page .ant-breadcrumb {
+    font-size: 12px;
+  }
+  
+  .alert-edit-page .header-content h2 {
+    font-size: 20px;
+  }
+  
+  .alert-edit-page .ant-btn {
+    min-width: 60px;
+    font-size: 14px;
+  }
+  
+  .alert-edit-page .ant-space .ant-btn {
+    flex: 1;
+  }
+}
+
+/* 动画效果 */
+.alert-edit-page {
+  animation: fadeInUp 0.6s ease;
+}
+
+@keyframes fadeInUp {
+  0% {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 深色模式适配 */
+@media (prefers-color-scheme: dark) {
+  .alert-edit-page .page-header {
+    border-bottom-color: #303030;
+  }
+  
+  .alert-edit-page .header-content h2 {
+    color: #fff;
+  }
+  
+  .alert-edit-page .header-content .ant-typography {
+    color: #bfbfbf;
+  }
+  
+  .alert-edit-page .ant-form-item-label > label {
+    color: #fff;
+  }
+  
+  .alert-edit-page .ant-divider {
+    color: #fff;
+    border-color: #303030;
+  }
+  
+  .alert-edit-page .ant-radio-wrapper {
+    border-color: #434343;
+    background-color: #1f1f1f;
+    color: #fff;
+  }
+  
+  .alert-edit-page .ant-radio-wrapper:hover {
+    border-color: var(--primary-color-hover);
+    background-color: var(--primary-bg-hover);
+  }
+  
+  .alert-edit-page .ant-radio-wrapper-checked {
+    border-color: var(--primary-color-hover);
+    background-color: var(--primary-bg-hover);
+  }
+}

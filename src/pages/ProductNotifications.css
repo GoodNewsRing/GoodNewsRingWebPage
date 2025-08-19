@@ -1,0 +1,154 @@
+.product-notifications {
+  padding: 24px;
+  background: #f5f5f5;
+  min-height: 100vh;
+}
+
+.product-notifications-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 400px;
+  gap: 16px;
+}
+
+.product-notifications-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  background: white;
+  padding: 24px;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.header-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.back-button {
+  margin-top: 4px;
+}
+
+.header-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.page-title {
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.notifications-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.notifications-card .ant-table-thead > tr > th {
+  background: #fafafa;
+  font-weight: 600;
+}
+
+.notifications-card .ant-table-tbody > tr:hover > td {
+  background: #f5f5f5;
+}
+
+.notifications-card .ant-empty {
+  padding: 60px 20px;
+}
+
+.notifications-card .ant-empty-description {
+  color: #999;
+  font-size: 14px;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .product-notifications {
+    padding: 16px;
+  }
+
+  .product-notifications-header {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .header-left {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .header-actions {
+    justify-content: flex-end;
+  }
+
+  .notifications-card .ant-table {
+    font-size: 12px;
+  }
+
+  .notifications-card .ant-table-thead > tr > th,
+  .notifications-card .ant-table-tbody > tr > td {
+    padding: 8px;
+  }
+}
+
+/* 表格操作按钮样式 */
+.notifications-card .ant-btn-link {
+  padding: 0;
+  height: auto;
+  line-height: 1.5;
+}
+
+.notifications-card .ant-btn-link + .ant-btn-link {
+  margin-left: 8px;
+}
+
+/* 模态框样式优化 */
+.ant-modal-body .ant-form-item-label {
+  font-weight: 600;
+}
+
+.ant-modal-body .ant-form-item-explain {
+  font-size: 12px;
+  color: #666;
+}
+
+.ant-modal-body .ant-select-selection-item .ant-tag {
+  margin: 0;
+}
+
+/* 通知类型标签样式 */
+.ant-tag {
+  border-radius: 4px;
+  font-size: 12px;
+  padding: 2px 8px;
+}
+
+/* 状态标签样式 */
+.notifications-card .ant-tag {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* 描述文本样式 */
+.notifications-card .ant-typography {
+  margin: 0;
+}
+
+/* 面包屑导航样式 */
+.product-notifications .breadcrumb {
+  margin-bottom: 24px;
+}

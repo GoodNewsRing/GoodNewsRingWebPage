@@ -12,7 +12,6 @@ import {
   Tag,
   Tooltip,
   Modal,
-  Form,
   Row,
   Col,
   Statistic
@@ -26,7 +25,7 @@ import {
   PlayCircleOutlined,
   BellOutlined
 } from '@ant-design/icons';
-import AlertForm from '../components/AlertForm';
+
 import './MetricAlerts.css';
 
 const { Title, Text } = Typography;
@@ -57,47 +56,18 @@ interface Metric {
   };
 }
 
-interface BuiltinAudio {
-  id: string;
-  name: string;
-  file: string;
-}
 
-interface VoiceType {
-  id: string;
-  name: string;
-  display_name: string;
-  lang: string;
-  gender: string;
-  age: string;
-  style: string;
-  rate: number;
-  pitch: number;
-  volume: number;
-  is_default: boolean;
-  is_system: boolean;
-  description: string;
-}
 
-interface TriggerCondition {
-  type: string;
-  threshold: number;
-  time_window: number;
-  description: string;
-}
+
 
 const MetricAlerts: React.FC = () => {
   const { id: productId, metricId } = useParams<{ id: string; metricId: string }>();
   const navigate = useNavigate();
   const [alerts, setAlerts] = useState<MetricAlert[]>([]);
   const [metric, setMetric] = useState<Metric | null>(null);
-  const [builtinAudios, setBuiltinAudios] = useState<BuiltinAudio[]>([]);
-  const [voiceTypes, setVoiceTypes] = useState<VoiceType[]>([]);
-  const [speechTemplates, setSpeechTemplates] = useState<string[]>([]);
+
   const [loading, setLoading] = useState(true);
-  const [editModalVisible, setEditModalVisible] = useState(false);
-  const [currentAlert, setCurrentAlert] = useState<MetricAlert | null>(null);
-  const [form] = Form.useForm();
+
 
   // 获取指标信息
   const fetchMetric = async () => {
@@ -167,139 +137,11 @@ const MetricAlerts: React.FC = () => {
 
 
 
-  // 获取内置音频列表
-  const fetchBuiltinAudios = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        return;
-      }
-
-      const response = await fetch('${API_URL}/builtin-audios', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('获取内置音频失败');
-      }
-
-      const data = await response.json();
-      setBuiltinAudios(data.audios || []);
-    } catch (error) {
-      console.error('获取内置音频失败:', error);
-    }
-  };
-
-  // 获取语音类型列表
-  const fetchVoiceTypes = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        return;
-      }
-
-      const response = await fetch('${API_URL}/voice-types', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('获取语音类型失败');
-      }
-
-      const data = await response.json();
-      setVoiceTypes(data.voice_types || []);
-    } catch (error) {
-      console.error('获取语音类型失败:', error);
-    }
-  };
-
-  // 获取语音模板
-  const fetchSpeechTemplates = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        return;
-      }
-
-      const response = await fetch('${API_URL}/speech-templates', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (!response.ok) {
-        throw new Error('获取语音模板失败');
-      }
-
-      const data = await response.json();
-      setSpeechTemplates(data.templates || []);
-    } catch (error) {
-      console.error('获取语音模板失败:', error);
-    }
-  };
 
 
 
-  // 更新提醒配置
-  const handleUpdateAlert = async (values: any) => {
-    if (!currentAlert) return;
 
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        message.error('请先登录');
-        return;
-      }
 
-      // 构造触发条件
-      const triggerCondition: TriggerCondition = {
-        type: values.trigger_type,
-        threshold: values.threshold || 0,
-        time_window: values.time_window || 60,
-        description: getTriggerDescription(values.trigger_type, values.threshold),
-      };
-
-      const alertData = {
-        name: values.name,
-        alert_type: values.alert_type,
-        enabled: values.enabled !== false,
-        trigger_condition: JSON.stringify(triggerCondition),
-        speech_text: values.speech_text || '',
-        audio_file: values.audio_file || '',
-        audio_type: values.audio_type || 'builtin',
-        voice_type: values.voice_type || 'zh-CN-XiaoxiaoNeural',
-      };
-
-      const response = await fetch(`${API_URL}/alerts/${currentAlert.id}`, {
-        method: 'PUT',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(alertData),
-      });
-
-      if (!response.ok) {
-        throw new Error('更新提醒配置失败');
-      }
-
-      message.success('提醒配置更新成功');
-      setEditModalVisible(false);
-      setCurrentAlert(null);
-      form.resetFields();
-      fetchAlerts();
-    } catch (error) {
-      console.error('更新提醒配置失败:', error);
-      message.error('更新提醒配置失败');
-    }
-  };
 
   // 删除提醒配置
   const handleDeleteAlert = async (alertId: number) => {
@@ -339,6 +181,24 @@ const MetricAlerts: React.FC = () => {
         return;
       }
 
+      // 如果要启用这个提醒，先检查是否有其他启用的提醒
+      if (enabled) {
+        const enabledAlerts = alerts.filter(alert => alert.enabled && alert.id !== alertId);
+        if (enabledAlerts.length > 0) {
+          // 先禁用其他所有启用的提醒
+          for (const alert of enabledAlerts) {
+            await fetch(`${API_URL}/alerts/${alert.id}/status`, {
+              method: 'PATCH',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify({ enabled: false }),
+            });
+          }
+        }
+      }
+
       const response = await fetch(`${API_URL}/alerts/${alertId}/status`, {
         method: 'PATCH',
         headers: {
@@ -360,19 +220,7 @@ const MetricAlerts: React.FC = () => {
     }
   };
 
-  // 获取触发条件描述
-  const getTriggerDescription = (type: string, threshold?: number): string => {
-    switch (type) {
-      case 'any':
-        return '任何增长';
-      case 'absolute':
-        return `增长超过 ${threshold || 0}`;
-      case 'relative':
-        return `增长超过 ${threshold || 0}%`;
-      default:
-        return '未知条件';
-    }
-  };
+
 
   // 测试提醒配置
   const handleTestAlert = async (alertId: number) => {
@@ -424,38 +272,7 @@ const MetricAlerts: React.FC = () => {
 
   // 编辑提醒配置
   const handleEditAlert = (alert: MetricAlert) => {
-    setCurrentAlert(alert);
-
-    // 解析触发条件
-    let triggerCondition: TriggerCondition = {
-      type: 'any',
-      threshold: 0,
-      time_window: 60,
-      description: '任何增长',
-    };
-
-    if (alert.trigger_condition) {
-      try {
-        triggerCondition = JSON.parse(alert.trigger_condition);
-      } catch (e) {
-        console.error('解析触发条件失败:', e);
-      }
-    }
-
-    // 设置表单初始值
-    form.setFieldsValue({
-      name: alert.name,
-      alert_type: alert.alert_type,
-      enabled: alert.enabled,
-      trigger_type: triggerCondition.type,
-      threshold: triggerCondition.threshold,
-      time_window: triggerCondition.time_window,
-      speech_text: alert.speech_text,
-      audio_file: alert.audio_file,
-      audio_type: alert.audio_type,
-    });
-
-    setEditModalVisible(true);
+    navigate(`/products/${productId}/metrics/${metricId}/alerts/${alert.id}/edit`);
   };
 
   // 获取提醒类型标签
@@ -562,9 +379,6 @@ const MetricAlerts: React.FC = () => {
   useEffect(() => {
     if (metricId) {
       fetchMetric();
-      fetchBuiltinAudios();
-      fetchVoiceTypes();
-      fetchSpeechTemplates();
     }
   }, [metricId]);
 
@@ -591,9 +405,9 @@ const MetricAlerts: React.FC = () => {
           type="primary"
           icon={<PlusOutlined />}
           onClick={() => navigate(`/products/${productId}/metrics/${metricId}/alerts/create`)}
-          disabled={alerts.length > 0}
+          disabled={alerts.some(alert => alert.enabled)}
         >
-          {alerts.length > 0 ? '已有提醒配置' : '创建提醒'}
+          {alerts.some(alert => alert.enabled) ? '已有启用的提醒' : '创建提醒'}
         </Button>
       </div>
 
@@ -650,29 +464,7 @@ const MetricAlerts: React.FC = () => {
         />
       </Card>
 
-      {/* 编辑提醒配置模态框 */}
-      <AlertForm
-        visible={editModalVisible}
-        title="编辑提醒配置"
-        initialValues={currentAlert ? {
-          name: currentAlert.name,
-          alert_type: currentAlert.alert_type,
-          enabled: currentAlert.enabled,
-          speech_text: currentAlert.speech_text,
-          audio_file: currentAlert.audio_file,
-          audio_type: currentAlert.audio_type,
-          voice_type: currentAlert.voice_type || 'zh-CN-XiaoxiaoNeural',
-        } : undefined}
-        builtinAudios={builtinAudios}
-        voiceTypes={voiceTypes}
-        speechTemplates={speechTemplates}
-        onSubmit={handleUpdateAlert}
-        onCancel={() => {
-          setEditModalVisible(false);
-          setCurrentAlert(null);
-          form.resetFields();
-        }}
-      />
+
     </div>
   );
 };
