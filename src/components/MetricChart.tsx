@@ -27,7 +27,7 @@ const MetricChart: React.FC<MetricChartProps> = ({
   const generateDefaultData = (): MetricDataPoint[] => {
     const defaultData: MetricDataPoint[] = [];
     const today = new Date();
-    
+
     for (let i = 6; i >= 0; i--) {
       const date = new Date(today);
       date.setDate(date.getDate() - i);
@@ -36,11 +36,51 @@ const MetricChart: React.FC<MetricChartProps> = ({
         value: 0
       });
     }
-    
+
     return defaultData;
   };
 
+  // 智能生成X轴标签
+  const generateSmartXAxisLabels = (data: MetricDataPoint[]): string[] => {
+    if (data.length === 0) return [];
+
+    const dates = data.map(item => new Date(item.date));
+    const firstDate = dates[0];
+    const lastDate = dates[dates.length - 1];
+    const timeDiff = lastDate.getTime() - firstDate.getTime();
+
+    // 时间差（毫秒）
+    const oneMinute = 60 * 1000;
+    const oneHour = 60 * oneMinute;
+    const oneDay = 24 * oneHour;
+    const oneWeek = 7 * oneDay;
+
+    return dates.map(date => {
+      if (timeDiff <= 30 * oneMinute) {
+        // 30分钟内：显示时:分
+        return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+      } else if (timeDiff <= 2 * oneHour) {
+        // 2小时内：显示时:分（每10分钟）
+        const minutes = Math.floor(date.getMinutes() / 10) * 10;
+        return `${date.getHours().toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+      } else if (timeDiff <= oneDay) {
+        // 1天内：显示小时
+        return `${date.getHours().toString().padStart(2, '0')}:00`;
+      } else if (timeDiff <= oneWeek) {
+        // 1周内：显示月日
+        return `${date.getMonth() + 1}/${date.getDate()}`;
+      } else if (timeDiff <= 30 * oneDay) {
+        // 30天内：显示月日
+        return `${date.getMonth() + 1}/${date.getDate()}`;
+      } else {
+        // 超过30天：显示年月
+        return `${date.getFullYear()}/${date.getMonth() + 1}`;
+      }
+    });
+  };
+
   const chartData = data.length > 0 ? data : generateDefaultData();
+  const xAxisLabels = generateSmartXAxisLabels(chartData);
 
   const option = {
     title: {
@@ -75,10 +115,7 @@ const MetricChart: React.FC<MetricChartProps> = ({
     xAxis: {
       type: 'category',
       boundaryGap: false,
-      data: chartData.map(item => {
-        const date = new Date(item.date);
-        return `${date.getMonth() + 1}/${date.getDate()}`;
-      }),
+      data: xAxisLabels,
       axisLine: {
         lineStyle: {
           color: '#e8e8e8'
@@ -86,7 +123,9 @@ const MetricChart: React.FC<MetricChartProps> = ({
       },
       axisLabel: {
         color: '#666',
-        fontSize: 12
+        fontSize: 12,
+        rotate: xAxisLabels.length > 10 ? 45 : 0, // 数据点多时旋转标签
+        interval: xAxisLabels.length > 20 ? 'auto' : 0 // 自动间隔显示
       }
     },
     yAxis: {
