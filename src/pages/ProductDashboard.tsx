@@ -349,6 +349,37 @@ const ProductDashboardContent: React.FC = () => {
     }
   };
 
+  // 更新指标历史数据（用于折线图实时更新）
+  const updateMetricHistory = (metricId: number, newValue: number) => {
+    const currentTime = new Date().toISOString();
+
+    setMetricsHistory(prevHistory => {
+      const updatedHistory = { ...prevHistory };
+
+      if (!updatedHistory[metricId]) {
+        updatedHistory[metricId] = [];
+      }
+
+      // 添加新的数据点
+      updatedHistory[metricId] = [
+        ...updatedHistory[metricId],
+        {
+          date: currentTime,
+          value: newValue
+        }
+      ];
+
+      // 保持最近30个数据点，避免数据过多
+      if (updatedHistory[metricId].length > 30) {
+        updatedHistory[metricId] = updatedHistory[metricId].slice(-30);
+      }
+
+      console.log(`指标${metricId}历史数据已更新:`, updatedHistory[metricId]);
+
+      return updatedHistory;
+    });
+  };
+
   // 处理指标更新
   const handleMetricUpdate = (data: any) => {
     const { metric_name, new_value, change } = data;
@@ -371,6 +402,8 @@ const ProductDashboardContent: React.FC = () => {
       const metricIndex = updatedMetrics.findIndex(m => m.name === displayName);
 
       if (metricIndex >= 0) {
+        const metricId = updatedMetrics[metricIndex].id;
+
         updatedMetrics[metricIndex] = {
           ...updatedMetrics[metricIndex],
           value: new_value,
@@ -378,6 +411,9 @@ const ProductDashboardContent: React.FC = () => {
           changeType: change > 0 ? 'increase' : 'decrease'
         };
         console.log('指标已更新:', updatedMetrics[metricIndex]);
+
+        // 同时更新折线图历史数据
+        updateMetricHistory(metricId, new_value);
 
         // 触发视觉特效
         triggerVisualEffect(metricIndex, change > 0 ? 'increase' : 'decrease');
