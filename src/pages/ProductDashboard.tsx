@@ -53,6 +53,7 @@ const ProductDashboardContent: React.FC = () => {
   const [settingsVisible, setSettingsVisible] = useState(false);
   const wsRef = useRef<WebSocket | null>(null);
   const speechSynthesisRef = useRef<SpeechSynthesis | null>(null);
+  const productRef = useRef<Product | null>(null);
 
   // 初始化语音合成
   useEffect(() => {
@@ -76,6 +77,7 @@ const ProductDashboardContent: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         setProduct(data.product);
+        productRef.current = data.product; // 同时更新ref
 
         // 转换指标数据格式
         const formattedMetrics = data.metrics.map((metric: any) => ({
@@ -148,13 +150,15 @@ const ProductDashboardContent: React.FC = () => {
 
   // 语音播报功能
   const speakMessage = (text: string) => {
-    if (!isVoiceEnabled || !speechSynthesisRef.current) return;
+    if (!isVoiceEnabled || !speechSynthesisRef.current) {
+      return;
+    }
 
     // 停止当前播放的语音
     speechSynthesisRef.current.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    
+
     // 设置语音参数
     utterance.lang = 'zh-CN'; // 中文
     utterance.rate = 1; // 语速
@@ -163,13 +167,93 @@ const ProductDashboardContent: React.FC = () => {
 
     // 尝试选择中文语音
     const voices = speechSynthesisRef.current.getVoices();
-    const chineseVoice = voices.find(voice => 
+    const chineseVoice = voices.find(voice =>
       voice.lang.includes('zh') || voice.name.includes('Chinese')
     );
     if (chineseVoice) {
       utterance.voice = chineseVoice;
     }
 
+    speechSynthesisRef.current.speak(utterance);
+  };
+
+  // 使用指定语音类型播报消息
+  const speakMessageWithVoice = (text: string, voiceType?: string) => {
+    console.log('🎤 开始语音播报:', { text, voiceType, isVoiceEnabled });
+
+    if (!isVoiceEnabled || !speechSynthesisRef.current) {
+      console.log('❌ 语音播报被跳过:', { isVoiceEnabled, hasSpeechSynthesis: !!speechSynthesisRef.current });
+      return;
+    }
+
+    // 停止当前播放的语音
+    speechSynthesisRef.current.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(text);
+
+    // 设置语音参数
+    utterance.lang = 'zh-CN'; // 中文
+    utterance.rate = 1; // 语速
+    utterance.pitch = 1; // 音调
+    utterance.volume = 1; // 音量
+
+    // 尝试选择指定的语音类型
+    const voices = speechSynthesisRef.current.getVoices();
+    console.log('🔍 可用语音列表:', voices.map(v => ({ name: v.name, lang: v.lang })));
+
+    let selectedVoice = null;
+
+    if (voiceType) {
+      console.log('🎯 尝试匹配语音类型:', voiceType);
+      // 首先尝试精确匹配语音类型ID
+      selectedVoice = voices.find(voice => voice.name === voiceType);
+      console.log('🔍 精确匹配结果:', selectedVoice?.name || '未找到');
+
+      if (!selectedVoice) {
+        // 如果没有找到，尝试模糊匹配
+        if (voiceType.includes('Xiaoxiao') || voiceType.includes('晓晓')) {
+          selectedVoice = voices.find(voice =>
+            voice.lang.includes('zh') && voice.name.toLowerCase().includes('female')
+          );
+          console.log('🔍 女声模糊匹配结果:', selectedVoice?.name || '未找到');
+        } else if (voiceType.includes('Yunxi') || voiceType.includes('云希')) {
+          selectedVoice = voices.find(voice =>
+            voice.lang.includes('zh') && voice.name.toLowerCase().includes('male')
+          );
+          console.log('🔍 男声模糊匹配结果:', selectedVoice?.name || '未找到');
+        }
+      }
+    }
+
+    // 如果没有找到指定语音，使用默认中文语音
+    if (!selectedVoice) {
+      selectedVoice = voices.find(voice =>
+        voice.lang.includes('zh') || voice.name.includes('Chinese')
+      );
+      console.log('🔍 默认中文语音:', selectedVoice?.name || '未找到');
+    }
+
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+      console.log('✅ 使用语音:', selectedVoice.name);
+    } else {
+      console.log('⚠️ 未找到合适的语音，使用系统默认');
+    }
+
+    // 添加事件监听器来调试语音播报
+    utterance.onstart = () => {
+      console.log('🎵 语音播报开始');
+    };
+
+    utterance.onend = () => {
+      console.log('🎵 语音播报结束');
+    };
+
+    utterance.onerror = (event) => {
+      console.error('❌ 语音播报错误:', event);
+    };
+
+    console.log('🚀 开始播报语音...');
     speechSynthesisRef.current.speak(utterance);
   };
 
@@ -225,8 +309,43 @@ const ProductDashboardContent: React.FC = () => {
     if (data.type === 'metric_update') {
       handleMetricUpdate(data);
     } else if (data.type === 'screen_event') {
-      // screen_event消息会被EventList组件处理
-      console.log('收到大屏事件:', data);
+      // 处理大屏事件，包括自定义语音播报
+      handleScreenEvent(data);
+    }
+  };
+
+  // 处理大屏事件
+  const handleScreenEvent = (data: any) => {
+    console.log('🎯 收到大屏事件:', data);
+    console.log('🔊 语音状态:', { isVoiceEnabled, hasAudioFile: !!data.audio_file });
+
+    // 检查是否有音频文件配置
+    if (data.audio_file && isVoiceEnabled) {
+      console.log('📄 原始音频配置:', data.audio_file);
+      try {
+        // 尝试解析音频配置
+        const audioConfig = JSON.parse(data.audio_file);
+        console.log('🎵 解析后的音频配置:', audioConfig);
+
+        if (audioConfig.type === 'speech' && audioConfig.text) {
+          // 自定义语音播报
+          console.log('🗣️ 使用自定义语音播报:', audioConfig.text, '语音类型:', audioConfig.voice_type);
+          speakMessageWithVoice(audioConfig.text, audioConfig.voice_type);
+        } else {
+          // 音频文件播放（如果需要的话）
+          console.log('🎶 音频文件播放:', data.audio_file);
+        }
+      } catch (error) {
+        // 如果解析失败，可能是普通的音频文件路径
+        console.log('❌ 解析音频配置失败:', error, '原始数据:', data.audio_file);
+        console.log('🎶 当作普通音频文件处理');
+      }
+    } else {
+      console.log('⚠️ 跳过语音播报:', {
+        hasAudioFile: !!data.audio_file,
+        isVoiceEnabled,
+        reason: !data.audio_file ? '没有音频配置' : '语音已禁用'
+      });
     }
   };
 
@@ -270,13 +389,14 @@ const ProductDashboardContent: React.FC = () => {
     });
 
     // 语音播报
-    if (isVoiceEnabled && product) {
+    const currentProduct = productRef.current;
+    if (isVoiceEnabled && currentProduct) {
       let message = '';
       if (metric_name === 'github_stars') {
         if (change > 0) {
-          message = `项目${product.name}增加了${change}个star，大吉大利，今晚吃鸡！`;
+          message = `项目${currentProduct.name}增加了${change}个star，大吉大利，今晚吃鸡！`;
         } else if (change < 0) {
-          message = `项目${product.name}减少了${Math.abs(change)}个star`;
+          message = `项目${currentProduct.name}减少了${Math.abs(change)}个star`;
         }
       } else {
         if (change > 0) {
@@ -354,6 +474,8 @@ const ProductDashboardContent: React.FC = () => {
     }
   };
 
+
+
   // 测试语音功能（保留但不在UI中显示）
   // const testVoice = () => {
   //   if (product) {
@@ -408,6 +530,8 @@ const ProductDashboardContent: React.FC = () => {
                   className={`voice-toggle-btn ${isVoiceEnabled ? 'enabled' : 'disabled'}`}
                 />
               </Tooltip>
+
+
 
               {/* 设置按钮 */}
               <Tooltip title="监控大屏设置">
