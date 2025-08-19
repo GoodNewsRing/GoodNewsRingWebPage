@@ -26,7 +26,8 @@ import {
   CheckCircleOutlined,
   CloseCircleOutlined,
   ClockCircleOutlined,
-  QuestionCircleOutlined
+  QuestionCircleOutlined,
+  LinkOutlined
 } from '@ant-design/icons';
 import api from '../services/api';
 import './GitHubApiTokens.css';
@@ -310,7 +311,17 @@ const GitHubApiTokens: React.FC = () => {
           description={
             <div>
               <p>• GitHub API Token用于访问GitHub API，获取仓库信息等</p>
-              <p>• 您可以在GitHub设置中生成Personal Access Token</p>
+              <p>• 您可以在GitHub设置中生成Personal Access Token
+                <Button
+                  type="link"
+                  size="small"
+                  icon={<LinkOutlined />}
+                  onClick={() => window.open('https://github.com/settings/tokens/new', '_blank')}
+                  style={{ padding: '0 4px', height: 'auto' }}
+                >
+                  立即去GitHub创建
+                </Button>
+              </p>
               <p>• 建议为每个Token设置有意义的名称，方便管理</p>
               <p>• 系统会自动选择可用的Token进行API调用</p>
             </div>
@@ -355,16 +366,48 @@ const GitHubApiTokens: React.FC = () => {
           </Form.Item>
 
           {!editingToken && (
-            <Form.Item
-              label="GitHub Personal Access Token"
-              name="token"
-              rules={[{ required: true, message: '请输入GitHub Token' }]}
-            >
-              <Input.Password 
-                placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-                autoComplete="off"
+            <>
+              <Form.Item
+                label={
+                  <Space>
+                    <span>GitHub Personal Access Token</span>
+                    <Button
+                      type="link"
+                      size="small"
+                      icon={<GithubOutlined />}
+                      onClick={() => window.open('https://github.com/settings/tokens/new', '_blank')}
+                      style={{ padding: 0, height: 'auto' }}
+                    >
+                      去GitHub创建Token
+                    </Button>
+                  </Space>
+                }
+                name="token"
+                rules={[{ required: true, message: '请输入GitHub Token' }]}
+              >
+                <Input.Password
+                  placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+                  autoComplete="off"
+                />
+              </Form.Item>
+              <Alert
+                message="创建Token提示"
+                description={
+                  <div>
+                    <p>在GitHub创建Token时，请确保选择以下权限：</p>
+                    <ul>
+                      <li><strong>repo</strong> - 访问私有仓库</li>
+                      <li><strong>public_repo</strong> - 访问公开仓库</li>
+                      <li><strong>read:org</strong> - 读取组织信息</li>
+                      <li><strong>read:user</strong> - 读取用户信息</li>
+                    </ul>
+                  </div>
+                }
+                type="info"
+                showIcon
+                style={{ marginBottom: 16 }}
               />
-            </Form.Item>
+            </>
           )}
 
           <Form.Item
