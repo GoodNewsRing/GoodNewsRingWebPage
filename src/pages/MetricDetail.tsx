@@ -314,12 +314,66 @@ const MetricDetail: React.FC = () => {
           <Divider />
 
           <Typography.Title level={5}>推送示例</Typography.Title>
-          <Typography.Text code style={{ display: 'block', whiteSpace: 'pre-wrap', backgroundColor: '#f5f5f5', padding: '12px', borderRadius: '4px' }}>
+
+          {/* JSON数据示例 */}
+          <div style={{ marginBottom: '16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <Typography.Text strong>JSON数据格式：</Typography.Text>
+              <Button
+                size="small"
+                icon={<CopyOutlined />}
+                onClick={() => copyToClipboard(JSON.stringify(pushDataExample, null, 2), 'JSON示例')}
+              >
+                复制JSON
+              </Button>
+            </div>
+            <Typography.Text
+              code
+              style={{
+                display: 'block',
+                whiteSpace: 'pre-wrap',
+                backgroundColor: '#f5f5f5',
+                padding: '12px',
+                borderRadius: '4px',
+                border: '1px solid #d9d9d9'
+              }}
+            >
+              {JSON.stringify(pushDataExample, null, 2)}
+            </Typography.Text>
+          </div>
+
+          {/* cURL命令示例 */}
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+              <Typography.Text strong>cURL命令示例：</Typography.Text>
+              <Button
+                size="small"
+                icon={<CopyOutlined />}
+                onClick={() => copyToClipboard(
+                  `curl -X POST "${config.webhookUrl || 'YOUR_WEBHOOK_URL'}" \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer ${config.authToken || 'YOUR_AUTH_TOKEN'}" \\\n  -d '${JSON.stringify(pushDataExample, null, 2)}'`,
+                  'cURL命令'
+                )}
+              >
+                复制命令
+              </Button>
+            </div>
+            <Typography.Text
+              code
+              style={{
+                display: 'block',
+                whiteSpace: 'pre-wrap',
+                backgroundColor: '#f5f5f5',
+                padding: '12px',
+                borderRadius: '4px',
+                border: '1px solid #d9d9d9'
+              }}
+            >
 {`curl -X POST "${config.webhookUrl || 'YOUR_WEBHOOK_URL'}" \\
   -H "Content-Type: application/json" \\
   -H "Authorization: Bearer ${config.authToken || 'YOUR_AUTH_TOKEN'}" \\
   -d '${JSON.stringify(pushDataExample, null, 2)}'`}
-          </Typography.Text>
+            </Typography.Text>
+          </div>
         </Card>
       );
     } catch (error) {
@@ -520,7 +574,7 @@ const MetricDetail: React.FC = () => {
               <MetricChart
                 title={`${metric.name} 趋势图`}
                 data={reports.map(report => ({
-                  date: new Date(report.created_at).toLocaleDateString(),
+                  date: report.created_at, // 保留完整的时间信息，让MetricChart智能处理
                   value: report.value,
                 }))}
                 unit={metric.unit}
