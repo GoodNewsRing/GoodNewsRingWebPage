@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Row, Col, Typography, Button, message, Spin, Space, Tooltip } from 'antd';
-import { SoundOutlined, MutedOutlined, SettingOutlined } from '@ant-design/icons';
+import { SoundOutlined, MutedOutlined, SettingOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
 import { MetricCard } from '../components/metrics';
 import EventList from '../components/EventList';
@@ -520,6 +520,17 @@ const ProductDashboardContent: React.FC = () => {
           </div>
           <div className="header-controls">
             <Space size="middle">
+              {/* 返回产品详情按钮 */}
+              <Tooltip title="返回产品详情">
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<ArrowLeftOutlined />}
+                  onClick={() => navigate(`/products/${id}`)}
+                  className="back-to-detail-btn"
+                />
+              </Tooltip>
+
               {/* 语音开关 - 改为小图标按钮 */}
               <Tooltip title={isVoiceEnabled ? '关闭语音播报' : '开启语音播报'}>
                 <Button

@@ -397,7 +397,8 @@
 
 /* 新的小图标按钮样式 */
 .voice-toggle-btn,
-.settings-btn {
+.settings-btn,
+.back-to-detail-btn {
   width: 32px !important;
   height: 32px !important;
   border-radius: 50% !important;
@@ -412,7 +413,8 @@
 }
 
 .voice-toggle-btn:hover,
-.settings-btn:hover {
+.settings-btn:hover,
+.back-to-detail-btn:hover {
   background: rgba(255, 255, 255, 0.2) !important;
   color: white !important;
   transform: scale(1.1) !important;
@@ -449,6 +451,20 @@
 .settings-btn:hover {
   background: rgba(255, 255, 255, 0.2) !important;
   transform: scale(1.1) rotate(90deg) !important;
+}
+
+/* 返回按钮特殊样式 */
+.back-to-detail-btn {
+  background: rgba(24, 144, 255, 0.15) !important;
+  border-color: rgba(24, 144, 255, 0.3) !important;
+  color: #40a9ff !important;
+}
+
+.back-to-detail-btn:hover {
+  background: rgba(24, 144, 255, 0.25) !important;
+  color: #1890ff !important;
+  transform: scale(1.1) translateX(-2px) !important;
+  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.3) !important;
 }
 
 /* 视觉特效样式 */
