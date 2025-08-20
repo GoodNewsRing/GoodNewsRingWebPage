@@ -8,7 +8,7 @@ import EventList from '../components/EventList';
 import { getMetricColor } from '../utils/mockData';
 import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
 import SettingsModal from '../components/SettingsModal';
-import { API_URL } from '../config/api';
+import { API_URL, getWsUrl } from '../config/api';
 import { apiService } from '../services/api';
 import productDashboardUserSettingsService, { ProductDashboardUserSettings } from '../services/productDashboardUserSettingsService';
 import './ProductDashboard.css';
@@ -306,8 +306,8 @@ const ProductDashboardContent: React.FC = () => {
     if (!id) return;
 
     const token = localStorage.getItem('token');
-    const wsUrl = `ws://localhost:58306/ws/products/${id}?token=${encodeURIComponent(token || '')}`;
-    
+    const wsUrl = `${getWsUrl()}/ws/products/${id}?token=${encodeURIComponent(token || '')}`;
+
     wsRef.current = new WebSocket(wsUrl);
 
     wsRef.current.onopen = () => {
