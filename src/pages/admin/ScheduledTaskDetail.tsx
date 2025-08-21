@@ -351,32 +351,7 @@ const ScheduledTaskDetail: React.FC = () => {
         </Col>
       </Row>
 
-      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-        <Col span={8}>
-          <Card className="stat-card">
-            <div className="stat-content">
-              <div className="stat-value">{task.total_executions}</div>
-              <div className="stat-label">总执行次数</div>
-            </div>
-          </Card>
-        </Col>
-        <Col span={8}>
-          <Card className="stat-card">
-            <div className="stat-content">
-              <div className="stat-value success">{task.success_count}</div>
-              <div className="stat-label">成功次数</div>
-            </div>
-          </Card>
-        </Col>
-        <Col span={8}>
-          <Card className="stat-card">
-            <div className="stat-content">
-              <div className="stat-value error">{task.error_count}</div>
-              <div className="stat-label">失败次数</div>
-            </div>
-          </Card>
-        </Col>
-      </Row>
+
 
       <Card
         title="执行日志"

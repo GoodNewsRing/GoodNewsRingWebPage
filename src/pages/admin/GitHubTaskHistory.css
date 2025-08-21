@@ -37,6 +37,38 @@
   gap: 4px;
 }
 
+/* 统计卡片样式 */
+.github-task-history .stat-card {
+  text-align: center;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.github-task-history .stat-content {
+  padding: 16px;
+}
+
+.github-task-history .stat-value {
+  font-size: 32px;
+  font-weight: bold;
+  color: #1890ff;
+  margin-bottom: 8px;
+}
+
+.github-task-history .stat-value.success {
+  color: #52c41a;
+}
+
+.github-task-history .stat-value.error {
+  color: #ff4d4f;
+}
+
+.github-task-history .stat-label {
+  font-size: 14px;
+  color: #666;
+  font-weight: 500;
+}
+
 /* 响应式设计 */
 @media (max-width: 768px) {
   .github-task-history {
