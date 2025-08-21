@@ -29,6 +29,7 @@ import ProductNotifications from './pages/ProductNotifications';
 import UserManagement from './pages/admin/UserManagement';
 import ScheduledTaskManagement from './pages/admin/ScheduledTaskManagement';
 import ScheduledTaskDetail from './pages/admin/ScheduledTaskDetail';
+import GitHubTaskHistory from './pages/admin/GitHubTaskHistory';
 import AdminDashboard from './pages/admin/AdminDashboard';
 
 import './App.css';
@@ -255,6 +256,14 @@ const AppRoutes: React.FC = () => {
         element={
           <AdminRoute>
             <ScheduledTaskManagement />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="/admin/scheduled-tasks/github/history"
+        element={
+          <AdminRoute>
+            <GitHubTaskHistory />
           </AdminRoute>
         }
       />

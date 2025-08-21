@@ -301,11 +301,17 @@ const ScheduledTaskManagement: React.FC = () => {
       key: 'action',
       render: (record: ScheduledTask) => (
         <Space>
-          <Tooltip title="查看详情">
+          <Tooltip title={record.type === 'github_sync' ? '查看历史记录' : '查看详情'}>
             <Button
               size="small"
               icon={<InfoCircleOutlined />}
-              onClick={() => navigate(`/admin/scheduled-tasks/${record.id}`)}
+              onClick={() => {
+                if (record.type === 'github_sync') {
+                  navigate('/admin/scheduled-tasks/github/history');
+                } else {
+                  navigate(`/admin/scheduled-tasks/${record.id}`);
+                }
+              }}
             />
           </Tooltip>
           <Tooltip title="查看日志">
@@ -461,7 +467,14 @@ const ScheduledTaskManagement: React.FC = () => {
           }}
           onChange={handleTableChange}
           onRow={(record) => ({
-            onClick: () => navigate(`/admin/scheduled-tasks/${record.id}`),
+            onClick: () => {
+              // 如果是GitHub同步任务，跳转到历史记录页面
+              if (record.type === 'github_sync') {
+                navigate('/admin/scheduled-tasks/github/history');
+              } else {
+                navigate(`/admin/scheduled-tasks/${record.id}`);
+              }
+            },
             style: { cursor: 'pointer' },
           })}
         />
