@@ -1,9 +1,9 @@
-import React, { useEffect } from 'react';
-import { Card, Button, Typography, Space, Divider } from 'antd';
-import { GithubOutlined } from '@ant-design/icons';
+import React, { useEffect, useState } from 'react';
+import { Card, Button, Typography, Space, Divider, message } from 'antd';
+import { GithubOutlined, UserOutlined } from '@ant-design/icons';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { API_BASE_URL } from '../config/api';
+import { API_BASE_URL, API_URL } from '../config/api';
 
 const { Title, Paragraph } = Typography;
 
@@ -11,6 +11,9 @@ const Login: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const [guestModeEnabled, setGuestModeEnabled] = useState(false);
+  const [guestLoginLoading, setGuestLoginLoading] = useState(false);
+  const [checkingGuestMode, setCheckingGuestMode] = useState(true);
 
   useEffect(() => {
     // 检查URL中是否有GitHub OAuth回调的token
@@ -22,6 +25,24 @@ const Login: React.FC = () => {
     }
   }, [searchParams, login, navigate]);
 
+  useEffect(() => {
+    // 检查游客模式是否启用
+    const checkGuestMode = async () => {
+      try {
+        const response = await fetch(`${API_URL}/config/guest-mode`);
+        if (response.ok) {
+          const data = await response.json();
+          setGuestModeEnabled(data.enabled);
+        }
+      } catch (error) {
+        console.error('检查游客模式状态失败:', error);
+      } finally {
+        setCheckingGuestMode(false);
+      }
+    };
+    checkGuestMode();
+  }, []);
+
   const handleGitHubLogin = () => {
     // 重定向到GitHub OAuth
     const clientId = import.meta.env.VITE_GITHUB_CLIENT_ID || 'your-github-client-id';
@@ -29,6 +50,30 @@ const Login: React.FC = () => {
     const scope = 'user:email';
 
     window.location.href = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}`;
+  };
+
+  const handleGuestLogin = async () => {
+    setGuestLoginLoading(true);
+    try {
+      const response = await fetch(`${API_URL}/auth/guest/login`, {
+        method: 'POST',
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || '游客登录失败');
+      }
+
+      const data = await response.json();
+      await login(data.token);
+      message.success('游客登录成功！');
+      navigate('/dashboard');
+    } catch (error) {
+      console.error('游客登录失败:', error);
+      message.error(error instanceof Error ? error.message : '游客登录失败，请重试');
+    } finally {
+      setGuestLoginLoading(false);
+    }
   };
 
   return (
@@ -84,6 +129,29 @@ const Login: React.FC = () => {
           >
             使用 GitHub 登录
           </Button>
+
+          {!checkingGuestMode && guestModeEnabled && (
+            <>
+              <Divider plain>或者</Divider>
+              <Button
+                size="large"
+                icon={<UserOutlined />}
+                onClick={handleGuestLogin}
+                loading={guestLoginLoading}
+                style={{
+                  width: '100%',
+                  height: '48px',
+                  fontSize: '16px',
+                  borderRadius: '8px',
+                }}
+              >
+                游客模式登录
+              </Button>
+              <Paragraph type="secondary" style={{ fontSize: '12px', marginTop: '8px' }}>
+                快速体验，无需注册
+              </Paragraph>
+            </>
+          )}
 
           <div>
             <Paragraph type="secondary" style={{ fontSize: '12px' }}>
