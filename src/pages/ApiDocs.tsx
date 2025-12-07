@@ -10,12 +10,11 @@ import {
   message,
   Breadcrumb,
   Alert,
-
+  Modal,
   Tag,
   Row,
   Col,
   Input,
-
   Table
 } from 'antd';
 import {
@@ -76,33 +75,49 @@ const ApiDocs: React.FC = () => {
   };
 
   // 重新生成API Token
-  const regenerateApiToken = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      if (!token) {
-        message.error('请先登录');
-        return;
-      }
+  const regenerateApiToken = () => {
+    Modal.confirm({
+      title: '确认重新生成API Token？',
+      content: (
+        <div>
+          <p>重新生成后，旧的API Token将立即失效。</p>
+          <p style={{ color: '#ff4d4f', marginTop: '8px' }}>
+            <strong>⚠️ 警告：</strong>所有使用旧Token的应用程序将无法继续访问API，请确保及时更新。
+          </p>
+        </div>
+      ),
+      okText: '确认生成',
+      cancelText: '取消',
+      okType: 'danger',
+      async onOk() {
+        try {
+          const token = localStorage.getItem('token');
+          if (!token) {
+            message.error('请先登录');
+            return;
+          }
 
-      const response = await fetch(`${API_URL}/user/renew-token`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
+          const response = await fetch(`${API_URL}/user/renew-token`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+          });
 
-      if (!response.ok) {
-        throw new Error('重新生成API Token失败');
-      }
+          if (!response.ok) {
+            throw new Error('重新生成API Token失败');
+          }
 
-      const data = await response.json();
-      setUser(prev => prev ? { ...prev, api_token: data.api_token } : null);
-      message.success('API Token已重新生成');
-    } catch (error) {
-      console.error('重新生成API Token失败:', error);
-      message.error('重新生成API Token失败');
-    }
+          const data = await response.json();
+          setUser(prev => prev ? { ...prev, api_token: data.api_token } : null);
+          message.success('API Token已重新生成');
+        } catch (error) {
+          console.error('重新生成API Token失败:', error);
+          message.error('重新生成API Token失败');
+        }
+      },
+    });
   };
 
   // 复制到剪贴板

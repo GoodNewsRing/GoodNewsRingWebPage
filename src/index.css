@@ -16,3 +16,30 @@ html, body {
   height: 100vh;
   width: 100%; /* 改为100%而不是100vw，避免滚动条导致的宽度问题 */
 }
+
+/* 增强输入框占位符文字的可读性 */
+input::placeholder,
+textarea::placeholder {
+  color: #8c8c8c !important;
+  opacity: 1 !important;
+}
+
+/* Ant Design 输入框占位符 */
+.ant-input::placeholder,
+.ant-input-textarea textarea::placeholder {
+  color: #8c8c8c !important;
+  opacity: 1 !important;
+}
+
+/* Firefox 特殊处理 */
+input::-moz-placeholder,
+textarea::-moz-placeholder {
+  color: #8c8c8c !important;
+  opacity: 1 !important;
+}
+
+/* 确保所有状态下的占位符都清晰可见 */
+.ant-input-affix-wrapper input::placeholder {
+  color: #8c8c8c !important;
+  opacity: 1 !important;
+}

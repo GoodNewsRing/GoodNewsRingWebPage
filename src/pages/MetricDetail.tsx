@@ -68,6 +68,8 @@ const MetricDetail: React.FC = () => {
   const [metric, setMetric] = useState<Metric | null>(null);
   const [reports, setReports] = useState<MetricReport[]>([]);
   const [loading, setLoading] = useState(true);
+  const [triggeringPull, setTriggeringPull] = useState(false);
+  const [syncingGitHub, setSyncingGitHub] = useState(false);
 
   // 获取指标详情
   const fetchMetric = async () => {
@@ -212,6 +214,90 @@ const MetricDetail: React.FC = () => {
     });
   };
 
+  // 手动触发HTTP Pull拉取
+  const handleTriggerPull = async () => {
+    try {
+      setTriggeringPull(true);
+      const token = localStorage.getItem('token');
+      if (!token) {
+        message.error('请先登录');
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/metrics/${metricId}/trigger-pull`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || '触发拉取失败');
+      }
+
+      const data = await response.json();
+      message.success('数据拉取成功！');
+      
+      // 刷新指标数据和历史记录
+      fetchMetric();
+      fetchReports();
+    } catch (error: any) {
+      console.error('触发拉取失败:', error);
+      message.error(error.message || '触发拉取失败');
+    } finally {
+      setTriggeringPull(false);
+    }
+  };
+
+  // 手动同步GitHub数据
+  const handleSyncGitHub = async () => {
+    try {
+      setSyncingGitHub(true);
+      const token = localStorage.getItem('token');
+      if (!token) {
+        message.error('请先登录');
+        navigate('/login');
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/metrics/${metricId}/sync-github`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        // 如果是401，说明token过期，跳转到登录页
+        if (response.status === 401) {
+          message.error('登录已过期，请重新登录');
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+          navigate('/login');
+          return;
+        }
+        
+        const errorData = await response.json();
+        throw new Error(errorData.error || '同步GitHub数据失败');
+      }
+
+      const data = await response.json();
+      message.success('GitHub数据同步成功！');
+      
+      // 刷新指标数据和历史记录
+      fetchMetric();
+      fetchReports();
+    } catch (error: any) {
+      console.error('同步GitHub数据失败:', error);
+      message.error(error.message || '同步GitHub数据失败');
+    } finally {
+      setSyncingGitHub(false);
+    }
+  };
+
   // 生成嵌套JSON结构
   const generateNestedJson = (path: string, value: any) => {
     const parts = path.split('.');
@@ -225,6 +311,135 @@ const MetricDetail: React.FC = () => {
 
     current[parts[parts.length - 1]] = value;
     return result;
+  };
+
+  // 检查是否是GitHub类型的指标
+  const isGitHubMetric = () => {
+    if (!metric) return false;
+    const githubTypes = ['github_star', 'github_fork', 'github_watch', 'github_issue', 'github_pr'];
+    return githubTypes.includes(metric.type);
+  };
+
+  // 渲染GitHub同步配置信息
+  const renderGitHubSyncConfig = () => {
+    if (!isGitHubMetric()) return null;
+
+    try {
+      const config = JSON.parse(metric?.config || '{}');
+      const repoUrl = config.repositoryUrl || '';
+
+      return (
+        <Card
+          title={
+            <Space>
+              <GithubOutlined />
+              <span>GitHub同步配置</span>
+            </Space>
+          }
+          style={{ marginTop: '16px' }}
+        >
+          <Alert
+            message="同步说明"
+            description="系统会按照设置的间隔自动从GitHub同步数据。您也可以点击下方按钮手动触发同步。"
+            type="info"
+            showIcon
+            style={{ marginBottom: '16px' }}
+          />
+
+          <Descriptions column={1} bordered>
+            <Descriptions.Item label="仓库地址">
+              {repoUrl ? (
+                <a href={repoUrl} target="_blank" rel="noopener noreferrer">
+                  {repoUrl}
+                </a>
+              ) : (
+                '未配置'
+              )}
+            </Descriptions.Item>
+
+            <Descriptions.Item label="同步间隔">
+              {config.syncInterval || '未配置'}
+            </Descriptions.Item>
+          </Descriptions>
+
+          <Divider />
+
+          <Space>
+            <Button
+              type="primary"
+              icon={<ReloadOutlined />}
+              onClick={handleSyncGitHub}
+              loading={syncingGitHub}
+            >
+              手动同步GitHub数据
+            </Button>
+            <Text type="secondary">点击此按钮立即从GitHub同步最新数据</Text>
+          </Space>
+        </Card>
+      );
+    } catch (error) {
+      return null;
+    }
+  };
+
+  // 渲染HTTP拉取配置信息
+  const renderHttpPullConfig = () => {
+    if (metric?.type !== 'http_api') return null;
+
+    try {
+      const config = JSON.parse(metric.config || '{}');
+      if (config.mode !== 'pull') return null;
+
+      return (
+        <Card
+          title={
+            <Space>
+              <ApiOutlined />
+              <span>HTTP拉取配置</span>
+            </Space>
+          }
+          style={{ marginTop: '16px' }}
+        >
+          <Alert
+            message="拉取说明"
+            description="系统会按照设置的间隔自动从API拉取数据。您也可以点击下方按钮手动触发拉取。"
+            type="info"
+            showIcon
+            style={{ marginBottom: '16px' }}
+          />
+
+          <Descriptions column={1} bordered>
+            <Descriptions.Item label="API地址">
+              {config.apiUrl || '未配置'}
+            </Descriptions.Item>
+
+            <Descriptions.Item label="拉取间隔">
+              {config.pullInterval || '未配置'}
+            </Descriptions.Item>
+
+            <Descriptions.Item label="响应值路径">
+              {config.responseValuePath || '未配置'}
+            </Descriptions.Item>
+          </Descriptions>
+
+          <Divider />
+
+          <Space>
+            <Button
+              type="primary"
+              icon={<ReloadOutlined />}
+              onClick={handleTriggerPull}
+              loading={triggeringPull}
+            >
+              手动触发拉取
+            </Button>
+            <Text type="secondary">点击此按钮立即从API拉取最新数据</Text>
+          </Space>
+        </Card>
+      );
+    } catch (error) {
+      return null;
+    }
   };
 
   // 渲染HTTP推送配置信息
@@ -563,6 +778,12 @@ const MetricDetail: React.FC = () => {
               </Descriptions.Item>
             </Descriptions>
           </Card>
+
+          {/* GitHub同步配置信息 */}
+          {renderGitHubSyncConfig()}
+
+          {/* HTTP拉取配置信息 */}
+          {renderHttpPullConfig()}
 
           {/* HTTP推送配置信息 */}
           {renderHttpPushConfig()}
