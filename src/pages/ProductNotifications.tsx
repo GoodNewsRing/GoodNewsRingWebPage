@@ -42,7 +42,7 @@ interface ProductNotification {
   id: number;
   product_id: number;
   name: string;
-  type: 'wechat' | 'dingtalk' | 'feishu' | 'serverchan';
+  type: 'work_wechat' | 'dingtalk' | 'feishu' | 'serverchan';
   enabled: boolean;
   config: string;
   description: string;
@@ -63,10 +63,11 @@ const ProductNotifications: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
   const [editingNotification, setEditingNotification] = useState<ProductNotification | null>(null);
+  const [testingNotification, setTestingNotification] = useState(false);
   const [form] = Form.useForm();
 
   const notificationTypes = [
-    { value: 'wechat', label: '微信群', color: 'green' },
+    { value: 'work_wechat', label: '企业微信', color: 'green' },
     { value: 'dingtalk', label: '钉钉群', color: 'blue' },
     { value: 'feishu', label: '飞书群', color: 'purple' },
     { value: 'serverchan', label: 'Server酱', color: 'orange' },
@@ -279,15 +280,77 @@ const ProductNotifications: React.FC = () => {
     }
   };
 
+  // 在弹窗内测试通知（无需保存）
+  const handleTestInModal = async () => {
+    try {
+      // 验证必填字段
+      await form.validateFields(['type', 'webhook_url']);
+      
+      const formValues = form.getFieldsValue();
+      const { type, webhook_url, secret, send_key } = formValues;
+
+      // 构建配置对象
+      const config: any = {};
+      if (type === 'work_wechat') {
+        config.webhook_url = webhook_url;
+      } else if (type === 'dingtalk') {
+        config.webhook_url = webhook_url;
+        if (secret) config.secret = secret;
+      } else if (type === 'feishu') {
+        config.webhook_url = webhook_url;
+        if (secret) config.secret = secret;
+      } else if (type === 'serverchan') {
+        config.send_key = send_key;
+      }
+
+      setTestingNotification(true);
+
+      const token = localStorage.getItem('token');
+      if (!token) {
+        message.error('请先登录');
+        return;
+      }
+
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+      const response = await fetch(`${apiBaseUrl}/api/notifications/test-config`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          type,
+          config,
+        }),
+      });
+
+      if (response.ok) {
+        message.success('测试通知发送成功，请检查接收终端');
+      } else {
+        const errorData = await response.json();
+        message.error(errorData.error || '测试通知发送失败');
+      }
+    } catch (error: any) {
+      if (error.errorFields) {
+        message.error('请先填写必填字段');
+      } else {
+        console.error('测试通知失败:', error);
+        message.error('测试通知失败');
+      }
+    } finally {
+      setTestingNotification(false);
+    }
+  };
+
   // 渲染配置字段
   const renderConfigFields = (type: string) => {
     switch (type) {
-      case 'wechat':
+      case 'work_wechat':
         return (
           <Form.Item
             name="webhook_url"
             label="Webhook URL"
-            rules={[{ required: true, message: '请输入微信群机器人Webhook URL' }]}
+            rules={[{ required: true, message: '请输入企业微信机器人Webhook URL' }]}
           >
             <Input placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..." />
           </Form.Item>
@@ -573,6 +636,13 @@ const ProductNotifications: React.FC = () => {
             <Space>
               <Button type="primary" htmlType="submit">
                 {editingNotification ? '更新' : '创建'}
+              </Button>
+              <Button 
+                icon={<ExperimentOutlined />}
+                onClick={handleTestInModal}
+                loading={testingNotification}
+              >
+                测试通知
               </Button>
               <Button onClick={handleCloseModal}>
                 取消

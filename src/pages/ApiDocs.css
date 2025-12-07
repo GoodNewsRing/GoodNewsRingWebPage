@@ -120,6 +120,15 @@
   margin-bottom: 16px;
 }
 
+/* 次要文字样式 - 增强可读性 */
+.ant-typography-secondary {
+  color: #595959 !important;
+}
+
+.api-docs-page .ant-typography-secondary {
+  color: #595959 !important;
+}
+
 /* 列表样式 */
 ul {
   margin-bottom: 16px;
@@ -188,6 +197,16 @@ ul li {
 
 .ant-alert-warning .ant-alert-icon {
   color: #faad14;
+}
+
+/* Alert 描述文字颜色增强 */
+.ant-alert-description {
+  color: #595959 !important;
+}
+
+.ant-alert-message {
+  color: #262626 !important;
+  font-weight: 500;
 }
 
 /* 面包屑样式 */

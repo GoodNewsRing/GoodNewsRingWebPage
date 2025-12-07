@@ -66,6 +66,8 @@ const refreshToken = async (): Promise<string | null> => {
       headers: {
         'Authorization': `Bearer ${currentToken}`,
       },
+      // 设置较短的超时时间，避免长时间等待
+      timeout: 5000,
     });
 
     if (response.data && response.data.token) {
@@ -75,6 +77,7 @@ const refreshToken = async (): Promise<string | null> => {
     }
     return null;
   } catch (error) {
+    console.error('Token refresh failed:', error);
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     return null;
@@ -112,21 +115,28 @@ api.interceptors.response.use(
           // 刷新成功，处理队列中的请求
           processQueue(null, newToken);
           originalRequest.headers['Authorization'] = `Bearer ${newToken}`;
+          isRefreshing = false;
           return api(originalRequest);
         } else {
           // 刷新失败，清除token并跳转登录
+          isRefreshing = false;
           processQueue(new Error('Token refresh failed'), null);
-          window.location.href = '/login';
+          // 使用setTimeout避免在异步流程中直接跳转
+          setTimeout(() => {
+            window.location.href = '/login';
+          }, 100);
           return Promise.reject(error);
         }
       } catch (refreshError) {
+        isRefreshing = false;
         processQueue(refreshError, null);
         localStorage.removeItem('token');
         localStorage.removeItem('user');
-        window.location.href = '/login';
+        // 使用setTimeout避免在异步流程中直接跳转
+        setTimeout(() => {
+          window.location.href = '/login';
+        }, 100);
         return Promise.reject(refreshError);
-      } finally {
-        isRefreshing = false;
       }
     }
 
