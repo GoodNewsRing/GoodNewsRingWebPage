@@ -1,251 +1,366 @@
-.settings-modal {
-  /* 强制设置模态框样式，确保在所有主题下都可见 */
+/* 扁平化设置弹窗样式 */
+.settings-modal-flat .ant-modal-content {
+  background: #ffffff;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
 }
 
-/* 强制设置模态框内容的文字颜色，防止主题冲突 */
-.settings-modal .ant-modal-content {
-  background: var(--bg-primary, #ffffff) !important;
-  color: var(--text-primary, #262626) !important;
-}
-
-.settings-modal .ant-modal-body {
-  color: var(--text-primary, #262626) !important;
-}
-
-/* 强制设置所有文字元素的颜色 */
-.settings-modal .ant-typography,
-.settings-modal .ant-typography-title,
-.settings-modal .ant-typography-text {
-  color: var(--text-primary, #262626) !important;
-}
-
-.settings-modal .ant-typography.ant-typography-secondary {
-  color: var(--text-secondary, #8c8c8c) !important;
-}
-
-.settings-modal .ant-modal-header {
-  border-bottom: 1px solid var(--border-primary, #f0f0f0);
+.settings-modal-flat .ant-modal-header {
+  background: #fafafa;
+  border-bottom: 1px solid #f0f0f0;
   padding: 16px 24px;
+  margin: 0;
 }
 
-.settings-modal .ant-modal-title {
-  color: var(--text-primary, #262626) !important;
-  font-size: 16px;
+.settings-modal-flat .ant-modal-title {
+  font-size: 15px;
   font-weight: 600;
+  color: #262626;
 }
 
-.settings-modal .ant-modal-body {
+.settings-modal-flat .modal-title-space {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.settings-modal-flat .modal-title-space .anticon {
+  font-size: 16px;
+  color: #1890ff;
+}
+
+.settings-modal-flat .ant-modal-body {
   padding: 0;
 }
 
-.settings-tabs {
-  min-height: 500px;
+.settings-modal-flat .ant-modal-close {
+  top: 14px;
+  right: 16px;
 }
 
-.settings-tabs .ant-tabs-nav {
-  padding: 0 24px;
-  margin-bottom: 0;
+.settings-modal-flat .ant-modal-close-x {
+  width: 32px;
+  height: 32px;
+  line-height: 32px;
+  font-size: 14px;
 }
 
-.settings-tabs .ant-tabs-tab {
-  padding: 16px 0;
-  margin-right: 32px;
-  color: var(--text-primary, #262626) !important;
+/* 设置容器 */
+.settings-container {
+  padding: 20px;
 }
 
-.settings-tabs .ant-tabs-tab:hover {
-  color: var(--primary-color, #1890ff) !important;
+/* 分段控制器 */
+.settings-segmented {
+  margin-bottom: 20px;
+  background: #f5f5f5;
+  border-radius: 4px;
+  padding: 3px;
 }
 
-.settings-tabs .ant-tabs-tab.ant-tabs-tab-active {
-  color: var(--primary-color, #1890ff) !important;
-}
-
-.settings-tabs .ant-tabs-content-holder {
-  padding: 24px;
-}
-
-.settings-section {
-  width: 100%;
-}
-
-.section-header {
-  margin-bottom: 24px;
-  text-align: center;
-}
-
-.section-header h4 {
-  margin-bottom: 8px;
-  color: var(--text-primary, #262626) !important;
-}
-
-.section-header .ant-typography {
-  color: var(--text-secondary, #8c8c8c) !important;
-}
-
-.setting-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: 16px 0;
-}
-
-.setting-label {
-  flex: 1;
-  margin-right: 24px;
-}
-
-.setting-label .ant-typography:first-child {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--text-primary, #262626) !important;
-}
-
-.setting-label .ant-typography:last-child {
-  color: var(--text-secondary, #8c8c8c) !important;
+.settings-segmented .ant-segmented-item {
+  border-radius: 3px;
+  padding: 8px 0;
   font-size: 13px;
+  font-weight: 500;
+  color: #595959;
+  transition: all 0.2s ease;
 }
 
-.setting-control {
+.settings-segmented .ant-segmented-item:hover {
+  color: #1890ff;
+}
+
+.settings-segmented .ant-segmented-item-selected {
+  background: #ffffff;
+  color: #1890ff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.settings-segmented .ant-segmented-item .anticon {
+  margin-right: 6px;
+  font-size: 14px;
+}
+
+/* 设置内容区 */
+.settings-content {
+  min-height: 320px;
+}
+
+/* 设置面板 */
+.settings-panel {
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 面板头部 */
+.panel-header {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.panel-title {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: #262626;
+  margin-bottom: 4px;
+}
+
+.panel-desc {
+  display: block;
+  font-size: 13px;
+  color: #8c8c8c;
+}
+
+/* 设置网格 */
+.settings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* 设置行 */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #fafafa;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.setting-row:hover {
+  background: #f5f5f5;
+}
+
+.setting-row.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.setting-info {
   display: flex;
   align-items: center;
   gap: 12px;
-  flex-shrink: 0;
+  flex: 1;
 }
 
-.setting-control .ant-typography {
-  color: var(--text-secondary, #8c8c8c) !important;
+.setting-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: #262626;
+}
+
+.setting-value {
   font-size: 13px;
-  min-width: 40px;
-  text-align: right;
+  color: #1890ff;
+  font-weight: 500;
+  min-width: 45px;
 }
 
-/* 当前主题信息卡片 */
-.current-theme-info {
-  margin-top: 24px;
+.setting-slider {
+  flex: 1;
+  max-width: 180px;
+  margin-left: 16px;
 }
 
-.theme-info-card {
-  background: var(--bg-secondary, #fafafa) !important;
-  border: 1px solid var(--border-primary, #f0f0f0) !important;
-  border-radius: 8px;
+.setting-slider .ant-slider {
+  margin: 0;
 }
 
-.theme-info-card .ant-card-body {
-  padding: 16px;
+.setting-slider .ant-slider-mark-text {
+  font-size: 11px;
+  color: #bfbfbf;
 }
 
-.theme-colors {
-  margin-top: 8px;
+/* 开关样式 - 使用 Ant Design 默认样式，仅调整颜色 */
+.settings-panel .ant-switch {
+  background: #d9d9d9;
 }
 
-.color-dot {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
-  cursor: pointer;
+.settings-panel .ant-switch-checked {
+  background: #1890ff;
+}
+
+/* 当前主题条 */
+.current-theme-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #f6f8fc 0%, #f0f5ff 100%);
+  border-radius: 4px;
+  margin-top: 16px;
+  border: 1px solid #e6f0ff;
+}
+
+.theme-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-bar-left .anticon {
+  font-size: 16px;
+}
+
+.theme-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.theme-colors-row {
+  display: flex;
+  gap: 6px;
+}
+
+.color-pill {
+  width: 24px;
+  height: 12px;
+  border-radius: 6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
   transition: transform 0.2s ease;
 }
 
-.color-dot:hover {
-  transform: scale(1.2);
+.color-pill:hover {
+  transform: scale(1.1);
 }
 
-/* 滑块样式优化 */
-.settings-section .ant-slider {
-  margin: 8px 0;
+/* 快速间隔按钮 */
+.quick-interval-btns {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #f0f0f0;
 }
 
-.settings-section .ant-slider-mark-text {
+.quick-label {
+  font-size: 13px;
+  color: #8c8c8c;
+  white-space: nowrap;
+}
+
+.quick-btn {
+  padding: 6px 14px;
+  border: 1px solid #e8e8e8;
+  background: #fafafa;
+  border-radius: 3px;
   font-size: 12px;
-  color: var(--text-secondary, #8c8c8c) !important;
+  font-weight: 500;
+  color: #595959;
+  cursor: pointer;
+  transition: all 0.2s ease;
 }
 
-.settings-section .ant-slider-handle {
-  border-color: var(--primary-color, #1890ff) !important;
+.quick-btn:hover:not(:disabled) {
+  border-color: #1890ff;
+  color: #1890ff;
+  background: #f0f7ff;
 }
 
-.settings-section .ant-slider-track {
-  background-color: var(--primary-color, #1890ff) !important;
+.quick-btn.active {
+  border-color: #1890ff;
+  background: #1890ff;
+  color: #fff;
 }
 
-.settings-section .ant-slider:hover .ant-slider-track {
-  background-color: var(--primary-color-hover, #40a9ff) !important;
-}
-
-/* 开关样式 */
-.settings-section .ant-switch-checked {
-  background-color: var(--primary-color, #1890ff) !important;
-}
-
-/* 分割线样式 */
-.settings-section .ant-divider {
-  border-color: var(--border-primary, #f0f0f0) !important;
-  margin: 16px 0;
+.quick-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /* 响应式设计 */
-@media (max-width: 768px) {
-  .settings-modal {
+@media (max-width: 576px) {
+  .settings-modal-flat {
     width: 95% !important;
     max-width: none !important;
   }
   
-  .settings-tabs .ant-tabs-nav {
-    padding: 0 16px;
-  }
-  
-  .settings-tabs .ant-tabs-tab {
-    margin-right: 16px;
-  }
-  
-  .settings-tabs .ant-tabs-content-holder {
+  .settings-container {
     padding: 16px;
   }
   
-  .setting-item {
-    flex-direction: column;
-    align-items: stretch;
+  .settings-segmented .ant-segmented-item {
+    padding: 6px 0;
+    font-size: 12px;
+  }
+  
+  .settings-segmented .ant-segmented-item .anticon {
+    margin-right: 4px;
+    font-size: 12px;
+  }
+  
+  .setting-row {
+    flex-wrap: wrap;
     gap: 12px;
+    padding: 12px;
   }
   
-  .setting-label {
-    margin-right: 0;
-    margin-bottom: 8px;
-  }
-  
-  .setting-control {
+  .setting-info {
+    width: 100%;
     justify-content: space-between;
   }
   
-  .setting-control .ant-slider {
-    flex: 1;
-    margin-right: 12px;
+  .setting-slider {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+  
+  .current-theme-bar {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  
+  .quick-interval-btns {
+    flex-wrap: wrap;
+  }
+  
+  .quick-btn {
+    padding: 5px 10px;
+    font-size: 11px;
   }
 }
 
-@media (max-width: 480px) {
-  .settings-tabs .ant-tabs-tab {
-    margin-right: 8px;
-    font-size: 13px;
-  }
-  
-  .settings-tabs .ant-tabs-tab .anticon {
-    margin-right: 4px;
-  }
-  
-  .section-header h4 {
-    font-size: 16px;
-  }
-  
-  .setting-control .ant-slider {
-    width: 100%;
-  }
-  
-  .color-dot {
-    width: 14px;
-    height: 14px;
-  }
+
+/* 语音试听区域 */
+.voice-preview-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: linear-gradient(135deg, #f6f8fc 0%, #e6f7ff 100%);
+  border-radius: 4px;
+  margin-top: 8px;
+  border: 1px solid #d9ecff;
+}
+
+.voice-preview-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  height: auto;
+  font-weight: 500;
+}
+
+.voice-preview-btn .anticon {
+  font-size: 16px;
+}
+
+.preview-hint {
+  font-size: 12px;
+  color: #8c8c8c;
 }

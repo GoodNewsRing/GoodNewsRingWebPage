@@ -22,6 +22,10 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// 全局刷新标志，防止多个AuthContext实例同时刷新
+let globalIsRefreshing = false;
+let globalRefreshPromise: Promise<boolean> | null = null;
+
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
@@ -39,6 +43,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const refreshTimeoutRef = useRef<number | null>(null);
   const isRefreshingRef = useRef(false);
+  const refreshCountRef = useRef(0); // 刷新计数器，用于检测异常循环
 
   useEffect(() => {
     // 检查本地存储的token
@@ -109,7 +114,30 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   // 刷新JWT token
   const refreshToken = async (): Promise<boolean> => {
+    // 检测异常循环：1分钟内刷新超过5次
+    refreshCountRef.current++;
+    
+    // 每分钟重置计数器
+    setTimeout(() => {
+      refreshCountRef.current = Math.max(0, refreshCountRef.current - 1);
+    }, 60000);
+
+    if (refreshCountRef.current > 5) {
+      console.error('⚠️ Token refresh loop detected! Stopping auto-refresh.');
+      message.error('Token刷新异常，请重新登录');
+      logout();
+      return false;
+    }
+
+    // 如果已经在刷新中，返回现有的Promise
+    if (globalIsRefreshing && globalRefreshPromise) {
+      console.log('Token refresh already in progress, waiting...');
+      return globalRefreshPromise;
+    }
+
+    // 防止本地实例重复刷新
     if (isRefreshingRef.current) {
+      console.log('Local instance already refreshing');
       return false;
     }
 
@@ -118,50 +146,69 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       return false;
     }
 
+    // 设置刷新标志
     isRefreshingRef.current = true;
+    globalIsRefreshing = true;
 
-    try {
-      const response = await fetch(`${API_URL}/auth/refresh`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${currentToken}`,
-          'Content-Type': 'application/json',
-        },
-      });
+    // 创建刷新Promise
+    globalRefreshPromise = (async () => {
+      try {
+        const response = await fetch(`${API_URL}/auth/refresh`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${currentToken}`,
+            'Content-Type': 'application/json',
+          },
+        });
 
-      if (response.ok) {
-        const data = await response.json();
-        const newToken = data.token;
+        if (response.ok) {
+          const data = await response.json();
+          const newToken = data.token;
 
-        // 更新本地存储
-        localStorage.setItem('token', newToken);
+          // 更新本地存储
+          localStorage.setItem('token', newToken);
 
-        // 更新用户信息
-        if (data.user) {
-          setUser(data.user);
+          // 只有当用户信息真的发生变化时才更新状态，避免不必要的重渲染
+          if (data.user) {
+            setUser(prevUser => {
+              // 比较关键字段，避免不必要的更新
+              if (JSON.stringify(prevUser) !== JSON.stringify(data.user)) {
+                return data.user;
+              }
+              return prevUser;
+            });
+          }
+
+          // 重新设置自动刷新
+          scheduleTokenRefresh(newToken);
+
+          return true;
+        } else {
+          // 刷新失败，清除token并跳转登录
+          console.error('Token refresh failed with status:', response.status);
+          localStorage.removeItem('token');
+          setUser(null);
+          setTimeout(() => {
+            window.location.href = '/login';
+          }, 100);
+          return false;
         }
-
-        // 重新设置自动刷新
-        scheduleTokenRefresh(newToken);
-
-        console.log('Token refreshed successfully');
-        return true;
-      } else {
-        // 刷新失败，清除token并跳转登录
+      } catch (error) {
+        console.error('Token refresh error:', error);
         localStorage.removeItem('token');
         setUser(null);
-        window.location.href = '/login';
+        setTimeout(() => {
+          window.location.href = '/login';
+        }, 100);
         return false;
+      } finally {
+        isRefreshingRef.current = false;
+        globalIsRefreshing = false;
+        globalRefreshPromise = null;
       }
-    } catch (error) {
-      console.error('Token refresh failed:', error);
-      localStorage.removeItem('token');
-      setUser(null);
-      window.location.href = '/login';
-      return false;
-    } finally {
-      isRefreshingRef.current = false;
-    }
+    })();
+
+    return globalRefreshPromise;
   };
 
   // 安排token自动刷新
@@ -169,12 +216,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     // 清除之前的定时器
     if (refreshTimeoutRef.current) {
       clearTimeout(refreshTimeoutRef.current);
+      refreshTimeoutRef.current = null;
     }
 
     try {
       const payload = parseJWT(token);
       if (!payload || !payload.exp) {
-        console.error('Invalid token payload');
+        console.error('Invalid token payload, cannot schedule refresh');
         return;
       }
 
@@ -184,13 +232,15 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       // 如果token已经过期，不设置刷新
       if (timeUntilExpiry <= 0) {
-        console.log('Token already expired, not scheduling refresh');
+        console.warn('Token already expired, not scheduling refresh');
         return;
       }
 
       // 提前5分钟刷新，但至少要等待1分钟
       const refreshBuffer = 5 * 60 * 1000; // 5分钟
       const minWaitTime = 60 * 1000; // 1分钟
+      // setTimeout的最大值是32位有符号整数：2^31-1 = 2147483647ms (约24.8天)
+      const MAX_TIMEOUT = 2147483647; // 约24.8天
       let refreshDelay = timeUntilExpiry - refreshBuffer;
 
       // 确保至少等待1分钟再刷新
@@ -198,12 +248,23 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         refreshDelay = Math.max(minWaitTime, timeUntilExpiry - 60000); // 至少在过期前1分钟刷新
       }
 
-      console.log(`Scheduling token refresh in ${Math.round(refreshDelay / 1000)} seconds`);
+      // 🔥 关键修复：限制refreshDelay不超过setTimeout的最大值
+      if (refreshDelay > MAX_TIMEOUT) {
+        console.warn(`Token refresh delay exceeds setTimeout max, capping to 24 days`);
+        refreshDelay = MAX_TIMEOUT - 60000; // 设置为24天减1分钟，确保安全
+      }
 
-      refreshTimeoutRef.current = setTimeout(() => {
+      // 如果延迟时间太短（小于10秒），可能存在问题
+      if (refreshDelay < 10000) {
+        console.warn(`Token refresh delay is very short (${Math.round(refreshDelay / 1000)}s), token may be expiring soon`);
+      }
+
+      const timerId = window.setTimeout(() => {
         console.log('Executing scheduled token refresh');
         refreshToken();
       }, refreshDelay);
+      
+      refreshTimeoutRef.current = timerId;
     } catch (error) {
       console.error('Failed to schedule token refresh:', error);
     }

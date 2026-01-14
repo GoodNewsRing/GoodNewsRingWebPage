@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Button, Typography, Space, Divider, message } from 'antd';
+import { Button, Typography, Space, message } from 'antd';
 import { GithubOutlined, UserOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { API_BASE_URL, API_URL } from '../config/api';
+import LanguageSwitcher from '../components/LanguageSwitcher';
 
-const { Title, Paragraph } = Typography;
+const { Title, Text } = Typography;
 
 const Login: React.FC = () => {
   const { login } = useAuth();
@@ -14,9 +16,9 @@ const Login: React.FC = () => {
   const [guestModeEnabled, setGuestModeEnabled] = useState(false);
   const [guestLoginLoading, setGuestLoginLoading] = useState(false);
   const [checkingGuestMode, setCheckingGuestMode] = useState(true);
+  const { t } = useTranslation();
 
   useEffect(() => {
-    // 检查URL中是否有GitHub OAuth回调的token
     const token = searchParams.get('token');
     if (token) {
       login(token).then(() => {
@@ -26,7 +28,6 @@ const Login: React.FC = () => {
   }, [searchParams, login, navigate]);
 
   useEffect(() => {
-    // 检查游客模式是否启用
     const checkGuestMode = async () => {
       try {
         const response = await fetch(`${API_URL}/config/guest-mode`);
@@ -44,11 +45,9 @@ const Login: React.FC = () => {
   }, []);
 
   const handleGitHubLogin = () => {
-    // 重定向到GitHub OAuth
     const clientId = import.meta.env.VITE_GITHUB_CLIENT_ID || 'your-github-client-id';
     const redirectUri = encodeURIComponent(`${API_BASE_URL}/api/auth/github/callback`);
     const scope = 'user:email';
-
     window.location.href = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}`;
   };
 
@@ -58,108 +57,128 @@ const Login: React.FC = () => {
       const response = await fetch(`${API_URL}/auth/guest/login`, {
         method: 'POST',
       });
-
       if (!response.ok) {
         const error = await response.json();
-        throw new Error(error.error || '游客登录失败');
+        throw new Error(error.error || t('login.guestFailed'));
       }
-
       const data = await response.json();
       await login(data.token);
-      message.success('游客登录成功！');
+      message.success(t('login.guestSuccess'));
       navigate('/dashboard');
     } catch (error) {
       console.error('游客登录失败:', error);
-      message.error(error instanceof Error ? error.message : '游客登录失败，请重试');
+      message.error(error instanceof Error ? error.message : t('login.guestFailed'));
     } finally {
       setGuestLoginLoading(false);
     }
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        background: 'linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%)',
-        padding: '20px',
-      }}
-    >
-      <Card
+    <div style={{ minHeight: '100vh', display: 'flex' }}>
+      {/* 左侧品牌区 */}
+      <div
         style={{
-          width: '100%',
-          maxWidth: 400,
-          textAlign: 'center',
-          borderRadius: '12px',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.1)',
+          flex: 1,
+          background: '#e74c3c',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          padding: 48,
+          color: '#fff',
         }}
       >
-        <Space direction="vertical" size="large" style={{ width: '100%' }}>
-          <div>
-            <Title level={2} style={{ color: '#1890ff', margin: 0 }}>
-              🎵 捷音坊
-            </Title>
-            <Paragraph type="secondary" style={{ margin: '8px 0 0 0' }}>
-              战报喜报工具，鼓舞团队士气
-            </Paragraph>
-          </div>
+        <div style={{ fontSize: 64, marginBottom: 24 }}>🎵</div>
+        <Title level={1} style={{ color: '#fff', margin: 0, fontWeight: 400 }}>
+          {t('login.title')}
+        </Title>
+        <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 16, marginTop: 8 }}>
+          {t('login.subtitle')}
+        </Text>
+        <div
+          style={{
+            marginTop: 48,
+            padding: '16px 0',
+            borderTop: '1px solid rgba(255,255,255,0.2)',
+            width: 200,
+            textAlign: 'center',
+          }}
+        >
+          <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14 }}>
+            {t('login.slogan')}<br />{t('login.sloganDesc')}
+          </Text>
+        </div>
+      </div>
 
-          <Divider />
+      {/* 右侧登录区 */}
+      <div
+        style={{
+          flex: 1,
+          background: '#fff',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          padding: 48,
+          position: 'relative',
+        }}
+      >
+        {/* 语言切换器 */}
+        <div style={{ position: 'absolute', top: 16, right: 16 }}>
+          <LanguageSwitcher />
+        </div>
 
-          <div>
-            <Title level={4}>欢迎登录</Title>
-            <Paragraph type="secondary">
-              使用GitHub账号快速登录，分享您的成功战报
-            </Paragraph>
-          </div>
+        <div style={{ width: '100%', maxWidth: 320 }}>
+          <Title level={3} style={{ fontWeight: 400, marginBottom: 8 }}>
+            {t('login.welcome')}
+          </Title>
+          <Text type="secondary">{t('login.selectMethod')}</Text>
 
-          <Button
-            type="primary"
-            size="large"
-            icon={<GithubOutlined />}
-            onClick={handleGitHubLogin}
-            style={{
-              width: '100%',
-              height: '48px',
-              fontSize: '16px',
-              borderRadius: '8px',
-            }}
-          >
-            使用 GitHub 登录
-          </Button>
+          <Space direction="vertical" size={12} style={{ width: '100%', marginTop: 32 }}>
+            <Button
+              type="primary"
+              size="large"
+              icon={<GithubOutlined />}
+              onClick={handleGitHubLogin}
+              block
+              style={{
+                height: 48,
+                background: '#24292e',
+                border: 'none',
+                borderRadius: 0,
+              }}
+            >
+              {t('login.githubLogin')}
+            </Button>
 
-          {!checkingGuestMode && guestModeEnabled && (
-            <>
-              <Divider plain>或者</Divider>
+            {!checkingGuestMode && guestModeEnabled && (
               <Button
                 size="large"
                 icon={<UserOutlined />}
                 onClick={handleGuestLogin}
                 loading={guestLoginLoading}
+                block
                 style={{
-                  width: '100%',
-                  height: '48px',
-                  fontSize: '16px',
-                  borderRadius: '8px',
+                  height: 48,
+                  borderRadius: 0,
+                  borderColor: '#d9d9d9',
                 }}
               >
-                游客模式登录
+                {t('login.guestLogin')}
               </Button>
-              <Paragraph type="secondary" style={{ fontSize: '12px', marginTop: '8px' }}>
-                快速体验，无需注册
-              </Paragraph>
-            </>
-          )}
+            )}
+          </Space>
 
-          <div>
-            <Paragraph type="secondary" style={{ fontSize: '12px' }}>
-              登录即表示您同意我们的服务条款和隐私政策
-            </Paragraph>
+          <div style={{ marginTop: 48 }}>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {t('login.agreement')}
+              <Link to="/terms" style={{ color: '#e74c3c' }}>{t('login.terms')}</Link>
+              {t('login.and')}
+              <Link to="/privacy" style={{ color: '#e74c3c' }}>{t('login.privacy')}</Link>
+            </Text>
           </div>
-        </Space>
-      </Card>
+        </div>
+      </div>
     </div>
   );
 };

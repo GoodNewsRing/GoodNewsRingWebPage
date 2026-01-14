@@ -77,9 +77,8 @@ const refreshToken = async (): Promise<string | null> => {
     }
     return null;
   } catch (error) {
-    console.error('Token refresh failed:', error);
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
+    console.error('Axios interceptor token refresh failed:', error);
+    // 不要在这里清除token，让AuthContext处理
     return null;
   }
 };
@@ -92,6 +91,7 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
+    // 只在401错误且未重试过时才处理
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
         // 如果正在刷新token，将请求加入队列
@@ -118,24 +118,19 @@ api.interceptors.response.use(
           isRefreshing = false;
           return api(originalRequest);
         } else {
-          // 刷新失败，清除token并跳转登录
+          // 刷新失败，清除队列
           isRefreshing = false;
           processQueue(new Error('Token refresh failed'), null);
-          // 使用setTimeout避免在异步流程中直接跳转
-          setTimeout(() => {
-            window.location.href = '/login';
-          }, 100);
+          
+          // 不在这里跳转，让AuthContext处理登出逻辑
           return Promise.reject(error);
         }
       } catch (refreshError) {
+        console.error('Axios token refresh error:', refreshError);
         isRefreshing = false;
         processQueue(refreshError, null);
-        localStorage.removeItem('token');
-        localStorage.removeItem('user');
-        // 使用setTimeout避免在异步流程中直接跳转
-        setTimeout(() => {
-          window.location.href = '/login';
-        }, 100);
+        
+        // 不在这里清除token和跳转，让AuthContext统一处理
         return Promise.reject(refreshError);
       }
     }

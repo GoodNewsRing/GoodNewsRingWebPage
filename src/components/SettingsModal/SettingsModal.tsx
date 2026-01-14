@@ -1,12 +1,21 @@
-import React, { useState } from 'react';
-import { Modal, Tabs, Typography, Space, Divider, Switch, Slider, Card } from 'antd';
-import { SettingOutlined, BgColorsOutlined, SoundOutlined, EyeOutlined } from '@ant-design/icons';
+import React, { useState, useRef } from 'react';
+import { Modal, Typography, Space, Switch, Slider, Segmented, Button, message } from 'antd';
+import { 
+  SettingOutlined, 
+  BgColorsOutlined, 
+  SoundOutlined, 
+  EyeOutlined,
+  PictureOutlined,
+  CheckCircleFilled,
+  PlayCircleOutlined,
+  PauseCircleOutlined
+} from '@ant-design/icons';
 import ThemeSelector from '../ThemeSelector';
+import BackgroundImageUploader from '../BackgroundImageUploader';
 import { useTheme } from '../../hooks/useTheme';
 import './SettingsModal.css';
 
-const { Title, Text } = Typography;
-const { TabPane } = Tabs;
+const { Text } = Typography;
 
 interface SettingsModalProps {
   visible: boolean;
@@ -22,11 +31,20 @@ interface SettingsModalProps {
     auto_refresh?: boolean;
     refresh_interval?: number;
   }) => void;
+  onBackgroundSettingsChange?: (settings: {
+    background_image_url?: string;
+    background_image_enabled?: boolean;
+    background_opacity?: number;
+  }) => void;
+  productId?: number;
   userSettings?: {
     voice_speed: number;
     voice_volume: number;
     auto_refresh: boolean;
     refresh_interval: number;
+    background_image_url?: string;
+    background_image_enabled?: boolean;
+    background_opacity?: number;
   };
 }
 
@@ -38,14 +56,68 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   onThemeChange,
   onVoiceSettingsChange,
   onDisplaySettingsChange,
+  onBackgroundSettingsChange,
+  productId,
   userSettings
 }) => {
   const { currentTheme } = useTheme();
+  const [activeTab, setActiveTab] = useState<string>('theme');
   const [localVoiceEnabled, setLocalVoiceEnabled] = useState(isVoiceEnabled);
   const [voiceVolume, setVoiceVolume] = useState(userSettings?.voice_volume || 1.0);
   const [voiceSpeed, setVoiceSpeed] = useState(userSettings?.voice_speed || 1.0);
   const [autoRefresh, setAutoRefresh] = useState(userSettings?.auto_refresh ?? true);
   const [refreshInterval, setRefreshInterval] = useState(userSettings?.refresh_interval || 30);
+  // 背景图片状态
+  const [backgroundImageUrl, setBackgroundImageUrl] = useState(userSettings?.background_image_url || '');
+  const [backgroundImageEnabled, setBackgroundImageEnabled] = useState(userSettings?.background_image_enabled || false);
+  const [backgroundOpacity, setBackgroundOpacity] = useState(userSettings?.background_opacity || 0.3);
+  // 语音试听状态
+  const [isPlaying, setIsPlaying] = useState(false);
+  const speechSynthesisRef = useRef<SpeechSynthesis | null>(
+    typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
+  );
+
+  // 试听语音效果
+  const handleVoicePreview = () => {
+    if (!speechSynthesisRef.current) {
+      message.warning('您的浏览器不支持语音合成功能');
+      return;
+    }
+
+    if (isPlaying) {
+      // 停止播放
+      speechSynthesisRef.current.cancel();
+      setIsPlaying(false);
+      return;
+    }
+
+    // 开始播放试听
+    const testText = '恭喜！您的项目获得了新的Star，大吉大利，今晚吃鸡！';
+    const utterance = new SpeechSynthesisUtterance(testText);
+    
+    utterance.lang = 'zh-CN';
+    utterance.rate = voiceSpeed;
+    utterance.volume = voiceVolume;
+    utterance.pitch = 1;
+
+    // 尝试选择中文语音
+    const voices = speechSynthesisRef.current.getVoices();
+    const chineseVoice = voices.find(voice =>
+      voice.lang.includes('zh') || voice.name.includes('Chinese')
+    );
+    if (chineseVoice) {
+      utterance.voice = chineseVoice;
+    }
+
+    utterance.onstart = () => setIsPlaying(true);
+    utterance.onend = () => setIsPlaying(false);
+    utterance.onerror = () => {
+      setIsPlaying(false);
+      message.error('语音播放失败');
+    };
+
+    speechSynthesisRef.current.speak(utterance);
+  };
 
   const handleVoiceToggle = (enabled: boolean) => {
     setLocalVoiceEnabled(enabled);
@@ -53,7 +125,6 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   const handleThemeChange = (themeId: string) => {
-    // 主题切换已经在ThemeSelector中处理
     console.log('Theme changed to:', themeId);
     onThemeChange?.(themeId);
   };
@@ -78,10 +149,213 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     onDisplaySettingsChange?.({ refresh_interval: value });
   };
 
+  const tabOptions = [
+    { label: <span><BgColorsOutlined /> 主题</span>, value: 'theme' },
+    { label: <span><PictureOutlined /> 背景</span>, value: 'background' },
+    { label: <span><SoundOutlined /> 语音</span>, value: 'voice' },
+    { label: <span><EyeOutlined /> 显示</span>, value: 'display' },
+  ];
+
+  const renderThemeTab = () => (
+    <div className="settings-panel">
+      <div className="panel-header">
+        <Text className="panel-title">主题风格</Text>
+        <Text className="panel-desc">选择您喜欢的监控大屏主题</Text>
+      </div>
+      
+      <ThemeSelector 
+        onThemeChange={handleThemeChange}
+        showTitle={false}
+        compact={true}
+      />
+      
+      <div className="current-theme-bar">
+        <div className="theme-bar-left">
+          <CheckCircleFilled style={{ color: currentTheme.colors.primary }} />
+          <Text className="theme-name">{currentTheme.displayName}</Text>
+        </div>
+        <div className="theme-colors-row">
+          <div className="color-pill" style={{ backgroundColor: currentTheme.colors.primary }} />
+          <div className="color-pill" style={{ backgroundColor: currentTheme.colors.secondary }} />
+          <div className="color-pill" style={{ backgroundColor: currentTheme.colors.accent }} />
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderBackgroundTab = () => (
+    <div className="settings-panel">
+      <div className="panel-header">
+        <Text className="panel-title">背景图片</Text>
+        <Text className="panel-desc">自定义大屏背景图片</Text>
+      </div>
+      
+      {productId ? (
+        <BackgroundImageUploader
+          imageUrl={backgroundImageUrl}
+          enabled={backgroundImageEnabled}
+          opacity={backgroundOpacity}
+          productId={productId}
+          onImageChange={(url) => {
+            setBackgroundImageUrl(url);
+            onBackgroundSettingsChange?.({ background_image_url: url });
+          }}
+          onEnabledChange={(enabled) => {
+            setBackgroundImageEnabled(enabled);
+            onBackgroundSettingsChange?.({ background_image_enabled: enabled });
+          }}
+          onOpacityChange={(opacity) => {
+            setBackgroundOpacity(opacity);
+            onBackgroundSettingsChange?.({ background_opacity: opacity });
+          }}
+          onRemove={() => {
+            setBackgroundImageUrl('');
+            setBackgroundImageEnabled(false);
+            onBackgroundSettingsChange?.({ 
+              background_image_url: '', 
+              background_image_enabled: false 
+            });
+          }}
+        />
+      ) : (
+        <Text type="secondary">无法加载背景设置</Text>
+      )}
+    </div>
+  );
+
+  const renderVoiceTab = () => (
+    <div className="settings-panel">
+      <div className="panel-header">
+        <Text className="panel-title">语音播报</Text>
+        <Text className="panel-desc">配置数据变化时的语音提醒</Text>
+      </div>
+      
+      <div className="settings-grid">
+        <div className="setting-row">
+          <div className="setting-info">
+            <Text className="setting-name">启用语音播报</Text>
+          </div>
+          <Switch
+            checked={localVoiceEnabled}
+            onChange={handleVoiceToggle}
+            size="small"
+          />
+        </div>
+        
+        <div className={`setting-row ${!localVoiceEnabled ? 'disabled' : ''}`}>
+          <div className="setting-info">
+            <Text className="setting-name">音量</Text>
+            <Text className="setting-value">{Math.round(voiceVolume * 100)}%</Text>
+          </div>
+          <div className="setting-slider">
+            <Slider
+              value={voiceVolume * 100}
+              onChange={(value) => handleVoiceVolumeChange(value / 100)}
+              min={0}
+              max={100}
+              disabled={!localVoiceEnabled}
+              tooltip={{ formatter: (v) => `${v}%` }}
+            />
+          </div>
+        </div>
+        
+        <div className={`setting-row ${!localVoiceEnabled ? 'disabled' : ''}`}>
+          <div className="setting-info">
+            <Text className="setting-name">语速</Text>
+            <Text className="setting-value">{voiceSpeed}x</Text>
+          </div>
+          <div className="setting-slider">
+            <Slider
+              value={voiceSpeed}
+              onChange={handleVoiceSpeedChange}
+              min={0.5}
+              max={2.0}
+              step={0.1}
+              disabled={!localVoiceEnabled}
+              tooltip={{ formatter: (v) => `${v}x` }}
+            />
+          </div>
+        </div>
+
+        {/* 试听按钮 */}
+        <div className="voice-preview-section">
+          <Button
+            type="primary"
+            icon={isPlaying ? <PauseCircleOutlined /> : <PlayCircleOutlined />}
+            onClick={handleVoicePreview}
+            disabled={!localVoiceEnabled}
+            className="voice-preview-btn"
+          >
+            {isPlaying ? '停止试听' : '试听效果'}
+          </Button>
+          <Text type="secondary" className="preview-hint">
+            点击试听当前语音设置效果
+          </Text>
+        </div>
+      </div>
+    </div>
+  );
+
+  const renderDisplayTab = () => (
+    <div className="settings-panel">
+      <div className="panel-header">
+        <Text className="panel-title">显示设置</Text>
+        <Text className="panel-desc">配置数据刷新和显示选项</Text>
+      </div>
+      
+      <div className="settings-grid">
+        <div className="setting-row">
+          <div className="setting-info">
+            <Text className="setting-name">自动刷新</Text>
+          </div>
+          <Switch
+            checked={autoRefresh}
+            onChange={handleAutoRefreshChange}
+            size="small"
+          />
+        </div>
+        
+        <div className={`setting-row ${!autoRefresh ? 'disabled' : ''}`}>
+          <div className="setting-info">
+            <Text className="setting-name">刷新间隔</Text>
+            <Text className="setting-value">{refreshInterval}秒</Text>
+          </div>
+          <div className="setting-slider">
+            <Slider
+              value={refreshInterval}
+              onChange={handleRefreshIntervalChange}
+              min={1}
+              max={60}
+              disabled={!autoRefresh}
+              marks={{ 1: '1s', 30: '30s', 60: '60s' }}
+              tooltip={{ formatter: (v) => `${v}秒` }}
+            />
+          </div>
+        </div>
+      </div>
+      
+      <div className="quick-interval-btns">
+        <Text className="quick-label">快速设置：</Text>
+        <Space size={8}>
+          {[1, 5, 10, 30, 60].map(sec => (
+            <button
+              key={sec}
+              className={`quick-btn ${refreshInterval === sec ? 'active' : ''}`}
+              onClick={() => autoRefresh && handleRefreshIntervalChange(sec)}
+              disabled={!autoRefresh}
+            >
+              {sec}s
+            </button>
+          ))}
+        </Space>
+      </div>
+    </div>
+  );
+
   return (
     <Modal
       title={
-        <Space>
+        <Space className="modal-title-space">
           <SettingOutlined />
           <span>监控大屏设置</span>
         </Space>
@@ -89,210 +363,27 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       open={visible}
       onCancel={onClose}
       footer={null}
-      width={800}
-      className="settings-modal"
+      width={900}
+      className="settings-modal-flat"
       destroyOnClose
+      centered
     >
-      <Tabs defaultActiveKey="theme" className="settings-tabs">
-        <TabPane
-          tab={
-            <Space>
-              <BgColorsOutlined />
-              <span>主题设置</span>
-            </Space>
-          }
-          key="theme"
-        >
-          <div className="settings-section">
-            <div className="section-header">
-              <Title level={4}>选择主题风格</Title>
-              <Text type="secondary">
-                选择您喜欢的监控大屏主题，设置会自动保存
-              </Text>
-            </div>
-            
-            <ThemeSelector 
-              onThemeChange={handleThemeChange}
-              showTitle={false}
-              compact={true}
-            />
-            
-            <Divider />
-            
-            <div className="current-theme-info">
-              <Card size="small" className="theme-info-card">
-                <Space direction="vertical" size="small">
-                  <Text strong>当前主题：{currentTheme.displayName}</Text>
-                  <Text type="secondary">{currentTheme.description}</Text>
-                  <div className="theme-colors">
-                    <Space>
-                      <div 
-                        className="color-dot"
-                        style={{ backgroundColor: currentTheme.colors.primary }}
-                        title="主色调"
-                      />
-                      <div 
-                        className="color-dot"
-                        style={{ backgroundColor: currentTheme.colors.secondary }}
-                        title="辅助色"
-                      />
-                      <div 
-                        className="color-dot"
-                        style={{ backgroundColor: currentTheme.colors.accent }}
-                        title="强调色"
-                      />
-                    </Space>
-                  </div>
-                </Space>
-              </Card>
-            </div>
-          </div>
-        </TabPane>
-
-        <TabPane
-          tab={
-            <Space>
-              <SoundOutlined />
-              <span>语音设置</span>
-            </Space>
-          }
-          key="voice"
-        >
-          <div className="settings-section">
-            <div className="section-header">
-              <Title level={4}>语音播报设置</Title>
-              <Text type="secondary">
-                配置语音播报功能，让您及时了解数据变化
-              </Text>
-            </div>
-            
-            <Space direction="vertical" size="large" style={{ width: '100%' }}>
-              <div className="setting-item">
-                <div className="setting-label">
-                  <Text strong>启用语音播报</Text>
-                  <Text type="secondary">开启后会在数据变化时进行语音提醒</Text>
-                </div>
-                <Switch
-                  checked={localVoiceEnabled}
-                  onChange={handleVoiceToggle}
-                  checkedChildren="开启"
-                  unCheckedChildren="关闭"
-                />
-              </div>
-              
-              <Divider />
-              
-              <div className="setting-item">
-                <div className="setting-label">
-                  <Text strong>语音音量</Text>
-                  <Text type="secondary">调整语音播报的音量大小</Text>
-                </div>
-                <div className="setting-control">
-                  <Slider
-                    value={voiceVolume * 100}
-                    onChange={(value) => handleVoiceVolumeChange(value / 100)}
-                    min={0}
-                    max={100}
-                    marks={{
-                      0: '静音',
-                      50: '适中',
-                      100: '最大'
-                    }}
-                    disabled={!localVoiceEnabled}
-                    style={{ width: 200 }}
-                  />
-                  <Text type="secondary">{Math.round(voiceVolume * 100)}%</Text>
-                </div>
-              </div>
-              
-              <div className="setting-item">
-                <div className="setting-label">
-                  <Text strong>语音速度</Text>
-                  <Text type="secondary">调整语音播报的速度</Text>
-                </div>
-                <div className="setting-control">
-                  <Slider
-                    value={voiceSpeed}
-                    onChange={handleVoiceSpeedChange}
-                    min={0.5}
-                    max={2.0}
-                    step={0.1}
-                    marks={{
-                      0.5: '慢',
-                      1.0: '正常',
-                      2.0: '快'
-                    }}
-                    disabled={!localVoiceEnabled}
-                    style={{ width: 200 }}
-                  />
-                  <Text type="secondary">{voiceSpeed}x</Text>
-                </div>
-              </div>
-            </Space>
-          </div>
-        </TabPane>
-
-        <TabPane
-          tab={
-            <Space>
-              <EyeOutlined />
-              <span>显示设置</span>
-            </Space>
-          }
-          key="display"
-        >
-          <div className="settings-section">
-            <div className="section-header">
-              <Title level={4}>显示与刷新设置</Title>
-              <Text type="secondary">
-                配置监控大屏的显示和数据刷新选项
-              </Text>
-            </div>
-            
-            <Space direction="vertical" size="large" style={{ width: '100%' }}>
-              <div className="setting-item">
-                <div className="setting-label">
-                  <Text strong>自动刷新数据</Text>
-                  <Text type="secondary">开启后会定期自动刷新监控数据</Text>
-                </div>
-                <Switch
-                  checked={autoRefresh}
-                  onChange={handleAutoRefreshChange}
-                  checkedChildren="开启"
-                  unCheckedChildren="关闭"
-                />
-              </div>
-              
-              <Divider />
-              
-              <div className="setting-item">
-                <div className="setting-label">
-                  <Text strong>刷新间隔</Text>
-                  <Text type="secondary">设置数据自动刷新的时间间隔</Text>
-                </div>
-                <div className="setting-control">
-                  <Slider
-                    value={refreshInterval}
-                    onChange={handleRefreshIntervalChange}
-                    min={1}
-                    max={60}
-                    marks={{
-                      1: '1秒',
-                      5: '5秒',
-                      10: '10秒',
-                      30: '30秒',
-                      60: '1分钟'
-                    }}
-                    disabled={!autoRefresh}
-                    style={{ width: 300 }}
-                  />
-                  <Text type="secondary">{refreshInterval}秒</Text>
-                </div>
-              </div>
-            </Space>
-          </div>
-        </TabPane>
-      </Tabs>
+      <div className="settings-container">
+        <Segmented
+          options={tabOptions}
+          value={activeTab}
+          onChange={(val) => setActiveTab(val as string)}
+          block
+          className="settings-segmented"
+        />
+        
+        <div className="settings-content">
+          {activeTab === 'theme' && renderThemeTab()}
+          {activeTab === 'background' && renderBackgroundTab()}
+          {activeTab === 'voice' && renderVoiceTab()}
+          {activeTab === 'display' && renderDisplayTab()}
+        </div>
+      </div>
     </Modal>
   );
 };

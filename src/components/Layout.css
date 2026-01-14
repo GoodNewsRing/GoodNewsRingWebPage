@@ -122,6 +122,19 @@
   align-items: center;
 }
 
+/* 语言切换按钮样式 */
+.header-right .ant-btn-text {
+  color: #262626;
+  background: rgba(0, 0, 0, 0.04);
+  border: 1px solid #d9d9d9;
+}
+
+.header-right .ant-btn-text:hover {
+  color: var(--primary-color);
+  background: rgba(0, 0, 0, 0.06);
+  border-color: var(--primary-color);
+}
+
 /* GitHub链接样式 */
 .github-link {
   display: flex;

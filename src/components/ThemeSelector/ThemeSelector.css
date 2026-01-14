@@ -243,3 +243,637 @@
     height: 12px;
   }
 }
+
+
+/* ========== 新增样式 ========== */
+
+/* 搜索框 */
+.theme-search {
+  margin-bottom: 16px;
+}
+
+.theme-search .ant-input-affix-wrapper {
+  border-radius: 8px;
+}
+
+/* 分类标签 */
+.category-tabs {
+  margin-bottom: 16px;
+}
+
+.category-tabs .ant-tabs-nav {
+  margin-bottom: 16px;
+}
+
+.category-tabs .ant-tabs-tab {
+  padding: 8px 16px;
+}
+
+/* 收藏区域 */
+.favorites-section {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+}
+
+.favorites-section .section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: #262626;
+}
+
+/* 主题卡片操作按钮 */
+.theme-actions {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.theme-option-card:hover .theme-actions {
+  opacity: 1;
+}
+
+.theme-actions .action-btn {
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border-radius: 4px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-actions .action-btn:hover {
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+}
+
+.theme-actions .favorite-btn.ant-btn-text:hover {
+  color: #faad14;
+}
+
+/* 预览中状态 */
+.theme-option-card.previewing {
+  border-color: #1890ff;
+  box-shadow: 0 4px 16px rgba(24, 144, 255, 0.3);
+}
+
+.previewing-indicator {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  background: #1890ff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 12px;
+  box-shadow: 0 2px 8px rgba(24, 144, 255, 0.4);
+  animation: previewPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes previewPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(24, 144, 255, 0.4);
+  }
+  50% {
+    transform: scale(1.1);
+    box-shadow: 0 4px 16px rgba(24, 144, 255, 0.6);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 2px 8px rgba(24, 144, 255, 0.4);
+  }
+}
+
+/* 主题卡片描述 */
+.theme-card-desc {
+  max-height: 40px;
+  overflow: hidden;
+}
+
+/* 空状态 */
+.theme-selector .ant-empty {
+  padding: 40px 0;
+}
+
+/* 响应式优化 */
+@media (max-width: 768px) {
+  .theme-search {
+    margin-bottom: 12px;
+  }
+  
+  .category-tabs .ant-tabs-tab {
+    padding: 6px 12px;
+    font-size: 13px;
+  }
+  
+  .favorites-section {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+  
+  .theme-actions {
+    opacity: 1;
+  }
+  
+  .theme-actions .action-btn {
+    width: 24px;
+    height: 24px;
+  }
+  
+  /* 移动端分类标签滚动 */
+  .category-tabs .ant-tabs-nav-list {
+    flex-wrap: nowrap;
+  }
+  
+  .category-tabs .ant-tabs-nav-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  /* 移动端卡片布局优化 */
+  .theme-option-card {
+    margin-bottom: 12px;
+  }
+  
+  .theme-option-card .ant-card-body {
+    padding: 12px;
+  }
+  
+  .theme-option-card .ant-card-meta-title {
+    font-size: 14px;
+  }
+  
+  .theme-card-desc {
+    max-height: 32px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 576px) {
+  .theme-selector {
+    padding: 12px;
+  }
+  
+  .theme-selector-header {
+    margin-bottom: 16px;
+  }
+  
+  .theme-selector-header h4 {
+    font-size: 16px;
+  }
+  
+  /* 移动端分类标签紧凑布局 */
+  .category-tabs .ant-tabs-tab {
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  
+  .category-tabs .ant-tabs-tab .anticon {
+    font-size: 12px;
+  }
+  
+  /* 移动端搜索框 */
+  .theme-search .ant-input-affix-wrapper {
+    height: 36px;
+  }
+  
+  .theme-search .ant-input {
+    font-size: 14px;
+  }
+  
+  /* 移动端预览区域 */
+  .theme-preview {
+    height: 90px;
+    padding: 10px;
+  }
+  
+  .preview-card {
+    padding: 8px;
+  }
+  
+  .preview-value {
+    font-size: 16px;
+  }
+  
+  .preview-label {
+    font-size: 10px;
+  }
+  
+  .preview-charts {
+    height: 10px;
+    gap: 3px;
+  }
+  
+  /* 移动端操作按钮 */
+  .theme-actions {
+    top: 6px;
+    left: 6px;
+    gap: 3px;
+  }
+  
+  .theme-actions .action-btn {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+  
+  /* 移动端选中/预览指示器 */
+  .selected-indicator,
+  .previewing-indicator {
+    width: 20px;
+    height: 20px;
+    font-size: 10px;
+    top: 6px;
+    right: 6px;
+  }
+  
+  /* 移动端收藏区域 */
+  .favorites-section .section-title {
+    font-size: 14px;
+    gap: 6px;
+  }
+  
+  /* 移动端卡片元信息 */
+  .theme-option-card .ant-card-body {
+    padding: 10px;
+  }
+  
+  .theme-option-card .ant-card-meta-title {
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  
+  .theme-card-desc {
+    max-height: 28px;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  
+  /* 移动端底部说明 */
+  .theme-selector-footer {
+    padding-top: 12px;
+  }
+  
+  .theme-selector-footer .ant-typography {
+    font-size: 12px;
+  }
+}
+
+/* 触摸设备优化 */
+@media (hover: none) and (pointer: coarse) {
+  .theme-option-card:hover {
+    transform: none;
+  }
+  
+  .theme-option-card:active {
+    transform: scale(0.98);
+  }
+  
+  .theme-actions {
+    opacity: 1;
+  }
+  
+  .theme-actions .action-btn {
+    min-width: 32px;
+    min-height: 32px;
+  }
+}
+
+/* 横屏模式优化 */
+@media (max-height: 500px) and (orientation: landscape) {
+  .theme-selector {
+    padding: 8px 16px;
+  }
+  
+  .theme-selector-header {
+    margin-bottom: 12px;
+  }
+  
+  .theme-preview {
+    height: 70px;
+  }
+  
+  .favorites-section {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+}
+
+
+/* ========== 工具栏样式 ========== */
+.theme-toolbar {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.theme-toolbar .theme-search {
+  flex: 1;
+  min-width: 200px;
+  margin-bottom: 0;
+}
+
+.theme-toolbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* 自定义主题区域 */
+.custom-themes-section {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+}
+
+.custom-themes-section .section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: #262626;
+}
+
+/* 自定义主题卡片标识 */
+.custom-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(24, 144, 255, 0.9);
+  color: white;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  z-index: 1;
+}
+
+.theme-option-card.custom-theme {
+  border-color: rgba(24, 144, 255, 0.3);
+}
+
+/* 删除按钮样式 */
+.theme-actions .delete-btn:hover {
+  background: rgba(255, 77, 79, 0.8) !important;
+}
+
+/* 主题编辑器弹窗 */
+.theme-editor-modal .ant-modal-content {
+  background: transparent;
+  box-shadow: none;
+}
+
+.theme-editor-modal .ant-modal-body {
+  padding: 0;
+}
+
+/* 导入弹窗 */
+.import-modal-content {
+  padding: 8px 0;
+}
+
+.import-modal-content textarea {
+  font-family: monospace;
+  font-size: 12px;
+}
+
+/* 响应式工具栏 */
+@media (max-width: 576px) {
+  .theme-toolbar {
+    flex-direction: column;
+    gap: 12px;
+  }
+  
+  .theme-toolbar .theme-search {
+    width: 100%;
+  }
+  
+  .theme-toolbar-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .theme-toolbar-actions .ant-btn {
+    flex: 1;
+  }
+  
+  .custom-badge {
+    font-size: 9px;
+    padding: 1px 4px;
+  }
+}
+
+
+/* ========== 快捷键提示样式 ========== */
+.keyboard-shortcuts-hint {
+  margin-top: 16px;
+  padding-top: 8px;
+}
+
+.keyboard-shortcuts-hint .ant-divider {
+  margin: 8px 0;
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.shortcuts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: center;
+}
+
+.shortcuts-list .ant-tag {
+  margin: 0;
+  font-family: monospace;
+  font-size: 11px;
+  background: #f5f5f5;
+  border-color: #d9d9d9;
+}
+
+.shortcuts-list .ant-typography {
+  font-size: 12px;
+}
+
+/* ========== 推荐主题区域样式 ========== */
+.recommended-section {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+}
+
+.recommended-section .section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.recommendation-reason {
+  margin-top: 4px;
+}
+
+.recommendation-reason .ant-tag {
+  font-size: 11px;
+}
+
+/* ========== 使用统计区域样式 ========== */
+.most-used-section,
+.recently-used-section {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+}
+
+.most-used-section .section-title,
+.recently-used-section .section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: #262626;
+}
+
+.usage-stats-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.usage-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #fafafa;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.usage-stat-item:hover {
+  background: #f0f0f0;
+  transform: translateX(4px);
+}
+
+.usage-stat-item.active {
+  background: rgba(82, 196, 26, 0.1);
+  border-color: #52c41a;
+}
+
+.usage-stat-item .rank {
+  font-weight: 600;
+  color: #8c8c8c;
+  min-width: 24px;
+}
+
+.usage-stat-item .color-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.usage-stat-item .theme-name {
+  flex: 1;
+  font-weight: 500;
+  color: #262626;
+}
+
+.usage-stat-item .usage-duration,
+.usage-stat-item .last-used {
+  font-size: 12px;
+  color: #8c8c8c;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* ========== 响应式样式 ========== */
+@media (max-width: 768px) {
+  .shortcuts-list {
+    gap: 6px 12px;
+  }
+  
+  .shortcuts-list .ant-tag {
+    font-size: 10px;
+    padding: 0 4px;
+  }
+  
+  .shortcuts-list .ant-typography {
+    font-size: 11px;
+  }
+  
+  .usage-stat-item {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  
+  .usage-stat-item .theme-name {
+    font-size: 13px;
+  }
+  
+  .usage-stat-item .usage-duration,
+  .usage-stat-item .last-used {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 576px) {
+  .keyboard-shortcuts-hint {
+    margin-top: 12px;
+  }
+  
+  .shortcuts-list {
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .shortcuts-list > span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .recommended-section,
+  .most-used-section,
+  .recently-used-section {
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+  }
+  
+  .usage-stat-item {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  
+  .usage-stat-item .rank {
+    min-width: 20px;
+    font-size: 12px;
+  }
+  
+  .usage-stat-item .color-dot {
+    width: 10px;
+    height: 10px;
+  }
+}

@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import ThemeContext, { ThemeConfig } from '../contexts/ThemeContext';
+import ThemeContext, { ThemeConfig, ThemeCategory, ThemeSchedule, ThemeEffects, ThemeUsageStats } from '../contexts/ThemeContext';
 
 // 主题Hook的返回类型
 interface UseThemeReturn {
@@ -7,6 +7,57 @@ interface UseThemeReturn {
   availableThemes: ThemeConfig[];
   switchTheme: (themeId: string) => void;
   isThemeLoading: boolean;
+  
+  // 分类过滤
+  selectedCategory: ThemeCategory | 'all';
+  setSelectedCategory: (category: ThemeCategory | 'all') => void;
+  getFilteredThemes: () => ThemeConfig[];
+  
+  // 搜索功能
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  
+  // 预览功能
+  previewTheme: ThemeConfig | null;
+  isPreviewMode: boolean;
+  startPreview: (themeId: string) => void;
+  confirmPreview: () => void;
+  cancelPreview: () => void;
+  
+  // 收藏功能
+  favorites: string[];
+  toggleFavorite: (themeId: string) => void;
+  
+  // 自定义主题管理
+  customThemes: ThemeConfig[];
+  createCustomTheme: (theme: Partial<ThemeConfig>) => ThemeConfig | null;
+  updateCustomTheme: (themeId: string, updates: Partial<ThemeConfig>) => boolean;
+  deleteCustomTheme: (themeId: string) => boolean;
+  cloneTheme: (themeId: string, newName?: string) => ThemeConfig | null;
+  
+  // 导入导出
+  exportTheme: (themeId: string) => string | null;
+  importTheme: (json: string) => { success: boolean; theme?: ThemeConfig; error?: string };
+  
+  // 主题调度
+  schedules: ThemeSchedule[];
+  createSchedule: (schedule: Omit<ThemeSchedule, 'id' | 'createdAt'>) => ThemeSchedule;
+  updateSchedule: (scheduleId: string, updates: Partial<ThemeSchedule>) => boolean;
+  deleteSchedule: (scheduleId: string) => boolean;
+  getActiveSchedule: () => ThemeSchedule | null;
+  
+  // 主题特效
+  effectSettings: ThemeEffects;
+  updateEffectSettings: (updates: Partial<ThemeEffects>) => void;
+  disableAllEffects: () => void;
+  
+  // 使用统计
+  usageStats: ThemeUsageStats[];
+  getMostUsedThemes: (limit?: number) => ThemeUsageStats[];
+  getRecentlyUsedThemes: (limit?: number) => ThemeUsageStats[];
+  
+  // 主题推荐
+  getRecommendedThemes: (limit?: number) => Array<{ theme: ThemeConfig; reason: string }>;
   
   // 便捷方法
   isDarkTheme: boolean;
@@ -24,7 +75,43 @@ export const useTheme = (): UseThemeReturn => {
     throw new Error('useTheme must be used within a ThemeProvider');
   }
 
-  const { currentTheme, availableThemes, switchTheme, isThemeLoading } = context;
+  const { 
+    currentTheme, 
+    availableThemes, 
+    switchTheme, 
+    isThemeLoading,
+    selectedCategory,
+    setSelectedCategory,
+    getFilteredThemes,
+    searchQuery,
+    setSearchQuery,
+    previewTheme,
+    isPreviewMode,
+    startPreview,
+    confirmPreview,
+    cancelPreview,
+    favorites,
+    toggleFavorite,
+    customThemes,
+    createCustomTheme,
+    updateCustomTheme,
+    deleteCustomTheme,
+    cloneTheme,
+    exportTheme,
+    importTheme,
+    schedules,
+    createSchedule,
+    updateSchedule,
+    deleteSchedule,
+    getActiveSchedule,
+    effectSettings,
+    updateEffectSettings,
+    disableAllEffects,
+    usageStats,
+    getMostUsedThemes,
+    getRecentlyUsedThemes,
+    getRecommendedThemes
+  } = context;
 
   // 判断是否为深色主题
   const isDarkTheme = currentTheme.id === 'dark-night';
@@ -63,6 +150,37 @@ export const useTheme = (): UseThemeReturn => {
     availableThemes,
     switchTheme,
     isThemeLoading,
+    selectedCategory,
+    setSelectedCategory,
+    getFilteredThemes,
+    searchQuery,
+    setSearchQuery,
+    previewTheme,
+    isPreviewMode,
+    startPreview,
+    confirmPreview,
+    cancelPreview,
+    favorites,
+    toggleFavorite,
+    customThemes,
+    createCustomTheme,
+    updateCustomTheme,
+    deleteCustomTheme,
+    cloneTheme,
+    exportTheme,
+    importTheme,
+    schedules,
+    createSchedule,
+    updateSchedule,
+    deleteSchedule,
+    getActiveSchedule,
+    effectSettings,
+    updateEffectSettings,
+    disableAllEffects,
+    usageStats,
+    getMostUsedThemes,
+    getRecentlyUsedThemes,
+    getRecommendedThemes,
     isDarkTheme,
     getThemeColor,
     applyThemeStyles

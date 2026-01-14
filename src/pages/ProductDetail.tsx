@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../config/api';
 import {
   Card,
@@ -69,6 +70,7 @@ interface Product {
 const ProductDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
   const [isPinned, setIsPinned] = useState(false);
@@ -84,7 +86,7 @@ const ProductDetail: React.FC = () => {
       setLoading(true);
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('products.loginRequired'));
         navigate('/login');
         return;
       }
@@ -100,14 +102,14 @@ const ProductDetail: React.FC = () => {
         const data = await response.json();
         setProduct(data.product);
       } else if (response.status === 404) {
-        message.error('产品不存在');
+        message.error(t('products.notFound'));
         navigate('/products');
       } else {
-        message.error('获取产品详情失败');
+        message.error(t('products.fetchDetailFailed'));
       }
     } catch (error) {
       console.error('获取产品详情失败:', error);
-      message.error('获取产品详情失败');
+      message.error(t('products.fetchDetailFailed'));
     } finally {
       setLoading(false);
     }
@@ -188,14 +190,14 @@ const ProductDetail: React.FC = () => {
       if (isPinned) {
         await unpinProduct(productId);
         setIsPinned(false);
-        message.success('已取消固定到导航栏');
+        message.success(t('products.unpinned'));
       } else {
         await pinProduct(productId);
         setIsPinned(true);
-        message.success('已固定到导航栏');
+        message.success(t('products.pinned'));
       }
     } catch (error: any) {
-      message.error(error.message || '操作失败');
+      message.error(error.message || t('products.pinFailed'));
     } finally {
       setPinLoading(false);
     }
@@ -209,17 +211,17 @@ const ProductDetail: React.FC = () => {
   // 删除产品
   const handleDelete = () => {
     Modal.confirm({
-      title: '确认删除产品',
-      content: `确定要删除产品"${product?.name}"吗？此操作不可恢复。`,
-      okText: '确认删除',
-      cancelText: '取消',
+      title: t('products.confirmDeleteTitle'),
+      content: t('products.confirmDeleteContent', { name: product?.name }),
+      okText: t('products.confirmDelete'),
+      cancelText: t('common.cancel'),
       okType: 'danger',
       onOk: async () => {
         try {
           setDeleteLoading(true);
           const token = localStorage.getItem('token');
           if (!token) {
-            message.error('请先登录');
+            message.error(t('products.loginRequired'));
             navigate('/login');
             return;
           }
@@ -233,15 +235,15 @@ const ProductDetail: React.FC = () => {
           });
 
           if (response.ok) {
-            message.success('产品删除成功');
+            message.success(t('products.deleteSuccess'));
             navigate('/products');
           } else {
             const errorData = await response.json();
-            message.error(errorData.error || '删除产品失败');
+            message.error(errorData.error || t('products.deleteFailed'));
           }
         } catch (error) {
           console.error('删除产品失败:', error);
-          message.error('删除产品失败');
+          message.error(t('products.deleteFailed'));
         } finally {
           setDeleteLoading(false);
         }
@@ -255,10 +257,10 @@ const ProductDetail: React.FC = () => {
 
     try {
       await navigator.clipboard.writeText(webhookUrl);
-      message.success('Webhook URL 已复制到剪贴板');
+      message.success(t('products.webhookCopied'));
     } catch (error) {
       console.error('复制失败:', error);
-      message.error('复制失败，请手动复制');
+      message.error(t('products.webhookCopyFailed'));
     }
   };
 
@@ -266,7 +268,7 @@ const ProductDetail: React.FC = () => {
     return (
       <div className="product-detail-loading">
         <Spin size="large" />
-        <p>加载中...</p>
+        <p>{t('common.loading')}</p>
       </div>
     );
   }
@@ -275,11 +277,11 @@ const ProductDetail: React.FC = () => {
     return (
       <div className="product-detail-error">
         <Empty
-          description="产品不存在"
+          description={t('products.notFound')}
           image={Empty.PRESENTED_IMAGE_SIMPLE}
         >
           <Button type="primary" onClick={handleBack}>
-            返回产品列表
+            {t('products.backToList')}
           </Button>
         </Empty>
       </div>
@@ -295,7 +297,7 @@ const ProductDetail: React.FC = () => {
             onClick={handleBack}
             className="back-button"
           >
-            返回
+            {t('common.back')}
           </Button>
           <div className="header-info">
             <Title level={2} className="product-title">{product.name}</Title>
@@ -310,35 +312,35 @@ const ProductDetail: React.FC = () => {
               onClick={handleGoToDashboard}
               size="large"
             >
-              大屏监控
+              {t('products.dashboardMonitor')}
             </Button>
 
             <Button
               icon={<BarChartOutlined />}
               onClick={() => navigate(`/products/${id}/metrics`)}
             >
-              指标管理
+              {t('products.metricsManagement')}
             </Button>
 
             <Button
               icon={<TeamOutlined />}
               onClick={() => navigate(`/products/${id}/team`)}
             >
-              团队管理
+              {t('products.teamManagement')}
             </Button>
 
             <Button
               icon={<NotificationOutlined />}
               onClick={() => navigate(`/products/${id}/notifications`)}
             >
-              外部通知
+              {t('products.externalNotifications')}
             </Button>
 
             <Button
               icon={<EditOutlined />}
               onClick={handleEdit}
             >
-              编辑
+              {t('common.edit')}
             </Button>
             <Button
               danger
@@ -346,7 +348,7 @@ const ProductDetail: React.FC = () => {
               onClick={handleDelete}
               loading={deleteLoading}
             >
-              删除
+              {t('common.delete')}
             </Button>
           </Space>
         </div>
@@ -355,7 +357,7 @@ const ProductDetail: React.FC = () => {
       <Row gutter={[24, 24]}>
         <Col xs={24} lg={16}>
           <Card
-            title="基本信息"
+            title={t('products.basicInfo')}
             className="info-card"
             extra={
               <Button
@@ -369,14 +371,14 @@ const ProductDetail: React.FC = () => {
             }
           >
             <Descriptions column={1} size="middle">
-              <Descriptions.Item label="产品名称">
+              <Descriptions.Item label={t('products.name')}>
                 <Text strong>{product.name}</Text>
               </Descriptions.Item>
-              <Descriptions.Item label="产品描述">
+              <Descriptions.Item label={t('products.description')}>
                 <Paragraph>{product.description}</Paragraph>
               </Descriptions.Item>
               {product.homepage_url && (
-                <Descriptions.Item label="产品首页">
+                <Descriptions.Item label={t('products.homepage')}>
                   <div className="homepage-container">
                     <a
                       href={product.homepage_url}
@@ -385,14 +387,14 @@ const ProductDetail: React.FC = () => {
                       className="homepage-link"
                     >
                       <span className="homepage-icon">🏠</span>
-                      <span className="homepage-text">访问首页</span>
+                      <span className="homepage-text">{t('products.visitHomepage')}</span>
                     </a>
                     <div className="homepage-url">{product.homepage_url}</div>
                   </div>
                 </Descriptions.Item>
               )}
               {product.github_repo && (
-                <Descriptions.Item label="GitHub 仓库">
+                <Descriptions.Item label={t('products.githubRepo')}>
                   <div className="github-repo-container">
                     <a
                       href={product.github_repo}
@@ -406,7 +408,7 @@ const ProductDetail: React.FC = () => {
                 </Descriptions.Item>
               )}
               {product.github_repo && (
-                <Descriptions.Item label="GitHub Webhook">
+                <Descriptions.Item label={t('products.githubWebhook')}>
                   <div className="webhook-container">
                     {webhookLoading ? (
                       <Spin size="small" />
@@ -426,30 +428,29 @@ const ProductDetail: React.FC = () => {
                             onClick={handleCopyWebhookUrl}
                             style={{ marginTop: 8 }}
                           >
-                            复制 Webhook URL
+                            {t('products.copyWebhookUrl')}
                           </Button>
                         </div>
                         <div className="webhook-instructions">
                           <Text type="secondary" style={{ fontSize: '12px' }}>
-                            将此URL配置到GitHub仓库的Webhook设置中，选择'application/json'格式，
-                            并选择您需要监听的事件（如star、fork、issues、pull_request等）。
+                            {t('products.webhookInstructions')}
                           </Text>
                         </div>
                       </div>
                     ) : (
-                      <Text type="secondary">无法获取 Webhook URL</Text>
+                      <Text type="secondary">{t('products.webhookUnavailable')}</Text>
                     )}
                   </div>
                 </Descriptions.Item>
               )}
-              <Descriptions.Item label="创建时间">
+              <Descriptions.Item label={t('products.createdAt')}>
                 <Space>
                   <CalendarOutlined />
                   {new Date(product.created_at).toLocaleString()}
                 </Space>
               </Descriptions.Item>
               {product.owner && (
-                <Descriptions.Item label="创建者">
+                <Descriptions.Item label={t('products.createdBy')}>
                   <Space>
                     <UserOutlined />
                     <Text>{product.owner.username}</Text>
@@ -461,7 +462,7 @@ const ProductDetail: React.FC = () => {
           </Card>
 
           {product.metrics && product.metrics.length > 0 && (
-            <Card title="产品指标" className="metrics-card">
+            <Card title={t('products.productMetrics')} className="metrics-card">
               <Row gutter={[16, 16]}>
                 {product.metrics.map((metric) => (
                   <Col xs={12} sm={8} md={6} key={metric.id}>
@@ -491,7 +492,7 @@ const ProductDetail: React.FC = () => {
         </Col>
 
         <Col xs={24} lg={8}>
-          <Card title="团队成员" className="members-card">
+          <Card title={t('products.teamMembers')} className="members-card">
             {product.members && product.members.length > 0 ? (
               <div className="members-list">
                 {product.members.map((member) => (
@@ -511,7 +512,7 @@ const ProductDetail: React.FC = () => {
               </div>
             ) : (
               <Empty 
-                description="暂无团队成员" 
+                description={t('products.noTeamMembers')} 
                 image={Empty.PRESENTED_IMAGE_SIMPLE}
                 className="empty-members"
               />

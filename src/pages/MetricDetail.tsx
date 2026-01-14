@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_URL } from '../config/api';
 import {
   Card,
@@ -65,6 +66,7 @@ interface MetricReport {
 const MetricDetail: React.FC = () => {
   const { id: productId, metricId } = useParams<{ id: string; metricId: string }>();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [metric, setMetric] = useState<Metric | null>(null);
   const [reports, setReports] = useState<MetricReport[]>([]);
   const [loading, setLoading] = useState(true);
@@ -237,7 +239,7 @@ const MetricDetail: React.FC = () => {
         throw new Error(errorData.error || '触发拉取失败');
       }
 
-      const data = await response.json();
+      await response.json();
       message.success('数据拉取成功！');
       
       // 刷新指标数据和历史记录
@@ -284,7 +286,7 @@ const MetricDetail: React.FC = () => {
         throw new Error(errorData.error || '同步GitHub数据失败');
       }
 
-      const data = await response.json();
+      await response.json();
       message.success('GitHub数据同步成功！');
       
       // 刷新指标数据和历史记录
