@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Input, Select, Space } from 'antd';
+import { useTranslation } from 'react-i18next';
 import './DurationInput.css';
 
 const { Option } = Select;
@@ -11,15 +12,15 @@ interface DurationInputProps {
   size?: 'small' | 'middle' | 'large';
 }
 
-// 时间单位定义
+// Time unit definitions (labels will be translated at render time)
 const TIME_UNITS = [
-  { value: 'second', label: '秒', seconds: 1 },
-  { value: 'minute', label: '分钟', seconds: 60 },
-  { value: 'hour', label: '小时', seconds: 3600 },
-  { value: 'day', label: '天', seconds: 86400 },
-  { value: 'week', label: '周', seconds: 604800 },
-  { value: 'month', label: '月', seconds: 2592000 }, // 30天
-  { value: 'year', label: '年', seconds: 31536000 }, // 365天
+  { value: 'second', labelKey: 'duration.second', seconds: 1 },
+  { value: 'minute', labelKey: 'duration.minute', seconds: 60 },
+  { value: 'hour', labelKey: 'duration.hour', seconds: 3600 },
+  { value: 'day', labelKey: 'duration.day', seconds: 86400 },
+  { value: 'week', labelKey: 'duration.week', seconds: 604800 },
+  { value: 'month', labelKey: 'duration.month', seconds: 2592000 }, // 30 days
+  { value: 'year', labelKey: 'duration.year', seconds: 31536000 }, // 365 days
 ];
 
 // 解析时长字符串，返回数值和单位
@@ -82,11 +83,12 @@ const DurationInput: React.FC<DurationInputProps> = ({
   onChange,
   size = 'large'
 }) => {
+  const { t } = useTranslation();
   const [inputValue, setInputValue] = useState<number>(1);
   const [selectedUnit, setSelectedUnit] = useState<string>('hour');
   const [error, setError] = useState<string>('');
 
-  // 初始化值
+  // Initialize value
   useEffect(() => {
     if (value) {
       const parsed = parseDuration(value);
@@ -95,16 +97,16 @@ const DurationInput: React.FC<DurationInputProps> = ({
     }
   }, [value]);
 
-  // 处理数值变化
+  // Handle value change
   const handleValueChange = (newValue: number | null) => {
     if (newValue === null || newValue <= 0) {
-      setError('请输入大于0的数字');
+      setError(t('common.error'));
       return;
     }
     
     setInputValue(newValue);
     
-    // 验证新的时长
+    // Validate new duration
     const validation = validateDuration(newValue, selectedUnit);
     if (!validation.valid) {
       setError(validation.message || '');
@@ -116,11 +118,11 @@ const DurationInput: React.FC<DurationInputProps> = ({
     onChange?.(newDuration);
   };
 
-  // 处理单位变化
+  // Handle unit change
   const handleUnitChange = (newUnit: string) => {
     setSelectedUnit(newUnit);
     
-    // 验证新的时长
+    // Validate new duration
     const validation = validateDuration(inputValue, newUnit);
     if (!validation.valid) {
       setError(validation.message || '');
@@ -153,7 +155,7 @@ const DurationInput: React.FC<DurationInputProps> = ({
         >
           {TIME_UNITS.map(unit => (
             <Option key={unit.value} value={unit.value}>
-              {unit.label}
+              {t(unit.labelKey)}
             </Option>
           ))}
         </Select>

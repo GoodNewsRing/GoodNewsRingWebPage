@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../config/api';
 import {
   Form,
@@ -34,6 +35,7 @@ interface Product {
 const ProductEdit: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -46,7 +48,7 @@ const ProductEdit: React.FC = () => {
       setLoading(true);
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('products.loginRequired'));
         navigate('/login');
         return;
       }
@@ -71,17 +73,17 @@ const ProductEdit: React.FC = () => {
           githubRepo: data.product.github_repo || '',
         });
       } else if (response.status === 404) {
-        message.error('产品不存在');
+        message.error(t('products.notFound'));
         navigate('/products');
       } else if (response.status === 403) {
-        message.error('您没有权限编辑此产品');
+        message.error(t('products.noPermission'));
         navigate('/products');
       } else {
-        message.error('获取产品详情失败');
+        message.error(t('products.fetchDetailFailed'));
       }
     } catch (error) {
       console.error('获取产品详情失败:', error);
-      message.error('获取产品详情失败');
+      message.error(t('products.fetchDetailFailed'));
     } finally {
       setLoading(false);
     }
@@ -93,7 +95,7 @@ const ProductEdit: React.FC = () => {
       setSaving(true);
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('products.loginRequired'));
         return;
       }
 
@@ -113,15 +115,15 @@ const ProductEdit: React.FC = () => {
       });
 
       if (response.ok) {
-        message.success('产品更新成功！');
+        message.success(t('products.updateSuccess'));
         navigate(`/products/${id}`);
       } else {
         const errorData = await response.json();
-        message.error(errorData.error || '更新产品失败，请重试');
+        message.error(errorData.error || t('products.updateFailed'));
       }
     } catch (error) {
       console.error('更新产品失败:', error);
-      message.error('更新产品失败，请重试');
+      message.error(t('products.updateFailed'));
     } finally {
       setSaving(false);
     }
@@ -142,7 +144,7 @@ const ProductEdit: React.FC = () => {
     return (
       <div className="product-edit-loading">
         <Spin size="large" />
-        <p>加载中...</p>
+        <p>{t('common.loading')}</p>
       </div>
     );
   }
@@ -151,9 +153,9 @@ const ProductEdit: React.FC = () => {
     return (
       <div className="product-edit-error">
         <Card>
-          <p>产品不存在或您没有权限编辑此产品</p>
+          <p>{t('products.notFoundOrNoPermission')}</p>
           <Button type="primary" onClick={() => navigate('/products')}>
-            返回产品列表
+            {t('products.backToList')}
           </Button>
         </Card>
       </div>
@@ -169,7 +171,7 @@ const ProductEdit: React.FC = () => {
               icon={<ArrowLeftOutlined />}
               onClick={handleBack}
             >
-              返回
+              {t('common.back')}
             </Button>
           </Space>
         </div>
@@ -177,7 +179,7 @@ const ProductEdit: React.FC = () => {
 
       <Card className="edit-form-card">
         <Title level={3} className="form-title">
-          编辑产品信息
+          {t('products.editInfo')}
         </Title>
         
         <Form
@@ -188,31 +190,31 @@ const ProductEdit: React.FC = () => {
         >
           <Form.Item
             name="name"
-            label="产品名称"
+            label={t('products.name')}
             rules={[
-              { required: true, message: '请输入产品名称' },
-              { min: 2, message: '产品名称至少2个字符' },
-              { max: 100, message: '产品名称不能超过100个字符' }
+              { required: true, message: t('products.nameRequired') },
+              { min: 2, message: t('products.nameMinLength') },
+              { max: 100, message: t('products.nameMaxLength') }
             ]}
           >
             <Input 
-              placeholder="输入产品名称" 
+              placeholder={t('products.namePlaceholder')} 
               size="large"
             />
           </Form.Item>
 
           <Form.Item
             name="description"
-            label="产品描述"
+            label={t('products.description')}
             rules={[
-              { required: true, message: '请输入产品描述' },
-              { min: 10, message: '产品描述至少10个字符' },
-              { max: 1000, message: '产品描述不能超过1000个字符' }
+              { required: true, message: t('products.descriptionRequired') },
+              { min: 10, message: t('products.descriptionMinLength') },
+              { max: 1000, message: t('products.descriptionMaxLength') }
             ]}
           >
             <TextArea
               rows={6}
-              placeholder="详细描述您的产品..."
+              placeholder={t('products.descriptionPlaceholder')}
               showCount
               maxLength={1000}
             />
@@ -222,19 +224,19 @@ const ProductEdit: React.FC = () => {
             name="homepageUrl"
             label={
               <div style={{ display: 'flex', alignItems: 'center' }}>
-                产品首页 (可选)
+                {t('products.homepageOptional')}
                 <UrlValidator url={homepageUrl} />
               </div>
             }
             rules={[
               {
                 type: 'url',
-                message: '请输入有效的网址'
+                message: t('products.homepageInvalid')
               }
             ]}
           >
             <Input
-              placeholder="https://example.com"
+              placeholder={t('products.homepagePlaceholder')}
               size="large"
               onChange={(e) => setHomepageUrl(e.target.value)}
             />
@@ -242,16 +244,16 @@ const ProductEdit: React.FC = () => {
 
           <Form.Item
             name="githubRepo"
-            label="GitHub 仓库 (可选)"
+            label={t('products.githubRepoOptional')}
             rules={[
               {
                 pattern: /^https:\/\/github\.com\/[\w\-\.]+\/[\w\-\.]+$/,
-                message: '请输入有效的GitHub仓库地址'
+                message: t('products.githubRepoInvalid')
               }
             ]}
           >
             <Input
-              placeholder="https://github.com/username/repo"
+              placeholder={t('products.githubRepoPlaceholder')}
               size="large"
             />
           </Form.Item>
@@ -262,7 +264,7 @@ const ProductEdit: React.FC = () => {
                 size="large" 
                 onClick={handleBack}
               >
-                取消
+                {t('common.cancel')}
               </Button>
               <Button 
                 type="primary" 
@@ -271,7 +273,7 @@ const ProductEdit: React.FC = () => {
                 icon={<SaveOutlined />}
                 size="large"
               >
-                保存更改
+                {t('products.saveChanges')}
               </Button>
             </Space>
           </Form.Item>

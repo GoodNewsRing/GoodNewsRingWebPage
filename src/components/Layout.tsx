@@ -2,10 +2,12 @@ import React from 'react';
 import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Tooltip, Badge } from 'antd';
 import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined, MailOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import { usePinnedProducts } from '../contexts/PinnedProductContext';
 import { useUnreadMessages } from '../hooks/useUnreadMessages';
 import CustomBreadcrumb from './Breadcrumb';
+import LanguageSwitcher from './LanguageSwitcher';
 import './Layout.css';
 
 const { Header, Content } = AntLayout;
@@ -21,29 +23,40 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { user, logout } = useAuth();
   const { pinnedProducts } = usePinnedProducts();
   const { unreadCount } = useUnreadMessages();
+  const { t } = useTranslation();
 
   // 基础菜单项
   const baseMenuItems = [
     {
       key: '/dashboard',
       icon: <DashboardOutlined />,
-      label: '仪表板',
+      label: t('nav.dashboard'),
     },
     {
       key: '/products',
       icon: <AppstoreOutlined />,
-      label: '产品列表',
+      label: t('nav.products'),
     },
   ];
 
+  // 创建key到productId的映射
+  const pinnedProductMap = new Map<string, number>();
+  
   // 动态生成pin的产品菜单项
-  const pinnedMenuItems = pinnedProducts.map(pinnedProduct => ({
-    key: `/products/${pinnedProduct.product.id}`,
-    icon: <ProductOutlined />,
-    label: pinnedProduct.product.name,
-    title: pinnedProduct.product.description || pinnedProduct.product.name,
-    className: 'pinned-product-menu-item',
-  }));
+  // 使用pinnedProduct.id作为唯一key，避免重复key警告
+  const pinnedMenuItems = pinnedProducts.map(pinnedProduct => {
+    const key = `pinned-product-${pinnedProduct.id}`;
+    // 存储key到productId的映射
+    pinnedProductMap.set(key, pinnedProduct.product.id);
+    
+    return {
+      key,
+      icon: <ProductOutlined />,
+      label: pinnedProduct.product.name,
+      title: pinnedProduct.product.description || pinnedProduct.product.name,
+      className: 'pinned-product-menu-item',
+    };
+  });
 
   // 合并所有菜单项
   const menuItems = [...baseMenuItems, ...pinnedMenuItems];
@@ -54,7 +67,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       icon: <MailOutlined />,
       label: (
         <Space>
-          站内消息
+          {t('nav.messages')}
           {unreadCount > 0 && (
             <Badge count={unreadCount} size="small" />
           )}
@@ -68,25 +81,25 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     {
       key: 'api-docs',
       icon: <ApiOutlined />,
-      label: 'API文档',
+      label: t('nav.apiDocs'),
       onClick: () => navigate('/api-docs'),
     },
     {
       key: 'api-tokens',
       icon: <KeyOutlined />,
-      label: '捷音坊API Token管理',
+      label: t('nav.apiTokens'),
       onClick: () => navigate('/api-tokens'),
     },
     {
       key: 'github-api-tokens',
       icon: <GithubOutlined />,
-      label: 'GitHub API Token',
+      label: t('nav.githubApiTokens'),
       onClick: () => navigate('/github-api-tokens'),
     },
     {
       key: 'pinned-products',
       icon: <PushpinOutlined />,
-      label: '导航栏固定产品管理',
+      label: t('nav.pinnedProducts'),
       onClick: () => navigate('/pinned-products'),
     },
     // 管理员菜单项
@@ -97,13 +110,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       {
         key: 'admin-users',
         icon: <UserOutlined />,
-        label: '用户管理',
+        label: t('nav.admin'),
         onClick: () => navigate('/admin/users'),
       },
       {
         key: 'admin-tasks',
         icon: <ClockCircleOutlined />,
-        label: '定时任务',
+        label: t('nav.admin'),
         onClick: () => navigate('/admin/scheduled-tasks'),
       },
     ] : []),
@@ -113,17 +126,44 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     {
       key: 'logout',
       icon: <LogoutOutlined />,
-      label: '退出登录',
+      label: t('nav.logout'),
       onClick: logout,
     },
   ];
 
   const handleMenuClick = ({ key }: { key: string }) => {
+    // 处理pinned product的导航
+    const productId = pinnedProductMap.get(key);
+    if (productId !== undefined) {
+      navigate(`/products/${productId}`);
+      return;
+    }
+    // 普通菜单项直接使用key导航
     navigate(key);
   };
 
   const handleGithubClick = () => {
     window.open('https://github.com/GoodNewsRing/GoodNewsRing', '_blank');
+  };
+
+  // 计算当前选中的菜单key
+  const getSelectedKey = (): string => {
+    const pathname = location.pathname;
+    
+    // 检查是否在产品详情页 /products/:id
+    const productMatch = pathname.match(/^\/products\/(\d+)/);
+    if (productMatch) {
+      const productId = parseInt(productMatch[1], 10);
+      // 在Map中反向查找key
+      for (const [key, id] of pinnedProductMap.entries()) {
+        if (id === productId) {
+          return key;
+        }
+      }
+    }
+    
+    // 对于其他路径，使用pathname本身
+    return pathname;
   };
 
   return (
@@ -133,14 +173,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           <div className="logo">
             <img
               src="/logo.png"
-              alt="捷音坊"
+              alt={t('layout.logoAlt')}
               style={{ height: '40px', width: 'auto', cursor: 'pointer' }}
               onClick={() => navigate('/dashboard')}
             />
           </div>
           <Menu
             mode="horizontal"
-            selectedKeys={[location.pathname]}
+            selectedKeys={[getSelectedKey()]}
             items={menuItems}
             onClick={handleMenuClick}
             className="top-nav-menu"
@@ -149,7 +189,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         </div>
         <div className="header-right">
           <Space size="middle">
-            <Tooltip title="去Github star支持一下！" placement="bottom">
+            <LanguageSwitcher />
+            <Tooltip title={t('layout.githubStar')} placement="bottom">
               <div className="github-link" onClick={handleGithubClick}>
                 <GithubOutlined />
               </div>

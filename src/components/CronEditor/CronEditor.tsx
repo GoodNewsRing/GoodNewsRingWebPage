@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Form, Input, Select, Tabs, Alert } from 'antd';
 import { InfoCircleOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import './CronEditor.css';
 
 const { Option } = Select;
@@ -28,8 +29,10 @@ const CronEditor: React.FC<CronEditorProps> = ({
   initialValue = '0 0 * * * *',
   onOk,
   onCancel,
-  title = '编辑定时任务执行周期'
+  title
 }) => {
+  const { t } = useTranslation();
+  const modalTitle = title || t('cron.editTitle');
 
   const [cronExpression, setCronExpression] = useState(initialValue);
   const [editMode, setEditMode] = useState<'visual' | 'manual'>('visual');
@@ -43,17 +46,17 @@ const CronEditor: React.FC<CronEditorProps> = ({
   });
   const [presetType, setPresetType] = useState<string>('custom');
 
-  // 预设的常用cron表达式
+  // Preset cron expressions
   const presets = [
-    { label: '每30秒', value: '*/30 * * * * *', type: 'seconds' },
-    { label: '每分钟', value: '0 * * * * *', type: 'minutes' },
-    { label: '每5分钟', value: '0 */5 * * * *', type: 'minutes' },
-    { label: '每10分钟', value: '0 */10 * * * *', type: 'minutes' },
-    { label: '每30分钟', value: '0 */30 * * * *', type: 'minutes' },
-    { label: '每小时', value: '0 0 * * * *', type: 'hours' },
-    { label: '每天凌晨2点', value: '0 0 2 * * *', type: 'daily' },
-    { label: '每周一凌晨2点', value: '0 0 2 * * 1', type: 'weekly' },
-    { label: '每月1号凌晨2点', value: '0 0 2 1 * *', type: 'monthly' }
+    { labelKey: 'cron.every30Seconds', value: '*/30 * * * * *', type: 'seconds' },
+    { labelKey: 'cron.everyMinute', value: '0 * * * * *', type: 'minutes' },
+    { labelKey: 'cron.every5Minutes', value: '0 */5 * * * *', type: 'minutes' },
+    { labelKey: 'cron.every10Minutes', value: '0 */10 * * * *', type: 'minutes' },
+    { labelKey: 'cron.every30Minutes', value: '0 */30 * * * *', type: 'minutes' },
+    { labelKey: 'cron.everyHour', value: '0 0 * * * *', type: 'hours' },
+    { labelKey: 'cron.dailyAt2AM', value: '0 0 2 * * *', type: 'daily' },
+    { labelKey: 'cron.weeklyMonday2AM', value: '0 0 2 * * 1', type: 'weekly' },
+    { labelKey: 'cron.monthly1st2AM', value: '0 0 2 1 * *', type: 'monthly' }
   ];
 
   // 解析cron表达式
@@ -84,65 +87,68 @@ const CronEditor: React.FC<CronEditorProps> = ({
     return `${parts.second} ${parts.minute} ${parts.hour} ${parts.day} ${parts.month} ${parts.weekday}`;
   };
 
-  // 获取cron表达式的人类可读描述
+  // Get human-readable description of cron expression
   const getCronDescription = (cron: string): string => {
     const parts = parseCronExpression(cron);
     
-    // 检查是否是预设值
+    // Check if it's a preset value
     const preset = presets.find(p => p.value === cron);
     if (preset) {
-      return preset.label;
+      return t(preset.labelKey);
     }
 
-    let description = '执行时间：';
+    let description = t('cron.executionTime') + ': ';
     
-    // 秒
+    // Seconds
     if (parts.second === '*') {
-      description += '每秒';
+      description += t('cron.everySecond');
     } else if (parts.second.startsWith('*/')) {
-      description += `每${parts.second.substring(2)}秒`;
+      description += t('cron.everyNSeconds', { n: parts.second.substring(2) });
     } else if (parts.second !== '0') {
-      description += `第${parts.second}秒`;
+      description += t('cron.atSecond', { n: parts.second });
     }
 
-    // 分钟
+    // Minutes
     if (parts.minute === '*') {
-      description += '每分钟';
+      description += t('cron.everyMinuteDesc');
     } else if (parts.minute.startsWith('*/')) {
-      description += `每${parts.minute.substring(2)}分钟`;
+      description += t('cron.everyNMinutes', { n: parts.minute.substring(2) });
     } else if (parts.minute !== '0') {
-      description += `第${parts.minute}分钟`;
+      description += t('cron.atMinute', { n: parts.minute });
     }
 
-    // 小时
+    // Hours
     if (parts.hour === '*') {
-      description += '每小时';
+      description += t('cron.everyHourDesc');
     } else if (parts.hour.startsWith('*/')) {
-      description += `每${parts.hour.substring(2)}小时`;
+      description += t('cron.everyNHours', { n: parts.hour.substring(2) });
     } else {
-      description += `${parts.hour}点`;
+      description += t('cron.atHour', { n: parts.hour });
     }
 
-    // 日期
+    // Day
     if (parts.day !== '*') {
       if (parts.day.startsWith('*/')) {
-        description += `每${parts.day.substring(2)}天`;
+        description += t('cron.everyNDays', { n: parts.day.substring(2) });
       } else {
-        description += `${parts.day}号`;
+        description += t('cron.onDay', { n: parts.day });
       }
     }
 
-    // 月份
+    // Month
     if (parts.month !== '*') {
-      description += `${parts.month}月`;
+      description += t('cron.inMonth', { n: parts.month });
     }
 
-    // 星期
+    // Weekday
     if (parts.weekday !== '*') {
-      const weekdays = ['日', '一', '二', '三', '四', '五', '六'];
+      const weekdays = [
+        t('cron.sunday'), t('cron.monday'), t('cron.tuesday'), 
+        t('cron.wednesday'), t('cron.thursday'), t('cron.friday'), t('cron.saturday')
+      ];
       const day = parseInt(parts.weekday);
       if (!isNaN(day) && day >= 0 && day <= 6) {
-        description += `星期${weekdays[day]}`;
+        description += weekdays[day];
       }
     }
 
@@ -190,20 +196,20 @@ const CronEditor: React.FC<CronEditorProps> = ({
     onOk(cronExpression);
   };
 
-  // 渲染可视化编辑器
+  // Render visual editor
   const renderVisualEditor = () => (
     <div className="cron-visual-editor">
       <Form layout="vertical">
-        <Form.Item label="快速预设">
+        <Form.Item label={t('cron.quickPreset')}>
           <Select
             value={presets.find(p => p.value === cronExpression)?.value || 'custom'}
             onChange={handlePresetChange}
-            placeholder="选择常用的执行周期"
+            placeholder={t('cron.selectPreset')}
           >
-            <Option value="custom">自定义</Option>
+            <Option value="custom">{t('cron.custom')}</Option>
             {presets.map(preset => (
               <Option key={preset.value} value={preset.value}>
-                {preset.label}
+                {t(preset.labelKey)}
               </Option>
             ))}
           </Select>
@@ -211,51 +217,51 @@ const CronEditor: React.FC<CronEditorProps> = ({
 
         {presetType === 'custom' && (
           <>
-            <Form.Item label="秒 (0-59)">
+            <Form.Item label={t('cron.secondLabel')}>
               <Input
                 value={cronParts.second}
                 onChange={(e) => handleVisualChange('second', e.target.value)}
-                placeholder="0 或 * 或 */30"
+                placeholder="0 or * or */30"
               />
             </Form.Item>
 
-            <Form.Item label="分钟 (0-59)">
+            <Form.Item label={t('cron.minuteLabel')}>
               <Input
                 value={cronParts.minute}
                 onChange={(e) => handleVisualChange('minute', e.target.value)}
-                placeholder="0 或 * 或 */5"
+                placeholder="0 or * or */5"
               />
             </Form.Item>
 
-            <Form.Item label="小时 (0-23)">
+            <Form.Item label={t('cron.hourLabel')}>
               <Input
                 value={cronParts.hour}
                 onChange={(e) => handleVisualChange('hour', e.target.value)}
-                placeholder="* 或 2 或 */6"
+                placeholder="* or 2 or */6"
               />
             </Form.Item>
 
-            <Form.Item label="日期 (1-31)">
+            <Form.Item label={t('cron.dayLabel')}>
               <Input
                 value={cronParts.day}
                 onChange={(e) => handleVisualChange('day', e.target.value)}
-                placeholder="* 或 1 或 */2"
+                placeholder="* or 1 or */2"
               />
             </Form.Item>
 
-            <Form.Item label="月份 (1-12)">
+            <Form.Item label={t('cron.monthLabel')}>
               <Input
                 value={cronParts.month}
                 onChange={(e) => handleVisualChange('month', e.target.value)}
-                placeholder="* 或 1 或 */3"
+                placeholder="* or 1 or */3"
               />
             </Form.Item>
 
-            <Form.Item label="星期 (0-6, 0=周日)">
+            <Form.Item label={t('cron.weekdayLabel')}>
               <Input
                 value={cronParts.weekday}
                 onChange={(e) => handleVisualChange('weekday', e.target.value)}
-                placeholder="* 或 1 或 0,6"
+                placeholder="* or 1 or 0,6"
               />
             </Form.Item>
           </>
@@ -266,7 +272,7 @@ const CronEditor: React.FC<CronEditorProps> = ({
 
   return (
     <Modal
-      title={title}
+      title={modalTitle}
       open={visible}
       onOk={handleOk}
       onCancel={onCancel}
@@ -275,28 +281,28 @@ const CronEditor: React.FC<CronEditorProps> = ({
     >
       <div className="cron-editor">
         <Tabs activeKey={editMode} onChange={(key) => setEditMode(key as 'visual' | 'manual')}>
-          <TabPane tab="可视化编辑" key="visual">
+          <TabPane tab={t('cron.visualEdit')} key="visual">
             {renderVisualEditor()}
           </TabPane>
           
-          <TabPane tab="手动输入" key="manual">
+          <TabPane tab={t('cron.manualInput')} key="manual">
             <Form layout="vertical">
-              <Form.Item label="Cron表达式">
+              <Form.Item label={t('cron.expression')}>
                 <Input
                   value={cronExpression}
                   onChange={(e) => handleManualChange(e.target.value)}
-                  placeholder="秒 分 时 日 月 周"
+                  placeholder={t('cron.expressionPlaceholder')}
                 />
               </Form.Item>
               
               <Alert
-                message="Cron表达式格式说明"
+                message={t('cron.formatHelp')}
                 description={
                   <div>
-                    <p>格式：秒 分 时 日 月 周</p>
-                    <p>* 表示任意值</p>
-                    <p>*/n 表示每n个单位</p>
-                    <p>例如：0 */5 * * * * 表示每5分钟执行一次</p>
+                    <p>{t('cron.formatDesc')}</p>
+                    <p>{t('cron.asteriskDesc')}</p>
+                    <p>{t('cron.slashDesc')}</p>
+                    <p>{t('cron.exampleDesc')}</p>
                   </div>
                 }
                 type="info"
@@ -309,14 +315,14 @@ const CronEditor: React.FC<CronEditorProps> = ({
 
         <div className="cron-preview">
           <Alert
-            message="执行周期预览"
+            message={t('cron.preview')}
             description={getCronDescription(cronExpression)}
             type="success"
             showIcon
           />
           
           <div className="cron-expression">
-            <strong>Cron表达式：</strong>
+            <strong>{t('cron.expressionLabel')}</strong>
             <code>{cronExpression}</code>
           </div>
         </div>

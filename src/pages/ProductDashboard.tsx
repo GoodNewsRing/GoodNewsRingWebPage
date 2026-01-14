@@ -5,8 +5,10 @@ import { SoundOutlined, MutedOutlined, SettingOutlined, ArrowLeftOutlined } from
 import MetricChart from '../components/MetricChart';
 import { MetricCard } from '../components/metrics';
 import EventList from '../components/EventList';
+import PreviewBar from '../components/PreviewBar';
 import { getMetricColor } from '../utils/mockData';
 import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
+import { ThemeEffectsLayer } from '../components/ThemeEffects';
 import SettingsModal from '../components/SettingsModal';
 import { API_URL, getWsUrl } from '../config/api';
 import { apiService } from '../services/api';
@@ -44,7 +46,7 @@ interface MetricHistoryData {
 const ProductDashboardContent: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { currentTheme } = useTheme();
+  const { currentTheme, isPreviewMode, previewTheme, confirmPreview, cancelPreview, effectSettings } = useTheme();
   const [product, setProduct] = useState<Product | null>(null);
   const [metrics, setMetrics] = useState<Metric[]>([]);
   const [metricsHistory, setMetricsHistory] = useState<MetricHistoryData>({});
@@ -54,6 +56,10 @@ const ProductDashboardContent: React.FC = () => {
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [userSettings, setUserSettings] = useState<ProductDashboardUserSettings | null>(null);
   const [settingsLoading, setSettingsLoading] = useState(false);
+  // 背景图片状态
+  const [backgroundImageUrl, setBackgroundImageUrl] = useState<string>('');
+  const [backgroundImageEnabled, setBackgroundImageEnabled] = useState<boolean>(false);
+  const [backgroundOpacity, setBackgroundOpacity] = useState<number>(0.3);
   const wsRef = useRef<WebSocket | null>(null);
   const speechSynthesisRef = useRef<SpeechSynthesis | null>(null);
   const productRef = useRef<Product | null>(null);
@@ -79,6 +85,11 @@ const ProductDashboardContent: React.FC = () => {
 
       // 应用设置到当前状态
       setIsVoiceEnabled(settings.voice_enabled);
+      
+      // 应用背景图片设置
+      setBackgroundImageUrl(settings.background_image_url || '');
+      setBackgroundImageEnabled(settings.background_image_enabled || false);
+      setBackgroundOpacity(settings.background_opacity || 0.3);
 
       console.log('用户设置已加载:', settings);
     } catch (error) {
@@ -580,6 +591,27 @@ const ProductDashboardContent: React.FC = () => {
   //   }
   // };
 
+  // 处理背景设置变更
+  const handleBackgroundSettingsChange = async (settings: {
+    background_image_url?: string;
+    background_image_enabled?: boolean;
+    background_opacity?: number;
+  }) => {
+    // 更新本地状态
+    if (settings.background_image_url !== undefined) {
+      setBackgroundImageUrl(settings.background_image_url);
+    }
+    if (settings.background_image_enabled !== undefined) {
+      setBackgroundImageEnabled(settings.background_image_enabled);
+    }
+    if (settings.background_opacity !== undefined) {
+      setBackgroundOpacity(settings.background_opacity);
+    }
+    
+    // 保存到数据库
+    await saveUserSettings(settings);
+  };
+
   // 打开设置弹窗
   const openSettings = () => {
     setSettingsVisible(true);
@@ -610,7 +642,25 @@ const ProductDashboardContent: React.FC = () => {
 
   return (
     <div className={`product-dashboard theme-${currentTheme.id}`}>
-        <div className="dashboard-header">
+      {/* 背景图片层 */}
+      {backgroundImageEnabled && backgroundImageUrl && (
+        <div 
+          className="dashboard-background-image"
+          style={{
+            backgroundImage: `url(${backgroundImageUrl})`,
+            opacity: backgroundOpacity,
+          }}
+        />
+      )}
+      {/* 背景遮罩层 - 确保UI可读性 */}
+      {backgroundImageEnabled && backgroundImageUrl && (
+        <div className="dashboard-background-overlay" />
+      )}
+      
+      {/* 主题特效层 */}
+      <ThemeEffectsLayer effects={effectSettings} />
+      
+      <div className="dashboard-header">
           <div className="header-content">
             <Title level={2}>{product.name} - 实时监控大屏</Title>
             <Text type="secondary">{product.description}</Text>
@@ -746,12 +796,26 @@ const ProductDashboardContent: React.FC = () => {
           onDisplaySettingsChange={async (settings) => {
             await saveUserSettings(settings);
           }}
+          onBackgroundSettingsChange={handleBackgroundSettingsChange}
+          productId={parseInt(id!)}
           userSettings={userSettings ? {
             voice_speed: userSettings.voice_speed,
             voice_volume: userSettings.voice_volume,
             auto_refresh: userSettings.auto_refresh,
-            refresh_interval: userSettings.refresh_interval
+            refresh_interval: userSettings.refresh_interval,
+            background_image_url: userSettings.background_image_url,
+            background_image_enabled: userSettings.background_image_enabled,
+            background_opacity: userSettings.background_opacity,
           } : undefined}
+        />
+      )}
+
+      {/* 主题预览栏 */}
+      {isPreviewMode && previewTheme && (
+        <PreviewBar
+          themeName={previewTheme.displayName}
+          onConfirm={confirmPreview}
+          onCancel={cancelPreview}
         />
       )}
     </div>

@@ -10,9 +10,14 @@ export interface ProductDashboardUserSettings {
   voice_speed: number;
   voice_volume: number;
   theme_id: string;
+  favorite_themes: string[]; // 收藏的主题ID列表
   auto_refresh: boolean;
   refresh_interval: number;
   notification_enabled: boolean;
+  // 背景图片设置
+  background_image_url: string;
+  background_image_enabled: boolean;
+  background_opacity: number;
   created_at: string;
   updated_at: string;
 }
@@ -24,9 +29,14 @@ export interface UpdateProductDashboardUserSettingsRequest {
   voice_speed?: number;
   voice_volume?: number;
   theme_id?: string;
+  favorite_themes?: string[]; // 收藏的主题ID列表
   auto_refresh?: boolean;
   refresh_interval?: number;
   notification_enabled?: boolean;
+  // 背景图片设置
+  background_image_url?: string;
+  background_image_enabled?: boolean;
+  background_opacity?: number;
 }
 
 class ProductDashboardUserSettingsService {
@@ -103,6 +113,57 @@ class ProductDashboardUserSettingsService {
     notificationEnabled: boolean
   ): Promise<ProductDashboardUserSettings> {
     return this.updateUserSettings(productId, { notification_enabled: notificationEnabled });
+  }
+
+  /**
+   * 更新收藏主题列表
+   */
+  async updateFavoriteThemes(
+    productId: number,
+    favoriteThemes: string[]
+  ): Promise<ProductDashboardUserSettings> {
+    return this.updateUserSettings(productId, { favorite_themes: favoriteThemes });
+  }
+
+  /**
+   * 上传背景图片
+   */
+  async uploadBackgroundImage(
+    productId: number,
+    file: File
+  ): Promise<{ url: string; settings: ProductDashboardUserSettings }> {
+    const formData = new FormData();
+    formData.append('image', file);
+    const response = await api.post(`/products/${productId}/dashboard/background-image`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  }
+
+  /**
+   * 删除背景图片
+   */
+  async deleteBackgroundImage(
+    productId: number
+  ): Promise<{ message: string; settings: ProductDashboardUserSettings }> {
+    const response = await api.delete(`/products/${productId}/dashboard/background-image`);
+    return response.data;
+  }
+
+  /**
+   * 更新背景图片设置
+   */
+  async updateBackgroundSettings(
+    productId: number,
+    backgroundSettings: {
+      background_image_url?: string;
+      background_image_enabled?: boolean;
+      background_opacity?: number;
+    }
+  ): Promise<ProductDashboardUserSettings> {
+    return this.updateUserSettings(productId, backgroundSettings);
   }
 }
 

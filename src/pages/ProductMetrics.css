@@ -4,6 +4,34 @@
   min-height: 100vh;
 }
 
+/* 确保页面内所有文字颜色正确 */
+.product-metrics-page,
+.product-metrics-page .ant-typography,
+.product-metrics-page .ant-card,
+.product-metrics-page .ant-table {
+  color: #333;
+}
+
+.product-metrics-page .ant-typography-secondary {
+  color: #666 !important;
+}
+
+.product-metrics-page h2.ant-typography {
+  color: #1890ff !important;
+}
+
+.product-metrics-page .ant-statistic-title {
+  color: #666 !important;
+}
+
+.product-metrics-page .ant-table-thead > tr > th {
+  color: #333 !important;
+}
+
+.product-metrics-page .ant-table-tbody > tr > td {
+  color: #333;
+}
+
 .page-header {
   display: flex;
   justify-content: space-between;

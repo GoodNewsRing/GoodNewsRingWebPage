@@ -249,20 +249,8 @@
   background-color: var(--primary-color) !important;
 }
 
-/* 滑块 */
-.ant-slider-track {
-  background-color: var(--primary-color) !important;
-}
-
-.ant-slider-handle {
-  border-color: var(--primary-color) !important;
-}
-
-.ant-slider-handle:hover,
-.ant-slider-handle:focus {
-  border-color: var(--primary-color-hover) !important;
-  box-shadow: 0 0 0 5px var(--primary-shadow) !important;
-}
+/* 滑块 - 使用 Ant Design 5.x 默认样式 */
+/* 如需自定义颜色，建议通过 ConfigProvider 的 theme 配置 */
 
 /* 评分 */
 .ant-rate-star-full .ant-rate-star-second {

@@ -15,6 +15,48 @@
   color: var(--theme-text-primary, white);
   position: relative;
   overflow-x: hidden;
+  /* 主题切换过渡动画 */
+  transition: background 0.3s ease-in-out, color 0.3s ease-in-out;
+}
+
+/* 背景图片层 */
+.dashboard-background-image {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: opacity 0.3s ease-in-out;
+  pointer-events: none;
+}
+
+/* 背景遮罩层 - 确保UI可读性 */
+.dashboard-background-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  background: linear-gradient(
+    135deg,
+    rgba(0, 0, 0, 0.3) 0%,
+    rgba(0, 0, 0, 0.2) 50%,
+    rgba(0, 0, 0, 0.3) 100%
+  );
+  pointer-events: none;
+}
+
+/* 主题切换时的全局过渡 */
+.product-dashboard * {
+  transition: background-color 0.3s ease-in-out, 
+              border-color 0.3s ease-in-out, 
+              box-shadow 0.3s ease-in-out,
+              color 0.3s ease-in-out;
 }
 
 @keyframes backgroundFlow {
@@ -76,6 +118,7 @@
   box-shadow: var(--theme-card-shadow, 0 8px 32px rgba(0, 0, 0, 0.2));
   position: relative;
   overflow: hidden;
+  z-index: 10;
 }
 
 .dashboard-header::before {
@@ -197,6 +240,7 @@
 .metrics-grid {
   margin-bottom: 48px;
   position: relative;
+  z-index: 10;
 }
 
 .metrics-grid::before {
@@ -218,6 +262,7 @@
 .charts-section {
   margin-top: 48px;
   position: relative;
+  z-index: 10;
 }
 
 .charts-section::before {
@@ -244,6 +289,8 @@
 .charts-section-title {
   margin: 48px 0 24px 0;
   text-align: center;
+  position: relative;
+  z-index: 10;
 }
 
 .charts-section-title h3 {
@@ -301,6 +348,8 @@
   border-radius: 12px;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  z-index: 10;
 }
 
 .dashboard-footer .ant-typography {
@@ -595,6 +644,8 @@
 .events-section {
   margin: 32px 0 24px 0;
   padding: 0;
+  position: relative;
+  z-index: 10;
 }
 
 .events-section .event-list-container {
@@ -625,4 +676,17 @@
 .events-section .event-item.unread {
   background: rgba(24, 144, 255, 0.1);
   border-left-color: var(--theme-primary, #1890ff);
+}
+
+/* 事件列表头部按钮样式 */
+.events-section .header-right .ant-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.3);
+  color: var(--theme-text-primary, #fff);
+}
+
+.events-section .header-right .ant-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: var(--theme-primary, #1890ff);
+  color: var(--theme-primary, #1890ff);
 }

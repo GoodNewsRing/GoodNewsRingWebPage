@@ -1,0 +1,170 @@
+.theme-scheduler {
+  padding: 16px;
+}
+
+.theme-scheduler.compact {
+  padding: 12px;
+}
+
+.scheduler-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.scheduler-header h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--theme-text-primary, #262626);
+}
+
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.schedule-card {
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.schedule-card.disabled {
+  opacity: 0.6;
+}
+
+.schedule-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.schedule-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.schedule-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.schedule-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--theme-text-primary, #262626);
+}
+
+.schedule-type {
+  font-size: 12px;
+  color: var(--theme-text-secondary, #8c8c8c);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.schedule-details {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.02);
+  border-radius: 6px;
+}
+
+.schedule-time {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--theme-text-secondary, #595959);
+}
+
+.schedule-theme {
+  font-size: 13px;
+  color: var(--theme-text-secondary, #595959);
+}
+
+.schedule-themes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.theme-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--theme-text-secondary, #595959);
+}
+
+.schedule-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+/* 表单样式 */
+.schedule-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.schedule-form .form-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.schedule-form .form-item label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--theme-text-primary, #262626);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.schedule-form .form-item input[type="text"] {
+  padding: 8px 12px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  font-size: 14px;
+  transition: border-color 0.2s ease;
+}
+
+.schedule-form .form-item input[type="text"]:focus {
+  outline: none;
+  border-color: #1890ff;
+}
+
+/* 响应式 */
+@media (max-width: 576px) {
+  .theme-scheduler {
+    padding: 12px;
+  }
+
+  .scheduler-header {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .scheduler-header h4 {
+    font-size: 15px;
+  }
+
+  .schedule-card {
+    padding: 12px;
+  }
+
+  .schedule-actions {
+    flex-wrap: wrap;
+  }
+}

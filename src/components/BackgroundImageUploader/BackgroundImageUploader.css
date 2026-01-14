@@ -1,0 +1,303 @@
+.background-image-uploader {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.setting-row.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.setting-name {
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.setting-value {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.setting-slider {
+  flex: 1;
+  max-width: 200px;
+  margin-left: 16px;
+}
+
+/* 当前背景预览 */
+.current-background {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.preview-container {
+  position: relative;
+  width: 100%;
+  height: 120px;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.preview-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.preview-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: white;
+  font-size: 14px;
+}
+
+.preview-overlay .anticon {
+  font-size: 24px;
+  color: #52c41a;
+}
+
+.remove-btn {
+  align-self: flex-end;
+}
+
+/* 输入模式切换 */
+.input-mode-tabs {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.input-mode-tabs .ant-btn {
+  flex: 1;
+}
+
+/* 上传区域 */
+.upload-section {
+  margin-top: 8px;
+}
+
+.upload-section .ant-upload-drag {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  border-radius: 12px !important;
+}
+
+.upload-section .ant-upload-drag:hover {
+  border-color: rgba(24, 144, 255, 0.5) !important;
+  background: rgba(24, 144, 255, 0.05) !important;
+}
+
+.upload-section .ant-upload-drag-icon {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+.upload-section .ant-upload-drag-icon .anticon {
+  font-size: 48px !important;
+  color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.upload-section .ant-upload-text {
+  color: rgba(255, 255, 255, 0.8) !important;
+  font-size: 14px !important;
+}
+
+.upload-section .ant-upload-hint {
+  color: rgba(255, 255, 255, 0.5) !important;
+  font-size: 12px !important;
+}
+
+.upload-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* URL输入区域 */
+.url-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.url-section .ant-input {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+  color: white !important;
+}
+
+.url-section .ant-input::placeholder {
+  color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.url-section .ant-input:focus {
+  border-color: rgba(24, 144, 255, 0.5) !important;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1) !important;
+}
+
+.url-hint {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* 响应式 */
+@media (max-width: 480px) {
+  .setting-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .setting-slider {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+
+  .input-mode-tabs {
+    flex-direction: column;
+  }
+}
+
+
+/* 内置精选图片区域 */
+.preset-section {
+  margin-top: 8px;
+}
+
+.preset-hint {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 12px;
+  color: #8c8c8c;
+}
+
+.preset-grid {
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.preset-grid::-webkit-scrollbar {
+  width: 4px;
+}
+
+.preset-grid::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 2px;
+}
+
+.preset-grid::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.15);
+  border-radius: 2px;
+}
+
+.preset-item {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+  background: #f5f5f5;
+}
+
+.preset-item:hover {
+  border-color: #1890ff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(24, 144, 255, 0.2);
+}
+
+.preset-item.selected {
+  border-color: #52c41a;
+  box-shadow: 0 0 0 2px rgba(82, 196, 26, 0.2);
+}
+
+.preset-item.loading {
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.preset-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.preset-item:hover img {
+  transform: scale(1.05);
+}
+
+.preset-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.preset-item:hover .preset-overlay,
+.preset-item.selected .preset-overlay {
+  opacity: 1;
+}
+
+.preset-overlay .anticon {
+  font-size: 24px;
+  color: #52c41a;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.preset-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 4px 6px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+  color: white;
+  font-size: 10px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

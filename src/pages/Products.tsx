@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, Button, Typography, Space, Empty, message, Spin, Table, Tag, Tooltip, Radio } from 'antd';
 import { PlusOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, GithubOutlined, UnorderedListOutlined, BarChartOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import GitHubStarIcon from '../components/GitHubStarIcon';
 import './Products.css';
 import { API_URL } from '../config/api';
@@ -22,6 +23,7 @@ type ViewType = 'card' | 'list';
 
 const Products: React.FC = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -46,7 +48,7 @@ const Products: React.FC = () => {
       setLoading(true);
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('products.loginRequired'));
         return;
       }
 
@@ -60,11 +62,11 @@ const Products: React.FC = () => {
         const data = await response.json();
         setProducts(data.products || []);
       } else {
-        message.error('获取产品列表失败');
+        message.error(t('products.fetchFailed'));
       }
     } catch (error) {
       console.error('获取产品列表失败:', error);
-      message.error('获取产品列表失败');
+      message.error(t('products.fetchFailed'));
     } finally {
       setLoading(false);
     }
@@ -90,7 +92,7 @@ const Products: React.FC = () => {
   // 表格列定义
   const columns = [
     {
-      title: '产品名称',
+      title: t('products.name'),
       dataIndex: 'name',
       key: 'name',
       render: (text: string, record: Product) => (
@@ -109,12 +111,12 @@ const Products: React.FC = () => {
       ),
     },
     {
-      title: '描述',
+      title: t('products.description'),
       dataIndex: 'description',
       key: 'description',
       ellipsis: true,
       render: (text: string) => {
-        const displayText = text && text.trim() ? text : '暂无产品描述';
+        const displayText = text && text.trim() ? text : t('products.noDescription');
         const isEmptyDescription = !text || !text.trim();
         return (
           <Tooltip title={displayText}>
@@ -128,7 +130,7 @@ const Products: React.FC = () => {
       },
     },
     {
-      title: 'GitHub仓库',
+      title: t('products.githubRepo'),
       dataIndex: 'github_repo',
       key: 'github_repo',
       render: (repo: string, record: Product) => repo ? (
@@ -144,11 +146,11 @@ const Products: React.FC = () => {
     },
 
     {
-      title: '操作',
+      title: t('common.actions'),
       key: 'actions',
       render: (_: any, record: Product) => (
         <Space size="small" className="action-buttons">
-          <Tooltip title="大屏监控">
+          <Tooltip title={t('products.dashboardMonitor')}>
             <Button
               type="primary"
               size="small"
@@ -159,7 +161,7 @@ const Products: React.FC = () => {
               }}
             />
           </Tooltip>
-          <Tooltip title="指标管理">
+          <Tooltip title={t('products.metricsManagement')}>
             <Button
               size="small"
               icon={<BarChartOutlined />}
@@ -169,7 +171,7 @@ const Products: React.FC = () => {
               }}
             />
           </Tooltip>
-          <Tooltip title="编辑">
+          <Tooltip title={t('common.edit')}>
             <Button
               size="small"
               icon={<EditOutlined />}
@@ -179,7 +181,7 @@ const Products: React.FC = () => {
               }}
             />
           </Tooltip>
-          <Tooltip title="查看详情">
+          <Tooltip title={t('products.viewDetails')}>
             <Button
               size="small"
               type="link"
@@ -188,7 +190,7 @@ const Products: React.FC = () => {
                 navigate(`/products/${record.id}`);
               }}
             >
-              详情
+              {t('products.viewDetails')}
             </Button>
           </Tooltip>
         </Space>
@@ -205,8 +207,8 @@ const Products: React.FC = () => {
     <div className="products-page">
       <div className="products-header">
         <div className="header-info">
-          <Title level={2}>产品列表</Title>
-          <p className="header-description">管理您的产品和增长指标</p>
+          <Title level={2}>{t('products.title')}</Title>
+          <p className="header-description">{t('products.headerDescription')}</p>
         </div>
         <div className="header-actions">
           <Space size="middle">
@@ -216,10 +218,10 @@ const Products: React.FC = () => {
               className="view-toggle"
             >
               <Radio.Button value="card">
-                <AppstoreOutlined /> 卡片视图
+                <AppstoreOutlined /> {t('products.cardView')}
               </Radio.Button>
               <Radio.Button value="list">
-                <UnorderedListOutlined /> 列表视图
+                <UnorderedListOutlined /> {t('products.listView')}
               </Radio.Button>
             </Radio.Group>
             {/* 只有当产品列表不为空时才显示创建按钮，避免与空状态的创建按钮重复 */}
@@ -229,7 +231,7 @@ const Products: React.FC = () => {
                 icon={<PlusOutlined />}
                 onClick={handleCreateProduct}
               >
-                创建产品
+                {t('products.create')}
               </Button>
             )}
           </Space>
@@ -244,12 +246,12 @@ const Products: React.FC = () => {
                 image={<AppstoreOutlined style={{ fontSize: '64px', color: '#d9d9d9' }} />}
                 description={
                   <Space direction="vertical">
-                    <span>还没有产品</span>
+                    <span>{t('products.noProducts')}</span>
                     <Button
                       type="primary"
                       onClick={handleCreateProduct}
                     >
-                      创建第一个产品
+                      {t('products.createFirst')}
                     </Button>
                   </Space>
                 }
@@ -264,7 +266,7 @@ const Products: React.FC = () => {
                   hoverable
                   onClick={() => navigate(`/products/${product.id}`)}
                   actions={[
-                    <Tooltip title="大屏监控" key="dashboard">
+                    <Tooltip title={t('products.dashboardMonitor')} key="dashboard">
                       <Button
                         type="primary"
                         icon={<DashboardOutlined />}
@@ -273,10 +275,10 @@ const Products: React.FC = () => {
                           navigate(`/products/${product.id}/dashboard`);
                         }}
                       >
-                        大屏监控
+                        {t('products.dashboardMonitor')}
                       </Button>
                     </Tooltip>,
-                    <Tooltip title="指标管理" key="metrics">
+                    <Tooltip title={t('products.metricsManagement')} key="metrics">
                       <Button
                         icon={<BarChartOutlined />}
                         onClick={(e) => {
@@ -284,10 +286,10 @@ const Products: React.FC = () => {
                           navigate(`/products/${product.id}/metrics`);
                         }}
                       >
-                        指标管理
+                        {t('products.metricsManagement')}
                       </Button>
                     </Tooltip>,
-                    <Tooltip title="编辑" key="edit">
+                    <Tooltip title={t('common.edit')} key="edit">
                       <Button
                         icon={<EditOutlined />}
                         onClick={(e) => {
@@ -295,7 +297,7 @@ const Products: React.FC = () => {
                           navigate(`/products/${product.id}/edit`);
                         }}
                       >
-                        编辑
+                        {t('common.edit')}
                       </Button>
                     </Tooltip>
                   ]}
@@ -320,7 +322,7 @@ const Products: React.FC = () => {
                         {(() => {
                           const displayDescription = product.description && product.description.trim()
                             ? product.description
-                            : '暂无产品描述';
+                            : t('products.noDescription');
                           const isEmptyDescription = !product.description || !product.description.trim();
                           return (
                             <Tooltip title={displayDescription} placement="top">
@@ -358,7 +360,7 @@ const Products: React.FC = () => {
                 pageSize: pageSize,
                 showSizeChanger: true,
                 showQuickJumper: true,
-                showTotal: (total, range) => `第 ${range[0]}-${range[1]} 条，共 ${total} 条`,
+                showTotal: (total, range) => t('products.paginationTotal', { start: range[0], end: range[1], total }),
                 pageSizeOptions: ['10', '20', '50', '100'],
                 onShowSizeChange: handlePageSizeChange,
               }}

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../config/api';
 import {
   Form,
@@ -22,6 +23,7 @@ const { TextArea } = Input;
 
 const ProductCreate: React.FC = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [form] = Form.useForm();
   const [creating, setCreating] = useState(false);
   const [homepageUrl, setHomepageUrl] = useState<string>('');
@@ -32,7 +34,7 @@ const ProductCreate: React.FC = () => {
       setCreating(true);
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('products.loginRequired'));
         navigate('/login');
         return;
       }
@@ -54,16 +56,16 @@ const ProductCreate: React.FC = () => {
 
       if (response.ok) {
         const data = await response.json();
-        message.success('产品创建成功！');
+        message.success(t('products.createSuccess'));
         // 跳转到产品详情页面
         navigate(`/products/${data.product.id}`);
       } else {
         const errorData = await response.json();
-        message.error(errorData.error || '创建产品失败，请重试');
+        message.error(errorData.error || t('products.createFailed'));
       }
     } catch (error) {
       console.error('创建产品失败:', error);
-      message.error('创建产品失败，请重试');
+      message.error(t('products.createFailed'));
     } finally {
       setCreating(false);
     }
@@ -83,7 +85,7 @@ const ProductCreate: React.FC = () => {
               icon={<ArrowLeftOutlined />}
               onClick={handleBack}
             >
-              返回
+              {t('common.back')}
             </Button>
           </Space>
         </div>
@@ -91,7 +93,7 @@ const ProductCreate: React.FC = () => {
 
       <Card className="create-form-card">
         <Title level={3} className="form-title">
-          <PlusOutlined /> 创建新产品
+          <PlusOutlined /> {t('products.createNew')}
         </Title>
         
         <Form
@@ -102,26 +104,26 @@ const ProductCreate: React.FC = () => {
         >
           <Form.Item
             name="name"
-            label="产品名称"
+            label={t('products.name')}
             rules={[
-              { required: true, message: '请输入产品名称' },
-              { min: 2, message: '产品名称至少2个字符' },
-              { max: 100, message: '产品名称不能超过100个字符' }
+              { required: true, message: t('products.nameRequired') },
+              { min: 2, message: t('products.nameMinLength') },
+              { max: 100, message: t('products.nameMaxLength') }
             ]}
           >
             <Input 
-              placeholder="输入产品名称" 
+              placeholder={t('products.namePlaceholder')} 
               size="large"
             />
           </Form.Item>
 
           <Form.Item
             name="description"
-            label="产品描述 (可选)"
+            label={t('products.descriptionOptional')}
           >
             <TextArea
               rows={6}
-              placeholder="详细描述您的产品..."
+              placeholder={t('products.descriptionPlaceholder')}
             />
           </Form.Item>
 
@@ -129,19 +131,19 @@ const ProductCreate: React.FC = () => {
             name="homepageUrl"
             label={
               <div style={{ display: 'flex', alignItems: 'center' }}>
-                产品首页 (可选)
+                {t('products.homepageOptional')}
                 <UrlValidator url={homepageUrl} />
               </div>
             }
             rules={[
               {
                 type: 'url',
-                message: '请输入有效的网址'
+                message: t('products.homepageInvalid')
               }
             ]}
           >
             <Input
-              placeholder="https://example.com"
+              placeholder={t('products.homepagePlaceholder')}
               size="large"
               onChange={(e) => setHomepageUrl(e.target.value)}
             />
@@ -149,21 +151,21 @@ const ProductCreate: React.FC = () => {
 
           <Form.Item
             name="githubRepo"
-            label="GitHub 仓库 (可选)"
-            tooltip="配置GitHub仓库后，系统将自动创建Stars、Forks、Issues、Pull Requests等监控指标，每5分钟更新一次"
+            label={t('products.githubRepoOptional')}
+            tooltip={t('products.githubRepoTooltip')}
             rules={[
               {
                 pattern: /^https:\/\/github\.com\/[\w\-\.]+\/[\w\-\.]+$/,
-                message: '请输入有效的GitHub仓库地址'
+                message: t('products.githubRepoInvalid')
               }
             ]}
           >
             <Input
-              placeholder="https://github.com/username/repo"
+              placeholder={t('products.githubRepoPlaceholder')}
               size="large"
               suffix={
                 <span style={{ color: '#999', fontSize: '12px' }}>
-                  自动创建监控指标
+                  {t('products.autoCreateMetrics')}
                 </span>
               }
             />
@@ -175,7 +177,7 @@ const ProductCreate: React.FC = () => {
                 size="large" 
                 onClick={handleBack}
               >
-                取消
+                {t('common.cancel')}
               </Button>
               <Button 
                 type="primary" 
@@ -184,7 +186,7 @@ const ProductCreate: React.FC = () => {
                 icon={<PlusOutlined />}
                 size="large"
               >
-                创建产品
+                {t('products.create')}
               </Button>
             </Space>
           </Form.Item>
