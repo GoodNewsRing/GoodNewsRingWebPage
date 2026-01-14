@@ -17,11 +17,13 @@ import {
   RiseOutlined,
   GithubOutlined,
   ApiOutlined,
-  BarChartOutlined
+  BarChartOutlined,
+  GlobalOutlined
 } from '@ant-design/icons';
 import GitHubMetricConfig from '../components/GitHubMetricConfig';
 import HttpApiMetricConfig from '../components/HttpApiMetricConfig';
 import CustomMetricConfig from '../components/CustomMetricConfig';
+import HtmlScraperConfig from '../components/HtmlScraperConfig';
 import './MetricCreate.css';
 
 const { Title } = Typography;
@@ -146,6 +148,11 @@ const MetricCreate: React.FC = () => {
       return <HttpApiMetricConfig />;
     }
 
+    // HTML 页面采集类型的指标
+    if (selectedType === 'html_scraper') {
+      return <HtmlScraperConfig />;
+    }
+
     // 自定义类型的指标
     if (selectedType === 'custom') {
       return <CustomMetricConfig />;
@@ -237,6 +244,9 @@ const MetricCreate: React.FC = () => {
               </Option>
               <Option value="http_api">
                 <ApiOutlined /> HTTP API
+              </Option>
+              <Option value="html_scraper">
+                <GlobalOutlined /> HTML 页面采集
               </Option>
               <Option value="custom">
                 <BarChartOutlined /> 自定义

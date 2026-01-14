@@ -39,8 +39,21 @@ import {
   CloseCircleOutlined,
   SyncOutlined,
   EyeOutlined,
+  ApiOutlined,
+  MailOutlined,
+  SendOutlined,
+  SlackOutlined,
+  BellOutlined,
 } from '@ant-design/icons';
 import Breadcrumb from '../components/Breadcrumb';
+import {
+  WebHookConfig,
+  EmailConfig,
+  TelegramConfig,
+  SlackConfig,
+  DiscordConfig,
+  BrowserPushConfig,
+} from '../components/notifications';
 import './ProductNotifications.css';
 
 const { Title, Text, Paragraph } = Typography;
@@ -51,7 +64,7 @@ interface ProductNotification {
   id: number;
   product_id: number;
   name: string;
-  type: 'work_wechat' | 'dingtalk' | 'feishu' | 'serverchan';
+  type: 'work_wechat' | 'dingtalk' | 'feishu' | 'serverchan' | 'webhook' | 'email' | 'telegram' | 'slack' | 'discord' | 'browser_push';
   enabled: boolean;
   config: string;
   description: string;
@@ -131,6 +144,12 @@ const ProductNotifications: React.FC = () => {
     { value: 'dingtalk', label: '钉钉群', color: 'blue' },
     { value: 'feishu', label: '飞书群', color: 'purple' },
     { value: 'serverchan', label: 'Server酱', color: 'orange' },
+    { value: 'webhook', label: 'WebHook', color: 'cyan' },
+    { value: 'email', label: '邮件', color: 'magenta' },
+    { value: 'telegram', label: 'Telegram', color: 'geekblue' },
+    { value: 'slack', label: 'Slack', color: 'lime' },
+    { value: 'discord', label: 'Discord', color: 'volcano' },
+    { value: 'browser_push', label: '浏览器推送', color: 'gold' },
   ];
 
   const triggerTypes = [
@@ -600,6 +619,42 @@ const ProductNotifications: React.FC = () => {
             rules={[{ required: true, message: '请输入Server酱SendKey' }]}
           >
             <Input placeholder="SCT..." />
+          </Form.Item>
+        );
+      case 'webhook':
+        return (
+          <Form.Item name="webhook_config" label="WebHook 配置">
+            <WebHookConfig />
+          </Form.Item>
+        );
+      case 'email':
+        return (
+          <Form.Item name="email_config" label="邮件配置">
+            <EmailConfig />
+          </Form.Item>
+        );
+      case 'telegram':
+        return (
+          <Form.Item name="telegram_config" label="Telegram 配置">
+            <TelegramConfig />
+          </Form.Item>
+        );
+      case 'slack':
+        return (
+          <Form.Item name="slack_config" label="Slack 配置">
+            <SlackConfig />
+          </Form.Item>
+        );
+      case 'discord':
+        return (
+          <Form.Item name="discord_config" label="Discord 配置">
+            <DiscordConfig />
+          </Form.Item>
+        );
+      case 'browser_push':
+        return (
+          <Form.Item name="browser_push_config" label="浏览器推送配置">
+            <BrowserPushConfig />
           </Form.Item>
         );
       default:
