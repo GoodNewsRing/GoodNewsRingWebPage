@@ -997,83 +997,101 @@ const ProductNotifications: React.FC = () => {
         open={modalVisible}
         onCancel={handleCloseModal}
         footer={null}
-        width={700}
+        width={860}
         destroyOnClose
+        className="notification-config-modal"
       >
-        <Form form={form} layout="vertical" onFinish={handleSave} initialValues={{ enabled: true, trigger_type: 'any_change', max_retries: 3, retry_interval: 30 }}>
+        <Form 
+          form={form} 
+          layout="vertical" 
+          onFinish={handleSave} 
+          initialValues={{ enabled: true, trigger_type: 'any_change', max_retries: 3, retry_interval: 30 }}
+          className="notification-config-form"
+        >
           <Tabs defaultActiveKey="basic" items={[
             {
               key: 'basic',
               label: '基本配置',
               children: (
-                <>
-                  <Form.Item name="name" label="配置名称" rules={[{ required: true, message: '请输入配置名称' }]}>
-                    <Input placeholder="例如：开发群通知" />
-                  </Form.Item>
+                <div className="form-section">
+                  <Row gutter={24}>
+                    <Col span={12}>
+                      <Form.Item name="name" label="配置名称" rules={[{ required: true, message: '请输入配置名称' }]}>
+                        <Input placeholder="例如：开发群通知" size="large" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={12}>
+                      <Form.Item name="type" label="通知类型" rules={[{ required: true, message: '请选择通知类型' }]}>
+                        <Select
+                          placeholder="选择通知类型"
+                          size="large"
+                          onChange={() => {
+                            const configFields = ['webhook_url', 'secret', 'send_key'];
+                            const currentValues = form.getFieldsValue();
+                            configFields.forEach(field => { delete currentValues[field]; });
+                            form.setFieldsValue(currentValues);
+                          }}
+                        >
+                          {notificationTypes.map(type => (
+                            <Select.Option key={type.value} value={type.value}>
+                              <Tag color={type.color}>{type.label}</Tag>
+                            </Select.Option>
+                          ))}
+                        </Select>
+                      </Form.Item>
+                    </Col>
+                  </Row>
 
-                  <Form.Item name="type" label="通知类型" rules={[{ required: true, message: '请选择通知类型' }]}>
-                    <Select
-                      placeholder="选择通知类型"
-                      onChange={() => {
-                        const configFields = ['webhook_url', 'secret', 'send_key'];
-                        const currentValues = form.getFieldsValue();
-                        configFields.forEach(field => { delete currentValues[field]; });
-                        form.setFieldsValue(currentValues);
+                  <div className="config-fields-section">
+                    <Form.Item dependencies={['type']}>
+                      {({ getFieldValue }) => {
+                        const type = getFieldValue('type');
+                        return type ? renderConfigFields(type) : null;
                       }}
-                    >
-                      {notificationTypes.map(type => (
-                        <Select.Option key={type.value} value={type.value}>
-                          <Tag color={type.color}>{type.label}</Tag>
-                        </Select.Option>
-                      ))}
-                    </Select>
-                  </Form.Item>
+                    </Form.Item>
+                  </div>
 
-                  <Form.Item dependencies={['type']}>
-                    {({ getFieldValue }) => {
-                      const type = getFieldValue('type');
-                      return type ? renderConfigFields(type) : null;
-                    }}
-                  </Form.Item>
-
-                  <Form.Item name="description" label="描述">
-                    <TextArea placeholder="可选，描述这个通知配置的用途" rows={2} />
-                  </Form.Item>
-
-                  <Form.Item name="enabled" label="启用状态" valuePropName="checked">
-                    <Switch checkedChildren="启用" unCheckedChildren="禁用" />
-                  </Form.Item>
-                </>
+                  <Row gutter={24}>
+                    <Col span={18}>
+                      <Form.Item name="description" label="描述">
+                        <TextArea placeholder="可选，描述这个通知配置的用途" rows={2} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={6}>
+                      <Form.Item name="enabled" label="启用状态" valuePropName="checked">
+                        <Switch checkedChildren="启用" unCheckedChildren="禁用" />
+                      </Form.Item>
+                    </Col>
+                  </Row>
+                </div>
               ),
             },
             {
               key: 'advanced',
               label: '高级配置',
               children: (
-                <>
+                <div className="form-section advanced-section">
                   {renderTriggerFields()}
-                  <Divider />
+                  <Divider style={{ margin: '16px 0' }} />
                   {renderTemplateFields()}
-                  <Divider />
+                  <Divider style={{ margin: '16px 0' }} />
                   {renderRetryFields()}
-                </>
+                </div>
               ),
             },
           ]} />
 
-          <Divider />
-
-          <Form.Item>
-            <Space>
-              <Button type="primary" htmlType="submit">
-                {editingNotification ? '更新' : '创建'}
-              </Button>
+          <div className="modal-footer">
+            <Space size="middle">
+              <Button onClick={handleCloseModal}>取消</Button>
               <Button icon={<ExperimentOutlined />} onClick={handleTestInModal} loading={testingNotification}>
                 测试通知
               </Button>
-              <Button onClick={handleCloseModal}>取消</Button>
+              <Button type="primary" htmlType="submit" size="large">
+                {editingNotification ? '更新配置' : '创建配置'}
+              </Button>
             </Space>
-          </Form.Item>
+          </div>
         </Form>
       </Modal>
 

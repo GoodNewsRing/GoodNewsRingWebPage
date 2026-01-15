@@ -152,3 +152,135 @@
 .product-notifications .breadcrumb {
   margin-bottom: 24px;
 }
+
+/* 通知配置弹窗样式优化 */
+.notification-config-modal .ant-modal-content {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.notification-config-modal .ant-modal-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.notification-config-modal .ant-modal-title {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.notification-config-modal .ant-modal-body {
+  padding: 24px;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.notification-config-form .ant-tabs-nav {
+  margin-bottom: 24px;
+}
+
+.notification-config-form .ant-tabs-tab {
+  padding: 12px 20px;
+  font-size: 14px;
+}
+
+.notification-config-form .form-section {
+  padding: 8px 0;
+}
+
+.notification-config-form .config-fields-section {
+  background: #fafafa;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 20px;
+  border: 1px solid #f0f0f0;
+}
+
+.notification-config-form .config-fields-section .ant-form-item:last-child {
+  margin-bottom: 0;
+}
+
+.notification-config-form .advanced-section .ant-collapse {
+  background: transparent;
+  border: none;
+}
+
+.notification-config-form .advanced-section .ant-collapse-item {
+  background: #fafafa;
+  border-radius: 8px !important;
+  margin-bottom: 12px;
+  border: 1px solid #f0f0f0;
+  overflow: hidden;
+}
+
+.notification-config-form .advanced-section .ant-collapse-header {
+  padding: 14px 16px !important;
+  font-weight: 500;
+}
+
+.notification-config-form .advanced-section .ant-collapse-content-box {
+  padding: 16px !important;
+}
+
+.notification-config-form .ant-form-item-label > label {
+  font-weight: 500;
+  color: #333;
+}
+
+.notification-config-form .ant-input,
+.notification-config-form .ant-select-selector,
+.notification-config-form .ant-input-number {
+  border-radius: 6px;
+}
+
+.notification-config-form .ant-input:focus,
+.notification-config-form .ant-select-focused .ant-select-selector,
+.notification-config-form .ant-input-number-focused {
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+}
+
+.notification-config-modal .modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 20px;
+  margin-top: 16px;
+  border-top: 1px solid #f0f0f0;
+}
+
+.notification-config-modal .modal-footer .ant-btn {
+  min-width: 100px;
+  height: 40px;
+  border-radius: 6px;
+}
+
+.notification-config-modal .modal-footer .ant-btn-primary {
+  min-width: 120px;
+}
+
+/* 深色主题适配 */
+[data-theme='dark'] .notification-config-modal .ant-modal-content {
+  background: #1f1f1f;
+}
+
+[data-theme='dark'] .notification-config-modal .ant-modal-header {
+  background: #1f1f1f;
+  border-bottom-color: #303030;
+}
+
+[data-theme='dark'] .notification-config-form .config-fields-section {
+  background: #141414;
+  border-color: #303030;
+}
+
+[data-theme='dark'] .notification-config-form .advanced-section .ant-collapse-item {
+  background: #141414;
+  border-color: #303030;
+}
+
+[data-theme='dark'] .notification-config-modal .modal-footer {
+  border-top-color: #303030;
+}
+
+[data-theme='dark'] .notification-config-form .ant-form-item-label > label {
+  color: #e0e0e0;
+}
