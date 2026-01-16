@@ -615,8 +615,61 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
       // 极夜黑主题
       { id: 'polar-night', name: 'polar-night', displayName: '极夜黑', description: '深邃纯粹的极夜黑，如极地长夜般静谧', category: 'minimal', colors: { primary: '#2d2d2d', secondary: '#1a1a1a', accent: '#404040', backgroundGradient: 'linear-gradient(135deg, #000000 0%, #0a0a0a 25%, #141414 50%, #1f1f1f 75%, #2d2d2d 100%)', cardGradient: 'linear-gradient(135deg, rgba(45, 45, 45, 0.08) 0%, rgba(26, 26, 26, 0.12) 100%)', textPrimary: '#ffffff', textSecondary: 'rgba(255, 255, 255, 0.75)', textAccent: '#8c8c8c', borderPrimary: 'rgba(140, 140, 140, 0.25)', bgSecondary: 'rgba(45, 45, 45, 0.08)', metricCard: { background: 'linear-gradient(135deg, rgba(0, 0, 0, 0.95) 0%, rgba(10, 10, 10, 0.92) 50%, rgba(20, 20, 20, 0.88) 100%)', border: 'rgba(140, 140, 140, 0.35)', shadow: '0 8px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(140, 140, 140, 0.1)' }, chart: { primary: '#8c8c8c', secondary: '#595959', success: '#52c41a', warning: '#faad14', error: '#ff4d4f', info: '#1890ff' }, status: { connected: '#52c41a', disconnected: '#ff4d4f', increase: '#52c41a', decrease: '#ff4d4f' }, button: { primary: '#404040', primaryHover: '#595959', secondary: 'rgba(140, 140, 140, 0.12)', secondaryHover: 'rgba(140, 140, 140, 0.20)' } }, styles: { borderRadius: '4px', cardShadow: '0 8px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(140, 140, 140, 0.08)', cardShadowHover: '0 12px 48px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(140, 140, 140, 0.15)', backdropFilter: 'blur(16px) saturate(100%)', cardOpacity: 0.06 } },
 
-      // 晨曦白主题
+      // 晨曦白主题（深色背景白色调）
       { id: 'dawn-white', name: 'dawn-white', displayName: '晨曦白', description: '清新明亮的晨曦白，如破晓时分般清透', category: 'minimal', colors: { primary: '#f0f0f0', secondary: '#d9d9d9', accent: '#ffffff', backgroundGradient: 'linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 25%, #404040 50%, #595959 75%, #737373 100%)', cardGradient: 'linear-gradient(135deg, rgba(240, 240, 240, 0.08) 0%, rgba(217, 217, 217, 0.12) 100%)', textPrimary: '#ffffff', textSecondary: 'rgba(255, 255, 255, 0.88)', textAccent: '#ffffff', borderPrimary: 'rgba(255, 255, 255, 0.35)', bgSecondary: 'rgba(240, 240, 240, 0.08)', metricCard: { background: 'linear-gradient(135deg, rgba(26, 26, 26, 0.95) 0%, rgba(45, 45, 45, 0.92) 50%, rgba(64, 64, 64, 0.88) 100%)', border: 'rgba(255, 255, 255, 0.45)', shadow: '0 8px 32px rgba(240, 240, 240, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.1)' }, chart: { primary: '#ffffff', secondary: '#f0f0f0', success: '#52c41a', warning: '#faad14', error: '#ff4d4f', info: '#1890ff' }, status: { connected: '#52c41a', disconnected: '#ff4d4f', increase: '#52c41a', decrease: '#ff4d4f' }, button: { primary: '#f0f0f0', primaryHover: '#ffffff', secondary: 'rgba(255, 255, 255, 0.12)', secondaryHover: 'rgba(255, 255, 255, 0.20)' } }, styles: { borderRadius: '4px', cardShadow: '0 8px 32px rgba(240, 240, 240, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.08)', cardShadowHover: '0 12px 48px rgba(240, 240, 240, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.15)', backdropFilter: 'blur(16px) saturate(120%)', cardOpacity: 0.08 } },
+
+      // 纯白主题 - 真正的白色背景浅色主题
+      {
+        id: 'pure-white',
+        name: 'pure-white',
+        displayName: '纯白',
+        description: '纯净的白色背景，清爽简洁，适合日间使用',
+        category: 'minimal',
+        colors: {
+          primary: '#1890ff',
+          secondary: '#096dd9',
+          accent: '#40a9ff',
+          backgroundGradient: 'linear-gradient(135deg, #ffffff 0%, #f5f5f5 25%, #fafafa 50%, #f0f0f0 75%, #e8e8e8 100%)',
+          cardGradient: 'linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(250, 250, 250, 0.98) 100%)',
+          textPrimary: '#262626',
+          textSecondary: 'rgba(0, 0, 0, 0.65)',
+          textAccent: '#1890ff',
+          borderPrimary: 'rgba(0, 0, 0, 0.15)',
+          bgSecondary: 'rgba(0, 0, 0, 0.02)',
+          metricCard: {
+            background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(250, 250, 250, 0.95) 50%, rgba(245, 245, 245, 0.92) 100%)',
+            border: 'rgba(0, 0, 0, 0.1)',
+            shadow: '0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05)'
+          },
+          chart: {
+            primary: '#1890ff',
+            secondary: '#40a9ff',
+            success: '#52c41a',
+            warning: '#faad14',
+            error: '#ff4d4f',
+            info: '#13c2c2'
+          },
+          status: {
+            connected: '#52c41a',
+            disconnected: '#ff4d4f',
+            increase: '#52c41a',
+            decrease: '#ff4d4f'
+          },
+          button: {
+            primary: '#1890ff',
+            primaryHover: '#40a9ff',
+            secondary: 'rgba(24, 144, 255, 0.1)',
+            secondaryHover: 'rgba(24, 144, 255, 0.2)'
+          }
+        },
+        styles: {
+          borderRadius: '8px',
+          cardShadow: '0 2px 8px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.05)',
+          cardShadowHover: '0 4px 16px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.08)',
+          backdropFilter: 'blur(8px)',
+          cardOpacity: 0.98
+        }
+      },
 
     ];
   };
@@ -626,10 +679,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   // 从本地存储加载主题
   const loadThemeFromStorage = (): string => {
     try {
-      return localStorage.getItem('dashboard-theme') || 'tech-blue';
+      return localStorage.getItem('dashboard-theme') || 'pure-white';
     } catch (error) {
       console.warn('Failed to load theme from localStorage:', error);
-      return 'tech-blue';
+      return 'pure-white';
     }
   };
 

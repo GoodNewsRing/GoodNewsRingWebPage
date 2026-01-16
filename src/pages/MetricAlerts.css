@@ -4,7 +4,7 @@
   min-height: 100vh;
 }
 
-.page-header {
+.metric-alerts-page .page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -15,12 +15,12 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.header-content h2 {
+.metric-alerts-page .header-content h2 {
   margin-bottom: 8px;
   color: #1890ff;
 }
 
-.header-content .ant-typography {
+.metric-alerts-page .header-content .ant-typography {
   margin-bottom: 0;
 }
 

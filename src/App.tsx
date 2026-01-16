@@ -6,6 +6,7 @@ import enUS from 'antd/locale/en_US';
 import { useTranslation } from 'react-i18next';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { PinnedProductProvider } from './contexts/PinnedProductContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Terms from './pages/Terms';
@@ -132,13 +133,15 @@ const AppContent: React.FC = () => {
 
   return (
     <ConfigProvider locale={locale}>
-      <AuthProvider>
-        <PinnedProductProvider>
-          <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-            <AppRoutes />
-          </Router>
-        </PinnedProductProvider>
-      </AuthProvider>
+      <ThemeProvider>
+        <AuthProvider>
+          <PinnedProductProvider>
+            <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+              <AppRoutes />
+            </Router>
+          </PinnedProductProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </ConfigProvider>
   );
 };

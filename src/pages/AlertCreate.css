@@ -6,23 +6,23 @@
   margin: 0 auto;
 }
 
-.page-header {
+.alert-create-page .page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
   margin-bottom: 24px;
 }
 
-.header-content {
+.alert-create-page .header-content {
   flex: 1;
 }
 
-.header-content h2 {
+.alert-create-page .header-content h2 {
   margin-bottom: 8px;
   color: #1890ff;
 }
 
-.header-content .ant-typography {
+.alert-create-page .header-content .ant-typography {
   color: #666;
   font-size: 14px;
 }

@@ -13,7 +13,13 @@ import {
   Tooltip,
   Popconfirm,
   Typography,
-  Alert
+  Alert,
+  Row,
+  Col,
+  Statistic,
+  Progress,
+  Empty,
+  Divider
 } from 'antd';
 import {
   PlusOutlined,
@@ -27,7 +33,11 @@ import {
   CloseCircleOutlined,
   ClockCircleOutlined,
   QuestionCircleOutlined,
-  LinkOutlined
+  LinkOutlined,
+  SafetyCertificateOutlined,
+  ApiOutlined,
+  ThunderboltOutlined,
+  InfoCircleOutlined
 } from '@ant-design/icons';
 import api from '../services/api';
 import './GitHubApiTokens.css';
@@ -92,14 +102,12 @@ const GitHubApiTokens: React.FC = () => {
   const handleSubmit = async (values: any) => {
     try {
       if (editingToken) {
-        // 更新
         await api.put(`/github-api-tokens/${editingToken.id}`, {
           name: values.name,
           is_active: values.is_active,
         });
         message.success('GitHub API Token更新成功');
       } else {
-        // 创建
         await api.post('/github-api-tokens', {
           name: values.name,
           token: values.token,
@@ -127,10 +135,10 @@ const GitHubApiTokens: React.FC = () => {
     try {
       await api.post(`/github-api-tokens/${id}/test`);
       message.success('Token测试成功');
-      fetchTokens(); // 刷新列表以显示最新的测试结果
+      fetchTokens();
     } catch (error: any) {
       message.error(error.response?.data?.error || 'Token测试失败');
-      fetchTokens(); // 即使失败也要刷新，因为可能有测试结果更新
+      fetchTokens();
     }
   };
 
@@ -163,37 +171,57 @@ const GitHubApiTokens: React.FC = () => {
     return token;
   };
 
+  // 统计数据
+  const totalTokens = tokens.length;
+  const activeTokens = tokens.filter(t => t.is_active).length;
+  const validTokens = tokens.filter(t => t.test_status === 'success').length;
+  const totalRateLimit = tokens.reduce((sum, t) => sum + (t.rate_limit || 0), 0);
+  const totalRateUsed = tokens.reduce((sum, t) => sum + (t.rate_used || 0), 0);
+
   const columns = [
     {
       title: '名称',
       dataIndex: 'name',
       key: 'name',
-      render: (text: string) => <Text strong>{text}</Text>,
+      width: 180,
+      render: (text: string, record: GitHubApiToken) => (
+        <div className="token-name-cell">
+          <Text strong>{text}</Text>
+          <div className="token-meta">
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              创建于 {new Date(record.created_at).toLocaleDateString()}
+            </Text>
+          </div>
+        </div>
+      ),
     },
     {
       title: 'Token',
       dataIndex: 'token',
       key: 'token',
+      width: 320,
       render: (token: string, record: GitHubApiToken) => (
-        <Space>
-          <Text code style={{ fontFamily: 'monospace' }}>
+        <div className="token-value-cell">
+          <code className="token-code">
             {formatToken(token, record.id)}
-          </Text>
+          </code>
           <Button
             type="text"
             size="small"
+            className="token-toggle-btn"
             icon={showToken[record.id] ? <EyeInvisibleOutlined /> : <EyeOutlined />}
             onClick={() => toggleShowToken(record.id)}
           />
-        </Space>
+        </div>
       ),
     },
     {
       title: '状态',
       key: 'status',
+      width: 160,
       render: (record: GitHubApiToken) => (
-        <Space direction="vertical" size="small">
-          <Space>
+        <div className="status-cell">
+          <div className="status-row">
             {getStatusTag(record.test_status)}
             <Switch
               size="small"
@@ -202,39 +230,36 @@ const GitHubApiTokens: React.FC = () => {
                 handleEdit({ ...record, is_active: checked });
               }}
             />
-          </Space>
+          </div>
           {record.test_message && (
             <Tooltip title={record.test_message}>
-              <Text type="secondary" style={{ fontSize: '12px' }}>
-                {record.test_message.length > 30 
-                  ? record.test_message.substring(0, 30) + '...' 
+              <Text type="secondary" className="status-message">
+                {record.test_message.length > 25 
+                  ? record.test_message.substring(0, 25) + '...' 
                   : record.test_message}
               </Text>
             </Tooltip>
           )}
-        </Space>
+        </div>
       ),
     },
     {
       title: '速率限制',
       key: 'rate_limit',
+      width: 140,
       render: (record: GitHubApiToken) => {
-        if (!record.rate_limit) return '-';
-        const percentage = (record.rate_used / record.rate_limit) * 100;
+        if (!record.rate_limit) return <Text type="secondary">-</Text>;
+        const percentage = Math.round((record.rate_used / record.rate_limit) * 100);
+        const status = percentage > 80 ? 'exception' : percentage > 60 ? 'normal' : 'success';
         return (
-          <Space direction="vertical" size="small">
-            <Text>{record.rate_used} / {record.rate_limit}</Text>
-            <div style={{ width: '60px', height: '4px', backgroundColor: '#f0f0f0', borderRadius: '2px' }}>
-              <div 
-                style={{ 
-                  width: `${percentage}%`, 
-                  height: '100%', 
-                  backgroundColor: percentage > 80 ? '#ff4d4f' : percentage > 60 ? '#faad14' : '#52c41a',
-                  borderRadius: '2px'
-                }} 
-              />
-            </div>
-          </Space>
+          <div className="rate-limit-cell">
+            <Progress 
+              percent={percentage} 
+              size="small" 
+              status={status}
+              format={() => `${record.rate_used}/${record.rate_limit}`}
+            />
+          </div>
         );
       },
     },
@@ -242,13 +267,20 @@ const GitHubApiTokens: React.FC = () => {
       title: '最后使用',
       dataIndex: 'last_used_at',
       key: 'last_used_at',
-      render: (date: string) => date ? new Date(date).toLocaleString() : '-',
+      width: 160,
+      render: (date: string) => (
+        <Text type="secondary">
+          {date ? new Date(date).toLocaleString() : '从未使用'}
+        </Text>
+      ),
     },
     {
       title: '操作',
       key: 'actions',
+      width: 140,
+      fixed: 'right' as const,
       render: (record: GitHubApiToken) => (
-        <Space>
+        <Space size="small">
           <Tooltip title="测试Token">
             <Button
               type="text"
@@ -267,9 +299,11 @@ const GitHubApiTokens: React.FC = () => {
           </Tooltip>
           <Popconfirm
             title="确定要删除这个Token吗？"
+            description="删除后将无法恢复"
             onConfirm={() => handleDelete(record.id)}
             okText="确定"
             cancelText="取消"
+            okButtonProps={{ danger: true }}
           >
             <Tooltip title="删除">
               <Button
@@ -287,82 +321,173 @@ const GitHubApiTokens: React.FC = () => {
 
   return (
     <div className="github-api-tokens-page">
-      <Card>
-        <div className="page-header">
-          <div>
-            <Title level={3}>
-              <GithubOutlined /> GitHub API Token管理
-            </Title>
-            <Paragraph type="secondary">
-              管理您的GitHub API Token，用于访问GitHub API。每个Token都会被加密存储，只有您能看到和使用。
+      {/* 页面头部 */}
+      <div className="page-header-section">
+        <div className="page-title-area">
+          <div className="page-icon">
+            <GithubOutlined />
+          </div>
+          <div className="page-title-content">
+            <Title level={3} style={{ margin: 0 }}>GitHub API Token 管理</Title>
+            <Paragraph type="secondary" style={{ margin: '8px 0 0 0' }}>
+              管理您的 GitHub Personal Access Token，用于访问 GitHub API 获取仓库信息
             </Paragraph>
           </div>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleCreate}
-          >
-            添加Token
-          </Button>
         </div>
+        <Button
+          type="primary"
+          size="large"
+          icon={<PlusOutlined />}
+          onClick={handleCreate}
+        >
+          添加 Token
+        </Button>
+      </div>
 
-        <Alert
-          message="使用说明"
-          description={
-            <div>
-              <p>• GitHub API Token用于访问GitHub API，获取仓库信息等</p>
-              <p>• 您可以在GitHub设置中生成Personal Access Token
+      {/* 统计卡片 */}
+      <Row gutter={[16, 16]} className="stats-section">
+        <Col xs={12} sm={6}>
+          <Card className="stat-card">
+            <Statistic
+              title="Token 总数"
+              value={totalTokens}
+              prefix={<SafetyCertificateOutlined />}
+              valueStyle={{ color: '#1890ff' }}
+            />
+          </Card>
+        </Col>
+        <Col xs={12} sm={6}>
+          <Card className="stat-card">
+            <Statistic
+              title="已启用"
+              value={activeTokens}
+              prefix={<ThunderboltOutlined />}
+              valueStyle={{ color: '#52c41a' }}
+            />
+          </Card>
+        </Col>
+        <Col xs={12} sm={6}>
+          <Card className="stat-card">
+            <Statistic
+              title="验证通过"
+              value={validTokens}
+              prefix={<CheckCircleOutlined />}
+              valueStyle={{ color: '#13c2c2' }}
+            />
+          </Card>
+        </Col>
+        <Col xs={12} sm={6}>
+          <Card className="stat-card">
+            <Statistic
+              title="API 配额使用"
+              value={totalRateLimit > 0 ? Math.round((totalRateUsed / totalRateLimit) * 100) : 0}
+              suffix="%"
+              prefix={<ApiOutlined />}
+              valueStyle={{ color: totalRateUsed / totalRateLimit > 0.8 ? '#ff4d4f' : '#722ed1' }}
+            />
+          </Card>
+        </Col>
+      </Row>
+
+      {/* 使用说明 */}
+      <Card className="info-card">
+        <div className="info-card-header">
+          <InfoCircleOutlined />
+          <Text strong>使用说明</Text>
+        </div>
+        <Row gutter={[24, 12]} className="info-content">
+          <Col xs={24} md={12}>
+            <div className="info-item">
+              <CheckCircleOutlined className="info-icon" />
+              <Text>GitHub API Token 用于访问 GitHub API，获取仓库信息等</Text>
+            </div>
+            <div className="info-item">
+              <CheckCircleOutlined className="info-icon" />
+              <Text>建议为每个 Token 设置有意义的名称，方便管理</Text>
+            </div>
+          </Col>
+          <Col xs={24} md={12}>
+            <div className="info-item">
+              <CheckCircleOutlined className="info-icon" />
+              <Text>系统会自动选择可用的 Token 进行 API 调用</Text>
+            </div>
+            <div className="info-item">
+              <LinkOutlined className="info-icon" />
+              <Text>
+                在 GitHub 设置中生成 Personal Access Token
                 <Button
                   type="link"
                   size="small"
-                  icon={<LinkOutlined />}
                   onClick={() => window.open('https://github.com/settings/tokens/new', '_blank')}
-                  style={{ padding: '0 4px', height: 'auto' }}
+                  style={{ padding: '0 4px' }}
                 >
-                  立即去GitHub创建
+                  立即创建 →
                 </Button>
-              </p>
-              <p>• 建议为每个Token设置有意义的名称，方便管理</p>
-              <p>• 系统会自动选择可用的Token进行API调用</p>
+              </Text>
             </div>
-          }
-          type="info"
-          showIcon
-          style={{ marginBottom: 16 }}
-        />
+          </Col>
+        </Row>
+      </Card>
 
+      {/* Token 列表 */}
+      <Card className="table-card">
         <Table
           columns={columns}
           dataSource={tokens}
           rowKey="id"
           loading={loading}
+          scroll={{ x: 1100 }}
+          locale={{
+            emptyText: (
+              <Empty
+                image={Empty.PRESENTED_IMAGE_SIMPLE}
+                description="暂无 Token"
+              >
+                <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate}>
+                  添加第一个 Token
+                </Button>
+              </Empty>
+            )
+          }}
           pagination={{
             pageSize: 10,
             showSizeChanger: true,
             showQuickJumper: true,
-            showTotal: (total) => `共 ${total} 个Token`,
+            showTotal: (total) => `共 ${total} 个 Token`,
           }}
         />
       </Card>
 
+      {/* 添加/编辑 Modal */}
       <Modal
-        title={editingToken ? '编辑GitHub API Token' : '添加GitHub API Token'}
+        title={
+          <Space>
+            <GithubOutlined />
+            {editingToken ? '编辑 GitHub API Token' : '添加 GitHub API Token'}
+          </Space>
+        }
         open={modalVisible}
         onCancel={() => setModalVisible(false)}
         footer={null}
-        width={600}
+        width={560}
+        destroyOnClose
       >
+        <Divider style={{ margin: '16px 0' }} />
         <Form
           form={form}
           layout="vertical"
           onFinish={handleSubmit}
+          className="token-form"
         >
           <Form.Item
-            label="Token名称"
+            label="Token 名称"
             name="name"
-            rules={[{ required: true, message: '请输入Token名称' }]}
+            rules={[{ required: true, message: '请输入 Token 名称' }]}
           >
-            <Input placeholder="例如：主要开发Token" />
+            <Input 
+              placeholder="例如：主要开发 Token、CI/CD Token" 
+              size="large"
+            />
           </Form.Item>
 
           {!editingToken && (
@@ -378,34 +503,33 @@ const GitHubApiTokens: React.FC = () => {
                       onClick={() => window.open('https://github.com/settings/tokens/new', '_blank')}
                       style={{ padding: 0, height: 'auto' }}
                     >
-                      去GitHub创建Token
+                      去 GitHub 创建
                     </Button>
                   </Space>
                 }
                 name="token"
-                rules={[{ required: true, message: '请输入GitHub Token' }]}
+                rules={[{ required: true, message: '请输入 GitHub Token' }]}
               >
                 <Input.Password
                   placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
                   autoComplete="off"
+                  size="large"
                 />
               </Form.Item>
+              
               <Alert
-                message="创建Token提示"
+                message="创建 Token 时需要的权限"
                 description={
-                  <div>
-                    <p>在GitHub创建Token时，请确保选择以下权限：</p>
-                    <ul>
-                      <li><strong>repo</strong> - 访问私有仓库</li>
-                      <li><strong>public_repo</strong> - 访问公开仓库</li>
-                      <li><strong>read:org</strong> - 读取组织信息</li>
-                      <li><strong>read:user</strong> - 读取用户信息</li>
-                    </ul>
-                  </div>
+                  <ul style={{ margin: '8px 0 0 0', paddingLeft: 20 }}>
+                    <li><code>repo</code> - 访问私有仓库</li>
+                    <li><code>public_repo</code> - 访问公开仓库</li>
+                    <li><code>read:org</code> - 读取组织信息</li>
+                    <li><code>read:user</code> - 读取用户信息</li>
+                  </ul>
                 }
                 type="info"
                 showIcon
-                style={{ marginBottom: 16 }}
+                style={{ marginBottom: 24 }}
               />
             </>
           )}
@@ -416,16 +540,18 @@ const GitHubApiTokens: React.FC = () => {
             valuePropName="checked"
             initialValue={true}
           >
-            <Switch />
+            <Switch checkedChildren="启用" unCheckedChildren="禁用" />
           </Form.Item>
 
-          <Form.Item>
-            <Space>
-              <Button type="primary" htmlType="submit">
-                {editingToken ? '更新' : '创建'}
-              </Button>
-              <Button onClick={() => setModalVisible(false)}>
+          <Divider style={{ margin: '16px 0' }} />
+
+          <Form.Item style={{ marginBottom: 0 }}>
+            <Space style={{ width: '100%', justifyContent: 'flex-end' }}>
+              <Button size="large" onClick={() => setModalVisible(false)}>
                 取消
+              </Button>
+              <Button type="primary" size="large" htmlType="submit">
+                {editingToken ? '保存修改' : '创建 Token'}
               </Button>
             </Space>
           </Form.Item>

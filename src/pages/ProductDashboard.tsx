@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Row, Col, Typography, Button, message, Spin, Space, Tooltip } from 'antd';
 import { SoundOutlined, MutedOutlined, SettingOutlined, ArrowLeftOutlined } from '@ant-design/icons';
@@ -10,9 +10,18 @@ import { getMetricColor } from '../utils/mockData';
 import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
 import { ThemeEffectsLayer } from '../components/ThemeEffects';
 import SettingsModal from '../components/SettingsModal';
+import ConnectionStatusIndicator from '../components/ConnectionStatusIndicator';
 import { API_URL, getWsUrl } from '../config/api';
 import { apiService } from '../services/api';
 import productDashboardUserSettingsService, { ProductDashboardUserSettings } from '../services/productDashboardUserSettingsService';
+import { useWebSocket, ConnectionStatus } from '../hooks/useWebSocket';
+import {
+  WebSocketMessage,
+  isMetricUpdateMessage,
+  isScreenEventMessage,
+  MetricUpdatePayload,
+  ScreenEventPayload,
+} from '../utils/websocket/messageProtocol';
 import './ProductDashboard.css';
 import '../styles/themes/neon-tech.css';
 
@@ -52,7 +61,6 @@ const ProductDashboardContent: React.FC = () => {
   const [metricsHistory, setMetricsHistory] = useState<MetricHistoryData>({});
   const [loading, setLoading] = useState(true);
   const [isVoiceEnabled, setIsVoiceEnabled] = useState(true);
-  const [isConnected, setIsConnected] = useState(false);
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [userSettings, setUserSettings] = useState<ProductDashboardUserSettings | null>(null);
   const [settingsLoading, setSettingsLoading] = useState(false);
@@ -60,9 +68,19 @@ const ProductDashboardContent: React.FC = () => {
   const [backgroundImageUrl, setBackgroundImageUrl] = useState<string>('');
   const [backgroundImageEnabled, setBackgroundImageEnabled] = useState<boolean>(false);
   const [backgroundOpacity, setBackgroundOpacity] = useState<number>(0.3);
-  const wsRef = useRef<WebSocket | null>(null);
   const speechSynthesisRef = useRef<SpeechSynthesis | null>(null);
   const productRef = useRef<Product | null>(null);
+  const metricsRef = useRef<Metric[]>([]);
+  const isVoiceEnabledRef = useRef<boolean>(true);
+
+  // 更新 refs 以便在回调中使用最新值
+  useEffect(() => {
+    metricsRef.current = metrics;
+  }, [metrics]);
+
+  useEffect(() => {
+    isVoiceEnabledRef.current = isVoiceEnabled;
+  }, [isVoiceEnabled]);
 
   // 初始化语音合成
   useEffect(() => {
@@ -312,100 +330,8 @@ const ProductDashboardContent: React.FC = () => {
     speechSynthesisRef.current.speak(utterance);
   };
 
-  // 建立WebSocket连接
-  const connectWebSocket = () => {
-    if (!id) return;
-
-    const token = localStorage.getItem('token');
-    const wsUrl = `${getWsUrl()}/ws/products/${id}?token=${encodeURIComponent(token || '')}`;
-
-    wsRef.current = new WebSocket(wsUrl);
-
-    wsRef.current.onopen = () => {
-      console.log('WebSocket连接已建立');
-      setIsConnected(true);
-      message.success('实时连接已建立');
-    };
-
-    wsRef.current.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        handleWebSocketMessage(data);
-      } catch (error) {
-        console.error('解析WebSocket消息失败:', error);
-      }
-    };
-
-    wsRef.current.onclose = () => {
-      console.log('WebSocket连接已关闭');
-      setIsConnected(false);
-      message.warning('实时连接已断开');
-      
-      // 尝试重连
-      setTimeout(() => {
-        if (wsRef.current?.readyState === WebSocket.CLOSED) {
-          connectWebSocket();
-        }
-      }, 5000);
-    };
-
-    wsRef.current.onerror = (error) => {
-      console.error('WebSocket连接错误:', error);
-      setIsConnected(false);
-      message.error('实时连接失败');
-    };
-  };
-
-  // 处理WebSocket消息
-  const handleWebSocketMessage = (data: any) => {
-    console.log('收到WebSocket消息:', data);
-
-    // 处理不同类型的消息
-    if (data.type === 'metric_update') {
-      handleMetricUpdate(data);
-    } else if (data.type === 'screen_event') {
-      // 处理大屏事件，包括自定义语音播报
-      handleScreenEvent(data);
-    }
-  };
-
-  // 处理大屏事件
-  const handleScreenEvent = (data: any) => {
-    console.log('🎯 收到大屏事件:', data);
-    console.log('🔊 语音状态:', { isVoiceEnabled, hasAudioFile: !!data.audio_file });
-
-    // 检查是否有音频文件配置
-    if (data.audio_file && isVoiceEnabled) {
-      console.log('📄 原始音频配置:', data.audio_file);
-      try {
-        // 尝试解析音频配置
-        const audioConfig = JSON.parse(data.audio_file);
-        console.log('🎵 解析后的音频配置:', audioConfig);
-
-        if (audioConfig.type === 'speech' && audioConfig.text) {
-          // 自定义语音播报
-          console.log('🗣️ 使用自定义语音播报:', audioConfig.text, '语音类型:', audioConfig.voice_type);
-          speakMessageWithVoice(audioConfig.text, audioConfig.voice_type);
-        } else {
-          // 音频文件播放（如果需要的话）
-          console.log('🎶 音频文件播放:', data.audio_file);
-        }
-      } catch (error) {
-        // 如果解析失败，可能是普通的音频文件路径
-        console.log('❌ 解析音频配置失败:', error, '原始数据:', data.audio_file);
-        console.log('🎶 当作普通音频文件处理');
-      }
-    } else {
-      console.log('⚠️ 跳过语音播报:', {
-        hasAudioFile: !!data.audio_file,
-        isVoiceEnabled,
-        reason: !data.audio_file ? '没有音频配置' : '语音已禁用'
-      });
-    }
-  };
-
   // 更新指标历史数据（用于折线图实时更新）
-  const updateMetricHistory = (metricId: number, newValue: number) => {
+  const updateMetricHistory = useCallback((metricId: number, newValue: number) => {
     const currentTime = new Date().toISOString();
 
     setMetricsHistory(prevHistory => {
@@ -433,78 +359,10 @@ const ProductDashboardContent: React.FC = () => {
 
       return updatedHistory;
     });
-  };
-
-  // 处理指标更新
-  const handleMetricUpdate = (data: any) => {
-    const { metric_name, new_value, change } = data;
-
-    console.log('处理指标更新:', data);
-
-    // 指标名称映射
-    const metricNameMap: { [key: string]: string } = {
-      'github_stars': 'GitHub Stars',
-      'github_forks': 'GitHub Forks',
-      'issues': 'Issues',
-      'pull_requests': 'Pull Requests'
-    };
-
-    const displayName = metricNameMap[metric_name] || metric_name;
-
-    // 更新指标数据
-    setMetrics(prevMetrics => {
-      const updatedMetrics = [...prevMetrics];
-      const metricIndex = updatedMetrics.findIndex(m => m.name === displayName);
-
-      if (metricIndex >= 0) {
-        const metricId = updatedMetrics[metricIndex].id;
-
-        updatedMetrics[metricIndex] = {
-          ...updatedMetrics[metricIndex],
-          value: new_value,
-          change: change,
-          changeType: change > 0 ? 'increase' : 'decrease'
-        };
-        console.log('指标已更新:', updatedMetrics[metricIndex]);
-
-        // 同时更新折线图历史数据
-        updateMetricHistory(metricId, new_value);
-
-        // 触发视觉特效
-        triggerVisualEffect(metricIndex, change > 0 ? 'increase' : 'decrease');
-      } else {
-        console.log('未找到匹配的指标:', displayName, '可用指标:', prevMetrics.map(m => m.name));
-      }
-
-      return updatedMetrics;
-    });
-
-    // 语音播报
-    const currentProduct = productRef.current;
-    if (isVoiceEnabled && currentProduct) {
-      let message = '';
-      if (metric_name === 'github_stars') {
-        if (change > 0) {
-          message = `项目${currentProduct.name}增加了${change}个star，大吉大利，今晚吃鸡！`;
-        } else if (change < 0) {
-          message = `项目${currentProduct.name}减少了${Math.abs(change)}个star`;
-        }
-      } else {
-        if (change > 0) {
-          message = `${displayName}增加了${change}，恭喜恭喜！`;
-        } else if (change < 0) {
-          message = `${displayName}减少了${Math.abs(change)}`;
-        }
-      }
-
-      if (message) {
-        speakMessage(message);
-      }
-    }
-  };
+  }, []);
 
   // 触发视觉特效
-  const triggerVisualEffect = (metricIndex: number, changeType: 'increase' | 'decrease') => {
+  const triggerVisualEffect = useCallback((metricIndex: number, changeType: 'increase' | 'decrease') => {
     // 添加页面闪烁效果
     const dashboard = document.querySelector('.product-dashboard');
     if (dashboard) {
@@ -531,9 +389,183 @@ const ProductDashboardContent: React.FC = () => {
         body.classList.remove('celebration-effect');
       }, 3000);
     }
-  };
+  }, []);
 
-  // 组件挂载时获取数据并建立连接
+  // 处理大屏事件
+  const handleScreenEvent = useCallback((payload: ScreenEventPayload) => {
+    console.log('🎯 收到大屏事件:', payload);
+    console.log('🔊 语音状态:', { isVoiceEnabled: isVoiceEnabledRef.current, hasAudioConfig: !!payload.audio_config });
+
+    // 根据优先级添加视觉效果
+    if (payload.priority === 'critical') {
+      const dashboard = document.querySelector('.product-dashboard');
+      if (dashboard) {
+        dashboard.classList.add('flash-critical');
+        setTimeout(() => {
+          dashboard.classList.remove('flash-critical');
+        }, 2000);
+      }
+    } else if (payload.priority === 'important') {
+      const dashboard = document.querySelector('.product-dashboard');
+      if (dashboard) {
+        dashboard.classList.add('flash-important');
+        setTimeout(() => {
+          dashboard.classList.remove('flash-important');
+        }, 1500);
+      }
+    }
+
+    // 检查是否有音频配置
+    if (payload.audio_config && isVoiceEnabledRef.current) {
+      console.log('🎵 音频配置:', payload.audio_config);
+
+      if (payload.audio_config.type === 'speech' && payload.audio_config.text) {
+        // 自定义语音播报
+        console.log('🗣️ 使用自定义语音播报:', payload.audio_config.text, '语音类型:', payload.audio_config.voice_type);
+        speakMessageWithVoice(payload.audio_config.text, payload.audio_config.voice_type);
+      } else if (payload.audio_config.type === 'audio_file' && payload.audio_config.file_url) {
+        // 音频文件播放
+        console.log('🎶 播放音频文件:', payload.audio_config.file_url);
+        const audio = new Audio(payload.audio_config.file_url);
+        audio.play().catch(err => console.error('音频播放失败:', err));
+      }
+    } else {
+      console.log('⚠️ 跳过语音播报:', {
+        hasAudioConfig: !!payload.audio_config,
+        isVoiceEnabled: isVoiceEnabledRef.current,
+        reason: !payload.audio_config ? '没有音频配置' : '语音已禁用'
+      });
+    }
+  }, [speakMessageWithVoice]);
+
+  // 处理指标更新
+  const handleMetricUpdate = useCallback((payload: MetricUpdatePayload) => {
+    const { metric_name, new_value, change, metric_id } = payload;
+
+    console.log('处理指标更新:', payload);
+
+    // 指标名称映射
+    const metricNameMap: { [key: string]: string } = {
+      'github_stars': 'GitHub Stars',
+      'github_forks': 'GitHub Forks',
+      'issues': 'Issues',
+      'pull_requests': 'Pull Requests'
+    };
+
+    const displayName = metricNameMap[metric_name] || metric_name;
+
+    // 更新指标数据
+    setMetrics(prevMetrics => {
+      const updatedMetrics = [...prevMetrics];
+      // 优先使用 metric_id 匹配，其次使用名称匹配
+      let metricIndex = metric_id ? updatedMetrics.findIndex(m => m.id === metric_id) : -1;
+      if (metricIndex < 0) {
+        metricIndex = updatedMetrics.findIndex(m => m.name === displayName);
+      }
+
+      if (metricIndex >= 0) {
+        const metricIdToUpdate = updatedMetrics[metricIndex].id;
+
+        updatedMetrics[metricIndex] = {
+          ...updatedMetrics[metricIndex],
+          value: new_value,
+          change: change,
+          changeType: change > 0 ? 'increase' : 'decrease'
+        };
+        console.log('指标已更新:', updatedMetrics[metricIndex]);
+
+        // 同时更新折线图历史数据
+        updateMetricHistory(metricIdToUpdate, new_value);
+
+        // 触发视觉特效
+        triggerVisualEffect(metricIndex, change > 0 ? 'increase' : 'decrease');
+      } else {
+        console.log('未找到匹配的指标:', displayName, '可用指标:', prevMetrics.map(m => m.name));
+      }
+
+      return updatedMetrics;
+    });
+
+    // 语音播报
+    const currentProduct = productRef.current;
+    if (isVoiceEnabledRef.current && currentProduct) {
+      let voiceMessage = '';
+      if (metric_name === 'github_stars') {
+        if (change > 0) {
+          voiceMessage = `项目${currentProduct.name}增加了${change}个star，大吉大利，今晚吃鸡！`;
+        } else if (change < 0) {
+          voiceMessage = `项目${currentProduct.name}减少了${Math.abs(change)}个star`;
+        }
+      } else {
+        if (change > 0) {
+          voiceMessage = `${displayName}增加了${change}，恭喜恭喜！`;
+        } else if (change < 0) {
+          voiceMessage = `${displayName}减少了${Math.abs(change)}`;
+        }
+      }
+
+      if (voiceMessage) {
+        speakMessage(voiceMessage);
+      }
+    }
+  }, [updateMetricHistory, triggerVisualEffect, speakMessage]);
+
+  // 处理 WebSocket 消息
+  const handleWebSocketMessage = useCallback((wsMessage: WebSocketMessage) => {
+    console.log('收到WebSocket消息:', wsMessage);
+
+    // 处理不同类型的消息
+    if (isMetricUpdateMessage(wsMessage)) {
+      handleMetricUpdate(wsMessage.payload as MetricUpdatePayload);
+    } else if (isScreenEventMessage(wsMessage)) {
+      handleScreenEvent(wsMessage.payload as ScreenEventPayload);
+    }
+  }, [handleMetricUpdate, handleScreenEvent]);
+
+  // 处理连接状态变化
+  const handleConnectionChange = useCallback((newStatus: ConnectionStatus) => {
+    console.log('WebSocket连接状态变化:', newStatus);
+    if (newStatus === 'connected') {
+      message.success('实时连接已建立');
+    } else if (newStatus === 'disconnected') {
+      message.warning('实时连接已断开');
+    } else if (newStatus === 'reconnecting') {
+      console.log('正在重新连接...');
+    }
+  }, []);
+
+  // 使用新的 WebSocket Hook
+  const token = localStorage.getItem('token') || '';
+  const wsUrl = id ? `${getWsUrl()}/api/products/${id}/ws` : '';
+  
+  const {
+    status: wsStatus,
+    reconnectAttempt,
+    nextRetryIn,
+    reconnect: wsReconnect,
+    subscribe,
+  } = useWebSocket({
+    url: wsUrl,
+    token,
+    productId: parseInt(id || '0'),
+    onMessage: handleWebSocketMessage,
+    onConnectionChange: handleConnectionChange,
+    autoConnect: !!id && !loading,
+    reconnectConfig: {
+      initialDelay: 1000,
+      maxDelay: 30000,
+      multiplier: 2,
+    },
+  });
+
+  // 连接成功后自动订阅产品更新
+  useEffect(() => {
+    if (wsStatus === 'connected' && id) {
+      subscribe('product', parseInt(id));
+    }
+  }, [wsStatus, id, subscribe]);
+
+  // 组件挂载时获取数据
   useEffect(() => {
     const initDashboard = async () => {
       setLoading(true);
@@ -545,16 +577,12 @@ const ProductDashboardContent: React.FC = () => {
       ]);
 
       setLoading(false);
-      connectWebSocket();
     };
 
     initDashboard();
 
     // 清理函数
     return () => {
-      if (wsRef.current) {
-        wsRef.current.close();
-      }
       if (speechSynthesisRef.current) {
         speechSynthesisRef.current.cancel();
       }
@@ -702,11 +730,15 @@ const ProductDashboardContent: React.FC = () => {
                 />
               </Tooltip>
 
-              {/* 连接状态 */}
-              <div className={`connection-status ${isConnected ? 'connected' : 'disconnected'}`}>
-                <span className="status-dot"></span>
-                {isConnected ? '实时连接' : '连接断开'}
-              </div>
+              {/* 连接状态指示器 - 使用新组件 */}
+              <ConnectionStatusIndicator
+                status={wsStatus}
+                reconnectAttempt={reconnectAttempt}
+                nextRetryIn={nextRetryIn}
+                onReconnect={wsReconnect}
+                compact={false}
+                showDetails={true}
+              />
             </Space>
           </div>
         </div>
@@ -759,7 +791,6 @@ const ProductDashboardContent: React.FC = () => {
           limit={20}
           showTitle={true}
           height={400}
-          websocket={wsRef.current}
         />
       </div>
 

@@ -1,0 +1,264 @@
+/* ===== 代码块 - 扁平化设计 ===== */
+
+.code-block-container {
+  border: 1px solid var(--flat-border, #e5e6eb);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--flat-code-bg, #f2f3f5);
+  margin: 16px 0;
+}
+
+/* ===== 代码块头部 ===== */
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--flat-bg, #f7f8fa);
+  border-bottom: 1px solid var(--flat-border, #e5e6eb);
+  gap: 10px;
+}
+
+.code-block-title {
+  flex: 1;
+  color: var(--flat-text, #1d2129);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.code-block-language {
+  color: var(--flat-text-secondary, #86909c);
+  font-size: 11px;
+  padding: 2px 8px;
+  background: var(--flat-card-bg, #ffffff);
+  border: 1px solid var(--flat-border, #e5e6eb);
+  border-radius: 3px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.code-block-copy-btn {
+  color: var(--flat-text-secondary, #86909c) !important;
+  border: 1px solid var(--flat-border, #e5e6eb) !important;
+  background: var(--flat-card-bg, #ffffff) !important;
+  border-radius: 4px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.code-block-copy-btn:hover {
+  color: var(--flat-primary, #1890ff) !important;
+  border-color: var(--flat-primary, #1890ff) !important;
+}
+
+.code-block-copy-btn.copied {
+  color: #52c41a !important;
+  border-color: #52c41a !important;
+}
+
+/* ===== 代码块内容 ===== */
+.code-block-content {
+  display: flex;
+  overflow-x: auto;
+  background: var(--flat-code-bg, #f2f3f5);
+}
+
+.code-block-line-numbers {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 0;
+  background: var(--flat-bg, #f7f8fa);
+  border-right: 1px solid var(--flat-border, #e5e6eb);
+  user-select: none;
+  min-width: 40px;
+  text-align: right;
+}
+
+.code-block-line-numbers .line-number {
+  padding: 0 10px;
+  color: var(--flat-text-secondary, #86909c);
+  font-size: 12px;
+  line-height: 1.6;
+  font-family: 'SF Mono', 'Monaco', 'Menlo', 'Consolas', monospace;
+}
+
+.code-block-pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  flex: 1;
+  background: transparent !important;
+}
+
+.code-block-pre.with-line-numbers {
+  padding-left: 12px;
+}
+
+.code-block-pre code {
+  font-family: 'SF Mono', 'Monaco', 'Menlo', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre;
+  word-wrap: normal;
+  color: var(--flat-text, #1d2129);
+}
+
+/* ===== 覆盖 Prism 主题的背景色 ===== */
+.code-block-pre code[class*="language-"],
+.code-block-pre pre[class*="language-"] {
+  background: transparent !important;
+}
+
+/* ===== 滚动条样式 ===== */
+.code-block-content::-webkit-scrollbar,
+.code-block-pre::-webkit-scrollbar {
+  height: 6px;
+}
+
+.code-block-content::-webkit-scrollbar-track,
+.code-block-pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.code-block-content::-webkit-scrollbar-thumb,
+.code-block-pre::-webkit-scrollbar-thumb {
+  background: #d9d9d9;
+  border-radius: 3px;
+}
+
+.code-block-content::-webkit-scrollbar-thumb:hover,
+.code-block-pre::-webkit-scrollbar-thumb:hover {
+  background: #bfbfbf;
+}
+
+/* ===== 响应式适配 ===== */
+@media (max-width: 768px) {
+  .code-block-container {
+    margin: 14px 0;
+  }
+
+  .code-block-header {
+    padding: 6px 10px;
+  }
+
+  .code-block-pre {
+    padding: 10px 12px;
+  }
+
+  .code-block-pre code {
+    font-size: 12px;
+  }
+
+  .code-block-line-numbers .line-number {
+    font-size: 11px;
+    padding: 0 8px;
+  }
+
+  .code-block-line-numbers {
+    min-width: 36px;
+  }
+}
+
+@media (max-width: 576px) {
+  .code-block-container {
+    margin: 12px 0;
+  }
+
+  .code-block-header {
+    padding: 6px 8px;
+  }
+
+  .code-block-title {
+    font-size: 11px;
+  }
+
+  .code-block-language {
+    font-size: 10px;
+    padding: 2px 6px;
+  }
+
+  .code-block-copy-btn {
+    width: 26px;
+    height: 26px;
+  }
+
+  .code-block-pre {
+    padding: 10px;
+  }
+
+  .code-block-pre code {
+    font-size: 11px;
+  }
+
+  .code-block-line-numbers .line-number {
+    font-size: 10px;
+    padding: 0 6px;
+  }
+
+  .code-block-line-numbers {
+    min-width: 32px;
+  }
+}
+
+/* ===== 深色主题 - 扁平化 ===== */
+[data-theme='dark'] .code-block-container {
+  background: #1e1e1e;
+  border-color: var(--flat-border, #3d3d3f);
+}
+
+[data-theme='dark'] .code-block-header {
+  background: #252526;
+  border-color: var(--flat-border, #3d3d3f);
+}
+
+[data-theme='dark'] .code-block-title {
+  color: #cccccc;
+}
+
+[data-theme='dark'] .code-block-language {
+  color: #858585;
+  background: #1e1e1e;
+  border-color: var(--flat-border, #3d3d3f);
+}
+
+[data-theme='dark'] .code-block-copy-btn {
+  color: #858585 !important;
+  background: #1e1e1e !important;
+  border-color: var(--flat-border, #3d3d3f) !important;
+}
+
+[data-theme='dark'] .code-block-copy-btn:hover {
+  color: var(--flat-primary, #1890ff) !important;
+  border-color: var(--flat-primary, #1890ff) !important;
+}
+
+[data-theme='dark'] .code-block-content {
+  background: #1e1e1e;
+}
+
+[data-theme='dark'] .code-block-line-numbers {
+  background: #252526;
+  border-color: var(--flat-border, #3d3d3f);
+}
+
+[data-theme='dark'] .code-block-line-numbers .line-number {
+  color: #858585;
+}
+
+[data-theme='dark'] .code-block-pre code {
+  color: #d4d4d4;
+}
+
+[data-theme='dark'] .code-block-content::-webkit-scrollbar-thumb,
+[data-theme='dark'] .code-block-pre::-webkit-scrollbar-thumb {
+  background: #4a4a4a;
+}
+
+[data-theme='dark'] .code-block-content::-webkit-scrollbar-thumb:hover,
+[data-theme='dark'] .code-block-pre::-webkit-scrollbar-thumb:hover {
+  background: #5a5a5a;
+}

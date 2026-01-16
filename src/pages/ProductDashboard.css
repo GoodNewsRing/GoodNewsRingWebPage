@@ -1,22 +1,10 @@
 .product-dashboard {
   min-height: 100vh;
-  background: var(--theme-background-gradient,
-    linear-gradient(135deg,
-      #667eea 0%,
-      #764ba2 25%,
-      #52c41a 50%,
-      #389e0d 75%,
-      #1890ff 100%
-    )
-  );
-  background-size: 400% 400%;
-  animation: backgroundFlow 15s ease-in-out infinite;
+  background: #f5f5f5;
   padding: 32px;
-  color: var(--theme-text-primary, white);
+  color: #262626;
   position: relative;
   overflow-x: hidden;
-  /* 主题切换过渡动画 */
-  transition: background 0.3s ease-in-out, color 0.3s ease-in-out;
 }
 
 /* 背景图片层 */
@@ -80,14 +68,14 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: var(--theme-background-gradient, linear-gradient(135deg, #52c41a 0%, #389e0d 100%));
-  color: var(--theme-text-primary, white);
+  background: #f5f5f5;
+  color: #262626;
 }
 
 .product-dashboard-loading p {
   margin-top: 16px;
   font-size: 16px;
-  color: white;
+  color: #262626;
 }
 
 .product-dashboard-error {
@@ -96,13 +84,13 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
-  color: white;
+  background: #f5f5f5;
+  color: #262626;
   text-align: center;
 }
 
 .product-dashboard-error .ant-typography {
-  color: white !important;
+  color: #262626 !important;
 }
 
 .dashboard-header {
@@ -111,29 +99,17 @@
   align-items: flex-start;
   margin-bottom: 40px;
   padding: 32px;
-  background: var(--theme-bg-secondary, rgba(255, 255, 255, 0.1));
-  border-radius: var(--theme-border-radius, 24px);
-  backdrop-filter: var(--theme-backdrop-filter, blur(20px));
-  border: 1px solid var(--theme-border-primary, rgba(255, 255, 255, 0.3));
-  box-shadow: var(--theme-card-shadow, 0 8px 32px rgba(0, 0, 0, 0.2));
+  background: #ffffff;
+  border-radius: 12px;
+  border: 1px solid #e8e8e8;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   position: relative;
   overflow: hidden;
   z-index: 10;
 }
 
 .dashboard-header::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(45deg,
-    rgba(255, 255, 255, 0.1) 0%,
-    transparent 50%,
-    rgba(255, 255, 255, 0.05) 100%
-  );
-  pointer-events: none;
+  display: none;
 }
 
 .header-content {
@@ -142,33 +118,16 @@
 }
 
 .header-content h2 {
-  color: var(--theme-text-primary, white) !important;
+  color: #262626 !important;
   margin-bottom: 12px;
-  font-size: 3rem;
-  font-weight: 800;
-  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.4);
-  background: linear-gradient(45deg, #ffffff, #f0f0f0, #ffffff);
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  animation: titleShimmer 4s ease-in-out infinite;
-}
-
-@keyframes titleShimmer {
-  0%, 100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
+  font-size: 2.5rem;
+  font-weight: 700;
 }
 
 .header-content .ant-typography {
-  color: var(--theme-text-secondary, rgba(255, 255, 255, 0.9)) !important;
-  font-size: 1.2rem;
+  color: #595959 !important;
+  font-size: 1.1rem;
   font-weight: 500;
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 .header-controls {
@@ -184,25 +143,23 @@
   align-items: center;
   gap: 8px;
   padding: 6px 12px;
-  border-radius: var(--theme-border-radius, 2px);
-  background: var(--theme-bg-secondary, rgba(255, 255, 255, 0.05));
+  border-radius: 4px;
+  background: #fafafa;
   font-weight: 600;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  border: 1px solid var(--theme-border-primary, rgba(255, 255, 255, 0.2));
+  border: 1px solid #e8e8e8;
 }
 
 .connection-status.connected {
-  color: var(--theme-status-connected, #00ff66);
-  border-color: var(--theme-status-connected, #00ff66);
-  box-shadow: 0 0 8px rgba(0, 255, 102, 0.3);
+  color: #52c41a;
+  border-color: #52c41a;
 }
 
 .connection-status.disconnected {
-  color: var(--theme-status-disconnected, #ff4444);
-  border-color: var(--theme-status-disconnected, #ff4444);
-  box-shadow: 0 0 8px rgba(255, 68, 68, 0.3);
+  color: #ff4d4f;
+  border-color: #ff4d4f;
 }
 
 .status-dot {
@@ -213,11 +170,11 @@
 }
 
 .connection-status.connected .status-dot {
-  background-color: var(--theme-status-connected, #00ff66);
+  background-color: #52c41a;
 }
 
 .connection-status.disconnected .status-dot {
-  background-color: var(--theme-status-disconnected, #ff4444);
+  background-color: #ff4d4f;
 }
 
 @keyframes pulse {
@@ -243,42 +200,10 @@
   z-index: 10;
 }
 
-.metrics-grid::before {
-  content: '';
-  position: absolute;
-  top: -20px;
-  left: -20px;
-  right: -20px;
-  bottom: -20px;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 255, 255, 0.05) 0%,
-    transparent 70%
-  );
-  border-radius: 32px;
-  pointer-events: none;
-}
-
 .charts-section {
   margin-top: 48px;
   position: relative;
   z-index: 10;
-}
-
-.charts-section::before {
-  content: '';
-  position: absolute;
-  top: -20px;
-  left: -20px;
-  right: -20px;
-  bottom: -20px;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 255, 255, 0.03) 0%,
-    transparent 70%
-  );
-  border-radius: 32px;
-  pointer-events: none;
 }
 
 .charts-section .ant-col {
@@ -294,14 +219,14 @@
 }
 
 .charts-section-title h3 {
-  color: white !important;
-  font-size: 1.8rem;
+  color: #262626 !important;
+  font-size: 1.5rem;
   font-weight: bold;
   margin-bottom: 8px;
 }
 
 .charts-section-title .ant-typography {
-  color: rgba(255, 255, 255, 0.8) !important;
+  color: #595959 !important;
   font-size: 1rem;
 }
 
@@ -344,25 +269,24 @@
 .dashboard-footer {
   text-align: center;
   padding: 24px;
-  background: rgba(255, 255, 255, 0.1);
+  background: #ffffff;
   border-radius: 12px;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid #e8e8e8;
   position: relative;
   z-index: 10;
 }
 
 .dashboard-footer .ant-typography {
-  color: rgba(255, 255, 255, 0.8) !important;
+  color: #595959 !important;
 }
 
 .dashboard-footer a {
-  color: rgba(255, 255, 255, 0.9) !important;
+  color: #1890ff !important;
   text-decoration: underline;
 }
 
 .dashboard-footer a:hover {
-  color: white !important;
+  color: #40a9ff !important;
 }
 
 /* 响应式设计 */
