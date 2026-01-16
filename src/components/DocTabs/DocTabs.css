@@ -1,0 +1,152 @@
+/* ===== 文档标签页 - 扁平化设计 ===== */
+
+.doc-tabs-container {
+  background: var(--flat-card-bg, #ffffff);
+  border: 1px solid var(--flat-border, #e5e6eb);
+  border-radius: 4px;
+  padding: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ===== 标签页导航 ===== */
+.doc-tabs .ant-tabs-nav {
+  margin-bottom: 20px;
+}
+
+.doc-tabs .ant-tabs-nav::before {
+  border-bottom: 1px solid var(--flat-border, #e5e6eb);
+}
+
+.doc-tabs .ant-tabs-tab {
+  padding: 10px 16px;
+  margin: 0;
+  color: var(--flat-text-secondary, #86909c);
+  transition: color 0.15s;
+}
+
+.doc-tabs .ant-tabs-tab:hover {
+  color: var(--flat-primary, #1890ff);
+}
+
+.doc-tabs .ant-tabs-tab-active {
+  color: var(--flat-primary, #1890ff) !important;
+  font-weight: 500;
+}
+
+.doc-tabs .ant-tabs-ink-bar {
+  height: 2px;
+  background: var(--flat-primary, #1890ff);
+}
+
+/* ===== 标签页标签 ===== */
+.doc-tab-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.doc-tab-label .anticon {
+  font-size: 14px;
+}
+
+.doc-tab-text {
+  font-size: 14px;
+}
+
+/* ===== 标签页内容 ===== */
+.doc-tabs .ant-tabs-content {
+  padding: 0;
+}
+
+.doc-tabs .ant-tabs-tabpane {
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ===== 响应式适配 ===== */
+@media (max-width: 992px) {
+  .doc-tabs-container {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .doc-tabs-container {
+    padding: 14px;
+  }
+
+  .doc-tabs .ant-tabs-nav {
+    margin-bottom: 16px;
+  }
+
+  .doc-tabs .ant-tabs-tab {
+    padding: 8px 12px;
+  }
+
+  .doc-tab-label {
+    gap: 6px;
+  }
+
+  .doc-tab-text {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 576px) {
+  .doc-tabs-container {
+    padding: 12px;
+  }
+
+  .doc-tabs .ant-tabs-tab {
+    padding: 6px 10px;
+  }
+
+  .doc-tab-label .anticon {
+    font-size: 13px;
+  }
+
+  .doc-tab-text {
+    font-size: 12px;
+  }
+
+  /* 移动端标签页滚动 */
+  .doc-tabs .ant-tabs-nav-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .doc-tabs .ant-tabs-nav-wrap::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ===== 深色主题 - 扁平化 ===== */
+[data-theme='dark'] .doc-tabs-container {
+  background: var(--flat-card-bg, #232324);
+  border-color: var(--flat-border, #3d3d3f);
+}
+
+[data-theme='dark'] .doc-tabs .ant-tabs-nav::before {
+  border-color: var(--flat-border, #3d3d3f);
+}
+
+[data-theme='dark'] .doc-tabs .ant-tabs-tab {
+  color: var(--flat-text-secondary, #8a8a8a);
+}
+
+[data-theme='dark'] .doc-tabs .ant-tabs-tab:hover {
+  color: var(--flat-primary, #1890ff);
+}
+
+[data-theme='dark'] .doc-tabs .ant-tabs-tab-active {
+  color: var(--flat-primary, #1890ff) !important;
+}

@@ -32,7 +32,7 @@
   color: #333;
 }
 
-.page-header {
+.product-metrics-page .page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -43,12 +43,12 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.header-content h2 {
+.product-metrics-page .header-content h2 {
   margin-bottom: 8px;
   color: #1890ff;
 }
 
-.header-content .ant-typography {
+.product-metrics-page .header-content .ant-typography {
   margin-bottom: 0;
 }
 

@@ -9,21 +9,21 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.page-header {
+.api-tokens-page .page-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  margin-bottom: 24px;
+  margin-bottom: 24px !important;
   padding-bottom: 16px;
   border-bottom: 1px solid #f0f0f0;
 }
 
-.page-header h3 {
+.api-tokens-page .page-header h3 {
   margin-bottom: 8px;
   color: #1890ff;
 }
 
-.page-header .ant-typography {
+.api-tokens-page .page-header .ant-typography {
   margin-bottom: 0;
 }
 

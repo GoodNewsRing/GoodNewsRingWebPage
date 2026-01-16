@@ -39,11 +39,6 @@ import {
   CloseCircleOutlined,
   SyncOutlined,
   EyeOutlined,
-  ApiOutlined,
-  MailOutlined,
-  SendOutlined,
-  SlackOutlined,
-  BellOutlined,
 } from '@ant-design/icons';
 import Breadcrumb from '../components/Breadcrumb';
 import {

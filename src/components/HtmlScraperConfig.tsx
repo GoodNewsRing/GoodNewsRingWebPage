@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Form, Input, Select, Radio, Typography, Card, Space, InputNumber, Alert } from 'antd';
+import { Form, Input, Select, Radio, Typography, Card, InputNumber, Alert } from 'antd';
 import { GlobalOutlined, CodeOutlined, FilterOutlined } from '@ant-design/icons';
 import DurationInput from './DurationInput';
 import ScraperDebugPanel from './ScraperDebugPanel';
@@ -12,7 +12,7 @@ interface HtmlScraperConfigProps {
   onConfigChange?: (config: any) => void;
 }
 
-const HtmlScraperConfig: React.FC<HtmlScraperConfigProps> = ({ onConfigChange }) => {
+const HtmlScraperConfig: React.FC<HtmlScraperConfigProps> = ({ onConfigChange: _onConfigChange }) => {
   const [selectorType, setSelectorType] = useState<'xpath' | 'css'>('css');
   const [textProcessing, setTextProcessing] = useState<string>('number');
   const form = Form.useFormInstance();

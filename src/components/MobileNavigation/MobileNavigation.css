@@ -1,0 +1,65 @@
+.mobile-navigation {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg-color, #fff);
+  border-top: 1px solid var(--border-color, #f0f0f0);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  padding: 8px 16px;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+}
+
+.mobile-navigation-content {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.mobile-nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-secondary, #666);
+  font-size: 11px;
+  gap: 2px;
+}
+
+.mobile-nav-item:hover,
+.mobile-nav-item:active {
+  background: var(--hover-bg, rgba(0, 0, 0, 0.04));
+}
+
+.mobile-nav-item.active {
+  color: var(--primary-color, #1890ff);
+}
+
+.mobile-nav-item .anticon {
+  font-size: 20px;
+}
+
+.mobile-nav-item span {
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* 只在小屏幕显示 */
+@media (max-width: 992px) {
+  .mobile-navigation {
+    display: block;
+  }
+}
+
+/* 深色主题 */
+[data-theme='dark'] .mobile-navigation {
+  background: var(--bg-color, #1f1f1f);
+  border-top-color: var(--border-color, #303030);
+}

@@ -11,7 +11,7 @@ import {
 import api from '../services/api';
 import './ScraperDebugPanel.css';
 
-const { Text, Paragraph } = Typography;
+const { Text } = Typography;
 const { Panel } = Collapse;
 
 interface ScraperConfig {

@@ -3,9 +3,9 @@
  * 
  * Property 6: 主题切换不影响背景设置
  * 验证当用户切换主题时，背景图片设置（URL、启用状态、透明度）保持不变
- * 
- * 这是一个纯 TypeScript 属性测试文件，可以通过 ts-node 或编译后运行
  */
+
+import { describe, test, expect } from 'vitest';
 
 interface BackgroundSettings {
   background_image_url: string;
@@ -68,148 +68,78 @@ function simulateThemeChange(
   return { ...backgroundSettings };
 }
 
-// 属性测试：主题切换保持背景URL不变
-function testPreserveBackgroundUrl(): boolean {
-  const scenarios = generateThemeChangeScenarios(100);
-  
-  for (const scenario of scenarios) {
-    const afterThemeChange = simulateThemeChange(
-      scenario.backgroundSettings,
-      scenario.newTheme
-    );
-    
-    if (afterThemeChange.background_image_url !== scenario.backgroundSettings.background_image_url) {
-      console.error('FAILED: background_image_url changed after theme switch');
-      console.error('Before:', scenario.backgroundSettings.background_image_url);
-      console.error('After:', afterThemeChange.background_image_url);
-      return false;
-    }
-  }
-  
-  return true;
-}
-
-// 属性测试：主题切换保持背景启用状态不变
-function testPreserveBackgroundEnabled(): boolean {
-  const scenarios = generateThemeChangeScenarios(100);
-  
-  for (const scenario of scenarios) {
-    const afterThemeChange = simulateThemeChange(
-      scenario.backgroundSettings,
-      scenario.newTheme
-    );
-    
-    if (afterThemeChange.background_image_enabled !== scenario.backgroundSettings.background_image_enabled) {
-      console.error('FAILED: background_image_enabled changed after theme switch');
-      console.error('Before:', scenario.backgroundSettings.background_image_enabled);
-      console.error('After:', afterThemeChange.background_image_enabled);
-      return false;
-    }
-  }
-  
-  return true;
-}
-
-// 属性测试：主题切换保持背景透明度不变
-function testPreserveBackgroundOpacity(): boolean {
-  const scenarios = generateThemeChangeScenarios(100);
-  
-  for (const scenario of scenarios) {
-    const afterThemeChange = simulateThemeChange(
-      scenario.backgroundSettings,
-      scenario.newTheme
-    );
-    
-    const diff = Math.abs(afterThemeChange.background_opacity - scenario.backgroundSettings.background_opacity);
-    if (diff > 0.00001) {
-      console.error('FAILED: background_opacity changed after theme switch');
-      console.error('Before:', scenario.backgroundSettings.background_opacity);
-      console.error('After:', afterThemeChange.background_opacity);
-      return false;
-    }
-  }
-  
-  return true;
-}
-
-// 背景图片显示逻辑测试
-function testBackgroundDisplayLogic(): boolean {
-  const testCases = [
-    { url: 'https://example.com/bg.jpg', enabled: true, shouldShow: true },
-    { url: 'https://example.com/bg.jpg', enabled: false, shouldShow: false },
-    { url: '', enabled: true, shouldShow: false },
-    { url: '', enabled: false, shouldShow: false },
-  ];
-  
-  for (const { url, enabled, shouldShow } of testCases) {
-    const showBackground = enabled && url !== '';
-    if (showBackground !== shouldShow) {
-      console.error('FAILED: Background display logic incorrect');
-      console.error('URL:', url, 'Enabled:', enabled);
-      console.error('Expected:', shouldShow, 'Got:', showBackground);
-      return false;
-    }
-  }
-  
-  return true;
-}
-
-// 透明度范围测试
-function testOpacityRange(): boolean {
-  for (let i = 0; i < 100; i++) {
-    const settings = generateRandomBackgroundSettings();
-    if (settings.background_opacity < 0 || settings.background_opacity > 1) {
-      console.error('FAILED: Opacity out of range');
-      console.error('Opacity:', settings.background_opacity);
-      return false;
-    }
-  }
-  
-  return true;
-}
-
-// 运行所有测试
-function runAllTests(): boolean {
-  console.log('Running Property Tests for Dashboard Background Settings...\n');
-  
-  const tests = [
-    { name: 'Preserve background URL on theme change', fn: testPreserveBackgroundUrl },
-    { name: 'Preserve background enabled on theme change', fn: testPreserveBackgroundEnabled },
-    { name: 'Preserve background opacity on theme change', fn: testPreserveBackgroundOpacity },
-    { name: 'Background display logic', fn: testBackgroundDisplayLogic },
-    { name: 'Opacity range validation', fn: testOpacityRange },
-  ];
-  
-  let passed = 0;
-  let failed = 0;
-  
-  for (const test of tests) {
-    console.log(`Testing: ${test.name}...`);
-    try {
-      if (test.fn()) {
-        console.log('✓ PASSED');
-        passed++;
-      } else {
-        console.log('✗ FAILED');
-        failed++;
+describe('ProductDashboard Background Settings', () => {
+  describe('Property 6: Theme Change Preserves Background Settings', () => {
+    test('should preserve background URL on theme change', () => {
+      const scenarios = generateThemeChangeScenarios(100);
+      
+      for (const scenario of scenarios) {
+        const afterThemeChange = simulateThemeChange(
+          scenario.backgroundSettings,
+          scenario.newTheme
+        );
+        
+        expect(afterThemeChange.background_image_url).toBe(
+          scenario.backgroundSettings.background_image_url
+        );
       }
-    } catch (error) {
-      console.log('✗ ERROR:', error);
-      failed++;
-    }
-  }
-  
-  console.log(`\nResults: ${passed} passed, ${failed} failed`);
-  
-  return failed === 0;
-}
+    });
 
-// 导出测试函数供外部使用
-export {
-  testPreserveBackgroundUrl,
-  testPreserveBackgroundEnabled,
-  testPreserveBackgroundOpacity,
-  testBackgroundDisplayLogic,
-  testOpacityRange,
-  runAllTests,
-};
+    test('should preserve background enabled state on theme change', () => {
+      const scenarios = generateThemeChangeScenarios(100);
+      
+      for (const scenario of scenarios) {
+        const afterThemeChange = simulateThemeChange(
+          scenario.backgroundSettings,
+          scenario.newTheme
+        );
+        
+        expect(afterThemeChange.background_image_enabled).toBe(
+          scenario.backgroundSettings.background_image_enabled
+        );
+      }
+    });
+
+    test('should preserve background opacity on theme change', () => {
+      const scenarios = generateThemeChangeScenarios(100);
+      
+      for (const scenario of scenarios) {
+        const afterThemeChange = simulateThemeChange(
+          scenario.backgroundSettings,
+          scenario.newTheme
+        );
+        
+        expect(afterThemeChange.background_opacity).toBeCloseTo(
+          scenario.backgroundSettings.background_opacity,
+          5
+        );
+      }
+    });
+  });
+
+  describe('Background Display Logic', () => {
+    test('should show background only when enabled and URL is set', () => {
+      const testCases = [
+        { url: 'https://example.com/bg.jpg', enabled: true, shouldShow: true },
+        { url: 'https://example.com/bg.jpg', enabled: false, shouldShow: false },
+        { url: '', enabled: true, shouldShow: false },
+        { url: '', enabled: false, shouldShow: false },
+      ];
+      
+      for (const { url, enabled, shouldShow } of testCases) {
+        const showBackground = enabled && url !== '';
+        expect(showBackground).toBe(shouldShow);
+      }
+    });
+  });
+
+  describe('Opacity Range Validation', () => {
+    test('should generate opacity values within valid range (0-1)', () => {
+      for (let i = 0; i < 100; i++) {
+        const settings = generateRandomBackgroundSettings();
+        expect(settings.background_opacity).toBeGreaterThanOrEqual(0);
+        expect(settings.background_opacity).toBeLessThanOrEqual(1);
+      }
+    });
+  });
+});

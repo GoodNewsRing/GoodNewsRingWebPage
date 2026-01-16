@@ -14,7 +14,6 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../config/api';
-import { useTheme } from '../hooks/useTheme';
 import './Dashboard.css';
 
 const { Title, Text } = Typography;
@@ -41,7 +40,6 @@ const Dashboard: React.FC = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const { t } = useTranslation();
-  const { currentTheme } = useTheme();
 
   const fetchDashboardStats = async () => {
     try {
@@ -71,12 +69,11 @@ const Dashboard: React.FC = () => {
   useEffect(() => { fetchDashboardStats(); }, []);
 
   const getActivityIcon = (type: string) => {
-    const iconStyle = { color: currentTheme.colors.chart.primary };
     switch (type) {
-      case 'product_created': return <ProjectOutlined style={{ color: currentTheme.colors.status.connected }} />;
-      case 'metric_created': return <BarChartOutlined style={iconStyle} />;
-      case 'metric_reported': return <RiseOutlined style={{ color: currentTheme.colors.chart.info }} />;
-      default: return <ClockCircleOutlined style={{ color: currentTheme.colors.textSecondary }} />;
+      case 'product_created': return <ProjectOutlined style={{ color: '#52c41a' }} />;
+      case 'metric_created': return <BarChartOutlined style={{ color: '#1890ff' }} />;
+      case 'metric_reported': return <RiseOutlined style={{ color: '#13c2c2' }} />;
+      default: return <ClockCircleOutlined style={{ color: '#8c8c8c' }} />;
     }
   };
 
@@ -93,27 +90,9 @@ const Dashboard: React.FC = () => {
     return t('dashboard.justNow');
   };
 
-  // 应用主题CSS变量
-  const themeStyles: React.CSSProperties = {
-    '--theme-background-gradient': currentTheme.colors.backgroundGradient,
-    '--theme-text-primary': currentTheme.colors.textPrimary,
-    '--theme-text-secondary': currentTheme.colors.textSecondary,
-    '--theme-text-accent': currentTheme.colors.textAccent,
-    '--theme-border-primary': currentTheme.colors.borderPrimary,
-    '--theme-bg-secondary': currentTheme.colors.bgSecondary,
-    '--theme-metric-card-background': currentTheme.colors.metricCard.background,
-    '--theme-metric-card-border': currentTheme.colors.metricCard.border,
-    '--theme-metric-card-shadow': currentTheme.colors.metricCard.shadow,
-    '--theme-card-shadow': currentTheme.styles.cardShadow,
-    '--theme-card-shadow-hover': currentTheme.styles.cardShadowHover,
-    '--theme-backdrop-filter': currentTheme.styles.backdropFilter,
-    '--theme-border-radius': currentTheme.styles.borderRadius,
-    '--theme-button-secondary': currentTheme.colors.button.secondary,
-  } as React.CSSProperties;
-
   if (loading) {
     return (
-      <div className="dashboard-container dashboard-loading" style={themeStyles}>
+      <div className="dashboard-container dashboard-loading">
         <Spin size="large" />
         <p>{t('common.loading')}</p>
       </div>
@@ -125,26 +104,26 @@ const Dashboard: React.FC = () => {
       title: t('dashboard.myProducts'), 
       value: stats?.my_products || 0, 
       icon: <TrophyOutlined />, 
-      color: currentTheme.colors.status.connected, 
+      color: '#52c41a', 
       onClick: () => navigate('/products') 
     },
     { 
       title: t('dashboard.activeMetrics'), 
       value: stats?.active_metrics || 0, 
       icon: <BarChartOutlined />, 
-      color: currentTheme.colors.chart.primary 
+      color: '#1890ff' 
     },
     { 
       title: t('dashboard.teamMembers'), 
       value: stats?.team_members || 0, 
       icon: <TeamOutlined />, 
-      color: currentTheme.colors.chart.info 
+      color: '#13c2c2' 
     },
     { 
       title: t('dashboard.monthlyGrowth'), 
       value: `${stats?.monthly_growth?.toFixed(1) || 0}%`, 
       icon: <RiseOutlined />, 
-      color: currentTheme.colors.chart.warning 
+      color: '#faad14' 
     },
   ];
 
@@ -155,7 +134,7 @@ const Dashboard: React.FC = () => {
   ];
 
   return (
-    <div className="dashboard-container" style={themeStyles}>
+    <div className="dashboard-container">
       {/* 页面头部 */}
       <div className="dashboard-page-header">
         <div className="header-title">
@@ -212,14 +191,14 @@ const Dashboard: React.FC = () => {
                         avatar={<Avatar icon={getActivityIcon(item.type)} />}
                         title={
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ color: currentTheme.colors.textPrimary }}>{item.title}</span>
+                            <span style={{ color: '#262626' }}>{item.title}</span>
                             <Text className="activity-time">{formatTime(item.created_at)}</Text>
                           </div>
                         }
                         description={
                           <div>
                             <Text className="activity-product">{item.product_name}</Text>
-                            <Text style={{ marginLeft: 8, color: currentTheme.colors.textSecondary }}>
+                            <Text style={{ marginLeft: 8, color: '#8c8c8c' }}>
                               {item.description}
                             </Text>
                           </div>

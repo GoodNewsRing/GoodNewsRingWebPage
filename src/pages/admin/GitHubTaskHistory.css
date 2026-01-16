@@ -4,7 +4,7 @@
   min-height: 100vh;
 }
 
-.page-header {
+.github-task-history .page-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -12,11 +12,11 @@
   padding: 16px 0;
 }
 
-.execution-result {
+.github-task-history .execution-result {
   max-width: 300px;
 }
 
-.execution-result .ant-typography {
+.github-task-history .execution-result .ant-typography {
   margin-bottom: 0;
 }
 

@@ -66,7 +66,7 @@ interface MetricReport {
 const MetricDetail: React.FC = () => {
   const { id: productId, metricId } = useParams<{ id: string; metricId: string }>();
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t: _t } = useTranslation();
   const [metric, setMetric] = useState<Metric | null>(null);
   const [reports, setReports] = useState<MetricReport[]>([]);
   const [loading, setLoading] = useState(true);

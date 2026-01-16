@@ -1,187 +1,504 @@
+/* GitHub API Tokens 页面样式 - 扁平化设计 */
+
+/* 颜色变量 */
+:root {
+  --gh-bg: #f7f8fa;
+  --gh-card-bg: #ffffff;
+  --gh-border: #e5e6eb;
+  --gh-text: #1d2129;
+  --gh-text-secondary: #86909c;
+  --gh-primary: #1890ff;
+  --gh-code-bg: #f2f3f5;
+}
+
 .github-api-tokens-page {
   padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: var(--gh-bg);
+  min-height: 100vh;
 }
 
-.page-header {
+/* 页面头部 - 扁平化 */
+.github-api-tokens-page .page-header-section {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   margin-bottom: 24px;
-}
-
-.page-header h3 {
-  margin-bottom: 8px;
-}
-
-.page-header .ant-typography {
-  margin-bottom: 0;
-}
-
-.token-display {
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 12px;
-  background-color: #f5f5f5;
-  padding: 4px 8px;
+  padding: 20px 24px;
+  background: var(--gh-card-bg);
+  border: 1px solid var(--gh-border);
   border-radius: 4px;
-  border: 1px solid #d9d9d9;
 }
 
-.status-column {
+.github-api-tokens-page .page-title-area {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 16px;
 }
 
-.rate-limit-bar {
-  width: 60px;
-  height: 4px;
-  background-color: #f0f0f0;
-  border-radius: 2px;
-  overflow: hidden;
-}
-
-.rate-limit-progress {
-  height: 100%;
-  border-radius: 2px;
-  transition: width 0.3s ease;
-}
-
-.rate-limit-progress.low {
-  background-color: #52c41a;
-}
-
-.rate-limit-progress.medium {
-  background-color: #faad14;
-}
-
-.rate-limit-progress.high {
-  background-color: #ff4d4f;
-}
-
-.actions-column {
+.github-api-tokens-page .page-icon {
+  width: 44px;
+  height: 44px;
   display: flex;
-  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  background: #24292e;
+  border-radius: 4px;
+  color: #ffffff;
+  font-size: 22px;
 }
 
-.token-form .ant-form-item-label {
+.github-api-tokens-page .page-title-content h3 {
+  color: var(--gh-text);
+  font-weight: 600;
+  font-size: 20px;
+  margin: 0;
+}
+
+.github-api-tokens-page .page-title-content .ant-typography {
+  color: var(--gh-text-secondary);
+  font-size: 14px;
+  margin: 4px 0 0 0;
+}
+
+.github-api-tokens-page .page-header-section .ant-btn-primary {
+  border-radius: 4px;
+  height: 36px;
   font-weight: 500;
 }
 
-.token-form .ant-input-password {
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+/* 统计卡片区域 - 扁平化 */
+.github-api-tokens-page .stats-section {
+  margin-bottom: 24px;
 }
 
-.usage-info {
-  background-color: #f6f8fa;
-  border: 1px solid #e1e4e8;
-  border-radius: 6px;
-  padding: 16px;
-  margin-bottom: 16px;
+.github-api-tokens-page .stat-card {
+  background: var(--gh-card-bg);
+  border: 1px solid var(--gh-border);
+  border-radius: 4px;
+  box-shadow: none;
+  transition: border-color 0.2s;
 }
 
-.usage-info h4 {
+.github-api-tokens-page .stat-card:hover {
+  transform: none;
+  border-color: var(--gh-primary);
+  box-shadow: none;
+}
+
+.github-api-tokens-page .stat-card .ant-card-body {
+  padding: 16px 20px;
+}
+
+.github-api-tokens-page .stat-card .ant-statistic-title {
+  color: var(--gh-text-secondary);
+  font-size: 13px;
   margin-bottom: 8px;
-  color: #24292e;
 }
 
-.usage-info ul {
+.github-api-tokens-page .stat-card .ant-statistic-content {
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.github-api-tokens-page .stat-card .ant-statistic-content-prefix {
+  margin-right: 8px;
+  font-size: 18px;
+}
+
+/* 使用说明卡片 - 扁平化 */
+.github-api-tokens-page .info-card {
+  background: var(--gh-card-bg);
+  border: 1px solid var(--gh-border);
+  border-radius: 4px;
+  margin-bottom: 24px;
+}
+
+.github-api-tokens-page .info-card .ant-card-body {
+  padding: 16px 20px;
+}
+
+.github-api-tokens-page .info-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--gh-primary);
+}
+
+.github-api-tokens-page .info-card-header .anticon {
+  font-size: 16px;
+}
+
+.github-api-tokens-page .info-card-header .ant-typography {
+  font-size: 14px;
+}
+
+.github-api-tokens-page .info-content {
+  padding-left: 24px;
+}
+
+.github-api-tokens-page .info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: var(--gh-text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.github-api-tokens-page .info-item .info-icon {
+  color: #52c41a;
+  margin-top: 3px;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.github-api-tokens-page .info-item .anticon-link {
+  color: var(--gh-primary);
+}
+
+/* 表格卡片 - 扁平化 */
+.github-api-tokens-page .table-card {
+  background: var(--gh-card-bg);
+  border: 1px solid var(--gh-border);
+  border-radius: 4px;
+  box-shadow: none;
+}
+
+.github-api-tokens-page .table-card .ant-card-body {
+  padding: 0;
+}
+
+.github-api-tokens-page .table-card .ant-table {
+  border-radius: 4px;
+}
+
+.github-api-tokens-page .table-card .ant-table-thead > tr > th {
+  background: var(--gh-bg);
+  font-weight: 600;
+  color: var(--gh-text);
+  border-bottom: 1px solid var(--gh-border);
+  padding: 12px 16px;
+  font-size: 13px;
+}
+
+.github-api-tokens-page .table-card .ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--gh-border);
+  padding: 14px 16px;
+}
+
+.github-api-tokens-page .table-card .ant-table-tbody > tr:last-child > td {
+  border-bottom: none;
+}
+
+.github-api-tokens-page .table-card .ant-table-tbody > tr:hover > td {
+  background: var(--gh-bg);
+}
+
+/* Token 名称单元格 */
+.github-api-tokens-page .token-name-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.github-api-tokens-page .token-name-cell .ant-typography {
+  font-size: 14px;
+}
+
+.github-api-tokens-page .token-meta {
+  line-height: 1;
+}
+
+/* Token 值单元格 */
+.github-api-tokens-page .token-value-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.github-api-tokens-page .token-code {
+  font-family: 'SF Mono', 'Monaco', 'Menlo', 'Consolas', monospace;
+  font-size: 12px;
+  background: var(--gh-code-bg);
+  padding: 6px 10px;
+  border-radius: 3px;
+  border: 1px solid var(--gh-border);
+  color: var(--gh-text-secondary);
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.github-api-tokens-page .token-toggle-btn {
+  color: var(--gh-text-secondary);
+  border-radius: 3px;
+}
+
+.github-api-tokens-page .token-toggle-btn:hover {
+  color: var(--gh-primary);
+  background: var(--gh-bg);
+}
+
+/* 状态单元格 */
+.github-api-tokens-page .status-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.github-api-tokens-page .status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.github-api-tokens-page .status-message {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.github-api-tokens-page .ant-tag {
+  border-radius: 3px;
+  font-size: 12px;
+  padding: 2px 8px;
+}
+
+/* 速率限制单元格 */
+.github-api-tokens-page .rate-limit-cell {
+  min-width: 100px;
+}
+
+.github-api-tokens-page .rate-limit-cell .ant-progress-text {
+  font-size: 11px;
+  color: var(--gh-text-secondary);
+}
+
+/* 操作按钮 */
+.github-api-tokens-page .ant-btn-text {
+  border-radius: 3px;
+}
+
+.github-api-tokens-page .ant-btn-text:hover {
+  background: var(--gh-bg);
+}
+
+/* 表单样式 - 扁平化 */
+.github-api-tokens-page .token-form .ant-form-item-label > label {
+  font-weight: 500;
+  color: var(--gh-text);
+  font-size: 13px;
+}
+
+.github-api-tokens-page .token-form .ant-input,
+.github-api-tokens-page .token-form .ant-input-password {
+  border-radius: 4px;
+  border: 1px solid var(--gh-border);
+}
+
+.github-api-tokens-page .token-form .ant-input:hover,
+.github-api-tokens-page .token-form .ant-input-password:hover {
+  border-color: var(--gh-primary);
+}
+
+.github-api-tokens-page .token-form .ant-input-password input {
+  font-family: 'SF Mono', 'Monaco', 'Menlo', 'Consolas', monospace;
+}
+
+.github-api-tokens-page .token-form .ant-alert {
+  border-radius: 4px;
+}
+
+.github-api-tokens-page .token-form .ant-alert ul {
   margin: 0;
   padding-left: 20px;
 }
 
-.usage-info li {
+.github-api-tokens-page .token-form .ant-alert li {
   margin-bottom: 4px;
-  color: #586069;
 }
 
-.test-result {
-  margin-top: 8px;
-  padding: 8px 12px;
+.github-api-tokens-page .token-form .ant-alert code {
+  background: var(--gh-code-bg);
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 12px;
+  border: 1px solid var(--gh-border);
+}
+
+.github-api-tokens-page .token-form .ant-btn {
   border-radius: 4px;
-  font-size: 12px;
 }
 
-.test-result.success {
-  background-color: #f6ffed;
-  border: 1px solid #b7eb8f;
-  color: #389e0d;
+/* Modal 样式 - 扁平化 */
+.github-api-tokens-page .ant-modal-content {
+  border-radius: 4px;
 }
 
-.test-result.error {
-  background-color: #fff2f0;
-  border: 1px solid #ffccc7;
-  color: #cf1322;
+.github-api-tokens-page .ant-modal-header {
+  border-bottom: 1px solid var(--gh-border);
+  padding: 16px 24px;
+  border-radius: 4px 4px 0 0;
 }
 
-.test-result.pending {
-  background-color: #e6f7ff;
-  border: 1px solid #91d5ff;
-  color: #0958d9;
+.github-api-tokens-page .ant-modal-title {
+  font-size: 16px;
+  font-weight: 600;
 }
 
-.token-stats {
-  display: flex;
-  gap: 16px;
+.github-api-tokens-page .ant-modal-body {
+  padding: 20px 24px;
+}
+
+/* 空状态 */
+.github-api-tokens-page .ant-empty {
+  padding: 40px 0;
+}
+
+.github-api-tokens-page .ant-empty-description {
+  color: var(--gh-text-secondary);
   margin-bottom: 16px;
 }
 
-.token-stat-item {
-  flex: 1;
-  text-align: center;
-  padding: 16px;
-  background-color: #fafafa;
-  border-radius: 6px;
-  border: 1px solid #f0f0f0;
+.github-api-tokens-page .ant-empty .ant-btn {
+  border-radius: 4px;
 }
 
-.token-stat-item .stat-number {
-  font-size: 24px;
-  font-weight: bold;
-  color: #1890ff;
-  display: block;
+/* 分页样式 - 扁平化 */
+.github-api-tokens-page .ant-pagination {
+  padding: 14px 20px;
+  background: var(--gh-bg);
+  border-top: 1px solid var(--gh-border);
+  border-radius: 0 0 4px 4px;
 }
 
-.token-stat-item .stat-label {
-  font-size: 12px;
-  color: #8c8c8c;
-  margin-top: 4px;
+.github-api-tokens-page .ant-pagination-item {
+  border-radius: 3px;
 }
 
-.empty-state {
-  text-align: center;
-  padding: 48px 24px;
-  color: #8c8c8c;
+.github-api-tokens-page .ant-pagination-item-active {
+  border-color: var(--gh-primary);
 }
 
-.empty-state .ant-empty-image {
-  margin-bottom: 16px;
+/* Switch 样式 */
+.github-api-tokens-page .ant-switch {
+  border-radius: 10px;
 }
 
-.empty-state h4 {
-  color: #262626;
-  margin-bottom: 8px;
-}
+/* 响应式设计 */
+@media (max-width: 992px) {
+  .github-api-tokens-page {
+    padding: 16px;
+  }
 
-.empty-state p {
-  margin-bottom: 24px;
+  .github-api-tokens-page .page-header-section {
+    flex-direction: column;
+    gap: 16px;
+    align-items: stretch;
+    padding: 16px 20px;
+  }
+
+  .github-api-tokens-page .page-title-area {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .github-api-tokens-page .page-header-section .ant-btn-primary {
+    width: 100%;
+  }
+
+  .github-api-tokens-page .stat-card .ant-statistic-content {
+    font-size: 22px;
+  }
+
+  .github-api-tokens-page .info-content {
+    padding-left: 0;
+  }
 }
 
 @media (max-width: 768px) {
   .github-api-tokens-page {
-    padding: 16px;
+    padding: 12px;
   }
-  
-  .page-header {
+
+  .github-api-tokens-page .page-header-section {
+    padding: 14px 16px;
+  }
+
+  .github-api-tokens-page .page-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .github-api-tokens-page .page-title-content h3 {
+    font-size: 18px;
+  }
+
+  .github-api-tokens-page .stat-card .ant-card-body {
+    padding: 12px 16px;
+  }
+
+  .github-api-tokens-page .stat-card .ant-statistic-content {
+    font-size: 20px;
+  }
+
+  .github-api-tokens-page .stat-card .ant-statistic-content-prefix {
+    font-size: 16px;
+  }
+
+  .github-api-tokens-page .token-code {
+    max-width: 160px;
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  .github-api-tokens-page .table-card .ant-table-tbody > tr > td {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .github-api-tokens-page .stats-section .ant-col {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+
+  .github-api-tokens-page .info-card {
+    display: none;
+  }
+
+  .github-api-tokens-page .token-value-cell {
     flex-direction: column;
-    gap: 16px;
-    align-items: stretch;
+    align-items: flex-start;
+    gap: 4px;
   }
-  
-  .token-stats {
-    flex-direction: column;
+
+  .github-api-tokens-page .token-code {
+    max-width: 100%;
   }
-  
-  .actions-column {
-    flex-direction: column;
-  }
+}
+
+/* 深色主题 - 扁平化 */
+[data-theme='dark'] .github-api-tokens-page {
+  --gh-bg: #17171a;
+  --gh-card-bg: #232324;
+  --gh-border: #3d3d3f;
+  --gh-text: #f5f5f5;
+  --gh-text-secondary: #8a8a8a;
+  --gh-code-bg: #1e1e1e;
+}
+
+[data-theme='dark'] .github-api-tokens-page .page-icon {
+  background: #3d3d3f;
+}
+
+[data-theme='dark'] .github-api-tokens-page .info-card {
+  background: var(--gh-card-bg);
+  border-color: var(--gh-border);
 }

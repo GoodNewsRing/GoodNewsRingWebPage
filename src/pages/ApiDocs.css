@@ -1,229 +1,275 @@
+/* ===== API文档页面样式 - 扁平化设计 ===== */
+
+/* 颜色变量 */
+:root {
+  --flat-bg: #f7f8fa;
+  --flat-card-bg: #ffffff;
+  --flat-border: #e5e6eb;
+  --flat-text: #1d2129;
+  --flat-text-secondary: #86909c;
+  --flat-primary: #1890ff;
+  --flat-code-bg: #f2f3f5;
+}
+
 .api-docs-page {
   padding: 24px;
-  background: #f5f5f5;
+  background: var(--flat-bg);
   min-height: 100vh;
 }
 
-.page-header {
-  margin-bottom: 24px;
+.api-docs-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  color: var(--flat-text-secondary);
+  font-size: 14px;
+}
+
+/* ===== 页面头部 - 扁平化 ===== */
+.api-docs-page .page-header {
+  margin-bottom: 24px !important;
   padding: 24px;
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  background: var(--flat-card-bg);
+  border: 1px solid var(--flat-border);
+  border-radius: 4px;
 }
 
 .header-content h2 {
   margin-bottom: 8px;
-  color: #1890ff;
+  color: var(--flat-text);
+  font-size: 24px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header-content h2 .anticon {
+  font-size: 24px;
+  color: var(--flat-primary);
 }
 
 .header-content .ant-typography {
   margin-bottom: 0;
+  color: var(--flat-text-secondary);
+  font-size: 14px;
 }
 
-/* 代码块样式 */
-.code-block {
-  background: #f6f8fa;
-  border: 1px solid #e1e4e8;
-  border-radius: 6px;
-  padding: 16px;
-  margin: 16px 0;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 13px;
-  line-height: 1.45;
-  overflow-x: auto;
-  white-space: pre;
-  color: #24292e;
+/* ===== 双栏布局 ===== */
+.api-docs-layout {
+  background: transparent;
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+  margin-top: 0;
 }
 
-.code-block::-webkit-scrollbar {
-  height: 8px;
+.api-docs-layout.ant-layout {
+  background: transparent;
 }
 
-.code-block::-webkit-scrollbar-track {
-  background: #f1f1f1;
+.api-docs-sider {
+  background: transparent !important;
+  flex-shrink: 0;
+}
+
+.api-docs-sider .ant-layout-sider-children {
+  background: var(--flat-card-bg);
+  border: 1px solid var(--flat-border);
   border-radius: 4px;
 }
 
-.code-block::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
-  border-radius: 4px;
+.api-docs-content {
+  background: transparent;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0; /* 防止 flex 子元素溢出 */
+  flex: 1;
+  overflow: hidden;
 }
 
-.code-block::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
+/* 确保内容区域子元素全宽 */
+.api-docs-content > * {
+  width: 100%;
 }
 
-/* 标签页样式 */
-.ant-tabs-nav {
-  background: white;
+/* ===== 文档区块样式 ===== */
+.doc-section {
+  margin-bottom: 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--flat-border);
+}
+
+.doc-section:last-child {
   margin-bottom: 0;
-  padding: 0 24px;
-  border-radius: 8px 8px 0 0;
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
-.ant-tabs-tab {
-  padding: 16px 24px;
-  font-weight: 500;
+/* ===== 认证卡片 - 扁平化 ===== */
+.auth-card {
+  padding: 16px;
+  background: var(--flat-card-bg);
+  border: 1px solid var(--flat-border);
+  border-radius: 4px;
+  height: 100%;
 }
 
-.ant-tabs-tab-active {
-  color: #1890ff;
-}
-
-.ant-tabs-content-holder {
-  background: white;
-  border-radius: 0 0 8px 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.ant-tabs-tabpane {
-  padding: 24px;
-}
-
-/* 卡片样式 */
-.ant-card {
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-.ant-card-head {
-  border-bottom: 1px solid #f0f0f0;
-}
-
-.ant-card-head-title {
+.auth-card h5 {
+  margin-bottom: 8px;
+  color: var(--flat-text);
+  font-size: 15px;
   font-weight: 600;
-  color: #333;
 }
 
-.ant-card-body {
-  padding: 24px;
+.auth-card .ant-typography-secondary {
+  line-height: 1.6;
+  color: var(--flat-text-secondary);
 }
 
-/* 标题样式 */
-.ant-typography h3 {
-  color: #333;
+/* ===== 信息列表 - 扁平化 ===== */
+.info-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px 0;
+  border: 1px solid var(--flat-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.info-list li {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--flat-border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--flat-card-bg);
+}
+
+.info-list li:nth-child(even) {
+  background: var(--flat-bg);
+}
+
+.info-list li:last-child {
+  border-bottom: none;
+}
+
+.info-list li strong {
+  min-width: 110px;
+  color: var(--flat-text-secondary);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* ===== 端点表格 - 扁平化 ===== */
+.endpoints-table {
+  margin-top: 16px;
+  border: 1px solid var(--flat-border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.endpoints-table .ant-table {
+  border-radius: 4px;
+}
+
+.endpoints-table .ant-table-thead > tr > th {
+  background: var(--flat-bg);
+  font-weight: 600;
+  color: var(--flat-text);
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--flat-border);
+}
+
+.endpoints-table .ant-table-tbody > tr > td {
+  padding: 12px 14px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--flat-border);
+}
+
+.endpoints-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none;
+}
+
+.endpoints-table .ant-table-tbody > tr:hover > td {
+  background: var(--flat-bg);
+}
+
+/* ===== 标题样式 - 扁平化 ===== */
+.doc-section .ant-typography h3 {
+  color: var(--flat-text);
   margin-top: 0;
   margin-bottom: 16px;
+  font-size: 20px;
+  font-weight: 600;
 }
 
-.ant-typography h4 {
-  color: #555;
+.doc-section .ant-typography h4 {
+  color: var(--flat-text);
   margin-top: 24px;
   margin-bottom: 12px;
+  font-size: 16px;
+  font-weight: 600;
 }
 
-/* 段落样式 */
-.ant-typography p {
-  color: #666;
-  line-height: 1.6;
-  margin-bottom: 16px;
-}
-
-/* 次要文字样式 - 增强可读性 */
-.ant-typography-secondary {
-  color: #595959 !important;
-}
-
-.api-docs-page .ant-typography-secondary {
-  color: #595959 !important;
-}
-
-/* 列表样式 */
-ul {
-  margin-bottom: 16px;
-}
-
-ul li {
+.doc-section .ant-typography h5 {
+  color: var(--flat-text);
+  margin-top: 0;
   margin-bottom: 8px;
-  color: #666;
-  line-height: 1.6;
+  font-size: 14px;
+  font-weight: 600;
 }
 
-/* 标签样式 */
+/* ===== 段落样式 ===== */
+.doc-section .ant-typography p {
+  color: var(--flat-text-secondary);
+  line-height: 1.7;
+  margin-bottom: 14px;
+  font-size: 14px;
+}
+
+/* ===== 次要文字样式 ===== */
+.ant-typography-secondary {
+  color: var(--flat-text-secondary) !important;
+}
+
+/* ===== 代码高亮样式 - 扁平化 ===== */
+.ant-typography code {
+  background: var(--flat-code-bg);
+  border: 1px solid var(--flat-border);
+  border-radius: 3px;
+  padding: 2px 6px;
+  font-family: 'SF Mono', 'Monaco', 'Menlo', 'Consolas', monospace;
+  font-size: 13px;
+  color: #c41d7f;
+}
+
+/* ===== 标签样式 - 扁平化 ===== */
 .ant-tag {
-  border-radius: 4px;
+  border-radius: 3px;
   font-size: 12px;
   padding: 2px 8px;
   font-weight: 500;
 }
 
-/* 表格样式 */
-.ant-table-thead > tr > th {
-  background: #fafafa;
-  font-weight: 600;
-  color: #333;
+/* ===== 响应式设计 ===== */
+@media (max-width: 992px) {
+  .api-docs-sider {
+    display: none !important;
+  }
+
+  .api-docs-content {
+    margin-left: 0;
+  }
+
+  .api-docs-page {
+    padding-bottom: 80px;
+  }
 }
 
-.ant-table-tbody > tr:hover > td {
-  background: #f5f5f5;
-}
-
-/* 输入框组合样式 */
-.ant-input-group-compact .ant-input {
-  border-radius: 6px 0 0 6px;
-}
-
-.ant-input-group-compact .ant-btn {
-  border-radius: 0 6px 6px 0;
-}
-
-/* 按钮样式 */
-.ant-btn {
-  border-radius: 6px;
-  font-weight: 500;
-}
-
-.ant-btn-primary {
-  background: #1890ff;
-  border-color: #1890ff;
-}
-
-.ant-btn-primary:hover {
-  background: #40a9ff;
-  border-color: #40a9ff;
-}
-
-/* 警告框样式 */
-.ant-alert {
-  border-radius: 6px;
-  border: 1px solid;
-}
-
-.ant-alert-warning {
-  background: #fffbe6;
-  border-color: #ffe58f;
-}
-
-.ant-alert-warning .ant-alert-icon {
-  color: #faad14;
-}
-
-/* Alert 描述文字颜色增强 */
-.ant-alert-description {
-  color: #595959 !important;
-}
-
-.ant-alert-message {
-  color: #262626 !important;
-  font-weight: 500;
-}
-
-/* 面包屑样式 */
-.ant-breadcrumb {
-  font-size: 14px;
-}
-
-.ant-breadcrumb-link {
-  color: #666;
-  transition: color 0.3s;
-}
-
-.ant-breadcrumb-link:hover {
-  color: #1890ff;
-}
-
-/* 响应式设计 */
 @media (max-width: 768px) {
   .api-docs-page {
     padding: 16px;
@@ -232,22 +278,30 @@ ul li {
   .page-header {
     padding: 16px;
   }
-  
-  .ant-tabs-nav {
-    padding: 0 16px;
+
+  .header-content h2 {
+    font-size: 20px;
   }
-  
-  .ant-tabs-tabpane {
-    padding: 16px;
+
+  .auth-card {
+    padding: 14px;
   }
-  
-  .ant-card-body {
-    padding: 16px;
+
+  .info-list li {
+    flex-wrap: wrap;
+    gap: 6px;
   }
-  
-  .code-block {
-    padding: 12px;
-    font-size: 12px;
+
+  .info-list li strong {
+    min-width: 100%;
+  }
+
+  .doc-section .ant-typography h3 {
+    font-size: 18px;
+  }
+
+  .doc-section .ant-typography h4 {
+    font-size: 15px;
   }
 }
 
@@ -257,85 +311,118 @@ ul li {
   }
   
   .page-header {
+    padding: 14px;
+  }
+
+  .header-content h2 {
+    font-size: 18px;
+    gap: 8px;
+  }
+
+  .header-content h2 .anticon {
+    font-size: 20px;
+  }
+
+  .doc-section {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+  }
+
+  .auth-card {
     padding: 12px;
   }
-  
-  .ant-tabs-tab {
-    padding: 12px 16px;
-    font-size: 14px;
-  }
-  
-  .ant-card {
-    margin-bottom: 12px;
-  }
-  
-  .code-block {
-    padding: 8px;
-    font-size: 11px;
-    line-height: 1.4;
-  }
-  
-  .ant-table-wrapper {
-    overflow-x: auto;
+
+  .endpoints-table .ant-table-thead > tr > th,
+  .endpoints-table .ant-table-tbody > tr > td {
+    padding: 10px 12px;
+    font-size: 13px;
   }
 }
 
-/* 代码高亮样式 */
-.ant-typography code {
-  background: #f5f5f5;
-  border: 1px solid #d9d9d9;
-  border-radius: 4px;
-  padding: 2px 6px;
-  font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
-  font-size: 12px;
-  color: #d73a49;
+/* ===== 深色主题 - 扁平化 ===== */
+[data-theme='dark'] {
+  --flat-bg: #17171a;
+  --flat-card-bg: #232324;
+  --flat-border: #3d3d3f;
+  --flat-text: #f5f5f5;
+  --flat-text-secondary: #8a8a8a;
+  --flat-code-bg: #1e1e1e;
 }
 
-/* 小卡片样式 */
-.ant-card.ant-card-small .ant-card-head {
-  min-height: 40px;
-  padding: 0 12px;
-  font-size: 14px;
+[data-theme='dark'] .api-docs-page {
+  background: var(--flat-bg);
 }
 
-.ant-card.ant-card-small .ant-card-body {
-  padding: 12px;
+[data-theme='dark'] .page-header {
+  background: var(--flat-card-bg);
+  border-color: var(--flat-border);
 }
 
-/* 间距调整 */
-.ant-space-vertical {
-  width: 100%;
+[data-theme='dark'] .header-content h2 {
+  color: var(--flat-text);
 }
 
-.ant-space-vertical .ant-space-item {
-  width: 100%;
+[data-theme='dark'] .api-docs-sider .ant-layout-sider-children {
+  background: var(--flat-card-bg);
+  border-color: var(--flat-border);
 }
 
-/* 工具提示样式 */
-.ant-tooltip-inner {
-  background: rgba(0, 0, 0, 0.85);
-  border-radius: 4px;
-  font-size: 12px;
+[data-theme='dark'] .auth-card {
+  background: var(--flat-card-bg);
+  border-color: var(--flat-border);
 }
 
-/* 分割线样式 */
-.ant-divider {
-  margin: 24px 0;
-  border-color: #f0f0f0;
+[data-theme='dark'] .auth-card h5 {
+  color: var(--flat-text);
 }
 
-/* 选择器样式 */
-.ant-select-selector {
-  border-radius: 6px;
-  border: 1px solid #d9d9d9;
+[data-theme='dark'] .info-list {
+  border-color: var(--flat-border);
 }
 
-.ant-select-focused .ant-select-selector {
-  border-color: #1890ff;
-  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.2);
+[data-theme='dark'] .info-list li {
+  background: var(--flat-card-bg);
+  border-color: var(--flat-border);
 }
 
-/* 加载状态样式 */
-.ant-spin-container {
-  min-height: 200px;
+[data-theme='dark'] .info-list li:nth-child(even) {
+  background: var(--flat-bg);
+}
+
+[data-theme='dark'] .endpoints-table {
+  border-color: var(--flat-border);
+}
+
+[data-theme='dark'] .endpoints-table .ant-table-thead > tr > th {
+  background: var(--flat-bg);
+  color: var(--flat-text);
+  border-color: var(--flat-border);
+}
+
+[data-theme='dark'] .endpoints-table .ant-table-tbody > tr > td {
+  border-color: var(--flat-border);
+}
+
+[data-theme='dark'] .endpoints-table .ant-table-tbody > tr:hover > td {
+  background: var(--flat-bg);
+}
+
+[data-theme='dark'] .doc-section {
+  border-color: var(--flat-border);
+}
+
+[data-theme='dark'] .doc-section .ant-typography h3,
+[data-theme='dark'] .doc-section .ant-typography h4,
+[data-theme='dark'] .doc-section .ant-typography h5 {
+  color: var(--flat-text);
+}
+
+[data-theme='dark'] .doc-section .ant-typography p {
+  color: var(--flat-text-secondary);
+}
+
+[data-theme='dark'] .ant-typography code {
+  background: var(--flat-code-bg);
+  border-color: var(--flat-border);
+  color: #f08d49;
 }
