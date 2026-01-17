@@ -169,7 +169,7 @@ const AlertCreate: React.FC = () => {
 
   // Fetch speech templates
   const fetchSpeechTemplates = async () => {
-    try:
+    try {
       const token = localStorage.getItem('token');
       if (!token) {
         return;

@@ -144,7 +144,12 @@
     "daysAgo": "{{count}}天前",
     "hoursAgo": "{{count}}小时前",
     "minutesAgo": "{{count}}分钟前",
-    "justNow": "刚刚"
+    "justNow": "刚刚",
+    "activity": {
+      "productCreated": "创建了新产品",
+      "metricCreated": "创建了新指标",
+      "metricReported": "上报了指标数据"
+    }
   },
   "products": {
     "title": "产品列表",
