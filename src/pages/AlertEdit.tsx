@@ -272,30 +272,30 @@ const AlertEdit: React.FC = () => {
   const [, setAudioType] = useState<string>('builtin');
   const [selectedTemplate, setSelectedTemplate] = useState<number | null>(null);
 
-  // 获取浏览器可用语音
+  // Get browser available voices
   const getBrowserVoices = () => {
     return speechSynthesis.getVoices();
   };
 
-  // 智能语音匹配函数
+  // Smart voice matching function
   const findBestVoice = (voiceTypeId: string) => {
     const voices = getBrowserVoices();
-    console.log('可用语音列表:', voices.map(v => ({ name: v.name, lang: v.lang })));
-    console.log('当前语音类型:', voiceTypeId);
+    console.log('Available voices:', voices.map(v => ({ name: v.name, lang: v.lang })));
+    console.log('Current voice type:', voiceTypeId);
 
-    // 语音映射表
+    // Voice mapping table
     const voiceMapping: { [key: string]: string[] } = {
-      // 女声映射
+      // Female voice mapping
       'zh-CN-XiaoxiaoNeural': ['婷婷', '语舒', 'Flo (中文（中国大陆）)', 'Tingting', 'Yaoyao', 'Xiaoyi'],
       'zh-CN-XiaoyiNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoyi', 'Tingting', 'Yaoyao'],
       'zh-CN-XiaochenNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaochen', 'Tingting', 'Yaoyao'],
 
-      // 男声映射
+      // Male voice mapping
       'zh-CN-YunxiNeural': ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Yunxi', 'Kangkang'],
       'zh-CN-YunyangNeural': ['Eddy (中文（中国大陆）)', 'Li-Mu', 'Reed (中文（中国大陆）)', 'Yunyang', 'Kangkang'],
       'zh-CN-YunjianNeural': ['Reed (中文（中国大陆）)', 'Eddy (中文（中国大陆）)', 'Li-Mu', 'Yunjian', 'Kangkang'],
 
-      // 特殊风格映射
+      // Special style mapping
       'zh-CN-XiaoxuanNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoxuan', 'Tingting'],
       'zh-CN-XiaohanNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaohan', 'Tingting'],
       'zh-CN-XiaomoNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaomo', 'Tingting'],
@@ -310,7 +310,7 @@ const AlertEdit: React.FC = () => {
       'zh-CN-YunzeNeural': ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Yunze', 'Kangkang']
     };
 
-    // 第一层：精确匹配预定义映射
+    // First layer: exact match with predefined mapping
     const preferredNames = voiceMapping[voiceTypeId] || [];
     for (const preferredName of preferredNames) {
       const exactMatch = voices.find(voice => voice.name === preferredName);
@@ -320,7 +320,7 @@ const AlertEdit: React.FC = () => {
       }
     }
 
-    // 第二层：根据性别和语言进行模糊匹配
+    // Second layer: fuzzy match based on gender and language
     const isFemaleVoice = voiceTypeId.includes('Xiaoxiao') || voiceTypeId.includes('Xiaoyi') ||
                          voiceTypeId.includes('Xiaochen') || voiceTypeId.includes('Xiaoxuan') ||
                          voiceTypeId.includes('Xiaohan') || voiceTypeId.includes('Xiaomo') ||
@@ -332,14 +332,14 @@ const AlertEdit: React.FC = () => {
                        voiceTypeId.includes('Yunjian') || voiceTypeId.includes('Yunfeng') ||
                        voiceTypeId.includes('Yunhao') || voiceTypeId.includes('Yunze');
 
-    // 中文语音过滤
+    // Chinese voice filtering
     const chineseVoices = voices.filter(voice =>
       voice.lang.includes('zh') || voice.lang.includes('CN') ||
       voice.name.includes('中文') || voice.name.includes('Chinese')
     );
 
     if (isFemaleVoice) {
-      // 查找女声
+      // Find female voice
       const femaleVoice = chineseVoices.find(voice =>
         voice.name.includes('婷婷') || voice.name.includes('语舒') ||
         voice.name.includes('Flo') || voice.name.includes('Tingting') ||
@@ -351,7 +351,7 @@ const AlertEdit: React.FC = () => {
         return femaleVoice;
       }
     } else if (isMaleVoice) {
-      // 查找男声
+      // Find male voice
       const maleVoice = chineseVoices.find(voice =>
         voice.name.includes('Li-Mu') || voice.name.includes('Eddy') ||
         voice.name.includes('Reed') || voice.name.includes('Kangkang') ||
@@ -363,7 +363,7 @@ const AlertEdit: React.FC = () => {
       }
     }
 
-    // 第三层：备选默认语音
+    // Third layer: fallback default voice
     const defaultVoice = chineseVoices[0] || voices.find(voice => voice.default) || voices[0];
     if (defaultVoice) {
       console.log(`使用默认语音: ${defaultVoice.name} for ${voiceTypeId}`);
@@ -374,7 +374,7 @@ const AlertEdit: React.FC = () => {
     return null;
   };
 
-  // 获取指标信息
+  // Fetch metric info
   const fetchMetric = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -397,12 +397,12 @@ const AlertEdit: React.FC = () => {
       const data = await response.json();
       setMetric(data.metric);
     } catch (error) {
-      console.error('获取指标信息失败:', error);
+      console.error('Failed to fetch metric info:', error);
       message.error(t('alertEdit.fetchMetricFailed'));
     }
   };
 
-  // 获取提醒配置详情
+  // Fetch alert configuration details
   const fetchAlert = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -426,7 +426,7 @@ const AlertEdit: React.FC = () => {
       const alertData = data.alert;
       setAlert(alertData);
 
-      // 解析触发条件
+      // Parse trigger condition
       let triggerCondition: TriggerCondition = {
         type: 'any',
         threshold: 0,
@@ -438,11 +438,11 @@ const AlertEdit: React.FC = () => {
         try {
           triggerCondition = JSON.parse(alertData.trigger_condition);
         } catch (e) {
-          console.error('解析触发条件失败:', e);
+          console.error('Failed to parse trigger condition:', e);
         }
       }
 
-      // 设置表单初始值
+      // Set form initial values
       form.setFieldsValue({
         name: alertData.name,
         enabled: alertData.enabled,
@@ -459,14 +459,14 @@ const AlertEdit: React.FC = () => {
       setAlertType(alertData.alert_type);
       setAudioType(alertData.audio_type || 'builtin');
     } catch (error) {
-      console.error('获取提醒配置失败:', error);
+      console.error('Failed to fetch alert configuration:', error);
       message.error(t('alertEdit.fetchFailed'));
     } finally {
       setPageLoading(false);
     }
   };
 
-  // 获取内置音频列表
+  // Fetch built-in audio list
   const fetchBuiltinAudios = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -488,11 +488,11 @@ const AlertEdit: React.FC = () => {
       const data = await response.json();
       setBuiltinAudios(data.audios || []);
     } catch (error) {
-      console.error('获取内置音频失败:', error);
+      console.error('Failed to fetch built-in audios:', error);
     }
   };
 
-  // 获取语音类型列表
+  // Fetch voice types list
   const fetchVoiceTypes = async () => {
     try {
       const token = localStorage.getItem('token');
@@ -514,7 +514,7 @@ const AlertEdit: React.FC = () => {
       const data = await response.json();
       setVoiceTypes(data.voice_types || []);
     } catch (error) {
-      console.error('获取语音类型失败:', error);
+      console.error('Failed to fetch voice types:', error);
     }
   };
 
@@ -529,7 +529,7 @@ const AlertEdit: React.FC = () => {
     }
   }, [metricId, alertId]);
 
-  // 获取触发描述
+  // Get trigger description
   const getTriggerDescription = (type: string, threshold?: number) => {
     switch (type) {
       case 'any':
@@ -543,7 +543,7 @@ const AlertEdit: React.FC = () => {
     }
   };
 
-  // 更新提醒配置
+  // Update alert configuration
   const handleUpdateAlert = async (values: any) => {
     try {
       setLoading(true);
@@ -553,7 +553,7 @@ const AlertEdit: React.FC = () => {
         return;
       }
 
-      // 构造触发条件
+      // Build trigger condition
       const triggerCondition: TriggerCondition = {
         type: values.trigger_type,
         threshold: values.threshold || 0,
@@ -588,24 +588,24 @@ const AlertEdit: React.FC = () => {
       message.success(t('alertEdit.updateSuccess'));
       navigate(`/products/${productId}/metrics/${metricId}/alerts`);
     } catch (error) {
-      console.error('更新提醒配置失败:', error);
+      console.error('Failed to update alert configuration:', error);
       message.error(t('alertEdit.updateFailed'));
     } finally {
       setLoading(false);
     }
   };
 
-  // 监听提醒类型变化
+  // Listen for alert type changes
   const handleAlertTypeChange = (value: string) => {
     setAlertType(value);
   };
 
-  // 监听音频类型变化
+  // Listen for audio type changes
   const handleAudioTypeChange = (value: string) => {
     setAudioType(value);
   };
 
-  // 插入语音模板
+  // Insert speech template
   const insertTemplate = (template: SpeechTemplate) => {
     form.setFieldsValue({
       speech_text: template.text,
@@ -614,19 +614,19 @@ const AlertEdit: React.FC = () => {
     message.success(t('alertEdit.templateApplied'));
   };
 
-  // 复制模板到剪贴板
+  // Copy template to clipboard
   const copyTemplate = async (template: SpeechTemplate, event: React.MouseEvent) => {
     event.stopPropagation();
     try {
       await navigator.clipboard.writeText(template.text);
       message.success(t('alertEdit.templateCopied'));
     } catch (err) {
-      console.error('复制失败:', err);
+      console.error('Failed to copy template:', err);
       message.error(t('alertEdit.copyFailed'));
     }
   };
 
-  // 插入变量
+  // Insert variable
   const insertVariable = (variable: string) => {
     const currentText = form.getFieldValue('speech_text') || '';
     const newText = currentText + `\${${variable}}`;
@@ -635,7 +635,7 @@ const AlertEdit: React.FC = () => {
     });
   };
 
-  // 预览语音
+  // Preview speech
   const previewSpeech = () => {
     const speechText = form.getFieldValue('speech_text');
     const voiceTypeId = form.getFieldValue('voice_type') || 'zh-CN-XiaoxiaoNeural';
@@ -644,7 +644,7 @@ const AlertEdit: React.FC = () => {
       return;
     }
 
-    // 替换变量为示例值
+    // Replace variables with sample values
     const previewText = speechText
       .replace(/\$\{metric_name\}/g, metric?.name || t('alerts.sampleMetric'))
       .replace(/\$\{product_name\}/g, metric?.product?.name || t('alerts.sampleProduct'))
@@ -656,14 +656,14 @@ const AlertEdit: React.FC = () => {
     if ('speechSynthesis' in window) {
       const utterance = new SpeechSynthesisUtterance(previewText);
 
-      // 使用智能语音匹配
+      // Use smart voice matching
       const bestVoice = findBestVoice(voiceTypeId);
       if (bestVoice) {
         utterance.voice = bestVoice;
         console.log(`使用语音: ${bestVoice.name} (${bestVoice.lang}) for ${voiceTypeId}`);
       }
 
-      // 查找对应的语音类型配置以设置参数
+      // Find corresponding voice type configuration to set parameters
       const voiceType = voiceTypes.find(v => v.id === voiceTypeId);
       if (voiceType) {
         utterance.lang = voiceType.lang;
@@ -681,18 +681,18 @@ const AlertEdit: React.FC = () => {
     }
   };
 
-  // 预览音频
+  // Preview audio
   const previewAudio = (audioFile: string) => {
     const audio = new Audio(audioFile);
     audio.play().catch(console.error);
   };
 
-  // 返回上一页
+  // Go back to previous page
   const handleBack = () => {
     navigate(`/products/${productId}/metrics/${metricId}/alerts`);
   };
 
-  // 支持的变量列表
+  // Supported variables list
   const variables = [
     { key: 'metric_name', label: t('alertEdit.variables.metricName') },
     { key: 'product_name', label: t('alertEdit.variables.productName') },
