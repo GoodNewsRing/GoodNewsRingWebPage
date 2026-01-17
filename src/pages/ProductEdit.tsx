@@ -82,7 +82,7 @@ const ProductEdit: React.FC = () => {
         message.error(t('products.fetchDetailFailed'));
       }
     } catch (error) {
-      console.error('获取产品详情失败:', error);
+      console.error('Failed to fetch product details:', error);
       message.error(t('products.fetchDetailFailed'));
     } finally {
       setLoading(false);
@@ -122,7 +122,7 @@ const ProductEdit: React.FC = () => {
         message.error(errorData.error || t('products.updateFailed'));
       }
     } catch (error) {
-      console.error('更新产品失败:', error);
+      console.error('Failed to update product:', error);
       message.error(t('products.updateFailed'));
     } finally {
       setSaving(false);

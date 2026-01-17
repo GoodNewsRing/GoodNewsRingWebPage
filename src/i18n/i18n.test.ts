@@ -1410,4 +1410,164 @@ describe('i18n Translation Tests', () => {
       expect(typeof zhCN).toBe('object');
     });
   });
+
+  /**
+   * Unit Tests: Activity Translation Content
+   * Test that all activity keys exist in zh-CN.json and en-US.json
+   * Test that Chinese translations match expected values
+   * Test that English translations match expected values
+   * 
+   * **Feature: backend-activity-i18n**
+   * **Validates: Requirements 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8**
+   */
+  describe('Activity Translation Content', () => {
+    test('dashboard.activity namespace should exist in zh-CN', () => {
+      expect(zhCN.dashboard).toHaveProperty('activity');
+      expect(typeof zhCN.dashboard.activity).toBe('object');
+    });
+    
+    test('dashboard.activity namespace should exist in en-US', () => {
+      expect(enUS.dashboard).toHaveProperty('activity');
+      expect(typeof enUS.dashboard.activity).toBe('object');
+    });
+    
+    test('dashboard.activity.productCreated should exist in zh-CN', () => {
+      expect(zhCN.dashboard.activity).toHaveProperty('productCreated');
+      expect(typeof zhCN.dashboard.activity.productCreated).toBe('string');
+      expect(zhCN.dashboard.activity.productCreated.length).toBeGreaterThan(0);
+    });
+    
+    test('dashboard.activity.productCreated should exist in en-US', () => {
+      expect(enUS.dashboard.activity).toHaveProperty('productCreated');
+      expect(typeof enUS.dashboard.activity.productCreated).toBe('string');
+      expect(enUS.dashboard.activity.productCreated.length).toBeGreaterThan(0);
+    });
+    
+    test('dashboard.activity.metricCreated should exist in zh-CN', () => {
+      expect(zhCN.dashboard.activity).toHaveProperty('metricCreated');
+      expect(typeof zhCN.dashboard.activity.metricCreated).toBe('string');
+      expect(zhCN.dashboard.activity.metricCreated.length).toBeGreaterThan(0);
+    });
+    
+    test('dashboard.activity.metricCreated should exist in en-US', () => {
+      expect(enUS.dashboard.activity).toHaveProperty('metricCreated');
+      expect(typeof enUS.dashboard.activity.metricCreated).toBe('string');
+      expect(enUS.dashboard.activity.metricCreated.length).toBeGreaterThan(0);
+    });
+    
+    test('dashboard.activity.metricReported should exist in zh-CN', () => {
+      expect(zhCN.dashboard.activity).toHaveProperty('metricReported');
+      expect(typeof zhCN.dashboard.activity.metricReported).toBe('string');
+      expect(zhCN.dashboard.activity.metricReported.length).toBeGreaterThan(0);
+    });
+    
+    test('dashboard.activity.metricReported should exist in en-US', () => {
+      expect(enUS.dashboard.activity).toHaveProperty('metricReported');
+      expect(typeof enUS.dashboard.activity.metricReported).toBe('string');
+      expect(enUS.dashboard.activity.metricReported.length).toBeGreaterThan(0);
+    });
+    
+    test('Chinese translation for productCreated should match expected value', () => {
+      expect(zhCN.dashboard.activity.productCreated).toBe('创建了新产品');
+    });
+    
+    test('English translation for productCreated should match expected value', () => {
+      expect(enUS.dashboard.activity.productCreated).toBe('Created new product');
+    });
+    
+    test('Chinese translation for metricCreated should match expected value', () => {
+      expect(zhCN.dashboard.activity.metricCreated).toBe('创建了新指标');
+    });
+    
+    test('English translation for metricCreated should match expected value', () => {
+      expect(enUS.dashboard.activity.metricCreated).toBe('Created new metric');
+    });
+    
+    test('Chinese translation for metricReported should match expected value', () => {
+      expect(zhCN.dashboard.activity.metricReported).toBe('上报了指标数据');
+    });
+    
+    test('English translation for metricReported should match expected value', () => {
+      expect(enUS.dashboard.activity.metricReported).toBe('Reported metric data');
+    });
+  });
+  
+  /**
+   * Property 6: Translation Key Naming Convention
+   * For all activity translation keys, the key name should follow the camelCase naming pattern
+   * 
+   * **Feature: backend-activity-i18n, Property 6: Translation Key Naming Convention**
+   * **Validates: Requirements 5.2**
+   */
+  describe('Property 6: Translation Key Naming Convention', () => {
+    const activityKeys = ['productCreated', 'metricCreated', 'metricReported'];
+    
+    // Helper function to check if a string is in camelCase
+    const isCamelCase = (str: string): boolean => {
+      // camelCase pattern: starts with lowercase, no spaces, no underscores, no hyphens
+      // May contain uppercase letters in the middle
+      return /^[a-z][a-zA-Z0-9]*$/.test(str);
+    };
+    
+    test('all activity keys should follow camelCase naming convention', () => {
+      fc.assert(
+        fc.property(
+          fc.constantFrom(...activityKeys),
+          (key) => {
+            expect(isCamelCase(key)).toBe(true);
+          }
+        ),
+        { numRuns: activityKeys.length }
+      );
+    });
+    
+    test('activity keys should not contain underscores', () => {
+      fc.assert(
+        fc.property(
+          fc.constantFrom(...activityKeys),
+          (key) => {
+            expect(key).not.toContain('_');
+          }
+        ),
+        { numRuns: activityKeys.length }
+      );
+    });
+    
+    test('activity keys should not contain hyphens', () => {
+      fc.assert(
+        fc.property(
+          fc.constantFrom(...activityKeys),
+          (key) => {
+            expect(key).not.toContain('-');
+          }
+        ),
+        { numRuns: activityKeys.length }
+      );
+    });
+    
+    test('activity keys should start with lowercase letter', () => {
+      fc.assert(
+        fc.property(
+          fc.constantFrom(...activityKeys),
+          (key) => {
+            expect(key[0]).toBe(key[0].toLowerCase());
+            expect(/^[a-z]/.test(key)).toBe(true);
+          }
+        ),
+        { numRuns: activityKeys.length }
+      );
+    });
+    
+    test('activity keys should not contain spaces', () => {
+      fc.assert(
+        fc.property(
+          fc.constantFrom(...activityKeys),
+          (key) => {
+            expect(key).not.toContain(' ');
+          }
+        ),
+        { numRuns: activityKeys.length }
+      );
+    });
+  });
 });

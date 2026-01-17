@@ -64,7 +64,7 @@ const ProductCreate: React.FC = () => {
         message.error(errorData.error || t('products.createFailed'));
       }
     } catch (error) {
-      console.error('创建产品失败:', error);
+      console.error('Failed to create product:', error);
       message.error(t('products.createFailed'));
     } finally {
       setCreating(false);

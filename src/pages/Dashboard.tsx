@@ -191,7 +191,7 @@ const Dashboard: React.FC = () => {
                         avatar={<Avatar icon={getActivityIcon(item.type)} />}
                         title={
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ color: '#262626' }}>{item.title}</span>
+                            <span style={{ color: '#262626' }}>{t(item.title)}</span>
                             <Text className="activity-time">{formatTime(item.created_at)}</Text>
                           </div>
                         }

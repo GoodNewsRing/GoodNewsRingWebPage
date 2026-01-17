@@ -144,7 +144,12 @@
     "daysAgo": "{{count}} days ago",
     "hoursAgo": "{{count}} hours ago",
     "minutesAgo": "{{count}} minutes ago",
-    "justNow": "Just now"
+    "justNow": "Just now",
+    "activity": {
+      "productCreated": "Created new product",
+      "metricCreated": "Created new metric",
+      "metricReported": "Reported metric data"
+    }
   },
   "products": {
     "title": "Products",
