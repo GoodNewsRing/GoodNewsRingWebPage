@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Card,
   Table,
@@ -31,6 +32,7 @@ import './TeamManagement.css';
 const { Option } = Select;
 
 const TeamManagement: React.FC = () => {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const productId = parseInt(id || '0');
 
@@ -52,7 +54,7 @@ const TeamManagement: React.FC = () => {
       setInvitations(invitationsResponse.invitations || []);
     } catch (error) {
       console.error('Failed to load team data:', error);
-      message.error('加载团队数据失败');
+      message.error(t('team.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -73,13 +75,13 @@ const TeamManagement: React.FC = () => {
         values.role,
         values.message
       );
-      message.success('邀请发送成功');
+      message.success(t('team.inviteSuccess'));
       setInviteModalVisible(false);
       form.resetFields();
       loadData();
     } catch (error: any) {
       console.error('Failed to invite member:', error);
-      message.error(error.response?.data?.error || '邀请失败');
+      message.error(error.response?.data?.error || t('teamManagement.inviteFailed'));
     }
   };
 
@@ -87,11 +89,11 @@ const TeamManagement: React.FC = () => {
   const handleRemoveMember = async (memberId: number) => {
     try {
       await apiService.removeProductMember(productId, memberId);
-      message.success('成员移除成功');
+      message.success(t('team.removeSuccess'));
       loadData();
     } catch (error: any) {
       console.error('Failed to remove member:', error);
-      message.error(error.response?.data?.error || '移除成员失败');
+      message.error(error.response?.data?.error || t('teamManagement.removeFailed'));
     }
   };
 
@@ -99,18 +101,18 @@ const TeamManagement: React.FC = () => {
   const handleCancelInvitation = async (invitationId: number) => {
     try {
       await apiService.cancelInvitation(invitationId);
-      message.success('邀请已取消');
+      message.success(t('team.cancelInviteSuccess'));
       loadData();
     } catch (error: any) {
       console.error('Failed to cancel invitation:', error);
-      message.error(error.response?.data?.error || '取消邀请失败');
+      message.error(error.response?.data?.error || t('teamManagement.cancelFailed'));
     }
   };
 
   // 成员表格列定义
   const memberColumns = [
     {
-      title: '用户',
+      title: t('teamManagement.user'),
       dataIndex: 'user',
       key: 'user',
       render: (user: any) => (
@@ -128,35 +130,35 @@ const TeamManagement: React.FC = () => {
       ),
     },
     {
-      title: '角色',
+      title: t('teamManagement.role'),
       dataIndex: 'role',
       key: 'role',
       render: (role: string) => {
         const roleConfig = {
-          owner: { color: 'red', text: '所有者' },
-          admin: { color: 'orange', text: '管理员' },
-          member: { color: 'blue', text: '成员' }
+          owner: { color: 'red', text: t('teamManagement.roles.owner') },
+          admin: { color: 'orange', text: t('teamManagement.roles.admin') },
+          member: { color: 'blue', text: t('teamManagement.roles.member') }
         };
         const config = roleConfig[role as keyof typeof roleConfig] || { color: 'default', text: role };
         return <Tag color={config.color}>{config.text}</Tag>;
       },
     },
     {
-      title: '加入时间',
+      title: t('teamManagement.joinTime'),
       dataIndex: 'created_at',
       key: 'created_at',
       render: (date: string) => new Date(date).toLocaleDateString(),
     },
     {
-      title: '操作',
+      title: t('teamManagement.actions'),
       key: 'action',
       render: (_: any, record: ProductMember) => (
         record.role !== 'owner' ? (
           <Popconfirm
-            title="确定要移除这个成员吗？"
+            title={t('teamManagement.confirmRemove')}
             onConfirm={() => handleRemoveMember(record.id)}
-            okText="确定"
-            cancelText="取消"
+            okText={t('common.confirm')}
+            cancelText={t('common.cancel')}
           >
             <Button 
               type="link" 
@@ -164,7 +166,7 @@ const TeamManagement: React.FC = () => {
               icon={<DeleteOutlined />}
               size="small"
             >
-              移除
+              {t('teamManagement.remove')}
             </Button>
           </Popconfirm>
         ) : null
@@ -175,7 +177,7 @@ const TeamManagement: React.FC = () => {
   // 邀请表格列定义
   const invitationColumns = [
     {
-      title: '邀请邮箱',
+      title: t('teamManagement.inviteEmail'),
       dataIndex: 'invitee_email',
       key: 'invitee_email',
       render: (email: string) => (
@@ -186,29 +188,29 @@ const TeamManagement: React.FC = () => {
       ),
     },
     {
-      title: '角色',
+      title: t('teamManagement.role'),
       dataIndex: 'role',
       key: 'role',
       render: (role: string) => {
         const roleConfig = {
-          admin: { color: 'orange', text: '管理员' },
-          member: { color: 'blue', text: '成员' }
+          admin: { color: 'orange', text: t('teamManagement.roles.admin') },
+          member: { color: 'blue', text: t('teamManagement.roles.member') }
         };
         const config = roleConfig[role as keyof typeof roleConfig] || { color: 'default', text: role };
         return <Tag color={config.color}>{config.text}</Tag>;
       },
     },
     {
-      title: '状态',
+      title: t('teamManagement.status'),
       dataIndex: 'status',
       key: 'status',
       render: (status: string) => {
         const statusConfig = {
-          pending: { color: 'processing', icon: <ClockCircleOutlined />, text: '待处理' },
-          accepted: { color: 'success', icon: <CheckCircleOutlined />, text: '已接受' },
-          rejected: { color: 'error', icon: <CloseCircleOutlined />, text: '已拒绝' },
-          expired: { color: 'default', icon: <ExclamationCircleOutlined />, text: '已过期' },
-          canceled: { color: 'default', icon: <CloseCircleOutlined />, text: '已取消' }
+          pending: { color: 'processing', icon: <ClockCircleOutlined />, text: t('teamManagement.invitationStatus.pending') },
+          accepted: { color: 'success', icon: <CheckCircleOutlined />, text: t('teamManagement.invitationStatus.accepted') },
+          rejected: { color: 'error', icon: <CloseCircleOutlined />, text: t('teamManagement.invitationStatus.rejected') },
+          expired: { color: 'default', icon: <ExclamationCircleOutlined />, text: t('teamManagement.invitationStatus.expired') },
+          canceled: { color: 'default', icon: <CloseCircleOutlined />, text: t('teamManagement.invitationStatus.canceled') }
         };
         const config = statusConfig[status as keyof typeof statusConfig] || { color: 'default', icon: null, text: status };
         return (
@@ -219,34 +221,34 @@ const TeamManagement: React.FC = () => {
       },
     },
     {
-      title: '邀请时间',
+      title: t('teamManagement.inviteTime'),
       dataIndex: 'created_at',
       key: 'created_at',
       render: (date: string) => new Date(date).toLocaleDateString(),
     },
     {
-      title: '过期时间',
+      title: t('teamManagement.expiryTime'),
       dataIndex: 'expires_at',
       key: 'expires_at',
       render: (date: string) => new Date(date).toLocaleDateString(),
     },
     {
-      title: '操作',
+      title: t('teamManagement.actions'),
       key: 'action',
       render: (_: any, record: ProductInvitation) => (
         record.status === 'pending' ? (
           <Popconfirm
-            title="确定要取消这个邀请吗？"
+            title={t('teamManagement.confirmCancel')}
             onConfirm={() => handleCancelInvitation(record.id)}
-            okText="确定"
-            cancelText="取消"
+            okText={t('common.confirm')}
+            cancelText={t('common.cancel')}
           >
             <Button 
               type="link" 
               danger 
               size="small"
             >
-              取消邀请
+              {t('teamManagement.cancelInvite')}
             </Button>
           </Popconfirm>
         ) : null
@@ -257,19 +259,19 @@ const TeamManagement: React.FC = () => {
   return (
     <div className="team-management">
       <Card 
-        title="团队成员管理" 
+        title={t('teamManagement.pageTitle')} 
         extra={
           <Button 
             type="primary" 
             icon={<UserAddOutlined />}
             onClick={() => setInviteModalVisible(true)}
           >
-            邀请成员
+            {t('teamManagement.inviteMember')}
           </Button>
         }
       >
         <div className="team-section">
-          <h3>当前成员</h3>
+          <h3>{t('teamManagement.currentMembers')}</h3>
           <Table
             columns={memberColumns}
             dataSource={members}
@@ -281,7 +283,7 @@ const TeamManagement: React.FC = () => {
         </div>
 
         <div className="team-section">
-          <h3>邀请记录</h3>
+          <h3>{t('teamManagement.invitationRecords')}</h3>
           <Table
             columns={invitationColumns}
             dataSource={invitations}
@@ -295,7 +297,7 @@ const TeamManagement: React.FC = () => {
 
       {/* 邀请成员模态框 */}
       <Modal
-        title="邀请新成员"
+        title={t('teamManagement.inviteNewMember')}
         open={inviteModalVisible}
         onCancel={() => {
           setInviteModalVisible(false);
@@ -310,34 +312,34 @@ const TeamManagement: React.FC = () => {
         >
           <Form.Item
             name="inviteeEmail"
-            label="邮箱地址"
+            label={t('teamManagement.emailAddress')}
             rules={[
-              { required: true, message: '请输入邮箱地址' },
-              { type: 'email', message: '请输入有效的邮箱地址' }
+              { required: true, message: t('teamManagement.emailRequired') },
+              { type: 'email', message: t('teamManagement.emailInvalid') }
             ]}
           >
-            <Input placeholder="请输入要邀请的用户邮箱" />
+            <Input placeholder={t('teamManagement.emailPlaceholder')} />
           </Form.Item>
 
           <Form.Item
             name="role"
-            label="角色"
-            rules={[{ required: true, message: '请选择角色' }]}
+            label={t('teamManagement.roleLabel')}
+            rules={[{ required: true, message: t('teamManagement.roleRequired') }]}
             initialValue="member"
           >
-            <Select placeholder="请选择角色">
-              <Option value="member">成员</Option>
-              <Option value="admin">管理员</Option>
+            <Select placeholder={t('teamManagement.rolePlaceholder')}>
+              <Option value="member">{t('teamManagement.roles.member')}</Option>
+              <Option value="admin">{t('teamManagement.roles.admin')}</Option>
             </Select>
           </Form.Item>
 
           <Form.Item
             name="message"
-            label="邀请消息"
+            label={t('teamManagement.inviteMessage')}
           >
             <Input.TextArea 
               rows={3} 
-              placeholder="可选：添加邀请消息" 
+              placeholder={t('teamManagement.inviteMessagePlaceholder')} 
               maxLength={500}
             />
           </Form.Item>
@@ -345,13 +347,13 @@ const TeamManagement: React.FC = () => {
           <Form.Item>
             <Space>
               <Button type="primary" htmlType="submit">
-                发送邀请
+                {t('teamManagement.sendInvite')}
               </Button>
               <Button onClick={() => {
                 setInviteModalVisible(false);
                 form.resetFields();
               }}>
-                取消
+                {t('common.cancel')}
               </Button>
             </Space>
           </Form.Item>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Table,
   Card,
@@ -79,6 +80,7 @@ interface TaskLog {
 
 const ScheduledTaskManagement: React.FC = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [tasks, setTasks] = useState<ScheduledTask[]>([]);
   const [loading, setLoading] = useState(false);
   const [stats, setStats] = useState<TaskStats | null>(null);
@@ -101,7 +103,7 @@ const ScheduledTaskManagement: React.FC = () => {
         setStats(response.data.data);
       }
     } catch (error) {
-      console.error('获取任务统计失败:', error);
+      console.error('Failed to fetch task statistics:', error);
     }
   };
 
@@ -127,8 +129,8 @@ const ScheduledTaskManagement: React.FC = () => {
         });
       }
     } catch (error) {
-      console.error('获取任务列表失败:', error);
-      message.error('获取任务列表失败');
+      console.error('Failed to fetch task list:', error);
+      message.error(t('scheduledTasks.management.messages.fetchTasksFailed'));
     } finally {
       setLoading(false);
     }
@@ -145,8 +147,8 @@ const ScheduledTaskManagement: React.FC = () => {
         setTaskLogs(response.data.data.logs);
       }
     } catch (error) {
-      console.error('获取任务日志失败:', error);
-      message.error('获取任务日志失败');
+      console.error('Failed to fetch task logs:', error);
+      message.error(t('scheduledTasks.management.messages.fetchLogsFailed'));
     } finally {
       setLogsLoading(false);
     }
@@ -185,11 +187,11 @@ const ScheduledTaskManagement: React.FC = () => {
   const getStatusTag = (status: string) => {
     switch (status) {
       case 'active':
-        return <Tag color="green" icon={<CheckCircleOutlined />}>活跃</Tag>;
+        return <Tag color="green" icon={<CheckCircleOutlined />}>{t('scheduledTasks.status.active')}</Tag>;
       case 'inactive':
-        return <Tag color="default" icon={<PauseCircleOutlined />}>非活跃</Tag>;
+        return <Tag color="default" icon={<PauseCircleOutlined />}>{t('scheduledTasks.status.inactive')}</Tag>;
       case 'error':
-        return <Tag color="red" icon={<ExclamationCircleOutlined />}>错误</Tag>;
+        return <Tag color="red" icon={<ExclamationCircleOutlined />}>{t('scheduledTasks.status.error')}</Tag>;
       default:
         return <Tag>{status}</Tag>;
     }
@@ -197,15 +199,18 @@ const ScheduledTaskManagement: React.FC = () => {
 
   // 获取任务类型标签
   const getTypeTag = (type: string) => {
-    const typeMap: { [key: string]: { color: string; text: string } } = {
-      github_sync: { color: 'blue', text: 'GitHub同步' },
-      metric_report: { color: 'green', text: '指标上报' },
-      data_cleanup: { color: 'orange', text: '数据清理' },
-      system_monitor: { color: 'purple', text: '系统监控' },
-      custom: { color: 'default', text: '自定义' },
+    const typeMap: { [key: string]: { color: string; key: string } } = {
+      github_sync: { color: 'blue', key: 'github_sync' },
+      metric_report: { color: 'green', key: 'metric_report' },
+      data_cleanup: { color: 'orange', key: 'data_cleanup' },
+      system_monitor: { color: 'purple', key: 'system_monitor' },
+      custom: { color: 'default', key: 'custom' },
     };
-    const typeInfo = typeMap[type] || { color: 'default', text: type };
-    return <Tag color={typeInfo.color}>{typeInfo.text}</Tag>;
+    const typeInfo = typeMap[type];
+    if (typeInfo) {
+      return <Tag color={typeInfo.color}>{t(`scheduledTasks.types.${typeInfo.key}`)}</Tag>;
+    }
+    return <Tag color="default">{type}</Tag>;
   };
 
   // 计算成功率
@@ -219,21 +224,21 @@ const ScheduledTaskManagement: React.FC = () => {
   // 删除任务
   const handleDeleteTask = async (task: ScheduledTask) => {
     Modal.confirm({
-      title: '确认删除任务',
-      content: `确定要删除任务 "${task.name}" 吗？此操作不可恢复。`,
-      okText: '确认删除',
+      title: t('scheduledTasks.management.messages.deleteConfirm'),
+      content: t('scheduledTasks.management.messages.deleteDescription', { name: task.name }),
+      okText: t('scheduledTasks.management.messages.deleteOk'),
       okType: 'danger',
-      cancelText: '取消',
+      cancelText: t('scheduledTasks.management.messages.deleteCancel'),
       onOk: async () => {
         try {
           const response = await api.delete(`/admin/scheduled-tasks/${task.id}`);
           if (response.data.success) {
-            message.success('任务删除成功');
+            message.success(t('scheduledTasks.management.messages.deleteSuccess'));
             fetchTasks(); // 重新加载任务列表
             fetchTaskStats(); // 重新加载统计信息
           }
         } catch (error: any) {
-          message.error(error.response?.data?.error || '删除失败');
+          message.error(error.response?.data?.error || t('scheduledTasks.management.messages.deleteFailed'));
         }
       },
     });
@@ -246,7 +251,7 @@ const ScheduledTaskManagement: React.FC = () => {
 
   const columns = [
     {
-      title: '任务名称',
+      title: t('scheduledTasks.management.table.taskName'),
       dataIndex: 'name',
       key: 'name',
       render: (text: string, record: ScheduledTask) => (
@@ -257,31 +262,31 @@ const ScheduledTaskManagement: React.FC = () => {
       ),
     },
     {
-      title: '类型',
+      title: t('scheduledTasks.management.table.type'),
       dataIndex: 'type',
       key: 'type',
       render: (type: string) => getTypeTag(type),
     },
     {
-      title: '状态',
+      title: t('scheduledTasks.management.table.status'),
       dataIndex: 'status',
       key: 'status',
       render: (status: string) => getStatusTag(status),
     },
     {
-      title: 'Cron表达式',
+      title: t('scheduledTasks.management.table.cronExpr'),
       dataIndex: 'cron_expr',
       key: 'cron_expr',
       render: (text: string) => <Text code>{text}</Text>,
     },
     {
-      title: '执行统计',
+      title: t('scheduledTasks.management.table.executionStats'),
       key: 'stats',
       render: (record: ScheduledTask) => (
         <div>
-          <div>总计: {record.run_count}</div>
-          <div>成功: {record.success_count}</div>
-          <div>失败: {record.error_count}</div>
+          <div>{t('scheduledTasks.management.table.total')}: {record.run_count}</div>
+          <div>{t('scheduledTasks.management.table.success')}: {record.success_count}</div>
+          <div>{t('scheduledTasks.management.table.failed')}: {record.error_count}</div>
           <Progress
             percent={getSuccessRate(record)}
             size="small"
@@ -291,17 +296,17 @@ const ScheduledTaskManagement: React.FC = () => {
       ),
     },
     {
-      title: '最后执行',
+      title: t('scheduledTasks.management.table.lastRun'),
       dataIndex: 'last_run_at',
       key: 'last_run_at',
       render: (text: string) => text ? new Date(text).toLocaleString() : '-',
     },
     {
-      title: '操作',
+      title: t('scheduledTasks.management.table.actions'),
       key: 'action',
       render: (record: ScheduledTask) => (
         <Space>
-          <Tooltip title={record.type === 'github_sync' ? '查看历史记录' : '查看详情'}>
+          <Tooltip title={record.type === 'github_sync' ? t('scheduledTasks.management.actions.viewHistory') : t('scheduledTasks.management.actions.viewDetails')}>
             <Button
               size="small"
               icon={<InfoCircleOutlined />}
@@ -314,7 +319,7 @@ const ScheduledTaskManagement: React.FC = () => {
               }}
             />
           </Tooltip>
-          <Tooltip title="查看日志">
+          <Tooltip title={t('scheduledTasks.management.actions.viewLogs')}>
             <Button
               type="primary"
               size="small"
@@ -322,7 +327,7 @@ const ScheduledTaskManagement: React.FC = () => {
               onClick={() => showTaskLogs(record.id)}
             />
           </Tooltip>
-          <Tooltip title="删除任务">
+          <Tooltip title={t('scheduledTasks.management.actions.delete')}>
             <Button
               danger
               size="small"
@@ -337,39 +342,40 @@ const ScheduledTaskManagement: React.FC = () => {
 
   const logColumns = [
     {
-      title: '状态',
+      title: t('scheduledTasks.management.logs.status'),
       dataIndex: 'status',
       key: 'status',
       render: (status: string) => {
         const color = status === 'success' ? 'green' : status === 'error' ? 'red' : 'orange';
-        return <Tag color={color}>{status}</Tag>;
+        const statusKey = status === 'success' ? 'success' : status === 'error' ? 'failed' : 'running';
+        return <Tag color={color}>{t(`scheduledTasks.status.${statusKey}`)}</Tag>;
       },
     },
     {
-      title: '开始时间',
+      title: t('scheduledTasks.management.logs.startTime'),
       dataIndex: 'start_time',
       key: 'start_time',
       render: (text: string) => new Date(text).toLocaleString(),
     },
     {
-      title: '结束时间',
+      title: t('scheduledTasks.management.logs.endTime'),
       dataIndex: 'end_time',
       key: 'end_time',
       render: (text: string) => new Date(text).toLocaleString(),
     },
     {
-      title: '耗时(ms)',
+      title: t('scheduledTasks.management.logs.duration'),
       dataIndex: 'duration',
       key: 'duration',
     },
     {
-      title: '输出/错误',
+      title: t('scheduledTasks.management.logs.outputError'),
       key: 'output',
       render: (record: TaskLog) => (
         <div style={{ maxWidth: '300px' }}>
           {record.output && (
             <div>
-              <Text strong>输出:</Text>
+              <Text strong>{t('scheduledTasks.management.logs.output')}:</Text>
               <div style={{ fontSize: '12px', color: '#666' }}>
                 {record.output.length > 100 ? `${record.output.substring(0, 100)}...` : record.output}
               </div>
@@ -377,7 +383,7 @@ const ScheduledTaskManagement: React.FC = () => {
           )}
           {record.error && (
             <div>
-              <Text strong style={{ color: 'red' }}>错误:</Text>
+              <Text strong style={{ color: 'red' }}>{t('scheduledTasks.management.logs.error')}:</Text>
               <div style={{ fontSize: '12px', color: 'red' }}>
                 {record.error.length > 100 ? `${record.error.substring(0, 100)}...` : record.error}
               </div>
@@ -390,29 +396,29 @@ const ScheduledTaskManagement: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
-      <Title level={2}>定时任务管理</Title>
+      <Title level={2}>{t('scheduledTasks.management.title')}</Title>
       
       {/* 统计信息 */}
       {stats && (
         <Row gutter={16} style={{ marginBottom: '24px' }}>
           <Col span={6}>
             <Card>
-              <Statistic title="总任务数" value={stats.total_tasks} />
+              <Statistic title={t('scheduledTasks.management.stats.totalTasks')} value={stats.total_tasks} />
             </Card>
           </Col>
           <Col span={6}>
             <Card>
-              <Statistic title="活跃任务" value={stats.active_tasks} />
+              <Statistic title={t('scheduledTasks.management.stats.activeTasks')} value={stats.active_tasks} />
             </Card>
           </Col>
           <Col span={6}>
             <Card>
-              <Statistic title="错误任务" value={stats.error_tasks} />
+              <Statistic title={t('scheduledTasks.management.stats.errorTasks')} value={stats.error_tasks} />
             </Card>
           </Col>
           <Col span={6}>
             <Card>
-              <Statistic title="今日执行" value={stats.today_executions} />
+              <Statistic title={t('scheduledTasks.management.stats.todayExecutions')} value={stats.today_executions} />
             </Card>
           </Col>
         </Row>
@@ -422,31 +428,31 @@ const ScheduledTaskManagement: React.FC = () => {
       <Card style={{ marginBottom: '16px' }}>
         <Space>
           <Select
-            placeholder="状态过滤"
+            placeholder={t('scheduledTasks.management.filters.statusPlaceholder')}
             value={statusFilter}
             onChange={handleStatusFilter}
             style={{ width: 120 }}
             allowClear
           >
-            <Option value="active">活跃</Option>
-            <Option value="inactive">非活跃</Option>
-            <Option value="error">错误</Option>
+            <Option value="active">{t('scheduledTasks.status.active')}</Option>
+            <Option value="inactive">{t('scheduledTasks.status.inactive')}</Option>
+            <Option value="error">{t('scheduledTasks.status.error')}</Option>
           </Select>
           <Select
-            placeholder="类型过滤"
+            placeholder={t('scheduledTasks.management.filters.typePlaceholder')}
             value={typeFilter}
             onChange={handleTypeFilter}
             style={{ width: 150 }}
             allowClear
           >
-            <Option value="github_sync">GitHub同步</Option>
-            <Option value="metric_report">指标上报</Option>
-            <Option value="data_cleanup">数据清理</Option>
-            <Option value="system_monitor">系统监控</Option>
-            <Option value="custom">自定义</Option>
+            <Option value="github_sync">{t('scheduledTasks.types.github_sync')}</Option>
+            <Option value="metric_report">{t('scheduledTasks.types.metric_report')}</Option>
+            <Option value="data_cleanup">{t('scheduledTasks.types.data_cleanup')}</Option>
+            <Option value="system_monitor">{t('scheduledTasks.types.system_monitor')}</Option>
+            <Option value="custom">{t('scheduledTasks.types.custom')}</Option>
           </Select>
           <Button icon={<ReloadOutlined />} onClick={handleRefresh}>
-            刷新
+            {t('scheduledTasks.management.actions.refresh')}
           </Button>
         </Space>
       </Card>
@@ -463,7 +469,7 @@ const ScheduledTaskManagement: React.FC = () => {
             showSizeChanger: true,
             showQuickJumper: true,
             showTotal: (total, range) =>
-              `第 ${range[0]}-${range[1]} 条，共 ${total} 条`,
+              t('scheduledTasks.management.pagination.total', { start: range[0], end: range[1], total }),
           }}
           onChange={handleTableChange}
           onRow={(record) => ({
@@ -482,7 +488,7 @@ const ScheduledTaskManagement: React.FC = () => {
 
       {/* 任务日志模态框 */}
       <Modal
-        title="任务执行日志"
+        title={t('scheduledTasks.management.logs.modalTitle')}
         open={logsModalVisible}
         onCancel={() => setLogsModalVisible(false)}
         footer={null}

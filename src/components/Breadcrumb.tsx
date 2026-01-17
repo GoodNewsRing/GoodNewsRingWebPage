@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Breadcrumb as AntBreadcrumb } from 'antd';
 import { HomeOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, PlusOutlined, BarChartOutlined, BellOutlined, SettingOutlined, UserOutlined, ClockCircleOutlined } from '@ant-design/icons';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../config/api';
 import './Breadcrumb.css';
 
@@ -28,6 +29,7 @@ interface CustomBreadcrumbProps {
 }
 
 const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const params = useParams();
@@ -107,7 +109,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
       title: (
         <span className="breadcrumb-item">
           <HomeOutlined />
-          <span>首页</span>
+          <span>{t('breadcrumb.home')}</span>
         </span>
       ),
       onClick: () => navigate('/dashboard'),
@@ -125,7 +127,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
         title: (
           <span className="breadcrumb-item">
             <AppstoreOutlined />
-            <span>产品列表</span>
+            <span>{t('breadcrumb.products')}</span>
           </span>
         ),
         onClick: () => navigate('/products'),
@@ -137,13 +139,13 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
           title: (
             <span className="breadcrumb-item">
               <PlusOutlined />
-              <span>创建产品</span>
+              <span>{t('breadcrumb.createProduct')}</span>
             </span>
           ),
         });
       } else if (params.id || params.productId) {
         // 产品相关页面
-        const productName = product?.name || `产品 ${params.id || params.productId}`;
+        const productName = product?.name || `${t('breadcrumb.product')} ${params.id || params.productId}`;
         
         if (pathname === `/products/${params.id}`) {
           // 产品详情
@@ -168,7 +170,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
             title: (
               <span className="breadcrumb-item">
                 <EditOutlined />
-                <span>编辑</span>
+                <span>{t('breadcrumb.edit')}</span>
               </span>
             ),
           });
@@ -186,7 +188,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
             title: (
               <span className="breadcrumb-item">
                 <DashboardOutlined />
-                <span>大屏监控</span>
+                <span>{t('breadcrumb.dashboard')}</span>
               </span>
             ),
           });
@@ -204,7 +206,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
             title: (
               <span className="breadcrumb-item">
                 <BarChartOutlined />
-                <span>指标管理</span>
+                <span>{t('breadcrumb.metrics')}</span>
               </span>
             ),
           });
@@ -222,7 +224,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
             title: (
               <span className="breadcrumb-item">
                 <UserOutlined />
-                <span>团队管理</span>
+                <span>{t('breadcrumb.team')}</span>
               </span>
             ),
           });
@@ -240,7 +242,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
             title: (
               <span className="breadcrumb-item">
                 <BarChartOutlined />
-                <span>指标管理</span>
+                <span>{t('breadcrumb.metrics')}</span>
               </span>
             ),
             onClick: () => navigate(`/products/${params.id}/metrics`),
@@ -249,13 +251,13 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
             title: (
               <span className="breadcrumb-item">
                 <PlusOutlined />
-                <span>创建指标</span>
+                <span>{t('breadcrumb.createMetric')}</span>
               </span>
             ),
           });
         } else if (params.metricId && pathname.includes('/metrics/')) {
           // 指标相关页面
-          const metricName = metric?.name || `指标 ${params.metricId}`;
+          const metricName = metric?.name || `${t('breadcrumb.metric')} ${params.metricId}`;
 
           // 添加产品名称
           items.push({
@@ -272,7 +274,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
             title: (
               <span className="breadcrumb-item">
                 <BarChartOutlined />
-                <span>指标管理</span>
+                <span>{t('breadcrumb.metrics')}</span>
               </span>
             ),
             onClick: () => navigate(`/products/${params.id}/metrics`),
@@ -301,7 +303,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
               title: (
                 <span className="breadcrumb-item">
                   <EditOutlined />
-                  <span>编辑指标</span>
+                  <span>{t('breadcrumb.editMetric')}</span>
                 </span>
               ),
             });
@@ -319,7 +321,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
               title: (
                 <span className="breadcrumb-item">
                   <BellOutlined />
-                  <span>提醒配置</span>
+                  <span>{t('breadcrumb.alerts')}</span>
                 </span>
               ),
             });
@@ -337,7 +339,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
               title: (
                 <span className="breadcrumb-item">
                   <BellOutlined />
-                  <span>提醒配置</span>
+                  <span>{t('breadcrumb.alerts')}</span>
                 </span>
               ),
               onClick: () => navigate(`/products/${params.id}/metrics/${params.metricId}/alerts`),
@@ -346,7 +348,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
               title: (
                 <span className="breadcrumb-item">
                   <PlusOutlined />
-                  <span>创建提醒</span>
+                  <span>{t('breadcrumb.createAlert')}</span>
                 </span>
               ),
             });
@@ -362,7 +364,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
         title: (
           <span className="breadcrumb-item">
             <SettingOutlined />
-            <span>管理员</span>
+            <span>{t('breadcrumb.admin')}</span>
           </span>
         ),
         onClick: () => navigate('/admin'),
@@ -374,7 +376,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
           title: (
             <span className="breadcrumb-item">
               <UserOutlined />
-              <span>用户管理</span>
+              <span>{t('breadcrumb.users')}</span>
             </span>
           ),
         });
@@ -384,7 +386,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
           title: (
             <span className="breadcrumb-item">
               <ClockCircleOutlined />
-              <span>定时任务</span>
+              <span>{t('breadcrumb.scheduledTasks')}</span>
             </span>
           ),
         });
@@ -394,7 +396,7 @@ const CustomBreadcrumb: React.FC<CustomBreadcrumbProps> = ({ items }) => {
           title: (
             <span className="breadcrumb-item">
               <ClockCircleOutlined />
-              <span>定时任务</span>
+              <span>{t('breadcrumb.scheduledTasks')}</span>
             </span>
           ),
           onClick: () => navigate('/admin/scheduled-tasks'),

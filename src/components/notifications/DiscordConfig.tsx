@@ -5,6 +5,7 @@ import {
   InfoCircleOutlined,
   LinkOutlined
 } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import api from '../../services/api';
 import './NotificationConfig.css';
 
@@ -16,29 +17,21 @@ interface DiscordConfigProps {
   onChange?: (value: any) => void;
 }
 
-const VARIABLE_PLACEHOLDERS = [
-  { key: '{{metric_name}}', desc: '指标名称' },
-  { key: '{{old_value}}', desc: '旧值' },
-  { key: '{{new_value}}', desc: '新值' },
-  { key: '{{change}}', desc: '变化量' },
-  { key: '{{change_percent}}', desc: '变化百分比' },
-  { key: '{{timestamp}}', desc: '时间戳' },
-  { key: '{{product_name}}', desc: '产品名称' },
-];
-
-const DEFAULT_MESSAGE = `📊 **指标变化提醒**
-
-**指标：** {{metric_name}}
-**产品：** {{product_name}}
-
-• 旧值：{{old_value}}
-• 新值：{{new_value}}
-• 变化：{{change}} ({{change_percent}}%)
-
-*时间：{{timestamp}}*`;
-
 const DiscordConfig: React.FC<DiscordConfigProps> = ({ value = {}, onChange }) => {
+  const { t } = useTranslation();
   const [testing, setTesting] = useState(false);
+
+  const VARIABLE_PLACEHOLDERS = [
+    { key: '{{metric_name}}', desc: t('discordConfig.variables.metricName') },
+    { key: '{{old_value}}', desc: t('discordConfig.variables.oldValue') },
+    { key: '{{new_value}}', desc: t('discordConfig.variables.newValue') },
+    { key: '{{change}}', desc: t('discordConfig.variables.change') },
+    { key: '{{change_percent}}', desc: t('discordConfig.variables.changePercent') },
+    { key: '{{timestamp}}', desc: t('discordConfig.variables.timestamp') },
+    { key: '{{product_name}}', desc: t('discordConfig.variables.productName') },
+  ];
+
+  const DEFAULT_MESSAGE = t('discordConfig.defaultMessage');
 
   const triggerChange = (changedValue: any) => {
     onChange?.({
@@ -66,7 +59,7 @@ const DiscordConfig: React.FC<DiscordConfigProps> = ({ value = {}, onChange }) =
 
   const handleTest = async () => {
     if (!value.webhookUrl) {
-      message.error('请输入 Discord Webhook URL');
+      message.error(t('discordConfig.enterWebhookUrl'));
       return;
     }
 
@@ -76,14 +69,14 @@ const DiscordConfig: React.FC<DiscordConfigProps> = ({ value = {}, onChange }) =
         type: 'discord',
         config: {
           webhook_url: value.webhookUrl,
-          embed_title: value.embedTitle || '指标变化提醒',
+          embed_title: value.embedTitle || t('discordConfig.embedTitlePlaceholder'),
           embed_color: value.embedColor || '#5865F2',
           message_template: value.messageTemplate || DEFAULT_MESSAGE,
         }
       });
-      message.success('Discord 测试消息已发送！');
+      message.success(t('discordConfig.testSent'));
     } catch (err: any) {
-      message.error(err.response?.data?.error || '测试失败');
+      message.error(err.response?.data?.error || t('discordConfig.testFailed'));
     } finally {
       setTesting(false);
     }
@@ -92,16 +85,16 @@ const DiscordConfig: React.FC<DiscordConfigProps> = ({ value = {}, onChange }) =
   return (
     <Card 
       className="notification-config-card" 
-      title={<><SendOutlined /> Discord 通知配置</>}
+      title={<><SendOutlined /> {t('discordConfig.title')}</>}
     >
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         <Alert
-          message="如何获取 Discord Webhook URL"
+          message={t('discordConfig.howToGetWebhook')}
           description={
             <ol style={{ margin: 0, paddingLeft: 20 }}>
-              <li>在 Discord 服务器中，右键点击目标频道</li>
-              <li>选择 "编辑频道" → "整合" → "Webhooks"</li>
-              <li>点击 "新建 Webhook" 并复制 Webhook URL</li>
+              <li>{t('discordConfig.step1')}</li>
+              <li>{t('discordConfig.step2')}</li>
+              <li>{t('discordConfig.step3')}</li>
             </ol>
           }
           type="info"
@@ -109,12 +102,12 @@ const DiscordConfig: React.FC<DiscordConfigProps> = ({ value = {}, onChange }) =
         />
 
         <Form.Item
-          label="Webhook URL"
+          label={t('discordConfig.webhookUrl')}
           required
-          help="Discord 频道的 Webhook URL"
+          help={t('discordConfig.webhookUrlHelp')}
         >
           <Input
-            placeholder="https://discord.com/api/webhooks/..."
+            placeholder={t('discordConfig.webhookUrlPlaceholder')}
             value={value.webhookUrl}
             onChange={handleWebhookUrlChange}
             size="large"
@@ -123,20 +116,20 @@ const DiscordConfig: React.FC<DiscordConfigProps> = ({ value = {}, onChange }) =
         </Form.Item>
 
         <Form.Item
-          label="Embed 标题"
-          help="消息嵌入块的标题"
+          label={t('discordConfig.embedTitle')}
+          help={t('discordConfig.embedTitleHelp')}
         >
           <Input
-            placeholder="指标变化提醒"
-            value={value.embedTitle || '指标变化提醒'}
+            placeholder={t('discordConfig.embedTitlePlaceholder')}
+            value={value.embedTitle || t('discordConfig.embedTitlePlaceholder')}
             onChange={handleTitleChange}
             size="large"
           />
         </Form.Item>
 
         <Form.Item
-          label="Embed 颜色"
-          help="消息嵌入块左侧的颜色条"
+          label={t('discordConfig.embedColor')}
+          help={t('discordConfig.embedColorHelp')}
         >
           <Space>
             <ColorPicker
@@ -144,14 +137,14 @@ const DiscordConfig: React.FC<DiscordConfigProps> = ({ value = {}, onChange }) =
               onChange={handleColorChange}
               showText
             />
-            <Text type="secondary">Discord 默认蓝色: #5865F2</Text>
+            <Text type="secondary">{t('discordConfig.discordDefaultBlue')}</Text>
           </Space>
         </Form.Item>
 
-        <Form.Item label="消息模板">
+        <Form.Item label={t('discordConfig.messageTemplate')}>
           <div className="variable-hints">
             <Text type="secondary">
-              <InfoCircleOutlined /> 可用变量（支持 <Link href="https://support.discord.com/hc/en-us/articles/210298617" target="_blank">Discord Markdown</Link>）：
+              <InfoCircleOutlined /> {t('discordConfig.availableVariables')}
             </Text>
             <div className="variable-tags">
               {VARIABLE_PLACEHOLDERS.map(v => (
@@ -175,7 +168,7 @@ const DiscordConfig: React.FC<DiscordConfigProps> = ({ value = {}, onChange }) =
           onClick={handleTest}
           loading={testing}
         >
-          发送测试消息
+          {t('discordConfig.sendTest')}
         </Button>
       </Space>
     </Card>

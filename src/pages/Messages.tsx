@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Card,
   List,
@@ -31,6 +32,7 @@ import './Messages.css';
 const { Text, Title } = Typography;
 
 const Messages: React.FC = () => {
+  const { t } = useTranslation();
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(1);
@@ -47,7 +49,7 @@ const Messages: React.FC = () => {
       setTotal(response.total || 0);
     } catch (error) {
       console.error('Failed to load messages:', error);
-      message.error('加载消息失败');
+      message.error(t('messages.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -61,11 +63,11 @@ const Messages: React.FC = () => {
   const handleMarkAsRead = async (messageId: number) => {
     try {
       await apiService.markMessageAsRead(messageId);
-      message.success('已标记为已读');
+      message.success(t('messages.markSuccess'));
       loadMessages();
     } catch (error: any) {
       console.error('Failed to mark message as read:', error);
-      message.error(error.response?.data?.error || '标记失败');
+      message.error(error.response?.data?.error || t('messages.markFailed'));
     }
   };
 
@@ -73,11 +75,11 @@ const Messages: React.FC = () => {
   const handleMarkAllAsRead = async () => {
     try {
       await apiService.markAllMessagesAsRead();
-      message.success('所有消息已标记为已读');
+      message.success(t('messages.markAllSuccess'));
       loadMessages();
     } catch (error: any) {
       console.error('Failed to mark all messages as read:', error);
-      message.error(error.response?.data?.error || '标记失败');
+      message.error(error.response?.data?.error || t('messages.markFailed'));
     }
   };
 
@@ -85,11 +87,11 @@ const Messages: React.FC = () => {
   const handleDeleteMessage = async (messageId: number) => {
     try {
       await apiService.deleteMessage(messageId);
-      message.success('消息已删除');
+      message.success(t('messages.deleteSuccess'));
       loadMessages();
     } catch (error: any) {
       console.error('Failed to delete message:', error);
-      message.error(error.response?.data?.error || '删除失败');
+      message.error(error.response?.data?.error || t('messages.deleteFailed'));
     }
   };
 
@@ -98,10 +100,10 @@ const Messages: React.FC = () => {
     try {
       if (action === 'accept') {
         await apiService.acceptInvitation(invitationUuid);
-        message.success('邀请已接受');
+        message.success(t('messages.invitationAccepted'));
       } else {
         await apiService.rejectInvitation(invitationUuid);
-        message.success('邀请已拒绝');
+        message.success(t('messages.invitationRejected'));
       }
 
       // 标记消息为已读
@@ -109,7 +111,7 @@ const Messages: React.FC = () => {
       loadMessages();
     } catch (error: any) {
       console.error(`Failed to ${action} invitation:`, error);
-      message.error(error.response?.data?.error || `${action === 'accept' ? '接受' : '拒绝'}邀请失败`);
+      message.error(error.response?.data?.error || t(action === 'accept' ? 'messages.acceptFailed' : 'messages.rejectFailed'));
     }
   };
 
@@ -144,7 +146,7 @@ const Messages: React.FC = () => {
               icon={<CheckOutlined />}
               onClick={() => handleMarkAsRead(msg.id)}
             >
-              标记已读
+              {t('messages.markAsRead')}
             </Button>
           ),
           <Button 
@@ -154,13 +156,13 @@ const Messages: React.FC = () => {
             icon={<DeleteOutlined />}
             onClick={() => {
               Modal.confirm({
-                title: '确认删除',
-                content: '确定要删除这条消息吗？',
+                title: t('messages.confirmDelete'),
+                content: t('messages.confirmDeleteContent'),
                 onOk: () => handleDeleteMessage(msg.id),
               });
             }}
           >
-            删除
+            {t('messages.delete')}
           </Button>
         ].filter(Boolean)}
       >
@@ -175,9 +177,9 @@ const Messages: React.FC = () => {
           title={
             <Space>
               <Text strong={isUnread}>{msg.title}</Text>
-              {isUnread && <Tag color="red">未读</Tag>}
-              {msg.type === 'product_invitation' && <Tag color="blue">产品邀请</Tag>}
-              {msg.type === 'system' && <Tag color="orange">系统消息</Tag>}
+              {isUnread && <Tag color="red">{t('messages.unread')}</Tag>}
+              {msg.type === 'product_invitation' && <Tag color="blue">{t('messages.productInvitation')}</Tag>}
+              {msg.type === 'system' && <Tag color="orange">{t('messages.systemMessage')}</Tag>}
             </Space>
           }
           description={
@@ -185,13 +187,13 @@ const Messages: React.FC = () => {
               <Text>{msg.content}</Text>
               <br />
               <Text type="secondary" style={{ fontSize: '12px' }}>
-                {msg.sender ? `来自: ${msg.sender.username}` : '系统消息'} • {new Date(msg.created_at).toLocaleString()}
+                {msg.sender ? `${t('messages.from')}: ${msg.sender.username}` : t('messages.systemMessage')} • {new Date(msg.created_at).toLocaleString()}
               </Text>
               {msg.expires_at && (
                 <>
                   <br />
                   <Text type="secondary" style={{ fontSize: '12px' }}>
-                    <ClockCircleOutlined /> 过期时间: {new Date(msg.expires_at).toLocaleString()}
+                    <ClockCircleOutlined /> {t('messages.expiresAt')}: {new Date(msg.expires_at).toLocaleString()}
                   </Text>
                 </>
               )}
@@ -211,26 +213,26 @@ const Messages: React.FC = () => {
                   icon={<CheckCircleOutlined />}
                   onClick={() => {
                     Modal.confirm({
-                      title: '确认接受邀请',
-                      content: '确定要接受这个产品邀请吗？',
+                      title: t('messages.confirmAccept'),
+                      content: t('messages.confirmAcceptContent'),
                       onOk: () => handleInvitation(msg.id, invitationUuid, 'accept'),
                     });
                   }}
                 >
-                  接受邀请
+                  {t('messages.acceptInvitation')}
                 </Button>
                 <Button
                   danger
                   icon={<CloseOutlined />}
                   onClick={() => {
                     Modal.confirm({
-                      title: '确认拒绝邀请',
-                      content: '确定要拒绝这个产品邀请吗？',
+                      title: t('messages.confirmReject'),
+                      content: t('messages.confirmRejectContent'),
                       onOk: () => handleInvitation(msg.id, invitationUuid, 'reject'),
                     });
                   }}
                 >
-                  拒绝邀请
+                  {t('messages.rejectInvitation')}
                 </Button>
               </Space>
             </div>
@@ -246,7 +248,7 @@ const Messages: React.FC = () => {
         title={
           <Space>
             <MailOutlined />
-            <Title level={4} style={{ margin: 0 }}>站内消息</Title>
+            <Title level={4} style={{ margin: 0 }}>{t('messages.title')}</Title>
           </Space>
         }
         extra={
@@ -255,14 +257,14 @@ const Messages: React.FC = () => {
               type="link"
               onClick={() => setStatusFilter(statusFilter === 'unread' ? '' : 'unread')}
             >
-              {statusFilter === 'unread' ? '显示全部' : '只看未读'}
+              {statusFilter === 'unread' ? t('messages.showAll') : t('messages.showUnread')}
             </Button>
             <Button 
               type="primary"
               onClick={handleMarkAllAsRead}
               disabled={messages.length === 0}
             >
-              全部标记已读
+              {t('messages.markAllAsRead')}
             </Button>
           </Space>
         }
@@ -270,7 +272,7 @@ const Messages: React.FC = () => {
         <Spin spinning={loading}>
           {messages.length === 0 ? (
             <Empty 
-              description="暂无消息"
+              description={t('messages.noMessages')}
               image={Empty.PRESENTED_IMAGE_SIMPLE}
             />
           ) : (
@@ -290,7 +292,7 @@ const Messages: React.FC = () => {
                   showSizeChanger={false}
                   showQuickJumper
                   showTotal={(total, range) => 
-                    `第 ${range[0]}-${range[1]} 条，共 ${total} 条消息`
+                    t('messages.paginationTotal', { start: range[0], end: range[1], total })
                   }
                 />
               </div>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Card,
   Descriptions,
@@ -68,6 +69,7 @@ interface LogsResponse {
 const ScheduledTaskDetail: React.FC = () => {
   const { taskId } = useParams<{ taskId: string }>();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [task, setTask] = useState<ScheduledTask | null>(null);
   const [logs, setLogs] = useState<TaskLog[]>([]);
   const [loading, setLoading] = useState(true);
@@ -86,11 +88,11 @@ const ScheduledTaskDetail: React.FC = () => {
       if (response.data.success) {
         setTask(response.data.data);
       } else {
-        message.error('获取任务详情失败');
+        message.error(t('scheduledTasks.detail.messages.fetchDetailFailed'));
       }
     } catch (error) {
-      console.error('获取任务详情失败:', error);
-      message.error('获取任务详情失败');
+      console.error('Failed to fetch task details:', error);
+      message.error(t('scheduledTasks.detail.messages.fetchDetailFailed'));
     } finally {
       setLoading(false);
     }
@@ -111,11 +113,11 @@ const ScheduledTaskDetail: React.FC = () => {
         setLogsTotal(data.total);
         setLogsPage(page);
       } else {
-        message.error('获取任务日志失败');
+        message.error(t('scheduledTasks.detail.messages.fetchLogsFailed'));
       }
     } catch (error) {
-      console.error('获取任务日志失败:', error);
-      message.error('获取任务日志失败');
+      console.error('Failed to fetch task logs:', error);
+      message.error(t('scheduledTasks.detail.messages.fetchLogsFailed'));
     } finally {
       setLogsLoading(false);
     }
@@ -130,15 +132,15 @@ const ScheduledTaskDetail: React.FC = () => {
         cron_expr: cronExpr
       });
       if (response.data.success) {
-        message.success('任务执行周期更新成功');
+        message.success(t('scheduledTasks.detail.messages.updateCronSuccess'));
         setCronEditorVisible(false);
         fetchTaskDetail(); // 重新获取任务详情
       } else {
-        message.error('更新失败');
+        message.error(t('scheduledTasks.detail.messages.updateCronFailed'));
       }
     } catch (error) {
-      console.error('更新Cron表达式失败:', error);
-      message.error('更新失败');
+      console.error('Failed to update cron expression:', error);
+      message.error(t('scheduledTasks.detail.messages.updateCronFailed'));
     }
   };
 
@@ -147,23 +149,23 @@ const ScheduledTaskDetail: React.FC = () => {
     if (!taskId) return;
 
     Modal.confirm({
-      title: '确认清空日志',
-      content: '此操作将删除该任务的所有执行日志，且无法恢复。确定要继续吗？',
-      okText: '确定',
-      cancelText: '取消',
+      title: t('scheduledTasks.detail.messages.clearLogsConfirm'),
+      content: t('scheduledTasks.detail.messages.clearLogsDescription'),
+      okText: t('scheduledTasks.detail.messages.clearLogsOk'),
+      cancelText: t('scheduledTasks.detail.messages.clearLogsCancel'),
       okType: 'danger',
       onOk: async () => {
         try {
           const response = await api.delete(`/admin/scheduled-tasks/${taskId}/logs`);
           if (response.data.success) {
-            message.success('任务日志清空成功');
+            message.success(t('scheduledTasks.detail.messages.clearLogsSuccess'));
             fetchTaskLogs(1); // 重新获取日志列表
           } else {
-            message.error('清空日志失败');
+            message.error(t('scheduledTasks.detail.messages.clearLogsFailed'));
           }
         } catch (error) {
-          console.error('清空日志失败:', error);
-          message.error('清空日志失败');
+          console.error('Failed to clear logs:', error);
+          message.error(t('scheduledTasks.detail.messages.clearLogsFailed'));
         }
       },
     });
@@ -208,39 +210,42 @@ const ScheduledTaskDetail: React.FC = () => {
   // 日志表格列定义
   const logColumns = [
     {
-      title: '状态',
+      title: t('scheduledTasks.detail.logs.status'),
       dataIndex: 'status',
       key: 'status',
       width: 80,
-      render: (status: string) => (
-        <Tag color={getLogStatusColor(status)}>
-          {status === 'success' ? '成功' : status === 'error' ? '失败' : '运行中'}
-        </Tag>
-      ),
+      render: (status: string) => {
+        const statusKey = status === 'success' ? 'success' : status === 'error' ? 'failed' : 'running';
+        return (
+          <Tag color={getLogStatusColor(status)}>
+            {t(`scheduledTasks.status.${statusKey}`)}
+          </Tag>
+        );
+      },
     },
     {
-      title: '开始时间',
+      title: t('scheduledTasks.detail.logs.startTime'),
       dataIndex: 'start_time',
       key: 'start_time',
       width: 160,
       render: (time: string) => new Date(time).toLocaleString(),
     },
     {
-      title: '结束时间',
+      title: t('scheduledTasks.detail.logs.endTime'),
       dataIndex: 'end_time',
       key: 'end_time',
       width: 160,
       render: (time: string) => time ? new Date(time).toLocaleString() : '-',
     },
     {
-      title: '耗时',
+      title: t('scheduledTasks.detail.logs.duration'),
       dataIndex: 'duration',
       key: 'duration',
       width: 80,
       render: (duration: number) => formatDuration(duration),
     },
     {
-      title: '输出/错误',
+      title: t('scheduledTasks.detail.logs.outputError'),
       key: 'message',
       render: (record: TaskLog) => (
         <div className="log-message">
@@ -274,9 +279,9 @@ const ScheduledTaskDetail: React.FC = () => {
     return (
       <div className="scheduled-task-detail">
         <div className="error-container">
-          <Title level={4}>任务不存在</Title>
+          <Title level={4}>{t('scheduledTasks.detail.messages.taskNotFound')}</Title>
           <Button onClick={() => navigate('/admin/scheduled-tasks')}>
-            返回任务列表
+            {t('scheduledTasks.detail.messages.backToList')}
           </Button>
         </div>
       </div>
@@ -291,7 +296,7 @@ const ScheduledTaskDetail: React.FC = () => {
             icon={<ArrowLeftOutlined />}
             onClick={() => navigate('/admin/scheduled-tasks')}
           >
-            返回
+            {t('scheduledTasks.detail.actions.back')}
           </Button>
           <Title level={2} style={{ margin: 0 }}>
             {task.name}
@@ -303,7 +308,7 @@ const ScheduledTaskDetail: React.FC = () => {
             type="primary"
             onClick={() => setCronEditorVisible(true)}
           >
-            编辑周期
+            {t('scheduledTasks.detail.actions.editCron')}
           </Button>
           <Button
             icon={<ReloadOutlined />}
@@ -312,39 +317,39 @@ const ScheduledTaskDetail: React.FC = () => {
               fetchTaskLogs(logsPage);
             }}
           >
-            刷新
+            {t('scheduledTasks.detail.actions.refresh')}
           </Button>
         </Space>
       </div>
 
       <Row gutter={[16, 16]}>
         <Col span={24}>
-          <Card title="任务信息" className="task-info-card">
+          <Card title={t('scheduledTasks.detail.taskInfo.title')} className="task-info-card">
             <Descriptions column={2} bordered>
-              <Descriptions.Item label="任务名称">{task.name}</Descriptions.Item>
-              <Descriptions.Item label="任务类型">{task.type}</Descriptions.Item>
-              <Descriptions.Item label="状态">
+              <Descriptions.Item label={t('scheduledTasks.detail.taskInfo.name')}>{task.name}</Descriptions.Item>
+              <Descriptions.Item label={t('scheduledTasks.detail.taskInfo.type')}>{task.type}</Descriptions.Item>
+              <Descriptions.Item label={t('scheduledTasks.detail.taskInfo.status')}>
                 <Tag color={getStatusColor(task.status)}>
-                  {task.status === 'active' ? '活跃' : task.status === 'inactive' ? '非活跃' : '错误'}
+                  {task.status === 'active' ? t('scheduledTasks.status.active') : task.status === 'inactive' ? t('scheduledTasks.status.inactive') : t('scheduledTasks.status.error')}
                 </Tag>
               </Descriptions.Item>
-              <Descriptions.Item label="Cron表达式">
+              <Descriptions.Item label={t('scheduledTasks.detail.taskInfo.cronExpr')}>
                 <Text code>{task.cron_expr}</Text>
               </Descriptions.Item>
-              <Descriptions.Item label="描述" span={2}>
+              <Descriptions.Item label={t('scheduledTasks.detail.taskInfo.description')} span={2}>
                 {task.description}
               </Descriptions.Item>
-              <Descriptions.Item label="创建时间">
+              <Descriptions.Item label={t('scheduledTasks.detail.taskInfo.createdAt')}>
                 {new Date(task.created_at).toLocaleString()}
               </Descriptions.Item>
-              <Descriptions.Item label="更新时间">
+              <Descriptions.Item label={t('scheduledTasks.detail.taskInfo.updatedAt')}>
                 {new Date(task.updated_at).toLocaleString()}
               </Descriptions.Item>
-              <Descriptions.Item label="上次执行">
-                {task.last_run_at ? new Date(task.last_run_at).toLocaleString() : '未执行'}
+              <Descriptions.Item label={t('scheduledTasks.detail.taskInfo.lastRun')}>
+                {task.last_run_at ? new Date(task.last_run_at).toLocaleString() : t('scheduledTasks.detail.taskInfo.notExecuted')}
               </Descriptions.Item>
-              <Descriptions.Item label="下次执行">
-                {task.next_run_at ? new Date(task.next_run_at).toLocaleString() : '未安排'}
+              <Descriptions.Item label={t('scheduledTasks.detail.taskInfo.nextRun')}>
+                {task.next_run_at ? new Date(task.next_run_at).toLocaleString() : t('scheduledTasks.detail.taskInfo.notScheduled')}
               </Descriptions.Item>
             </Descriptions>
           </Card>
@@ -354,7 +359,7 @@ const ScheduledTaskDetail: React.FC = () => {
 
 
       <Card
-        title="执行日志"
+        title={t('scheduledTasks.detail.logs.title')}
         style={{ marginTop: 16 }}
         extra={
           <Space>
@@ -363,14 +368,14 @@ const ScheduledTaskDetail: React.FC = () => {
               onClick={handleClearLogs}
               danger
             >
-              清空日志
+              {t('scheduledTasks.detail.actions.clearLogs')}
             </Button>
             <Button
               icon={<ReloadOutlined />}
               onClick={() => fetchTaskLogs(logsPage)}
               loading={logsLoading}
             >
-              刷新日志
+              {t('scheduledTasks.detail.actions.refreshLogs')}
             </Button>
           </Space>
         }
@@ -386,7 +391,7 @@ const ScheduledTaskDetail: React.FC = () => {
             pageSize: 10,
             showSizeChanger: false,
             showQuickJumper: true,
-            showTotal: (total, range) => `第 ${range[0]}-${range[1]} 条，共 ${total} 条`,
+            showTotal: (total, range) => t('scheduledTasks.detail.pagination.total', { start: range[0], end: range[1], total }),
             onChange: (page) => fetchTaskLogs(page),
           }}
         />
@@ -398,7 +403,7 @@ const ScheduledTaskDetail: React.FC = () => {
         initialValue={task.cron_expr}
         onOk={handleUpdateCron}
         onCancel={() => setCronEditorVisible(false)}
-        title={`编辑任务执行周期 - ${task.name}`}
+        title={t('scheduledTasks.detail.cronEditor.title', { name: task.name })}
       />
     </div>
   );

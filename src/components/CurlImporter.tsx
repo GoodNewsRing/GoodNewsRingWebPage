@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Input, Button, Modal, message, Space, Typography, Alert } from 'antd';
 import { ImportOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import './CurlImporter.css';
@@ -19,7 +20,7 @@ interface CurlImporterProps {
 }
 
 // 解析curl命令
-const parseCurl = (curlCommand: string): CurlData | null => {
+const parseCurl = (curlCommand: string, t: (key: string) => string): CurlData | null => {
   try {
     // 清理命令，移除多余的空格和换行
     const cleanCommand = curlCommand.trim().replace(/\\\s*\n\s*/g, ' ');
@@ -27,7 +28,7 @@ const parseCurl = (curlCommand: string): CurlData | null => {
     // 提取URL
     const urlMatch = cleanCommand.match(/curl\s+(?:-[^\s]+\s+)*['"]?([^'"\s]+)['"]?/);
     if (!urlMatch) {
-      throw new Error('无法找到URL');
+      throw new Error(t('curlImporter.parseError'));
     }
     const url = urlMatch[1];
 
@@ -71,32 +72,33 @@ const CurlImporter: React.FC<CurlImporterProps> = ({
   onImport,
   size = 'large'
 }) => {
+  const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
   const [curlCommand, setCurlCommand] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleImport = () => {
     if (!curlCommand.trim()) {
-      message.warning('请输入curl命令');
+      message.warning(t('curlImporter.emptyWarning'));
       return;
     }
 
     setLoading(true);
     
     try {
-      const parsedData = parseCurl(curlCommand);
+      const parsedData = parseCurl(curlCommand, t);
       if (!parsedData) {
-        message.error('curl命令格式不正确，请检查后重试');
+        message.error(t('curlImporter.formatError'));
         return;
       }
 
       onImport(parsedData);
-      message.success('curl命令导入成功！');
+      message.success(t('curlImporter.importSuccess'));
       setVisible(false);
       setCurlCommand('');
     } catch (error) {
       console.error('导入curl命令失败:', error);
-      message.error('导入失败，请检查curl命令格式');
+      message.error(t('curlImporter.importFailed'));
     } finally {
       setLoading(false);
     }
@@ -120,14 +122,14 @@ const CurlImporter: React.FC<CurlImporterProps> = ({
         size={size}
         className="curl-import-button"
       >
-        导入curl
+        {t('curlImporter.buttonText')}
       </Button>
 
       <Modal
         title={
           <Space>
             <ImportOutlined />
-            导入curl命令
+            {t('curlImporter.modalTitle')}
           </Space>
         }
         open={visible}
@@ -135,20 +137,19 @@ const CurlImporter: React.FC<CurlImporterProps> = ({
         onCancel={handleCancel}
         confirmLoading={loading}
         width={700}
-        okText="导入"
-        cancelText="取消"
+        okText={t('curlImporter.import')}
+        cancelText={t('curlImporter.cancel')}
         className="curl-import-modal"
       >
         <div className="curl-import-content">
           <Alert
-            message="支持的curl格式"
+            message={t('curlImporter.supportedFormat')}
             description={
               <div>
                 <Paragraph>
-                  支持解析curl命令中的URL、HTTP方法、请求头和请求体。
-                  导入后会自动填充到相应的表单字段中。
+                  {t('curlImporter.description')}
                 </Paragraph>
-                <Text strong>示例格式：</Text>
+                <Text strong>{t('curlImporter.exampleFormat')}</Text>
                 <pre className="curl-example">
                   {exampleCurl}
                 </pre>
@@ -160,11 +161,11 @@ const CurlImporter: React.FC<CurlImporterProps> = ({
           />
 
           <div className="curl-input-section">
-            <Text strong>请输入curl命令：</Text>
+            <Text strong>{t('curlImporter.inputLabel')}</Text>
             <TextArea
               value={curlCommand}
               onChange={(e) => setCurlCommand(e.target.value)}
-              placeholder="粘贴您的curl命令..."
+              placeholder={t('curlImporter.placeholder')}
               rows={8}
               style={{ marginTop: 8 }}
               className="curl-textarea"

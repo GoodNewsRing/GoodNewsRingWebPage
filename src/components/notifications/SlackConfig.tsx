@@ -6,6 +6,7 @@ import {
   InfoCircleOutlined,
   LinkOutlined
 } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import api from '../../services/api';
 import './NotificationConfig.css';
 
@@ -17,29 +18,21 @@ interface SlackConfigProps {
   onChange?: (value: any) => void;
 }
 
-const VARIABLE_PLACEHOLDERS = [
-  { key: '{{metric_name}}', desc: '指标名称' },
-  { key: '{{old_value}}', desc: '旧值' },
-  { key: '{{new_value}}', desc: '新值' },
-  { key: '{{change}}', desc: '变化量' },
-  { key: '{{change_percent}}', desc: '变化百分比' },
-  { key: '{{timestamp}}', desc: '时间戳' },
-  { key: '{{product_name}}', desc: '产品名称' },
-];
-
-const DEFAULT_MESSAGE = `📊 *指标变化提醒*
-
-*指标：* {{metric_name}}
-*产品：* {{product_name}}
-
-• 旧值：{{old_value}}
-• 新值：{{new_value}}
-• 变化：{{change}} ({{change_percent}}%)
-
-_时间：{{timestamp}}_`;
-
 const SlackConfig: React.FC<SlackConfigProps> = ({ value = {}, onChange }) => {
+  const { t } = useTranslation();
   const [testing, setTesting] = useState(false);
+
+  const VARIABLE_PLACEHOLDERS = [
+    { key: '{{metric_name}}', desc: t('slackConfig.variables.metricName') },
+    { key: '{{old_value}}', desc: t('slackConfig.variables.oldValue') },
+    { key: '{{new_value}}', desc: t('slackConfig.variables.newValue') },
+    { key: '{{change}}', desc: t('slackConfig.variables.change') },
+    { key: '{{change_percent}}', desc: t('slackConfig.variables.changePercent') },
+    { key: '{{timestamp}}', desc: t('slackConfig.variables.timestamp') },
+    { key: '{{product_name}}', desc: t('slackConfig.variables.productName') },
+  ];
+
+  const DEFAULT_MESSAGE = t('slackConfig.defaultMessage');
 
   const triggerChange = (changedValue: any) => {
     onChange?.({
@@ -58,7 +51,7 @@ const SlackConfig: React.FC<SlackConfigProps> = ({ value = {}, onChange }) => {
 
   const handleTest = async () => {
     if (!value.webhookUrl) {
-      message.error('请输入 Slack Webhook URL');
+      message.error(t('slackConfig.enterWebhookUrl'));
       return;
     }
 
@@ -71,9 +64,9 @@ const SlackConfig: React.FC<SlackConfigProps> = ({ value = {}, onChange }) => {
           message_template: value.messageTemplate || DEFAULT_MESSAGE,
         }
       });
-      message.success('Slack 测试消息已发送！');
+      message.success(t('slackConfig.testSent'));
     } catch (err: any) {
-      message.error(err.response?.data?.error || '测试失败');
+      message.error(err.response?.data?.error || t('slackConfig.testFailed'));
     } finally {
       setTesting(false);
     }
@@ -82,17 +75,17 @@ const SlackConfig: React.FC<SlackConfigProps> = ({ value = {}, onChange }) => {
   return (
     <Card 
       className="notification-config-card" 
-      title={<><SlackOutlined /> Slack 通知配置</>}
+      title={<><SlackOutlined /> {t('slackConfig.title')}</>}
     >
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         <Alert
-          message="如何获取 Slack Webhook URL"
+          message={t('slackConfig.howToGetWebhook')}
           description={
             <ol style={{ margin: 0, paddingLeft: 20 }}>
-              <li>访问 <Link href="https://api.slack.com/apps" target="_blank">Slack API</Link> 创建应用</li>
-              <li>在应用设置中启用 "Incoming Webhooks"</li>
-              <li>添加新的 Webhook 到工作区并选择频道</li>
-              <li>复制生成的 Webhook URL</li>
+              <li>{t('slackConfig.step1')} <Link href="https://api.slack.com/apps" target="_blank">Slack API</Link></li>
+              <li>{t('slackConfig.step2')}</li>
+              <li>{t('slackConfig.step3')}</li>
+              <li>{t('slackConfig.step4')}</li>
             </ol>
           }
           type="info"
@@ -100,12 +93,12 @@ const SlackConfig: React.FC<SlackConfigProps> = ({ value = {}, onChange }) => {
         />
 
         <Form.Item
-          label="Webhook URL"
+          label={t('slackConfig.webhookUrl')}
           required
-          help="Slack Incoming Webhook URL"
+          help={t('slackConfig.webhookUrlHelp')}
         >
           <Input
-            placeholder="https://hooks.slack.com/services/YOUR_WORKSPACE_ID/YOUR_CHANNEL_ID/YOUR_TOKEN"
+            placeholder={t('slackConfig.webhookUrlPlaceholder')}
             value={value.webhookUrl}
             onChange={handleWebhookUrlChange}
             size="large"
@@ -113,10 +106,10 @@ const SlackConfig: React.FC<SlackConfigProps> = ({ value = {}, onChange }) => {
           />
         </Form.Item>
 
-        <Form.Item label="消息模板">
+        <Form.Item label={t('slackConfig.messageTemplate')}>
           <div className="variable-hints">
             <Text type="secondary">
-              <InfoCircleOutlined /> 可用变量（支持 <Link href="https://api.slack.com/reference/surfaces/formatting" target="_blank">Slack 格式</Link>）：
+              <InfoCircleOutlined /> {t('slackConfig.availableVariables')}
             </Text>
             <div className="variable-tags">
               {VARIABLE_PLACEHOLDERS.map(v => (
@@ -140,7 +133,7 @@ const SlackConfig: React.FC<SlackConfigProps> = ({ value = {}, onChange }) => {
           onClick={handleTest}
           loading={testing}
         >
-          发送测试消息
+          {t('slackConfig.sendTest')}
         </Button>
       </Space>
     </Card>

@@ -7,6 +7,7 @@ import {
   SendOutlined,
   InfoCircleOutlined
 } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import api from '../../services/api';
 import { validateWebhookUrl } from '../../utils/securityValidation';
 import './NotificationConfig.css';
@@ -21,29 +22,24 @@ interface WebHookConfigProps {
   onChange?: (value: any) => void;
 }
 
-const VARIABLE_PLACEHOLDERS = [
-  { key: '{{metric_name}}', desc: '指标名称' },
-  { key: '{{old_value}}', desc: '旧值' },
-  { key: '{{new_value}}', desc: '新值' },
-  { key: '{{change}}', desc: '变化量' },
-  { key: '{{change_percent}}', desc: '变化百分比' },
-  { key: '{{timestamp}}', desc: '时间戳' },
-  { key: '{{product_name}}', desc: '产品名称' },
-];
-
-const DEFAULT_BODY_TEMPLATE = `{
-  "metric": "{{metric_name}}",
-  "old_value": "{{old_value}}",
-  "new_value": "{{new_value}}",
-  "change": "{{change}}",
-  "timestamp": "{{timestamp}}"
-}`;
-
 const WebHookConfig: React.FC<WebHookConfigProps> = ({ value = {}, onChange }) => {
+  const { t } = useTranslation();
   const [headers, setHeaders] = useState<Array<{ key: string; value: string }>>(
     value.headers ? Object.entries(value.headers).map(([k, v]) => ({ key: k, value: v as string })) : []
   );
   const [testing, setTesting] = useState(false);
+
+  const VARIABLE_PLACEHOLDERS = [
+    { key: '{{metric_name}}', desc: t('webhookConfig.variables.metricName') },
+    { key: '{{old_value}}', desc: t('webhookConfig.variables.oldValue') },
+    { key: '{{new_value}}', desc: t('webhookConfig.variables.newValue') },
+    { key: '{{change}}', desc: t('webhookConfig.variables.change') },
+    { key: '{{change_percent}}', desc: t('webhookConfig.variables.changePercent') },
+    { key: '{{timestamp}}', desc: t('webhookConfig.variables.timestamp') },
+    { key: '{{product_name}}', desc: t('webhookConfig.variables.productName') },
+  ];
+
+  const DEFAULT_BODY_TEMPLATE = t('webhookConfig.defaultBody');
 
   const triggerChange = (changedValue: any) => {
     onChange?.({
@@ -106,7 +102,7 @@ const WebHookConfig: React.FC<WebHookConfigProps> = ({ value = {}, onChange }) =
 
   const handleTest = async () => {
     if (!value.url) {
-      message.error('请先输入 WebHook URL');
+      message.error(t('webhookConfig.enterWebhookUrl'));
       return;
     }
 
@@ -121,30 +117,30 @@ const WebHookConfig: React.FC<WebHookConfigProps> = ({ value = {}, onChange }) =
           body_template: value.bodyTemplate || DEFAULT_BODY_TEMPLATE,
         }
       });
-      message.success('WebHook 测试成功！');
+      message.success(t('webhookConfig.testSuccess'));
     } catch (err: any) {
-      message.error(err.response?.data?.error || '测试失败');
+      message.error(err.response?.data?.error || t('webhookConfig.testFailed'));
     } finally {
       setTesting(false);
     }
   };
 
   return (
-    <Card className="notification-config-card" title={<><ApiOutlined /> WebHook 配置</>}>
+    <Card className="notification-config-card" title={<><ApiOutlined /> {t('webhookConfig.title')}</>}>
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         <Alert
-          message="安全提示"
-          description="WebHook URL 必须使用 HTTPS 协议，且不能指向内网地址。"
+          message={t('webhookConfig.securityTip')}
+          description={t('webhookConfig.securityTipContent')}
           type="info"
           showIcon
         />
 
         <Form.Item
-          label="WebHook URL"
+          label={t('webhookConfig.webhookUrl')}
           required
           rules={[
-            { required: true, message: '请输入 WebHook URL' },
-            { type: 'url', message: '请输入有效的 URL' },
+            { required: true, message: t('webhookConfig.enterWebhookUrl') },
+            { type: 'url', message: t('webhookConfig.invalidUrl') },
             {
               validator: (_, val) => {
                 if (!val) return Promise.resolve();
@@ -158,7 +154,7 @@ const WebHookConfig: React.FC<WebHookConfigProps> = ({ value = {}, onChange }) =
           ]}
         >
           <Input
-            placeholder="https://your-server.com/webhook"
+            placeholder={t('webhookConfig.webhookUrlPlaceholder')}
             value={value.url}
             onChange={handleUrlChange}
             size="large"
@@ -166,7 +162,7 @@ const WebHookConfig: React.FC<WebHookConfigProps> = ({ value = {}, onChange }) =
           />
         </Form.Item>
 
-        <Form.Item label="HTTP 方法">
+        <Form.Item label={t('webhookConfig.httpMethod')}>
           <Select
             value={value.method || 'POST'}
             onChange={handleMethodChange}
@@ -179,18 +175,18 @@ const WebHookConfig: React.FC<WebHookConfigProps> = ({ value = {}, onChange }) =
         </Form.Item>
 
         <Collapse>
-          <Panel header="自定义请求头 (可选)" key="headers">
+          <Panel header={t('webhookConfig.customHeaders')} key="headers">
             <Space direction="vertical" style={{ width: '100%' }}>
               {headers.map((header, index) => (
                 <Space key={index} style={{ width: '100%' }}>
                   <Input
-                    placeholder="Header 名称"
+                    placeholder={t('webhookConfig.headerName')}
                     value={header.key}
                     onChange={(e) => updateHeader(index, 'key', e.target.value)}
                     style={{ width: 200 }}
                   />
                   <Input
-                    placeholder="Header 值"
+                    placeholder={t('webhookConfig.headerValue')}
                     value={header.value}
                     onChange={(e) => updateHeader(index, 'value', e.target.value)}
                     style={{ width: 300 }}
@@ -208,15 +204,15 @@ const WebHookConfig: React.FC<WebHookConfigProps> = ({ value = {}, onChange }) =
                 icon={<PlusOutlined />}
                 style={{ width: '100%' }}
               >
-                添加请求头
+                {t('webhookConfig.addHeader')}
               </Button>
             </Space>
           </Panel>
         </Collapse>
 
-        <Form.Item label="请求体模板">
+        <Form.Item label={t('webhookConfig.bodyTemplate')}>
           <div className="variable-hints">
-            <Text type="secondary"><InfoCircleOutlined /> 可用变量（点击插入）：</Text>
+            <Text type="secondary"><InfoCircleOutlined /> {t('webhookConfig.availableVariables')}</Text>
             <div className="variable-tags">
               {VARIABLE_PLACEHOLDERS.map(v => (
                 <Tag
@@ -244,7 +240,7 @@ const WebHookConfig: React.FC<WebHookConfigProps> = ({ value = {}, onChange }) =
           onClick={handleTest}
           loading={testing}
         >
-          测试 WebHook
+          {t('webhookConfig.sendTest')}
         </Button>
       </Space>
     </Card>

@@ -8,6 +8,7 @@ import {
   CloseCircleOutlined,
   ExclamationCircleOutlined
 } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import './NotificationConfig.css';
 
 const { Text } = Typography;
@@ -17,22 +18,23 @@ interface BrowserPushConfigProps {
   onChange?: (value: any) => void;
 }
 
-const VARIABLE_PLACEHOLDERS = [
-  { key: '{{metric_name}}', desc: '指标名称' },
-  { key: '{{old_value}}', desc: '旧值' },
-  { key: '{{new_value}}', desc: '新值' },
-  { key: '{{change}}', desc: '变化量' },
-  { key: '{{product_name}}', desc: '产品名称' },
-];
-
-const DEFAULT_TITLE = '{{metric_name}} 发生变化';
-const DEFAULT_BODY = '{{product_name}}: {{old_value}} → {{new_value}} ({{change}})';
-
 type PermissionState = 'default' | 'granted' | 'denied' | 'unsupported';
 
 const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onChange }) => {
+  const { t } = useTranslation();
   const [permissionState, setPermissionState] = useState<PermissionState>('default');
   const [requesting, setRequesting] = useState(false);
+
+  const VARIABLE_PLACEHOLDERS = [
+    { key: '{{metric_name}}', desc: t('notifications.browserPush.variables.metricName') },
+    { key: '{{old_value}}', desc: t('notifications.browserPush.variables.oldValue') },
+    { key: '{{new_value}}', desc: t('notifications.browserPush.variables.newValue') },
+    { key: '{{change}}', desc: t('notifications.browserPush.variables.change') },
+    { key: '{{product_name}}', desc: t('notifications.browserPush.variables.productName') },
+  ];
+
+  const DEFAULT_TITLE = t('notifications.browserPush.defaultTitle');
+  const DEFAULT_BODY = t('notifications.browserPush.defaultBody');
 
   useEffect(() => {
     checkPermission();
@@ -63,7 +65,7 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
 
   const requestPermission = async () => {
     if (!('Notification' in window)) {
-      message.error('您的浏览器不支持通知功能');
+      message.error(t('notifications.browserPush.browserNotSupported'));
       return;
     }
 
@@ -73,13 +75,13 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
       setPermissionState(permission as PermissionState);
       
       if (permission === 'granted') {
-        message.success('通知权限已授予');
+        message.success(t('notifications.browserPush.permissionGranted'));
         triggerChange({ enabled: true });
       } else if (permission === 'denied') {
-        message.warning('通知权限被拒绝，请在浏览器设置中手动开启');
+        message.warning(t('notifications.browserPush.permissionDenied'));
       }
     } catch (err) {
-      message.error('请求权限失败');
+      message.error(t('notifications.browserPush.requestFailed'));
     } finally {
       setRequesting(false);
     }
@@ -87,17 +89,17 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
 
   const sendTestNotification = () => {
     if (permissionState !== 'granted') {
-      message.error('请先授予通知权限');
+      message.error(t('notifications.browserPush.permissionRequired'));
       return;
     }
 
     const title = (value.titleTemplate || DEFAULT_TITLE)
-      .replace('{{metric_name}}', '测试指标')
-      .replace('{{product_name}}', '测试产品');
+      .replace('{{metric_name}}', t('notifications.browserPush.testMetric'))
+      .replace('{{product_name}}', t('notifications.browserPush.testProduct'));
     
     const body = (value.bodyTemplate || DEFAULT_BODY)
-      .replace('{{metric_name}}', '测试指标')
-      .replace('{{product_name}}', '测试产品')
+      .replace('{{metric_name}}', t('notifications.browserPush.testMetric'))
+      .replace('{{product_name}}', t('notifications.browserPush.testProduct'))
       .replace('{{old_value}}', '100')
       .replace('{{new_value}}', '150')
       .replace('{{change}}', '+50');
@@ -108,7 +110,7 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
       tag: 'test-notification',
     });
 
-    message.success('测试通知已发送');
+    message.success(t('notifications.browserPush.testSent'));
   };
 
   const renderPermissionStatus = () => {
@@ -116,8 +118,8 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
       case 'granted':
         return (
           <Alert
-            message="通知权限已授予"
-            description="您可以接收浏览器推送通知"
+            message={t('notifications.browserPush.status.granted.title')}
+            description={t('notifications.browserPush.status.granted.description')}
             type="success"
             showIcon
             icon={<CheckCircleOutlined />}
@@ -126,8 +128,8 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
       case 'denied':
         return (
           <Alert
-            message="通知权限被拒绝"
-            description="请在浏览器设置中手动开启通知权限：设置 → 隐私和安全 → 网站设置 → 通知"
+            message={t('notifications.browserPush.status.denied.title')}
+            description={t('notifications.browserPush.status.denied.description')}
             type="error"
             showIcon
             icon={<CloseCircleOutlined />}
@@ -136,8 +138,8 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
       case 'unsupported':
         return (
           <Alert
-            message="浏览器不支持"
-            description="您的浏览器不支持 Web 通知功能，请使用 Chrome、Firefox 或 Edge 等现代浏览器"
+            message={t('notifications.browserPush.status.unsupported.title')}
+            description={t('notifications.browserPush.status.unsupported.description')}
             type="warning"
             showIcon
             icon={<ExclamationCircleOutlined />}
@@ -146,8 +148,8 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
       default:
         return (
           <Alert
-            message="需要授权"
-            description="点击下方按钮授予通知权限，以便接收浏览器推送通知"
+            message={t('notifications.browserPush.status.default.title')}
+            description={t('notifications.browserPush.status.default.description')}
             type="info"
             showIcon
             action={
@@ -157,7 +159,7 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
                 onClick={requestPermission}
                 loading={requesting}
               >
-                授予权限
+                {t('notifications.browserPush.status.default.grantButton')}
               </Button>
             }
           />
@@ -168,7 +170,7 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
   return (
     <Card 
       className="notification-config-card" 
-      title={<><BellOutlined /> 浏览器推送通知配置</>}
+      title={<><BellOutlined /> {t('notifications.browserPush.title')}</>}
     >
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         {renderPermissionStatus()}
@@ -176,8 +178,8 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
         {permissionState !== 'unsupported' && (
           <>
             <Form.Item
-              label="通知标题"
-              help="浏览器通知的标题"
+              label={t('notifications.browserPush.notificationTitle')}
+              help={t('notifications.browserPush.notificationTitleHelp')}
             >
               <Input
                 placeholder={DEFAULT_TITLE}
@@ -188,9 +190,9 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
               />
             </Form.Item>
 
-            <Form.Item label="通知内容">
+            <Form.Item label={t('notifications.browserPush.notificationContent')}>
               <div className="variable-hints">
-                <Text type="secondary"><InfoCircleOutlined /> 可用变量：</Text>
+                <Text type="secondary"><InfoCircleOutlined /> {t('notifications.browserPush.availableVariables')}</Text>
                 <div className="variable-tags">
                   {VARIABLE_PLACEHOLDERS.map(v => (
                     <Tag key={v.key} className="variable-tag">
@@ -214,7 +216,7 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
               onClick={sendTestNotification}
               disabled={permissionState !== 'granted'}
             >
-              发送测试通知
+              {t('notifications.browserPush.sendTest')}
             </Button>
           </>
         )}

@@ -57,22 +57,22 @@ const formatDuration = (value: number, unit: string): string => {
 };
 
 // 验证时长是否在有效范围内
-const validateDuration = (value: number, unit: string): { valid: boolean; message?: string } => {
+const validateDuration = (value: number, unit: string, t: (key: string) => string): { valid: boolean; message?: string } => {
   const unitInfo = TIME_UNITS.find(u => u.value === unit);
   if (!unitInfo) {
-    return { valid: false, message: '无效的时间单位' };
+    return { valid: false, message: t('durationInput.invalidUnit') };
   }
   
   const totalSeconds = value * unitInfo.seconds;
   
   // 最小1秒
   if (totalSeconds < 1) {
-    return { valid: false, message: '同步频率不能少于1秒' };
+    return { valid: false, message: t('durationInput.minDuration') };
   }
   
   // 最大1年（365天）
   if (totalSeconds > 31536000) {
-    return { valid: false, message: '同步频率不能超过1年' };
+    return { valid: false, message: t('durationInput.maxDuration') };
   }
   
   return { valid: true };
@@ -107,7 +107,7 @@ const DurationInput: React.FC<DurationInputProps> = ({
     setInputValue(newValue);
     
     // Validate new duration
-    const validation = validateDuration(newValue, selectedUnit);
+    const validation = validateDuration(newValue, selectedUnit, t);
     if (!validation.valid) {
       setError(validation.message || '');
       return;
@@ -123,7 +123,7 @@ const DurationInput: React.FC<DurationInputProps> = ({
     setSelectedUnit(newUnit);
     
     // Validate new duration
-    const validation = validateDuration(inputValue, newUnit);
+    const validation = validateDuration(inputValue, newUnit, t);
     if (!validation.valid) {
       setError(validation.message || '');
       return;

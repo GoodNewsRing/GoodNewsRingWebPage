@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_URL } from '../config/api';
 import {
   Form,
@@ -37,6 +38,7 @@ interface Product {
 }
 
 const MetricCreate: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [form] = Form.useForm();
@@ -50,7 +52,7 @@ const MetricCreate: React.FC = () => {
       try {
         const token = localStorage.getItem('token');
         if (!token) {
-          message.error('请先登录');
+          message.error(t('metricCreate.loginRequired'));
           navigate('/login');
           return;
         }
@@ -65,12 +67,12 @@ const MetricCreate: React.FC = () => {
           const data = await response.json();
           setProduct(data.product);
         } else {
-          message.error('获取产品信息失败');
+          message.error(t('metricCreate.fetchProductFailed'));
           navigate('/products');
         }
       } catch (error) {
-        console.error('获取产品信息失败:', error);
-        message.error('获取产品信息失败');
+        console.error('Failed to fetch product info:', error);
+        message.error(t('metricCreate.fetchProductFailed'));
         navigate('/products');
       }
     };
@@ -93,7 +95,7 @@ const MetricCreate: React.FC = () => {
       setCreating(true);
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('metricCreate.loginRequired'));
         navigate('/login');
         return;
       }
@@ -114,16 +116,16 @@ const MetricCreate: React.FC = () => {
       });
 
       if (response.ok) {
-        message.success('指标创建成功！');
+        message.success(t('metricCreate.createSuccess'));
         // 跳转到指标管理页面
         navigate(`/products/${id}/metrics`);
       } else {
         const errorData = await response.json();
-        message.error(errorData.error || '创建指标失败，请重试');
+        message.error(errorData.error || t('metricCreate.createFailed'));
       }
     } catch (error) {
-      console.error('创建指标失败:', error);
-      message.error('创建指标失败，请重试');
+      console.error('Failed to create metric:', error);
+      message.error(t('metricCreate.createFailed'));
     } finally {
       setCreating(false);
     }
@@ -170,7 +172,7 @@ const MetricCreate: React.FC = () => {
               icon={<ArrowLeftOutlined />}
               onClick={handleBack}
             >
-              返回
+              {t('metricCreate.back')}
             </Button>
           </Space>
         </div>
@@ -178,7 +180,7 @@ const MetricCreate: React.FC = () => {
 
       <Card className="create-form-card">
         <Title level={3} className="form-title">
-          <RiseOutlined /> 创建新指标
+          <RiseOutlined /> {t('metricCreate.pageTitle')}
         </Title>
         
         <Form
@@ -189,29 +191,29 @@ const MetricCreate: React.FC = () => {
         >
           <Form.Item
             name="name"
-            label="指标名称"
+            label={t('metricCreate.form.name')}
             rules={[
-              { required: true, message: '请输入指标名称' },
-              { min: 2, message: '指标名称至少2个字符' },
-              { max: 100, message: '指标名称不能超过100个字符' }
+              { required: true, message: t('metricCreate.form.nameRequired') },
+              { min: 2, message: t('metricCreate.form.nameMinLength') },
+              { max: 100, message: t('metricCreate.form.nameMaxLength') }
             ]}
           >
             <Input 
-              placeholder="例如：GitHub Stars" 
+              placeholder={t('metricCreate.form.namePlaceholder')}
               size="large"
             />
           </Form.Item>
 
           <Form.Item
             name="description"
-            label="指标描述"
+            label={t('metricCreate.form.description')}
             rules={[
-              { max: 500, message: '指标描述不能超过500个字符' }
+              { max: 500, message: t('metricCreate.form.descriptionMaxLength') }
             ]}
           >
             <TextArea
               rows={3}
-              placeholder="描述这个指标的用途和意义"
+              placeholder={t('metricCreate.form.descriptionPlaceholder')}
               showCount
               maxLength={500}
             />
@@ -219,11 +221,11 @@ const MetricCreate: React.FC = () => {
 
           <Form.Item
             name="type"
-            label="数据采集方式"
-            rules={[{ required: true, message: '请选择数据采集方式' }]}
+            label={t('metricCreate.form.dataCollectionMethod')}
+            rules={[{ required: true, message: t('metricCreate.form.dataCollectionRequired') }]}
           >
             <Select
-              placeholder="选择数据采集方式"
+              placeholder={t('metricCreate.form.dataCollectionPlaceholder')}
               size="large"
               onChange={handleTypeChange}
             >
@@ -246,20 +248,20 @@ const MetricCreate: React.FC = () => {
                 <ApiOutlined /> HTTP API
               </Option>
               <Option value="html_scraper">
-                <GlobalOutlined /> HTML 页面采集
+                <GlobalOutlined /> {t('metricCreate.options.htmlScraper')}
               </Option>
               <Option value="custom">
-                <BarChartOutlined /> 自定义
+                <BarChartOutlined /> {t('metricCreate.options.custom')}
               </Option>
             </Select>
           </Form.Item>
 
           <Form.Item
             name="unit"
-            label="单位"
+            label={t('metricCreate.form.unit')}
           >
             <Input
-              placeholder="例如：个、次、人"
+              placeholder={t('metricCreate.form.unitPlaceholder')}
               size="large"
             />
           </Form.Item>
@@ -273,7 +275,7 @@ const MetricCreate: React.FC = () => {
                 size="large" 
                 onClick={handleBack}
               >
-                取消
+                {t('metricCreate.cancel')}
               </Button>
               <Button 
                 type="primary" 
@@ -282,7 +284,7 @@ const MetricCreate: React.FC = () => {
                 icon={<PlusOutlined />}
                 size="large"
               >
-                创建指标
+                {t('metricCreate.createButton')}
               </Button>
             </Space>
           </Form.Item>

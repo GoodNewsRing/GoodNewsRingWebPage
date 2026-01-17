@@ -122,7 +122,26 @@
   align-items: center;
 }
 
-/* 语言切换按钮样式 */
+/* 确保 Space 组件内的元素垂直居中 */
+.header-right .ant-space {
+  display: flex;
+  align-items: center;
+}
+
+.header-right .ant-space-item {
+  display: flex !important;
+  align-items: center !important;
+  line-height: 1;
+}
+
+/* 语言切换按钮样式 - 匹配所有按钮类型 */
+.header-right .ant-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+}
+
 .header-right .ant-btn-text {
   color: #262626;
   background: rgba(0, 0, 0, 0.04);
@@ -164,13 +183,27 @@
 /* 用户信息区域 */
 .user-info {
   cursor: pointer;
-  padding: 8px 12px;
+  padding: 4px 12px;
   border-radius: 6px;
   transition: all 0.3s ease;
+  display: flex !important;
+  align-items: center !important;
+  height: 36px;
 }
 
 .user-info:hover {
   background-color: var(--primary-bg);
+}
+
+.user-info .ant-space-item {
+  display: flex !important;
+  align-items: center !important;
+  line-height: 1;
+}
+
+.user-info .ant-badge {
+  display: flex;
+  align-items: center;
 }
 
 .username {
