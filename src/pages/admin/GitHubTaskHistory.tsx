@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Card,
   Table,
@@ -63,6 +64,7 @@ interface GitHubTaskStats {
 
 const GitHubTaskHistory: React.FC = () => {
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [logs, setLogs] = useState<TaskLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [statsLoading, setStatsLoading] = useState(true);
@@ -84,8 +86,8 @@ const GitHubTaskHistory: React.FC = () => {
         setStats(response.data.data);
       }
     } catch (error) {
-      console.error('获取GitHub任务统计信息失败:', error);
-      message.error('获取GitHub任务统计信息失败');
+      console.error('Failed to fetch GitHub task statistics:', error);
+      message.error(t('githubTaskHistory.messages.fetchStatsFailed'));
     } finally {
       setStatsLoading(false);
     }
@@ -108,8 +110,8 @@ const GitHubTaskHistory: React.FC = () => {
         });
       }
     } catch (error) {
-      console.error('获取GitHub任务日志失败:', error);
-      message.error('获取GitHub任务日志失败');
+      console.error('Failed to fetch GitHub task logs:', error);
+      message.error(t('githubTaskHistory.messages.fetchLogsFailed'));
     } finally {
       setLoading(false);
     }
@@ -140,24 +142,24 @@ const GitHubTaskHistory: React.FC = () => {
   // 清理所有GitHub任务日志
   const handleClearAllLogs = () => {
     Modal.confirm({
-      title: '确认清理所有日志',
+      title: t('githubTaskHistory.messages.clearAllLogsConfirm'),
       icon: <ExclamationCircleOutlined />,
-      content: '此操作将删除所有GitHub任务的执行日志，且无法恢复。确定要继续吗？',
-      okText: '确定',
-      cancelText: '取消',
+      content: t('githubTaskHistory.messages.clearAllLogsDescription'),
+      okText: t('githubTaskHistory.messages.clearAllLogsOk'),
+      cancelText: t('githubTaskHistory.messages.clearAllLogsCancel'),
       okType: 'danger',
       onOk: async () => {
         try {
           const response = await api.delete('/admin/scheduled-tasks/github/logs');
           if (response.data.success) {
-            message.success('所有GitHub任务日志清理成功');
+            message.success(t('githubTaskHistory.messages.clearAllLogsSuccess'));
             handleRefresh(); // 刷新列表和统计信息
           } else {
-            message.error('清理日志失败');
+            message.error(t('githubTaskHistory.messages.clearAllLogsFailed'));
           }
         } catch (error) {
-          console.error('清理日志失败:', error);
-          message.error('清理日志失败');
+          console.error('Failed to clear logs:', error);
+          message.error(t('githubTaskHistory.messages.clearAllLogsFailed'));
         }
       },
     });
@@ -166,25 +168,25 @@ const GitHubTaskHistory: React.FC = () => {
   // 清理旧日志（一个月之前的）
   const handleCleanupOldLogs = () => {
     Modal.confirm({
-      title: '确认清理旧日志',
+      title: t('githubTaskHistory.messages.cleanupOldLogsConfirm'),
       icon: <ExclamationCircleOutlined />,
-      content: '此操作将删除一个月之前的所有任务日志，且无法恢复。确定要继续吗？',
-      okText: '确定',
-      cancelText: '取消',
+      content: t('githubTaskHistory.messages.cleanupOldLogsDescription'),
+      okText: t('githubTaskHistory.messages.cleanupOldLogsOk'),
+      cancelText: t('githubTaskHistory.messages.cleanupOldLogsCancel'),
       okType: 'danger',
       onOk: async () => {
         try {
           const response = await api.post('/admin/scheduled-tasks/cleanup-old-logs');
           if (response.data.success) {
             const deletedCount = response.data.data?.deleted_count || 0;
-            message.success(`旧日志清理成功，共删除 ${deletedCount} 条记录`);
+            message.success(t('githubTaskHistory.messages.cleanupOldLogsSuccess', { count: deletedCount }));
             handleRefresh(); // 刷新列表和统计信息
           } else {
-            message.error('清理旧日志失败');
+            message.error(t('githubTaskHistory.messages.cleanupOldLogsFailed'));
           }
         } catch (error) {
-          console.error('清理旧日志失败:', error);
-          message.error('清理旧日志失败');
+          console.error('Failed to cleanup old logs:', error);
+          message.error(t('githubTaskHistory.messages.cleanupOldLogsFailed'));
         }
       },
     });
@@ -238,13 +240,13 @@ const GitHubTaskHistory: React.FC = () => {
   // 表格列定义
   const columns = [
     {
-      title: '任务名称',
+      title: t('githubTaskHistory.table.taskName'),
       dataIndex: ['task', 'name'],
       key: 'task_name',
       width: 200,
       render: (name: string, record: TaskLog) => (
         <div>
-          <div>{name || '未知任务'}</div>
+          <div>{name || t('githubTaskHistory.table.unknownTask')}</div>
           <Text type="secondary" style={{ fontSize: '12px' }}>
             ID: {record.task_id}
           </Text>
@@ -252,39 +254,42 @@ const GitHubTaskHistory: React.FC = () => {
       ),
     },
     {
-      title: '状态',
+      title: t('githubTaskHistory.table.status'),
       dataIndex: 'status',
       key: 'status',
       width: 100,
-      render: (status: string) => (
-        <Tag color={getStatusColor(status)} icon={getStatusIcon(status)}>
-          {status === 'success' ? '成功' : status === 'error' ? '失败' : '运行中'}
-        </Tag>
-      ),
+      render: (status: string) => {
+        const statusKey = status === 'success' ? 'success' : status === 'error' ? 'failed' : 'running';
+        return (
+          <Tag color={getStatusColor(status)} icon={getStatusIcon(status)}>
+            {t(`githubTaskHistory.status.${statusKey}`)}
+          </Tag>
+        );
+      },
     },
     {
-      title: '开始时间',
+      title: t('githubTaskHistory.table.startTime'),
       dataIndex: 'start_time',
       key: 'start_time',
       width: 160,
       render: (time: string) => new Date(time).toLocaleString(),
     },
     {
-      title: '结束时间',
+      title: t('githubTaskHistory.table.endTime'),
       dataIndex: 'end_time',
       key: 'end_time',
       width: 160,
       render: (time: string) => time ? new Date(time).toLocaleString() : '-',
     },
     {
-      title: '耗时',
+      title: t('githubTaskHistory.table.duration'),
       dataIndex: 'duration',
       key: 'duration',
       width: 80,
       render: (duration: number) => formatDuration(duration),
     },
     {
-      title: '执行结果',
+      title: t('githubTaskHistory.table.result'),
       key: 'result',
       render: (record: TaskLog) => (
         <div className="execution-result">
@@ -301,17 +306,17 @@ const GitHubTaskHistory: React.FC = () => {
               </Text>
             </Tooltip>
           ) : (
-            <Text type="secondary">无输出</Text>
+            <Text type="secondary">{t('githubTaskHistory.table.noOutput')}</Text>
           )}
         </div>
       ),
     },
     {
-      title: '操作',
+      title: t('githubTaskHistory.table.actions'),
       key: 'action',
       width: 80,
       render: (record: TaskLog) => (
-        <Tooltip title="查看详情">
+        <Tooltip title={t('githubTaskHistory.actions.viewDetails')}>
           <Button
             type="primary"
             size="small"
@@ -336,10 +341,10 @@ const GitHubTaskHistory: React.FC = () => {
             icon={<ArrowLeftOutlined />}
             onClick={() => navigate('/admin/scheduled-tasks')}
           >
-            返回
+            {t('githubTaskHistory.actions.back')}
           </Button>
           <Title level={2} style={{ margin: 0 }}>
-            GitHub定时任务历史记录
+            {t('githubTaskHistory.title')}
           </Title>
         </Space>
         <Space>
@@ -348,19 +353,19 @@ const GitHubTaskHistory: React.FC = () => {
             onClick={handleClearAllLogs}
             danger
           >
-            清理所有日志
+            {t('githubTaskHistory.actions.clearAllLogs')}
           </Button>
           <Button
             icon={<DeleteOutlined />}
             onClick={handleCleanupOldLogs}
           >
-            清理旧日志
+            {t('githubTaskHistory.actions.cleanupOldLogs')}
           </Button>
           <Button
             icon={<ReloadOutlined />}
             onClick={handleRefresh}
           >
-            刷新
+            {t('githubTaskHistory.actions.refresh')}
           </Button>
         </Space>
       </div>
@@ -371,7 +376,7 @@ const GitHubTaskHistory: React.FC = () => {
           <Card className="stat-card" loading={statsLoading}>
             <div className="stat-content">
               <div className="stat-value">{stats?.total_executions || 0}</div>
-              <div className="stat-label">总执行次数</div>
+              <div className="stat-label">{t('githubTaskHistory.stats.totalExecutions')}</div>
             </div>
           </Card>
         </Col>
@@ -379,7 +384,7 @@ const GitHubTaskHistory: React.FC = () => {
           <Card className="stat-card" loading={statsLoading}>
             <div className="stat-content">
               <div className="stat-value success">{stats?.success_count || 0}</div>
-              <div className="stat-label">成功次数</div>
+              <div className="stat-label">{t('githubTaskHistory.stats.successCount')}</div>
             </div>
           </Card>
         </Col>
@@ -387,7 +392,7 @@ const GitHubTaskHistory: React.FC = () => {
           <Card className="stat-card" loading={statsLoading}>
             <div className="stat-content">
               <div className="stat-value error">{stats?.error_count || 0}</div>
-              <div className="stat-label">失败次数</div>
+              <div className="stat-label">{t('githubTaskHistory.stats.errorCount')}</div>
             </div>
           </Card>
         </Col>
@@ -404,7 +409,7 @@ const GitHubTaskHistory: React.FC = () => {
             showSizeChanger: true,
             showQuickJumper: true,
             showTotal: (total, range) =>
-              `第 ${range[0]}-${range[1]} 条，共 ${total} 条`,
+              t('githubTaskHistory.pagination.total', { start: range[0], end: range[1], total }),
           }}
           onChange={handleTableChange}
           scroll={{ x: 1300 }}
@@ -421,53 +426,53 @@ const GitHubTaskHistory: React.FC = () => {
 
       {/* 日志详情模态框 */}
       <Modal
-        title="日志详情"
+        title={t('githubTaskHistory.detail.title')}
         open={detailModalVisible}
         onCancel={handleDetailModalClose}
         footer={[
           <Button key="close" onClick={handleDetailModalClose}>
-            关闭
+            {t('githubTaskHistory.actions.close')}
           </Button>,
         ]}
         width={800}
       >
         {selectedLog && (
           <Descriptions column={1} bordered>
-            <Descriptions.Item label="任务名称">
-              {selectedLog.task?.name || '未知任务'}
+            <Descriptions.Item label={t('githubTaskHistory.detail.taskName')}>
+              {selectedLog.task?.name || t('githubTaskHistory.detail.unknownTask')}
             </Descriptions.Item>
-            <Descriptions.Item label="任务ID">
+            <Descriptions.Item label={t('githubTaskHistory.detail.taskId')}>
               {selectedLog.task_id}
             </Descriptions.Item>
-            <Descriptions.Item label="日志ID">
+            <Descriptions.Item label={t('githubTaskHistory.detail.logId')}>
               {selectedLog.id}
             </Descriptions.Item>
-            <Descriptions.Item label="状态">
+            <Descriptions.Item label={t('githubTaskHistory.detail.status')}>
               <Tag color={getStatusColor(selectedLog.status)} icon={getStatusIcon(selectedLog.status)}>
-                {selectedLog.status === 'success' ? '成功' : selectedLog.status === 'error' ? '失败' : '运行中'}
+                {selectedLog.status === 'success' ? t('githubTaskHistory.status.success') : selectedLog.status === 'error' ? t('githubTaskHistory.status.failed') : t('githubTaskHistory.status.running')}
               </Tag>
             </Descriptions.Item>
-            <Descriptions.Item label="开始时间">
+            <Descriptions.Item label={t('githubTaskHistory.detail.startTime')}>
               {new Date(selectedLog.start_time).toLocaleString()}
             </Descriptions.Item>
-            <Descriptions.Item label="结束时间">
+            <Descriptions.Item label={t('githubTaskHistory.detail.endTime')}>
               {selectedLog.end_time ? new Date(selectedLog.end_time).toLocaleString() : '-'}
             </Descriptions.Item>
-            <Descriptions.Item label="耗时">
+            <Descriptions.Item label={t('githubTaskHistory.detail.duration')}>
               {formatDuration(selectedLog.duration)}
             </Descriptions.Item>
-            <Descriptions.Item label="创建时间">
+            <Descriptions.Item label={t('githubTaskHistory.detail.createdAt')}>
               {new Date(selectedLog.created_at).toLocaleString()}
             </Descriptions.Item>
             {selectedLog.output && (
-              <Descriptions.Item label="输出信息">
+              <Descriptions.Item label={t('githubTaskHistory.detail.output')}>
                 <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
                   {selectedLog.output}
                 </pre>
               </Descriptions.Item>
             )}
             {selectedLog.error && (
-              <Descriptions.Item label="错误信息">
+              <Descriptions.Item label={t('githubTaskHistory.detail.error')}>
                 <pre style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word', color: '#ff4d4f' }}>
                   {selectedLog.error}
                 </pre>

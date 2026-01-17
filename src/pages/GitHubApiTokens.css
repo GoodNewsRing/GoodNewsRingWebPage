@@ -13,8 +13,6 @@
 
 .github-api-tokens-page {
   padding: 24px;
-  max-width: 1400px;
-  margin: 0 auto;
   background: var(--gh-bg);
   min-height: 100vh;
 }

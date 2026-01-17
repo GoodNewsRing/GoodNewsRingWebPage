@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_URL } from '../config/api';
 import {
   Card,
@@ -98,6 +99,7 @@ interface SpeechTemplate {
 }
 
 const AlertEdit: React.FC = () => {
+  const { t } = useTranslation();
   const { id: productId, metricId, alertId } = useParams<{
     id: string;
     metricId: string;
@@ -106,7 +108,7 @@ const AlertEdit: React.FC = () => {
   const navigate = useNavigate();
   const [form] = Form.useForm();
 
-  // 内置模板数据
+  // Built-in template data - keeping templates in original language as they are user-facing content
   const builtinTemplates: SpeechTemplate[] = [
     {
       id: 1,
@@ -377,7 +379,7 @@ const AlertEdit: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('alertEdit.loginRequired'));
         return;
       }
 
@@ -389,14 +391,14 @@ const AlertEdit: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取指标信息失败');
+        throw new Error(t('alertEdit.fetchMetricFailed'));
       }
 
       const data = await response.json();
       setMetric(data.metric);
     } catch (error) {
       console.error('获取指标信息失败:', error);
-      message.error('获取指标信息失败');
+      message.error(t('alertEdit.fetchMetricFailed'));
     }
   };
 
@@ -405,7 +407,7 @@ const AlertEdit: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('alertEdit.loginRequired'));
         return;
       }
 
@@ -417,7 +419,7 @@ const AlertEdit: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取提醒配置失败');
+        throw new Error(t('alertEdit.fetchFailed'));
       }
 
       const data = await response.json();
@@ -429,7 +431,7 @@ const AlertEdit: React.FC = () => {
         type: 'any',
         threshold: 0,
         time_window: 60,
-        description: '任何增长',
+        description: t('alertEdit.triggerAny'),
       };
 
       if (alertData.trigger_condition) {
@@ -458,7 +460,7 @@ const AlertEdit: React.FC = () => {
       setAudioType(alertData.audio_type || 'builtin');
     } catch (error) {
       console.error('获取提醒配置失败:', error);
-      message.error('获取提醒配置失败');
+      message.error(t('alertEdit.fetchFailed'));
     } finally {
       setPageLoading(false);
     }
@@ -472,7 +474,7 @@ const AlertEdit: React.FC = () => {
         return;
       }
 
-      const response = await fetch('${API_URL}/builtin-audios', {
+      const response = await fetch(`${API_URL}/builtin-audios`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -480,7 +482,7 @@ const AlertEdit: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取内置音频失败');
+        throw new Error(t('alerts.fetchAudioFailed'));
       }
 
       const data = await response.json();
@@ -506,7 +508,7 @@ const AlertEdit: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取语音类型失败');
+        throw new Error(t('alerts.fetchVoiceTypesFailed'));
       }
 
       const data = await response.json();
@@ -531,13 +533,13 @@ const AlertEdit: React.FC = () => {
   const getTriggerDescription = (type: string, threshold?: number) => {
     switch (type) {
       case 'any':
-        return '任何增长';
+        return t('alertEdit.triggerAny');
       case 'absolute':
-        return `绝对增长超过${threshold || 0}个`;
+        return t('alerts.triggerAbsolute', { threshold: threshold || 0 });
       case 'relative':
-        return `相对增长超过${threshold || 0}%`;
+        return t('alerts.triggerRelative', { threshold: threshold || 0 });
       default:
-        return '任何增长';
+        return t('alertEdit.triggerAny');
     }
   };
 
@@ -547,7 +549,7 @@ const AlertEdit: React.FC = () => {
       setLoading(true);
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('alertEdit.loginRequired'));
         return;
       }
 
@@ -580,14 +582,14 @@ const AlertEdit: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('更新提醒配置失败');
+        throw new Error(t('alertEdit.updateFailed'));
       }
 
-      message.success('提醒配置更新成功');
+      message.success(t('alertEdit.updateSuccess'));
       navigate(`/products/${productId}/metrics/${metricId}/alerts`);
     } catch (error) {
       console.error('更新提醒配置失败:', error);
-      message.error('更新提醒配置失败');
+      message.error(t('alertEdit.updateFailed'));
     } finally {
       setLoading(false);
     }
@@ -609,7 +611,7 @@ const AlertEdit: React.FC = () => {
       speech_text: template.text,
     });
     setSelectedTemplate(template.id);
-    message.success('模板已应用');
+    message.success(t('alertEdit.templateApplied'));
   };
 
   // 复制模板到剪贴板
@@ -617,10 +619,10 @@ const AlertEdit: React.FC = () => {
     event.stopPropagation();
     try {
       await navigator.clipboard.writeText(template.text);
-      message.success('模板已复制到剪贴板');
+      message.success(t('alertEdit.templateCopied'));
     } catch (err) {
       console.error('复制失败:', err);
-      message.error('复制失败');
+      message.error(t('alertEdit.copyFailed'));
     }
   };
 
@@ -644,11 +646,11 @@ const AlertEdit: React.FC = () => {
 
     // 替换变量为示例值
     const previewText = speechText
-      .replace(/\$\{metric_name\}/g, metric?.name || '示例指标')
-      .replace(/\$\{product_name\}/g, metric?.product?.name || '示例产品')
+      .replace(/\$\{metric_name\}/g, metric?.name || t('alerts.sampleMetric'))
+      .replace(/\$\{product_name\}/g, metric?.product?.name || t('alerts.sampleProduct'))
       .replace(/\$\{current_value\}/g, '100')
       .replace(/\$\{change_value\}/g, '5')
-      .replace(/\$\{repo_name\}/g, '示例仓库')
+      .replace(/\$\{repo_name\}/g, t('alerts.sampleRepo'))
       .replace(/\$\{timestamp\}/g, '2025-08-13 15:30:00');
 
     if ('speechSynthesis' in window) {
@@ -692,16 +694,16 @@ const AlertEdit: React.FC = () => {
 
   // 支持的变量列表
   const variables = [
-    { key: 'metric_name', label: '指标名称' },
-    { key: 'product_name', label: '产品名称' },
-    { key: 'current_value', label: '当前数值' },
-    { key: 'change_value', label: '变化数值' },
-    { key: 'repo_name', label: '仓库名称' },
-    { key: 'timestamp', label: '时间戳' },
+    { key: 'metric_name', label: t('alertEdit.variables.metricName') },
+    { key: 'product_name', label: t('alertEdit.variables.productName') },
+    { key: 'current_value', label: t('alertEdit.variables.currentValue') },
+    { key: 'change_value', label: t('alertEdit.variables.changeValue') },
+    { key: 'repo_name', label: t('alertEdit.variables.repoName') },
+    { key: 'timestamp', label: t('alertEdit.variables.timestamp') },
   ];
 
   if (pageLoading) {
-    return <div>加载中...</div>;
+    return <div>{t('alertEdit.loading')}</div>;
   }
 
   return (
@@ -710,29 +712,29 @@ const AlertEdit: React.FC = () => {
       <Breadcrumb style={{ marginBottom: '24px' }}>
         <Breadcrumb.Item>
           <HomeOutlined />
-          <span>首页</span>
+          <span>{t('breadcrumb.home')}</span>
         </Breadcrumb.Item>
         <Breadcrumb.Item>
           <AppstoreOutlined />
-          <span>产品</span>
+          <span>{t('breadcrumb.products')}</span>
         </Breadcrumb.Item>
         <Breadcrumb.Item>
           <span>{metric?.product?.name}</span>
         </Breadcrumb.Item>
         <Breadcrumb.Item>
           <BarChartOutlined />
-          <span>指标</span>
+          <span>{t('breadcrumb.metrics')}</span>
         </Breadcrumb.Item>
         <Breadcrumb.Item>
           <span>{metric?.name}</span>
         </Breadcrumb.Item>
         <Breadcrumb.Item>
           <BellOutlined />
-          <span>提醒配置</span>
+          <span>{t('breadcrumb.alerts')}</span>
         </Breadcrumb.Item>
         <Breadcrumb.Item>
           <EditOutlined />
-          <span>编辑提醒</span>
+          <span>{t('breadcrumb.edit')}</span>
         </Breadcrumb.Item>
       </Breadcrumb>
 
@@ -740,17 +742,17 @@ const AlertEdit: React.FC = () => {
       <div className="page-header">
         <div className="header-content">
           <Title level={2}>
-            <EditOutlined /> 编辑提醒配置
+            <EditOutlined /> {t('alertEdit.pageTitle')}
           </Title>
           <Text type="secondary">
-            编辑 {metric?.name} 的提醒配置：{alert?.name}
+            {t('alertEdit.editFor', { metricName: metric?.name, alertName: alert?.name })}
           </Text>
         </div>
         <Button
           icon={<ArrowLeftOutlined />}
           onClick={handleBack}
         >
-          返回
+          {t('alertEdit.back')}
         </Button>
       </div>
 
@@ -763,35 +765,35 @@ const AlertEdit: React.FC = () => {
           {/* 基础设置 */}
           <Form.Item
             name="name"
-            label="提醒名称"
-            rules={[{ required: true, message: '请输入提醒名称' }]}
+            label={t('alertEdit.alertName')}
+            rules={[{ required: true, message: t('alertEdit.alertNameRequired') }]}
           >
-            <Input placeholder="例如：GitHub Stars增长提醒" />
+            <Input placeholder={t('alertEdit.alertNamePlaceholder')} />
           </Form.Item>
 
           <Form.Item
             name="enabled"
-            label="启用状态"
+            label={t('alertEdit.enabledStatus')}
             valuePropName="checked"
           >
             <Switch
-              checkedChildren="启用"
-              unCheckedChildren="禁用"
+              checkedChildren={t('alertEdit.enabled')}
+              unCheckedChildren={t('alertEdit.disabled')}
             />
           </Form.Item>
 
           {/* 触发条件 */}
-          <Divider>触发条件</Divider>
+          <Divider>{t('alertEdit.triggerCondition')}</Divider>
 
           <Form.Item
             name="trigger_type"
-            label="触发类型"
-            rules={[{ required: true, message: '请选择触发类型' }]}
+            label={t('alertEdit.triggerType')}
+            rules={[{ required: true, message: t('alertEdit.triggerTypeRequired') }]}
           >
             <Radio.Group>
-              <Radio value="any">任何增长</Radio>
-              <Radio value="absolute">绝对增长</Radio>
-              <Radio value="relative">相对增长</Radio>
+              <Radio value="any">{t('alertEdit.triggerAny')}</Radio>
+              <Radio value="absolute">{t('alertEdit.triggerAbsolute')}</Radio>
+              <Radio value="relative">{t('alertEdit.triggerRelative')}</Radio>
             </Radio.Group>
           </Form.Item>
 
@@ -807,13 +809,13 @@ const AlertEdit: React.FC = () => {
                 return (
                   <Form.Item
                     name="threshold"
-                    label="增长阈值"
-                    rules={[{ required: true, message: '请输入增长阈值' }]}
+                    label={t('alertEdit.threshold')}
+                    rules={[{ required: true, message: t('alertEdit.thresholdRequired') }]}
                   >
                     <InputNumber
                       min={0}
-                      placeholder="例如：5"
-                      addonAfter="个"
+                      placeholder={t('alertEdit.thresholdPlaceholder')}
+                      addonAfter={t('alertEdit.thresholdUnit')}
                       style={{ width: '100%' }}
                     />
                   </Form.Item>
@@ -822,13 +824,13 @@ const AlertEdit: React.FC = () => {
                 return (
                   <Form.Item
                     name="threshold"
-                    label="增长百分比"
-                    rules={[{ required: true, message: '请输入增长百分比' }]}
+                    label={t('alertEdit.percentageThreshold')}
+                    rules={[{ required: true, message: t('alertEdit.percentageRequired') }]}
                   >
                     <InputNumber
                       min={0}
                       max={1000}
-                      placeholder="例如：10"
+                      placeholder={t('alertEdit.percentagePlaceholder')}
                       addonAfter="%"
                       style={{ width: '100%' }}
                     />
@@ -840,19 +842,19 @@ const AlertEdit: React.FC = () => {
           </Form.Item>
 
           {/* 提醒方式 */}
-          <Divider>提醒方式</Divider>
+          <Divider>{t('alertEdit.alertMethod')}</Divider>
 
           <Form.Item
             name="alert_type"
-            label="提醒类型"
-            rules={[{ required: true, message: '请选择提醒类型' }]}
+            label={t('alertEdit.alertType')}
+            rules={[{ required: true, message: t('alertEdit.alertTypeRequired') }]}
           >
             <Radio.Group onChange={(e) => handleAlertTypeChange(e.target.value)}>
               <Radio value="speech">
-                <SoundOutlined /> 语音播报
+                <SoundOutlined /> {t('alertEdit.speechBroadcast')}
               </Radio>
               <Radio value="audio">
-                <AudioOutlined /> 音频播放
+                <AudioOutlined /> {t('alertEdit.audioPlayback')}
               </Radio>
             </Radio.Group>
           </Form.Item>
@@ -871,17 +873,17 @@ const AlertEdit: React.FC = () => {
                   <>
                     <Form.Item
                       name="speech_text"
-                      label="播报文本"
-                      rules={[{ required: true, message: '请输入播报文本' }]}
+                      label={t('alertEdit.speechText')}
+                      rules={[{ required: true, message: t('alertEdit.speechTextRequired') }]}
                     >
                       <TextArea
                         rows={4}
-                        placeholder="例如：${product_name}的${metric_name}增加了${change_value}个"
+                        placeholder={t('alertEdit.speechTextPlaceholder')}
                       />
                     </Form.Item>
 
                     <div className="template-cards-container">
-                      <Text strong>播报文本模板：</Text>
+                      <Text strong>{t('alertEdit.templateLabel')}</Text>
                       <div className="template-cards-grid">
                         {builtinTemplates.map((template) => (
                           <div
@@ -894,18 +896,18 @@ const AlertEdit: React.FC = () => {
                                 {template.text}
                               </div>
                               <div className="template-card-preview">
-                                预览：{template.preview}
+                                {t('alertEdit.preview')}：{template.preview}
                               </div>
                             </div>
                             <div className="template-card-footer">
                               <span className="template-card-label">
-                                模板 {template.id}
+                                {t('alertEdit.template')} {template.id}
                               </span>
                               <div>
                                 <CopyOutlined
                                   className="template-card-icon"
                                   onClick={(e) => copyTemplate(template, e)}
-                                  title="复制模板"
+                                  title={t('alertEdit.copyTemplate')}
                                 />
                               </div>
                             </div>
@@ -915,7 +917,7 @@ const AlertEdit: React.FC = () => {
                     </div>
 
                     <div style={{ marginBottom: '16px' }}>
-                      <Text strong>支持变量：</Text>
+                      <Text strong>{t('alertEdit.supportedVariables')}</Text>
                       <div style={{ marginTop: '8px' }}>
                         <Space wrap>
                           {variables.map((variable) => (
@@ -934,9 +936,9 @@ const AlertEdit: React.FC = () => {
 
                     <Form.Item
                       name="voice_type"
-                      label="语音类型"
+                      label={t('alertEdit.voiceType')}
                     >
-                      <Select placeholder="选择语音类型" showSearch optionFilterProp="children">
+                      <Select placeholder={t('alertEdit.voiceTypePlaceholder')} showSearch optionFilterProp="children">
                         {voiceTypes.map((voice) => (
                           <Option key={voice.id} value={voice.id}>
                             <div>
@@ -955,7 +957,7 @@ const AlertEdit: React.FC = () => {
                       onClick={previewSpeech}
                       style={{ marginBottom: '16px' }}
                     >
-                      预览语音
+                      {t('alertEdit.previewVoice')}
                     </Button>
                   </>
                 );
@@ -978,11 +980,11 @@ const AlertEdit: React.FC = () => {
                   <>
                     <Form.Item
                       name="audio_type"
-                      label="音频类型"
+                      label={t('alertEdit.audioType')}
                     >
                       <Radio.Group onChange={(e) => handleAudioTypeChange(e.target.value)}>
-                        <Radio value="builtin">内置音频</Radio>
-                        <Radio value="custom">自定义音频</Radio>
+                        <Radio value="builtin">{t('alertEdit.builtinAudio')}</Radio>
+                        <Radio value="custom">{t('alertEdit.customAudio')}</Radio>
                       </Radio.Group>
                     </Form.Item>
 
@@ -998,10 +1000,10 @@ const AlertEdit: React.FC = () => {
                           return (
                             <Form.Item
                               name="audio_file"
-                              label="选择音频"
-                              rules={[{ required: true, message: '请选择音频文件' }]}
+                              label={t('alertEdit.selectAudio')}
+                              rules={[{ required: true, message: t('alertEdit.audioFileRequired') }]}
                             >
-                              <Select placeholder="选择内置音频">
+                              <Select placeholder={t('alertEdit.selectAudioPlaceholder')}>
                                 {builtinAudios.map((audio) => (
                                   <Option key={audio.id} value={audio.file}>
                                     <Space>
@@ -1025,11 +1027,11 @@ const AlertEdit: React.FC = () => {
                           return (
                             <Form.Item
                               name="audio_file"
-                              label="音频文件"
-                              rules={[{ required: true, message: '请上传音频文件' }]}
+                              label={t('alertEdit.audioFile')}
+                              rules={[{ required: true, message: t('alertEdit.uploadAudioRequired') }]}
                             >
                               <Input
-                                placeholder="音频文件URL或路径"
+                                placeholder={t('alertEdit.audioFilePlaceholder')}
                               />
                             </Form.Item>
                           );
@@ -1044,8 +1046,8 @@ const AlertEdit: React.FC = () => {
           </Form.Item>
 
           <Alert
-            message="提醒说明"
-            description="语音播报使用浏览器内置的语音合成功能，音频播放支持常见的音频格式。变量会在触发时自动替换为实际值。"
+            message={t('alertEdit.alertNote')}
+            description={t('alertEdit.alertNoteContent')}
             type="info"
             showIcon
             style={{ marginBottom: '24px' }}
@@ -1054,10 +1056,10 @@ const AlertEdit: React.FC = () => {
           <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
             <Space>
               <Button onClick={handleBack}>
-                取消
+                {t('alertEdit.cancel')}
               </Button>
               <Button type="primary" htmlType="submit" loading={loading}>
-                更新提醒
+                {t('alertEdit.updateAlert')}
               </Button>
             </Space>
           </Form.Item>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_URL } from '../config/api';
 import {
   Card,
@@ -61,6 +62,7 @@ interface Metric {
 
 
 const MetricAlerts: React.FC = () => {
+  const { t } = useTranslation();
   const { id: productId, metricId } = useParams<{ id: string; metricId: string }>();
   const navigate = useNavigate();
   const [alerts, setAlerts] = useState<MetricAlert[]>([]);
@@ -74,7 +76,7 @@ const MetricAlerts: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('metricAlerts.loginRequired'));
         navigate('/login');
         return;
       }
@@ -94,7 +96,7 @@ const MetricAlerts: React.FC = () => {
       setMetric(data.metric);
     } catch (error) {
       console.error('获取指标信息失败:', error);
-      message.error('获取指标信息失败');
+      message.error(t('metricAlerts.fetchMetricFailed'));
     }
   };
 
@@ -127,7 +129,7 @@ const MetricAlerts: React.FC = () => {
       // }
     } catch (error) {
       console.error('获取提醒配置失败:', error);
-      message.error('获取提醒配置失败');
+      message.error(t('metricAlerts.fetchFailed'));
     } finally {
       setLoading(false);
     }
@@ -148,7 +150,7 @@ const MetricAlerts: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('metricAlerts.loginRequired'));
         return;
       }
 
@@ -164,11 +166,11 @@ const MetricAlerts: React.FC = () => {
         throw new Error('删除提醒配置失败');
       }
 
-      message.success('提醒配置删除成功');
+      message.success(t('metricAlerts.deleteSuccess'));
       fetchAlerts();
     } catch (error) {
       console.error('删除提醒配置失败:', error);
-      message.error('删除提醒配置失败');
+      message.error(t('metricAlerts.deleteFailed'));
     }
   };
 
@@ -177,7 +179,7 @@ const MetricAlerts: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('metricAlerts.loginRequired'));
         return;
       }
 
@@ -216,7 +218,7 @@ const MetricAlerts: React.FC = () => {
       fetchAlerts();
     } catch (error) {
       console.error('更新提醒状态失败:', error);
-      message.error('更新提醒状态失败');
+      message.error(t('metricAlerts.updateStatusFailed'));
     }
   };
 
@@ -227,7 +229,7 @@ const MetricAlerts: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('metricAlerts.loginRequired'));
         return;
       }
 
@@ -251,22 +253,22 @@ const MetricAlerts: React.FC = () => {
           const utterance = new SpeechSynthesisUtterance(data.text);
           utterance.lang = 'zh-CN';
           speechSynthesis.speak(utterance);
-          message.success('语音播报测试完成');
+          message.success(t('metricAlerts.testSuccess'));
         } else {
-          message.warning('浏览器不支持语音播报功能');
+          message.warning(t('metricAlerts.browserTTSNotSupported'));
         }
       } else if (data.type === 'audio') {
         // 播放音频文件
         const audio = new Audio(data.audio_file);
         audio.play().then(() => {
-          message.success('音频播放测试完成');
+          message.success(t('metricAlerts.testAudioSuccess'));
         }).catch(() => {
-          message.error('音频播放失败');
+          message.error(t('metricAlerts.testAudioFailed'));
         });
       }
     } catch (error) {
       console.error('测试提醒失败:', error);
-      message.error('测试提醒失败');
+      message.error(t('metricAlerts.testFailed'));
     }
   };
 

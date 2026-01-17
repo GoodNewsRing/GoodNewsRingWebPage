@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Card,
   Button,
@@ -25,6 +26,7 @@ import './PinnedProductsManagement.css';
 const { Title, Text } = Typography;
 
 const PinnedProductsManagement: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { pinnedProducts, loading, updatePinnedProductsOrder, refreshPinnedProducts, unpinProduct } = usePinnedProducts();
   const [localPinnedProducts, setLocalPinnedProducts] = useState<PinnedProduct[]>([]);
@@ -61,9 +63,9 @@ const PinnedProductsManagement: React.FC = () => {
     try {
       setUpdating(true);
       await updatePinnedProductsOrder(productOrders);
-      message.success('顺序更新成功');
+      message.success(t('pinnedProducts.orderUpdateSuccess'));
     } catch (error: any) {
-      message.error(error.message || '更新顺序失败');
+      message.error(error.message || t('pinnedProducts.orderUpdateFailed'));
       // 恢复原始顺序
       setLocalPinnedProducts([...pinnedProducts]);
     } finally {
@@ -80,10 +82,10 @@ const PinnedProductsManagement: React.FC = () => {
   const handleUnpinProduct = async (productId: number) => {
     try {
       await unpinProduct(productId);
-      message.success('已取消固定');
+      message.success(t('pinnedProducts.unpinSuccess'));
       await refreshPinnedProducts();
     } catch (error: any) {
-      message.error(error.message || '取消固定失败');
+      message.error(error.message || t('pinnedProducts.unpinFailed'));
     }
   };
 
@@ -91,7 +93,7 @@ const PinnedProductsManagement: React.FC = () => {
     return (
       <div className="pinned-management-loading">
         <Spin size="large" />
-        <p>加载中...</p>
+        <p>{t('pinnedProducts.loading')}</p>
       </div>
     );
   }
@@ -105,11 +107,11 @@ const PinnedProductsManagement: React.FC = () => {
             onClick={handleBack}
             className="back-button"
           >
-            返回
+            {t('pinnedProducts.back')}
           </Button>
           <div className="header-info">
-            <Title level={2} className="page-title">导航栏固定产品管理</Title>
-            <Text type="secondary">拖拽调整导航栏中产品的显示顺序</Text>
+            <Title level={2} className="page-title">{t('pinnedProducts.pageTitle')}</Title>
+            <Text type="secondary">{t('pinnedProducts.pageDescription')}</Text>
           </div>
         </div>
       </div>
@@ -117,18 +119,18 @@ const PinnedProductsManagement: React.FC = () => {
       <Card className="management-card">
         {localPinnedProducts.length === 0 ? (
           <Empty
-            description="暂无固定的产品"
+            description={t('pinnedProducts.emptyDescription')}
             image={Empty.PRESENTED_IMAGE_SIMPLE}
           >
             <Button type="primary" icon={<AppstoreOutlined />} onClick={handleBack}>
-              去产品列表固定产品
+              {t('pinnedProducts.goToProductList')}
             </Button>
           </Empty>
         ) : (
           <div className="pinned-products-list">
             <div className="list-header">
-              <Text strong>已固定的产品 ({localPinnedProducts.length})</Text>
-              <Text type="secondary">拖拽左侧图标可调整顺序</Text>
+              <Text strong>{t('pinnedProducts.pinnedCount', { count: localPinnedProducts.length })}</Text>
+              <Text type="secondary">{t('pinnedProducts.dragTip')}</Text>
             </div>
             
             <DragDropContext onDragEnd={handleDragEnd}>
@@ -161,25 +163,25 @@ const PinnedProductsManagement: React.FC = () => {
                                   {pinnedProduct.product.name}
                                 </Text>
                                 <Text type="secondary" className="product-desc">
-                                  {pinnedProduct.product.description || '暂无描述'}
+                                  {pinnedProduct.product.description || t('pinnedProducts.noDescription')}
                                 </Text>
                               </div>
                               <div className="product-meta">
                                 <Text type="secondary" className="order-info">
-                                  顺序: {index + 1}
+                                  {t('pinnedProducts.orderLabel', { order: index + 1 })}
                                 </Text>
                               </div>
                             </div>
                             <div className="product-actions">
                               <Space>
-                                <Tooltip title="查看详情">
+                                <Tooltip title={t('pinnedProducts.viewDetails')}>
                                   <Button
                                     type="text"
                                     icon={<EyeOutlined />}
                                     onClick={() => handleViewProduct(pinnedProduct.product_id)}
                                   />
                                 </Tooltip>
-                                <Tooltip title="取消固定">
+                                <Tooltip title={t('pinnedProducts.unpin')}>
                                   <Button
                                     type="text"
                                     danger

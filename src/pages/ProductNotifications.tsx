@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../config/api';
 import {
   Card,
@@ -111,6 +112,7 @@ interface Product {
 }
 
 const ProductNotifications: React.FC = () => {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
@@ -135,22 +137,22 @@ const ProductNotifications: React.FC = () => {
   const [previewLoading, setPreviewLoading] = useState(false);
 
   const notificationTypes = [
-    { value: 'work_wechat', label: '企业微信', color: 'green' },
-    { value: 'dingtalk', label: '钉钉群', color: 'blue' },
-    { value: 'feishu', label: '飞书群', color: 'purple' },
-    { value: 'serverchan', label: 'Server酱', color: 'orange' },
-    { value: 'webhook', label: 'WebHook', color: 'cyan' },
-    { value: 'email', label: '邮件', color: 'magenta' },
-    { value: 'telegram', label: 'Telegram', color: 'geekblue' },
-    { value: 'slack', label: 'Slack', color: 'lime' },
-    { value: 'discord', label: 'Discord', color: 'volcano' },
-    { value: 'browser_push', label: '浏览器推送', color: 'gold' },
+    { value: 'work_wechat', label: t('productNotifications.types.workWechat'), color: 'green' },
+    { value: 'dingtalk', label: t('productNotifications.types.dingtalk'), color: 'blue' },
+    { value: 'feishu', label: t('productNotifications.types.feishu'), color: 'purple' },
+    { value: 'serverchan', label: t('productNotifications.types.serverchan'), color: 'orange' },
+    { value: 'webhook', label: t('productNotifications.types.webhook'), color: 'cyan' },
+    { value: 'email', label: t('productNotifications.types.email'), color: 'magenta' },
+    { value: 'telegram', label: t('productNotifications.types.telegram'), color: 'geekblue' },
+    { value: 'slack', label: t('productNotifications.types.slack'), color: 'lime' },
+    { value: 'discord', label: t('productNotifications.types.discord'), color: 'volcano' },
+    { value: 'browser_push', label: t('productNotifications.types.browserPush'), color: 'gold' },
   ];
 
   const triggerTypes = [
-    { value: 'any_change', label: '任意变化', description: '指标发生任何变化时触发' },
-    { value: 'absolute', label: '绝对阈值', description: '变化量超过指定值时触发' },
-    { value: 'relative', label: '相对阈值', description: '变化百分比超过指定值时触发' },
+    { value: 'any_change', label: t('productNotifications.triggers.anyChange'), description: t('productNotifications.triggers.anyChangeDesc') },
+    { value: 'absolute', label: t('productNotifications.triggers.absolute'), description: t('productNotifications.triggers.absoluteDesc') },
+    { value: 'relative', label: t('productNotifications.triggers.relative'), description: t('productNotifications.triggers.relativeDesc') },
   ];
 
   const statusColors: Record<string, string> = {
@@ -161,10 +163,10 @@ const ProductNotifications: React.FC = () => {
   };
 
   const statusLabels: Record<string, string> = {
-    pending: '待发送',
-    success: '成功',
-    failed: '失败',
-    retrying: '重试中',
+    pending: t('productNotifications.status.pending'),
+    success: t('productNotifications.status.success'),
+    failed: t('productNotifications.status.failed'),
+    retrying: t('productNotifications.status.retrying'),
   };
 
   // 获取产品信息
@@ -172,7 +174,7 @@ const ProductNotifications: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('productNotifications.loginRequired'));
         navigate('/login');
         return;
       }
@@ -188,12 +190,12 @@ const ProductNotifications: React.FC = () => {
         const data = await response.json();
         setProduct(data.product);
       } else {
-        message.error('获取产品信息失败');
+        message.error(t('productNotifications.fetchProductFailed'));
         navigate('/products');
       }
     } catch (error) {
       console.error('获取产品信息失败:', error);
-      message.error('获取产品信息失败');
+      message.error(t('productNotifications.fetchProductFailed'));
     }
   };
 
@@ -203,7 +205,7 @@ const ProductNotifications: React.FC = () => {
       setLoading(true);
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('productNotifications.loginRequired'));
         navigate('/login');
         return;
       }
@@ -219,11 +221,11 @@ const ProductNotifications: React.FC = () => {
         const data = await response.json();
         setNotifications(data.notifications || []);
       } else {
-        message.error('获取通知配置失败');
+        message.error(t('productNotifications.fetchFailed'));
       }
     } catch (error) {
       console.error('获取通知配置失败:', error);
-      message.error('获取通知配置失败');
+      message.error(t('productNotifications.fetchFailed'));
     } finally {
       setLoading(false);
     }
@@ -391,7 +393,7 @@ const ProductNotifications: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('productNotifications.loginRequired'));
         return;
       }
 
@@ -443,7 +445,7 @@ const ProductNotifications: React.FC = () => {
       }
     } catch (error) {
       console.error('保存通知配置失败:', error);
-      message.error('保存通知配置失败');
+      message.error(t('productNotifications.saveFailed'));
     }
   };
 
@@ -452,7 +454,7 @@ const ProductNotifications: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('productNotifications.loginRequired'));
         return;
       }
 
@@ -465,7 +467,7 @@ const ProductNotifications: React.FC = () => {
       });
 
       if (response.ok) {
-        message.success('通知配置删除成功');
+        message.success(t('productNotifications.deleteSuccess'));
         fetchNotifications();
       } else {
         const errorData = await response.json();
@@ -473,7 +475,7 @@ const ProductNotifications: React.FC = () => {
       }
     } catch (error) {
       console.error('删除通知配置失败:', error);
-      message.error('删除通知配置失败');
+      message.error(t('productNotifications.deleteFailed'));
     }
   };
 
@@ -482,7 +484,7 @@ const ProductNotifications: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('productNotifications.loginRequired'));
         return;
       }
 
@@ -495,14 +497,14 @@ const ProductNotifications: React.FC = () => {
       });
 
       if (response.ok) {
-        message.success('测试通知发送成功');
+        message.success(t('productNotifications.testSuccess'));
       } else {
         const errorData = await response.json();
         message.error(errorData.error || '测试通知发送失败');
       }
     } catch (error) {
       console.error('测试通知失败:', error);
-      message.error('测试通知失败');
+      message.error(t('productNotifications.testFailed'));
     }
   };
 
@@ -531,7 +533,7 @@ const ProductNotifications: React.FC = () => {
 
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('productNotifications.loginRequired'));
         return;
       }
 
@@ -546,17 +548,17 @@ const ProductNotifications: React.FC = () => {
       });
 
       if (response.ok) {
-        message.success('测试通知发送成功，请检查接收终端');
+        message.success(t('productNotifications.testSuccessCheck'));
       } else {
         const errorData = await response.json();
         message.error(errorData.error || '测试通知发送失败');
       }
     } catch (error: any) {
       if (error.errorFields) {
-        message.error('请先填写必填字段');
+        message.error(t('productNotifications.fillRequiredFields'));
       } else {
         console.error('测试通知失败:', error);
-        message.error('测试通知失败');
+        message.error(t('productNotifications.testFailed'));
       }
     } finally {
       setTestingNotification(false);

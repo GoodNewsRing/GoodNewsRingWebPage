@@ -550,7 +550,7 @@ while True:
             title: (
               <span>
                 <HomeOutlined style={{ marginRight: 4 }} />
-                {t('nav.home', '首页')}
+                {t('breadcrumb.home')}
               </span>
             ), 
             path: '/dashboard' 
@@ -559,7 +559,7 @@ while True:
             title: (
               <span>
                 <ApiOutlined style={{ marginRight: 4 }} />
-                {t('apiDocs.title', 'API文档')}
+                {t('apiDocs.title')}
               </span>
             )
           },

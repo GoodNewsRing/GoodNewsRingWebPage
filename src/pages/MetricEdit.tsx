@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_URL } from '../config/api';
 import {
   Form,
@@ -46,6 +47,7 @@ interface Metric {
 }
 
 const MetricEdit: React.FC = () => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id, metricId } = useParams<{ id: string; metricId: string }>();
   const [form] = Form.useForm();
@@ -55,13 +57,13 @@ const MetricEdit: React.FC = () => {
   const [, setMetric] = useState<Metric | null>(null);
   const [selectedType, setSelectedType] = useState<string>('');
 
-  // 获取产品信息
+  // Fetch product information
   useEffect(() => {
     const fetchProduct = async () => {
       try {
         const token = localStorage.getItem('token');
         if (!token) {
-          message.error('请先登录');
+          message.error(t('metricEdit.loginRequired'));
           navigate('/login');
           return;
         }
@@ -76,12 +78,12 @@ const MetricEdit: React.FC = () => {
           const data = await response.json();
           setProduct(data.product);
         } else {
-          message.error('获取产品信息失败');
+          message.error(t('metricEdit.fetchProductFailed'));
           navigate('/products');
         }
       } catch (error) {
-        console.error('获取产品信息失败:', error);
-        message.error('获取产品信息失败');
+        console.error('Failed to fetch product info:', error);
+        message.error(t('metricEdit.fetchProductFailed'));
         navigate('/products');
       }
     };
@@ -91,13 +93,13 @@ const MetricEdit: React.FC = () => {
     }
   }, [id, navigate]);
 
-  // 获取指标信息
+  // Fetch metric information
   useEffect(() => {
     const fetchMetric = async () => {
       try {
         const token = localStorage.getItem('token');
         if (!token) {
-          message.error('请先登录');
+          message.error(t('metricEdit.loginRequired'));
           navigate('/login');
           return;
         }
@@ -114,18 +116,18 @@ const MetricEdit: React.FC = () => {
           setMetric(metricData);
           setSelectedType(metricData.type);
           
-          // 解析配置信息
+          // Parse configuration data
           let configData = {};
           if (metricData.config) {
             try {
               configData = JSON.parse(metricData.config);
             } catch (e) {
-              // 如果解析失败，可能是简单字符串格式的旧数据
+              // If parsing fails, it might be old data in simple string format
               configData = { repositoryUrl: metricData.config };
             }
           }
 
-          // 填充表单数据
+          // Fill form data
           form.setFieldsValue({
             name: metricData.name,
             description: metricData.description,
@@ -134,12 +136,12 @@ const MetricEdit: React.FC = () => {
             config: configData
           });
         } else {
-          message.error('获取指标信息失败');
+          message.error(t('metricEdit.fetchMetricFailed'));
           navigate(`/products/${id}/metrics`);
         }
       } catch (error) {
-        console.error('获取指标信息失败:', error);
-        message.error('获取指标信息失败');
+        console.error('Failed to fetch metric info:', error);
+        message.error(t('metricEdit.fetchMetricFailed'));
         navigate(`/products/${id}/metrics`);
       } finally {
         setLoading(false);
@@ -151,25 +153,25 @@ const MetricEdit: React.FC = () => {
     }
   }, [metricId, id, navigate, form]);
 
-  // 处理指标类型变化
+  // Handle metric type change
   const handleTypeChange = (value: string) => {
     setSelectedType(value);
-    // 清空配置相关的表单字段
+    // Clear configuration-related form fields
     form.setFieldsValue({ config: undefined });
   };
 
-  // 更新指标
+  // Update metric
   const handleUpdateMetric = async (values: any) => {
     try {
       setSaving(true);
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('metricEdit.loginRequired'));
         navigate('/login');
         return;
       }
 
-      // 处理配置数据，将嵌套的config对象转换为JSON字符串
+      // Process configuration data, convert nested config object to JSON string
       const submitData = {
         ...values,
         config: values.config ? JSON.stringify(values.config) : ''
@@ -185,41 +187,41 @@ const MetricEdit: React.FC = () => {
       });
 
       if (response.ok) {
-        message.success('指标更新成功！');
-        // 跳转到指标详情页面
+        message.success(t('metricEdit.updateSuccess'));
+        // Navigate to metric detail page
         navigate(`/products/${id}/metrics/${metricId}`);
       } else {
         const errorData = await response.json();
-        message.error(errorData.error || '更新指标失败，请重试');
+        message.error(errorData.error || t('metricEdit.updateFailed'));
       }
     } catch (error) {
-      console.error('更新指标失败:', error);
-      message.error('更新指标失败，请重试');
+      console.error('Failed to update metric:', error);
+      message.error(t('metricEdit.updateFailed'));
     } finally {
       setSaving(false);
     }
   };
 
-  // 返回指标详情页面
+  // Return to metric detail page
   const handleBack = () => {
     navigate(`/products/${id}/metrics/${metricId}`);
   };
 
-  // 渲染配置组件
+  // Render configuration component
   const renderConfigComponent = () => {
     if (!selectedType) return null;
 
-    // GitHub类型的指标
+    // GitHub type metrics
     if (selectedType.startsWith('github_')) {
       return <GitHubMetricConfig metricType={selectedType} />;
     }
     
-    // HTTP API类型的指标
+    // HTTP API type metrics
     if (selectedType === 'http_api') {
       return <HttpApiMetricConfig />;
     }
     
-    // 自定义类型的指标
+    // Custom type metrics
     if (selectedType === 'custom') {
       return <CustomMetricConfig />;
     }
@@ -231,7 +233,7 @@ const MetricEdit: React.FC = () => {
     return (
       <div className="metric-edit-loading">
         <Spin size="large" />
-        <p>加载指标信息中...</p>
+        <p>{t('metricEdit.loadingText')}</p>
       </div>
     );
   }
@@ -245,7 +247,7 @@ const MetricEdit: React.FC = () => {
               icon={<ArrowLeftOutlined />}
               onClick={handleBack}
             >
-              返回
+              {t('metricEdit.back')}
             </Button>
           </Space>
         </div>
@@ -253,7 +255,7 @@ const MetricEdit: React.FC = () => {
 
       <Card className="edit-form-card">
         <Title level={3} className="form-title">
-          编辑指标
+          {t('metricEdit.pageTitle')}
         </Title>
         
         <Form
@@ -264,29 +266,29 @@ const MetricEdit: React.FC = () => {
         >
           <Form.Item
             name="name"
-            label="指标名称"
+            label={t('metricEdit.form.name')}
             rules={[
-              { required: true, message: '请输入指标名称' },
-              { min: 2, message: '指标名称至少2个字符' },
-              { max: 100, message: '指标名称不能超过100个字符' }
+              { required: true, message: t('metricEdit.form.nameRequired') },
+              { min: 2, message: t('metricEdit.form.nameMinLength') },
+              { max: 100, message: t('metricEdit.form.nameMaxLength') }
             ]}
           >
             <Input 
-              placeholder="例如：GitHub Stars" 
+              placeholder={t('metricEdit.form.namePlaceholder')}
               size="large"
             />
           </Form.Item>
 
           <Form.Item
             name="description"
-            label="指标描述"
+            label={t('metricEdit.form.description')}
             rules={[
-              { max: 500, message: '指标描述不能超过500个字符' }
+              { max: 500, message: t('metricEdit.form.descriptionMaxLength') }
             ]}
           >
             <TextArea
               rows={3}
-              placeholder="描述这个指标的用途和意义"
+              placeholder={t('metricEdit.form.descriptionPlaceholder')}
               showCount
               maxLength={500}
             />
@@ -294,11 +296,11 @@ const MetricEdit: React.FC = () => {
 
           <Form.Item
             name="type"
-            label="数据采集方式"
-            rules={[{ required: true, message: '请选择数据采集方式' }]}
+            label={t('metricEdit.form.dataCollectionMethod')}
+            rules={[{ required: true, message: t('metricEdit.form.dataCollectionRequired') }]}
           >
             <Select 
-              placeholder="选择数据采集方式" 
+              placeholder={t('metricEdit.form.dataCollectionPlaceholder')}
               size="large"
               onChange={handleTypeChange}
             >
@@ -321,22 +323,22 @@ const MetricEdit: React.FC = () => {
                 <ApiOutlined /> HTTP API
               </Option>
               <Option value="custom">
-                <BarChartOutlined /> 自定义
+                <BarChartOutlined /> {t('metricEdit.options.custom')}
               </Option>
             </Select>
           </Form.Item>
 
           <Form.Item
             name="unit"
-            label="单位"
+            label={t('metricEdit.form.unit')}
           >
             <Input 
-              placeholder="例如：个、次、人" 
+              placeholder={t('metricEdit.form.unitPlaceholder')}
               size="large"
             />
           </Form.Item>
 
-          {/* 动态配置组件 */}
+          {/* Dynamic configuration component */}
           {renderConfigComponent()}
 
           <Form.Item className="form-actions">
@@ -345,7 +347,7 @@ const MetricEdit: React.FC = () => {
                 size="large" 
                 onClick={handleBack}
               >
-                取消
+                {t('metricEdit.cancel')}
               </Button>
               <Button 
                 type="primary" 
@@ -354,7 +356,7 @@ const MetricEdit: React.FC = () => {
                 icon={<SaveOutlined />}
                 size="large"
               >
-                保存更改
+                {t('metricEdit.saveChanges')}
               </Button>
             </Space>
           </Form.Item>

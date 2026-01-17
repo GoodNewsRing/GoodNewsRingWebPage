@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Row, Col, Typography, Button, message, Spin, Space, Tooltip } from 'antd';
 import { SoundOutlined, MutedOutlined, SettingOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
@@ -53,6 +54,7 @@ interface MetricHistoryData {
 }
 
 const ProductDashboardContent: React.FC = () => {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { currentTheme, isPreviewMode, previewTheme, confirmPreview, cancelPreview, effectSettings } = useTheme();
@@ -87,10 +89,10 @@ const ProductDashboardContent: React.FC = () => {
     if ('speechSynthesis' in window) {
       speechSynthesisRef.current = window.speechSynthesis;
     } else {
-      message.warning('您的浏览器不支持语音合成功能');
+      message.warning(t('productDashboard.browserNotSupported'));
       setIsVoiceEnabled(false);
     }
-  }, []);
+  }, [t]);
 
   // 加载用户设置
   const loadUserSettings = async () => {
@@ -109,9 +111,9 @@ const ProductDashboardContent: React.FC = () => {
       setBackgroundImageEnabled(settings.background_image_enabled || false);
       setBackgroundOpacity(settings.background_opacity || 0.3);
 
-      console.log('用户设置已加载:', settings);
+      console.log(t('productDashboard.userSettingsLoaded'), settings);
     } catch (error) {
-      console.error('加载用户设置失败:', error);
+      console.error(t('productDashboard.loadSettingsFailed'), error);
       // 使用默认设置
       setIsVoiceEnabled(true);
     } finally {
@@ -129,11 +131,11 @@ const ProductDashboardContent: React.FC = () => {
         newSettings
       );
       setUserSettings(updatedSettings);
-      console.log('用户设置已保存:', updatedSettings);
+      console.log(t('productDashboard.userSettingsSaved'), updatedSettings);
       return updatedSettings;
     } catch (error) {
-      console.error('保存用户设置失败:', error);
-      message.error('保存设置失败');
+      console.error(t('productDashboard.saveSettingsFailed'), error);
+      message.error(t('productDashboard.saveSettingsFailed'));
       throw error;
     }
   };
@@ -157,7 +159,7 @@ const ProductDashboardContent: React.FC = () => {
           id: metric.id,
           name: metric.name,
           value: metric.value,
-          unit: metric.unit || '个',
+          unit: metric.unit || t('productDashboard.defaultUnit'),
           change: metric.change,
           changeType: metric.changeType
         }));
@@ -167,12 +169,12 @@ const ProductDashboardContent: React.FC = () => {
         // 获取历史数据
         await fetchMetricsHistory(formattedMetrics);
       } else {
-        message.error('获取产品信息失败');
+        message.error(t('productDashboard.fetchProductFailed'));
         navigate('/products');
       }
     } catch (error) {
-      console.error('获取产品信息失败:', error);
-      message.error('获取产品信息失败');
+      console.error(t('productDashboard.fetchProductFailed'), error);
+      message.error(t('productDashboard.fetchProductFailed'));
       navigate('/products');
     }
   };
@@ -188,7 +190,7 @@ const ProductDashboardContent: React.FC = () => {
       const formattedHistory: MetricHistoryData = {};
 
       // 检查返回的数据格式
-      console.log('历史数据API返回:', historyData);
+      console.log(t('productDashboard.historyDataReceived'), historyData);
 
       if (historyData.data && historyData.data.history && Array.isArray(historyData.data.history)) {
         historyData.data.history.forEach((item: any) => {
@@ -211,12 +213,12 @@ const ProductDashboardContent: React.FC = () => {
           });
         });
       } else {
-        console.log('历史数据格式不正确或为空:', historyData);
+        console.log(t('productDashboard.historyDataInvalid'), historyData);
       }
 
       setMetricsHistory(formattedHistory);
     } catch (error) {
-      console.error('获取历史数据失败:', error);
+      console.error(t('productDashboard.fetchHistoryFailed'), error);
       // 如果获取历史数据失败，不影响主要功能，只记录错误
     }
   };
@@ -252,10 +254,10 @@ const ProductDashboardContent: React.FC = () => {
 
   // 使用指定语音类型播报消息
   const speakMessageWithVoice = (text: string, voiceType?: string) => {
-    console.log('🎤 开始语音播报:', { text, voiceType, isVoiceEnabled });
+    console.log(t('productDashboard.startVoice'), { text, voiceType, isVoiceEnabled });
 
     if (!isVoiceEnabled || !speechSynthesisRef.current) {
-      console.log('❌ 语音播报被跳过:', { isVoiceEnabled, hasSpeechSynthesis: !!speechSynthesisRef.current });
+      console.log(t('productDashboard.voiceSkipped'), { isVoiceEnabled, hasSpeechSynthesis: !!speechSynthesisRef.current });
       return;
     }
 
@@ -272,15 +274,15 @@ const ProductDashboardContent: React.FC = () => {
 
     // 尝试选择指定的语音类型
     const voices = speechSynthesisRef.current.getVoices();
-    console.log('🔍 可用语音列表:', voices.map(v => ({ name: v.name, lang: v.lang })));
+    console.log(t('productDashboard.availableVoices'), voices.map(v => ({ name: v.name, lang: v.lang })));
 
     let selectedVoice = null;
 
     if (voiceType) {
-      console.log('🎯 尝试匹配语音类型:', voiceType);
+      console.log(t('productDashboard.tryMatchVoice'), voiceType);
       // 首先尝试精确匹配语音类型ID
       selectedVoice = voices.find(voice => voice.name === voiceType);
-      console.log('🔍 精确匹配结果:', selectedVoice?.name || '未找到');
+      console.log(t('productDashboard.exactMatch'), selectedVoice?.name || t('productDashboard.notFound'));
 
       if (!selectedVoice) {
         // 如果没有找到，尝试模糊匹配
@@ -288,12 +290,12 @@ const ProductDashboardContent: React.FC = () => {
           selectedVoice = voices.find(voice =>
             voice.lang.includes('zh') && voice.name.toLowerCase().includes('female')
           );
-          console.log('🔍 女声模糊匹配结果:', selectedVoice?.name || '未找到');
+          console.log(t('productDashboard.femaleMatch'), selectedVoice?.name || t('productDashboard.notFound'));
         } else if (voiceType.includes('Yunxi') || voiceType.includes('云希')) {
           selectedVoice = voices.find(voice =>
             voice.lang.includes('zh') && voice.name.toLowerCase().includes('male')
           );
-          console.log('🔍 男声模糊匹配结果:', selectedVoice?.name || '未找到');
+          console.log(t('productDashboard.maleMatch'), selectedVoice?.name || t('productDashboard.notFound'));
         }
       }
     }
@@ -303,30 +305,30 @@ const ProductDashboardContent: React.FC = () => {
       selectedVoice = voices.find(voice =>
         voice.lang.includes('zh') || voice.name.includes('Chinese')
       );
-      console.log('🔍 默认中文语音:', selectedVoice?.name || '未找到');
+      console.log(t('productDashboard.defaultChineseVoice'), selectedVoice?.name || t('productDashboard.notFound'));
     }
 
     if (selectedVoice) {
       utterance.voice = selectedVoice;
-      console.log('✅ 使用语音:', selectedVoice.name);
+      console.log(t('productDashboard.usingVoice'), selectedVoice.name);
     } else {
-      console.log('⚠️ 未找到合适的语音，使用系统默认');
+      console.log(t('productDashboard.noSuitableVoice'));
     }
 
     // 添加事件监听器来调试语音播报
     utterance.onstart = () => {
-      console.log('🎵 语音播报开始');
+      console.log(t('productDashboard.voiceStarted'));
     };
 
     utterance.onend = () => {
-      console.log('🎵 语音播报结束');
+      console.log(t('productDashboard.voiceEnded'));
     };
 
     utterance.onerror = (event) => {
-      console.error('❌ 语音播报错误:', event);
+      console.error(t('productDashboard.voiceError'), event);
     };
 
-    console.log('🚀 开始播报语音...');
+    console.log(t('productDashboard.startVoice'));
     speechSynthesisRef.current.speak(utterance);
   };
 
@@ -355,7 +357,7 @@ const ProductDashboardContent: React.FC = () => {
         updatedHistory[metricId] = updatedHistory[metricId].slice(-30);
       }
 
-      console.log(`指标${metricId}历史数据已更新:`, updatedHistory[metricId]);
+      console.log(`${t('productDashboard.metricHistoryUpdated')}:`, updatedHistory[metricId]);
 
       return updatedHistory;
     });
@@ -393,8 +395,8 @@ const ProductDashboardContent: React.FC = () => {
 
   // 处理大屏事件
   const handleScreenEvent = useCallback((payload: ScreenEventPayload) => {
-    console.log('🎯 收到大屏事件:', payload);
-    console.log('🔊 语音状态:', { isVoiceEnabled: isVoiceEnabledRef.current, hasAudioConfig: !!payload.audio_config });
+    console.log(t('productDashboard.receivedScreenEvent'), payload);
+    console.log(t('productDashboard.voiceStatus'), { isVoiceEnabled: isVoiceEnabledRef.current, hasAudioConfig: !!payload.audio_config });
 
     // 根据优先级添加视觉效果
     if (payload.priority === 'critical') {
@@ -417,23 +419,23 @@ const ProductDashboardContent: React.FC = () => {
 
     // 检查是否有音频配置
     if (payload.audio_config && isVoiceEnabledRef.current) {
-      console.log('🎵 音频配置:', payload.audio_config);
+      console.log(t('productDashboard.audioConfig'), payload.audio_config);
 
       if (payload.audio_config.type === 'speech' && payload.audio_config.text) {
         // 自定义语音播报
-        console.log('🗣️ 使用自定义语音播报:', payload.audio_config.text, '语音类型:', payload.audio_config.voice_type);
+        console.log(t('productDashboard.customVoiceBroadcast'), payload.audio_config.text, t('productDashboard.voiceType'), payload.audio_config.voice_type);
         speakMessageWithVoice(payload.audio_config.text, payload.audio_config.voice_type);
       } else if (payload.audio_config.type === 'audio_file' && payload.audio_config.file_url) {
         // 音频文件播放
-        console.log('🎶 播放音频文件:', payload.audio_config.file_url);
+        console.log(t('productDashboard.playAudioFile'), payload.audio_config.file_url);
         const audio = new Audio(payload.audio_config.file_url);
-        audio.play().catch(err => console.error('音频播放失败:', err));
+        audio.play().catch(err => console.error(t('productDashboard.audioPlayFailed'), err));
       }
     } else {
-      console.log('⚠️ 跳过语音播报:', {
+      console.log(t('productDashboard.skipVoiceBroadcast'), {
         hasAudioConfig: !!payload.audio_config,
         isVoiceEnabled: isVoiceEnabledRef.current,
-        reason: !payload.audio_config ? '没有音频配置' : '语音已禁用'
+        reason: !payload.audio_config ? t('productDashboard.noAudioConfig') : t('productDashboard.voiceDisabledReason')
       });
     }
   }, [speakMessageWithVoice]);
@@ -442,7 +444,7 @@ const ProductDashboardContent: React.FC = () => {
   const handleMetricUpdate = useCallback((payload: MetricUpdatePayload) => {
     const { metric_name, new_value, change, metric_id } = payload;
 
-    console.log('处理指标更新:', payload);
+    console.log(t('productDashboard.processingMetricUpdate'), payload);
 
     // 指标名称映射
     const metricNameMap: { [key: string]: string } = {
@@ -472,7 +474,7 @@ const ProductDashboardContent: React.FC = () => {
           change: change,
           changeType: change > 0 ? 'increase' : 'decrease'
         };
-        console.log('指标已更新:', updatedMetrics[metricIndex]);
+        console.log(t('productDashboard.metricUpdated'), updatedMetrics[metricIndex]);
 
         // 同时更新折线图历史数据
         updateMetricHistory(metricIdToUpdate, new_value);
@@ -480,7 +482,7 @@ const ProductDashboardContent: React.FC = () => {
         // 触发视觉特效
         triggerVisualEffect(metricIndex, change > 0 ? 'increase' : 'decrease');
       } else {
-        console.log('未找到匹配的指标:', displayName, '可用指标:', prevMetrics.map(m => m.name));
+        console.log(t('productDashboard.metricNotFound'), displayName, t('productDashboard.availableMetrics'), prevMetrics.map(m => m.name));
       }
 
       return updatedMetrics;
@@ -512,7 +514,7 @@ const ProductDashboardContent: React.FC = () => {
 
   // 处理 WebSocket 消息
   const handleWebSocketMessage = useCallback((wsMessage: WebSocketMessage) => {
-    console.log('收到WebSocket消息:', wsMessage);
+    console.log(t('productDashboard.receivedWSMessage'), wsMessage);
 
     // 处理不同类型的消息
     if (isMetricUpdateMessage(wsMessage)) {
@@ -524,15 +526,15 @@ const ProductDashboardContent: React.FC = () => {
 
   // 处理连接状态变化
   const handleConnectionChange = useCallback((newStatus: ConnectionStatus) => {
-    console.log('WebSocket连接状态变化:', newStatus);
+    console.log(t('productDashboard.wsStatusChanged'), newStatus);
     if (newStatus === 'connected') {
-      message.success('实时连接已建立');
+      message.success(t('productDashboard.wsConnected'));
     } else if (newStatus === 'disconnected') {
-      message.warning('实时连接已断开');
+      message.warning(t('productDashboard.wsDisconnected'));
     } else if (newStatus === 'reconnecting') {
-      console.log('正在重新连接...');
+      console.log(t('productDashboard.wsReconnecting'));
     }
-  }, []);
+  }, [t]);
 
   // 使用新的 WebSocket Hook
   const token = localStorage.getItem('token') || '';
@@ -604,7 +606,7 @@ const ProductDashboardContent: React.FC = () => {
     }
 
     if (newVoiceEnabled) {
-      speakMessage('语音播报已开启');
+      speakMessage(t('productDashboard.voiceEnabled'));
     } else {
       speechSynthesisRef.current?.cancel();
     }
@@ -696,7 +698,7 @@ const ProductDashboardContent: React.FC = () => {
           <div className="header-controls">
             <Space size="middle">
               {/* 返回产品详情按钮 */}
-              <Tooltip title="返回产品详情">
+              <Tooltip title={t('productDashboard.backToDetail')}>
                 <Button
                   type="text"
                   size="small"
@@ -707,7 +709,7 @@ const ProductDashboardContent: React.FC = () => {
               </Tooltip>
 
               {/* 语音开关 - 改为小图标按钮 */}
-              <Tooltip title={isVoiceEnabled ? '关闭语音播报' : '开启语音播报'}>
+              <Tooltip title={isVoiceEnabled ? t('productDashboard.toggleVoiceOff') : t('productDashboard.toggleVoice')}>
                 <Button
                   type="text"
                   size="small"

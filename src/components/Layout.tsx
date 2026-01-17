@@ -188,7 +188,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           />
         </div>
         <div className="header-right">
-          <Space size="middle">
+          <Space size="middle" align="center">
             <LanguageSwitcher />
             <Tooltip title={t('layout.githubStar')} placement="bottom">
               <div className="github-link" onClick={handleGithubClick}>
@@ -199,7 +199,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               menu={{ items: userMenuItems }}
               placement="bottomRight"
             >
-              <Space className="user-info">
+              <Space className="user-info" align="center">
                 <Badge count={unreadCount} size="small" offset={[-5, 5]}>
                   <Avatar
                     size="small"

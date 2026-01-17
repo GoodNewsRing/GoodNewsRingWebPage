@@ -23,6 +23,7 @@ import {
   CopyOutlined,
   KeyOutlined
 } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import dayjs from 'dayjs';
 import './ApiTokens.css';
 import { API_URL } from '../config/api';
@@ -70,6 +71,7 @@ interface Metric {
 }
 
 const ApiTokens: React.FC = () => {
+  const { t } = useTranslation();
   const [tokens, setTokens] = useState<ApiToken[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [metrics, setMetrics] = useState<Metric[]>([]);
@@ -95,14 +97,14 @@ const ApiTokens: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取API Token列表失败');
+        throw new Error(t('apiTokens.fetchFailed'));
       }
 
       const data = await response.json();
       setTokens(data.tokens || []);
     } catch (error) {
       console.error('获取API Token列表失败:', error);
-      message.error('获取API Token列表失败');
+      message.error(t('apiTokens.fetchFailed'));
     } finally {
       setLoading(false);
     }
@@ -118,7 +120,7 @@ const ApiTokens: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取产品列表失败');
+        throw new Error(t('apiTokens.fetchProductsFailed'));
       }
 
       const data = await response.json();
@@ -138,7 +140,7 @@ const ApiTokens: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取指标列表失败');
+        throw new Error(t('apiTokens.fetchMetricsFailed'));
       }
 
       const data = await response.json();
@@ -179,7 +181,7 @@ const ApiTokens: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('创建API Token失败');
+        throw new Error(t('apiTokens.createFailed'));
       }
 
       const data = await response.json();
@@ -188,10 +190,10 @@ const ApiTokens: React.FC = () => {
       setModalVisible(false);
       form.resetFields();
       fetchTokens();
-      message.success('API Token创建成功');
+      message.success(t('apiTokens.createSuccess'));
     } catch (error) {
       console.error('创建API Token失败:', error);
-      message.error('创建API Token失败');
+      message.error(t('apiTokens.createFailed'));
     }
   };
 
@@ -206,17 +208,17 @@ const ApiTokens: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('重新生成API Token失败');
+        throw new Error(t('apiTokens.renewFailed'));
       }
 
       const data = await response.json();
       setNewToken(data.token.token);
       setTokenModalVisible(true);
       fetchTokens();
-      message.success('API Token重新生成成功');
+      message.success(t('apiTokens.renewSuccess'));
     } catch (error) {
       console.error('重新生成API Token失败:', error);
-      message.error('重新生成API Token失败');
+      message.error(t('apiTokens.renewFailed'));
     }
   };
 
@@ -231,22 +233,22 @@ const ApiTokens: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('删除API Token失败');
+        throw new Error(t('apiTokens.deleteFailed'));
       }
 
       fetchTokens();
-      message.success('API Token删除成功');
+      message.success(t('apiTokens.deleteSuccess'));
     } catch (error) {
       console.error('删除API Token失败:', error);
-      message.error('删除API Token失败');
+      message.error(t('apiTokens.deleteFailed'));
     }
   };
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text).then(() => {
-      message.success('已复制到剪贴板');
+      message.success(t('apiTokens.copySuccess'));
     }).catch(() => {
-      message.error('复制失败');
+      message.error(t('apiTokens.copyFailed'));
     });
   };
 
@@ -257,27 +259,27 @@ const ApiTokens: React.FC = () => {
       metric: 'orange',
     };
     const labels = {
-      user: '用户级别',
-      product: '产品级别',
-      metric: '指标级别',
+      user: t('apiTokens.type.user'),
+      product: t('apiTokens.type.product'),
+      metric: t('apiTokens.type.metric'),
     };
     return <Tag color={colors[type as keyof typeof colors]}>{labels[type as keyof typeof labels]}</Tag>;
   };
 
   const columns = [
     {
-      title: 'Token名称',
+      title: t('apiTokens.tokenName'),
       dataIndex: 'name',
       key: 'name',
     },
     {
-      title: '类型',
+      title: t('common.type'),
       dataIndex: 'type',
       key: 'type',
       render: (type: string) => getTokenTypeTag(type),
     },
     {
-      title: '关联资源',
+      title: t('apiTokens.resource'),
       key: 'resource',
       render: (record: ApiToken) => {
         if (record.type === 'product' && record.product) {
@@ -290,13 +292,13 @@ const ApiTokens: React.FC = () => {
       },
     },
     {
-      title: 'Token值',
+      title: t('apiTokens.tokenValue'),
       dataIndex: 'token',
       key: 'token',
       render: (token: string) => (
         <Space>
           <Text code>{token}</Text>
-          <Tooltip title="复制Token">
+          <Tooltip title={t('apiTokens.copy')}>
             <Button 
               type="text" 
               size="small" 
@@ -308,34 +310,34 @@ const ApiTokens: React.FC = () => {
       ),
     },
     {
-      title: '状态',
+      title: t('common.status'),
       dataIndex: 'is_active',
       key: 'is_active',
       render: (isActive: boolean) => (
         <Tag color={isActive ? 'success' : 'error'}>
-          {isActive ? '激活' : '停用'}
+          {isActive ? t('apiTokens.status.active') : t('apiTokens.status.inactive')}
         </Tag>
       ),
     },
     {
-      title: '最后使用',
+      title: t('apiTokens.lastUsed'),
       dataIndex: 'last_used_at',
       key: 'last_used_at',
       render: (lastUsedAt: string) => 
         lastUsedAt ? dayjs(lastUsedAt).format('YYYY-MM-DD HH:mm:ss') : '-',
     },
     {
-      title: '创建时间',
+      title: t('common.createdAt'),
       dataIndex: 'created_at',
       key: 'created_at',
       render: (createdAt: string) => dayjs(createdAt).format('YYYY-MM-DD HH:mm:ss'),
     },
     {
-      title: '操作',
+      title: t('common.actions'),
       key: 'actions',
       render: (record: ApiToken) => (
         <Space>
-          <Tooltip title="重新生成">
+          <Tooltip title={t('apiTokens.renew')}>
             <Button
               type="text"
               size="small"
@@ -344,12 +346,12 @@ const ApiTokens: React.FC = () => {
             />
           </Tooltip>
           <Popconfirm
-            title="确定要删除这个API Token吗？"
+            title={t('apiTokens.deleteConfirm')}
             onConfirm={() => handleDeleteToken(record.id)}
-            okText="确定"
-            cancelText="取消"
+            okText={t('common.confirm')}
+            cancelText={t('common.cancel')}
           >
-            <Tooltip title="删除">
+            <Tooltip title={t('common.delete')}>
               <Button
                 type="text"
                 size="small"
@@ -369,10 +371,10 @@ const ApiTokens: React.FC = () => {
         <div className="page-header">
           <div>
             <Title level={3}>
-              <KeyOutlined /> API Token 管理
+              <KeyOutlined /> {t('apiTokens.pageTitle')}
             </Title>
             <Text type="secondary">
-              管理不同级别的API Token，支持用户、产品和指标级别的访问控制
+              {t('apiTokens.pageDescription')}
             </Text>
           </div>
           <Button
@@ -380,7 +382,7 @@ const ApiTokens: React.FC = () => {
             icon={<PlusOutlined />}
             onClick={() => setModalVisible(true)}
           >
-            创建Token
+            {t('apiTokens.createToken')}
           </Button>
         </div>
 
@@ -392,14 +394,14 @@ const ApiTokens: React.FC = () => {
           pagination={{
             showSizeChanger: true,
             showQuickJumper: true,
-            showTotal: (total) => `共 ${total} 条记录`,
+            showTotal: (total) => t('apiTokens.totalRecords', { total }),
           }}
         />
       </Card>
 
       {/* 创建Token弹窗 */}
       <Modal
-        title="创建API Token"
+        title={t('apiTokens.createToken')}
         open={modalVisible}
         onCancel={() => {
           setModalVisible(false);
@@ -415,19 +417,19 @@ const ApiTokens: React.FC = () => {
         >
           <Form.Item
             name="name"
-            label="Token名称"
-            rules={[{ required: true, message: '请输入Token名称' }]}
+            label={t('apiTokens.tokenName')}
+            rules={[{ required: true, message: t('apiTokens.enterTokenName') }]}
           >
-            <Input placeholder="请输入Token名称" />
+            <Input placeholder={t('apiTokens.enterTokenName')} />
           </Form.Item>
 
           <Form.Item
             name="type"
-            label="Token类型"
-            rules={[{ required: true, message: '请选择Token类型' }]}
+            label={t('apiTokens.tokenType')}
+            rules={[{ required: true, message: t('apiTokens.selectTokenType') }]}
           >
             <Select
-              placeholder="请选择Token类型"
+              placeholder={t('apiTokens.selectTokenType')}
               onChange={(value) => {
                 if (value === 'product') {
                   fetchProducts();
@@ -435,9 +437,9 @@ const ApiTokens: React.FC = () => {
                 form.setFieldsValue({ product_id: undefined, metric_id: undefined });
               }}
             >
-              <Option value="user">用户级别 - 可访问用户的所有资源</Option>
-              <Option value="product">产品级别 - 只能访问指定产品的资源</Option>
-              <Option value="metric">指标级别 - 只能访问指定指标</Option>
+              <Option value="user">{t('apiTokens.type.userDesc')}</Option>
+              <Option value="product">{t('apiTokens.type.productDesc')}</Option>
+              <Option value="metric">{t('apiTokens.type.metricDesc')}</Option>
             </Select>
           </Form.Item>
 
@@ -452,10 +454,10 @@ const ApiTokens: React.FC = () => {
                 return (
                   <Form.Item
                     name="product_id"
-                    label="选择产品"
-                    rules={[{ required: true, message: '请选择产品' }]}
+                    label={t('apiTokens.selectProduct')}
+                    rules={[{ required: true, message: t('apiTokens.selectProductPlaceholder') }]}
                   >
-                    <Select placeholder="请选择产品">
+                    <Select placeholder={t('apiTokens.selectProductPlaceholder')}>
                       {products.map(product => (
                         <Option key={product.id} value={product.id}>
                           {product.name}
@@ -471,11 +473,11 @@ const ApiTokens: React.FC = () => {
                   <>
                     <Form.Item
                       name="product_id_for_metric"
-                      label="选择产品"
-                      rules={[{ required: true, message: '请先选择产品' }]}
+                      label={t('apiTokens.selectProduct')}
+                      rules={[{ required: true, message: t('apiTokens.selectProductFirst') }]}
                     >
                       <Select
-                        placeholder="请先选择产品"
+                        placeholder={t('apiTokens.selectProductFirst')}
                         onChange={(productId) => {
                           fetchMetrics(productId);
                           form.setFieldsValue({ metric_id: undefined });
@@ -490,10 +492,10 @@ const ApiTokens: React.FC = () => {
                     </Form.Item>
                     <Form.Item
                       name="metric_id"
-                      label="选择指标"
-                      rules={[{ required: true, message: '请选择指标' }]}
+                      label={t('apiTokens.selectMetric')}
+                      rules={[{ required: true, message: t('apiTokens.selectMetricPlaceholder') }]}
                     >
-                      <Select placeholder="请选择指标">
+                      <Select placeholder={t('apiTokens.selectMetricPlaceholder')}>
                         {metrics.map(metric => (
                           <Option key={metric.id} value={metric.id}>
                             {metric.name}
@@ -509,27 +511,27 @@ const ApiTokens: React.FC = () => {
             }}
           </Form.Item>
 
-          <Form.Item label="权限设置">
+          <Form.Item label={t('apiTokens.permissions')}>
             <Space direction="vertical">
               <Form.Item name="can_read" valuePropName="checked" noStyle>
-                <Switch /> 读取权限
+                <Switch /> {t('apiTokens.readPermission')}
               </Form.Item>
               <Form.Item name="can_write" valuePropName="checked" noStyle>
-                <Switch /> 写入权限
+                <Switch /> {t('apiTokens.writePermission')}
               </Form.Item>
               <Form.Item name="can_report" valuePropName="checked" noStyle>
-                <Switch /> 上报数据权限
+                <Switch /> {t('apiTokens.reportPermission')}
               </Form.Item>
             </Space>
           </Form.Item>
 
           <Form.Item
             name="expires_at"
-            label="过期时间（可选）"
+            label={t('apiTokens.expiresAt')}
           >
             <DatePicker
               showTime
-              placeholder="选择过期时间"
+              placeholder={t('apiTokens.selectExpiresAt')}
               style={{ width: '100%' }}
             />
           </Form.Item>
@@ -537,13 +539,13 @@ const ApiTokens: React.FC = () => {
           <Form.Item>
             <Space>
               <Button type="primary" htmlType="submit">
-                创建Token
+                {t('apiTokens.createToken')}
               </Button>
               <Button onClick={() => {
                 setModalVisible(false);
                 form.resetFields();
               }}>
-                取消
+                {t('common.cancel')}
               </Button>
             </Space>
           </Form.Item>
@@ -552,20 +554,20 @@ const ApiTokens: React.FC = () => {
 
       {/* 显示新Token弹窗 */}
       <Modal
-        title="API Token创建成功"
+        title={t('apiTokens.createSuccess')}
         open={tokenModalVisible}
         onCancel={() => setTokenModalVisible(false)}
         footer={[
           <Button key="copy" onClick={() => copyToClipboard(newToken)}>
-            复制Token
+            {t('apiTokens.copyToken')}
           </Button>,
           <Button key="close" type="primary" onClick={() => setTokenModalVisible(false)}>
-            关闭
+            {t('apiTokens.close')}
           </Button>,
         ]}
       >
         <div style={{ marginBottom: 16 }}>
-          <Text strong>请妥善保存以下Token，关闭后将无法再次查看完整Token：</Text>
+          <Text strong>{t('apiTokens.saveTokenWarning')}</Text>
         </div>
         <Input.TextArea
           value={newToken}

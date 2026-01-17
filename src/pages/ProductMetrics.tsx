@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../config/api';
 import {
   Card,
@@ -49,6 +50,7 @@ interface Product {
 }
 
 const ProductMetrics: React.FC = () => {
+  const { t } = useTranslation();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [metrics, setMetrics] = useState<Metric[]>([]);
@@ -64,7 +66,7 @@ const ProductMetrics: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('productMetrics.messages.loginRequired'));
         navigate('/login');
         return;
       }
@@ -84,7 +86,7 @@ const ProductMetrics: React.FC = () => {
       setProduct(data.product);
     } catch (error) {
       console.error('获取产品信息失败:', error);
-      message.error('获取产品信息失败');
+      message.error(t('productMetrics.messages.fetchProductFailed'));
     }
   };
 
@@ -93,7 +95,7 @@ const ProductMetrics: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('productMetrics.messages.loginRequired'));
         navigate('/login');
         return;
       }
@@ -113,7 +115,7 @@ const ProductMetrics: React.FC = () => {
       setMetrics(data.metrics || []);
     } catch (error) {
       console.error('获取指标列表失败:', error);
-      message.error('获取指标列表失败');
+      message.error(t('productMetrics.messages.fetchMetricsFailed'));
     } finally {
       setLoading(false);
     }
@@ -126,7 +128,7 @@ const ProductMetrics: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('productMetrics.messages.loginRequired'));
         return;
       }
 
@@ -142,11 +144,11 @@ const ProductMetrics: React.FC = () => {
         throw new Error('删除指标失败');
       }
 
-      message.success('指标删除成功');
+      message.success(t('productMetrics.messages.deleteSuccess'));
       fetchMetrics();
     } catch (error) {
       console.error('删除指标失败:', error);
-      message.error('删除指标失败');
+      message.error(t('productMetrics.messages.deleteFailed'));
     }
   };
 
@@ -155,7 +157,7 @@ const ProductMetrics: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('productMetrics.messages.loginRequired'));
         return;
       }
 
@@ -172,24 +174,25 @@ const ProductMetrics: React.FC = () => {
         throw new Error('更新指标状态失败');
       }
 
-      message.success(`指标已${enabled ? '启用' : '禁用'}`);
+      const status = enabled ? t('productMetrics.status.enabled') : t('productMetrics.status.disabled');
+      message.success(t('productMetrics.messages.statusUpdateSuccess', { status }));
       fetchMetrics();
     } catch (error) {
       console.error('更新指标状态失败:', error);
-      message.error('更新指标状态失败');
+      message.error(t('productMetrics.messages.statusUpdateFailed'));
     }
   };
 
   // 获取指标类型标签
   const getMetricTypeTag = (type: string) => {
     const typeMap: { [key: string]: { color: string; icon: React.ReactNode; text: string } } = {
-      'github_star': { color: 'gold', icon: <GithubOutlined />, text: 'GitHub Stars' },
-      'github_fork': { color: 'blue', icon: <GithubOutlined />, text: 'GitHub Forks' },
-      'github_watch': { color: 'green', icon: <GithubOutlined />, text: 'GitHub Watchers' },
-      'github_issue': { color: 'orange', icon: <GithubOutlined />, text: 'GitHub Issues' },
-      'github_pr': { color: 'purple', icon: <GithubOutlined />, text: 'GitHub PRs' },
-      'http_api': { color: 'cyan', icon: <ApiOutlined />, text: 'HTTP API' },
-      'custom': { color: 'default', icon: <BarChartOutlined />, text: '自定义' },
+      'github_star': { color: 'gold', icon: <GithubOutlined />, text: t('productMetrics.types.githubStar') },
+      'github_fork': { color: 'blue', icon: <GithubOutlined />, text: t('productMetrics.types.githubFork') },
+      'github_watch': { color: 'green', icon: <GithubOutlined />, text: t('productMetrics.types.githubWatch') },
+      'github_issue': { color: 'orange', icon: <GithubOutlined />, text: t('productMetrics.types.githubIssue') },
+      'github_pr': { color: 'purple', icon: <GithubOutlined />, text: t('productMetrics.types.githubPr') },
+      'http_api': { color: 'cyan', icon: <ApiOutlined />, text: t('productMetrics.types.httpApi') },
+      'custom': { color: 'default', icon: <BarChartOutlined />, text: t('productMetrics.types.custom') },
     };
 
     const config = typeMap[type] || typeMap['custom'];
@@ -203,7 +206,7 @@ const ProductMetrics: React.FC = () => {
   // 表格列定义
   const columns = [
     {
-      title: '指标名称',
+      title: t('productMetrics.table.name'),
       dataIndex: 'name',
       key: 'name',
       render: (text: string, record: Metric) => (
@@ -226,42 +229,42 @@ const ProductMetrics: React.FC = () => {
       ),
     },
     {
-      title: '类型',
+      title: t('productMetrics.table.type'),
       dataIndex: 'type',
       key: 'type',
       render: (type: string) => getMetricTypeTag(type),
     },
     {
-      title: '单位',
+      title: t('productMetrics.table.unit'),
       dataIndex: 'unit',
       key: 'unit',
       render: (unit: string) => unit || '-',
     },
     {
-      title: '状态',
+      title: t('productMetrics.table.status'),
       dataIndex: 'enabled',
       key: 'enabled',
       render: (enabled: boolean, record: Metric) => (
         <Switch
           checked={enabled}
           onChange={(checked) => handleToggleStatus(record.id, checked)}
-          checkedChildren="启用"
-          unCheckedChildren="禁用"
+          checkedChildren={t('productMetrics.status.enabled')}
+          unCheckedChildren={t('productMetrics.status.disabled')}
         />
       ),
     },
     {
-      title: '创建时间',
+      title: t('productMetrics.table.createdAt'),
       dataIndex: 'created_at',
       key: 'created_at',
       render: (date: string) => new Date(date).toLocaleString(),
     },
     {
-      title: '操作',
+      title: t('productMetrics.table.actions'),
       key: 'actions',
       render: (_: any, record: Metric) => (
         <Space size="small">
-          <Tooltip title="查看详情">
+          <Tooltip title={t('productMetrics.actions.view')}>
             <Button
               type="primary"
               size="small"
@@ -269,14 +272,14 @@ const ProductMetrics: React.FC = () => {
               onClick={() => navigate(`/products/${id}/metrics/${record.id}`)}
             />
           </Tooltip>
-          <Tooltip title="编辑">
+          <Tooltip title={t('productMetrics.actions.edit')}>
             <Button
               size="small"
               icon={<EditOutlined />}
               onClick={() => navigate(`/products/${id}/metrics/${record.id}/edit`)}
             />
           </Tooltip>
-          <Tooltip title="提醒配置">
+          <Tooltip title={t('productMetrics.actions.configure')}>
             <Button
               size="small"
               icon={<SettingOutlined />}
@@ -284,13 +287,13 @@ const ProductMetrics: React.FC = () => {
             />
           </Tooltip>
           <Popconfirm
-            title="确定要删除这个指标吗？"
-            description="删除后将无法恢复，相关的历史数据也会被删除。"
+            title={t('productMetrics.messages.deleteConfirm')}
+            description={t('productMetrics.messages.deleteDescription')}
             onConfirm={() => handleDeleteMetric(record.id)}
-            okText="确定"
-            cancelText="取消"
+            okText={t('common.confirm')}
+            cancelText={t('common.cancel')}
           >
-            <Tooltip title="删除">
+            <Tooltip title={t('productMetrics.actions.delete')}>
               <Button
                 size="small"
                 danger
@@ -315,9 +318,9 @@ const ProductMetrics: React.FC = () => {
       {/* 页面标题和统计 */}
       <div className="page-header">
         <div className="header-content">
-          <Title level={2}>指标管理</Title>
+          <Title level={2}>{t('productMetrics.title')}</Title>
           <Text type="secondary">
-            管理 {product?.name} 的增长指标，配置数据采集方式和提醒规则
+            {t('productMetrics.description', { productName: product?.name || '' })}
           </Text>
         </div>
         <Button
@@ -325,7 +328,7 @@ const ProductMetrics: React.FC = () => {
           icon={<PlusOutlined />}
           onClick={() => navigate(`/products/${id}/metrics/create`)}
         >
-          创建指标
+          {t('productMetrics.createButton')}
         </Button>
       </div>
 
@@ -334,7 +337,7 @@ const ProductMetrics: React.FC = () => {
         <Col xs={24} sm={8}>
           <Card>
             <Statistic
-              title="总指标数"
+              title={t('productMetrics.stats.total')}
               value={metrics.length}
               prefix={<BarChartOutlined />}
               valueStyle={{ color: '#1890ff' }}
@@ -344,7 +347,7 @@ const ProductMetrics: React.FC = () => {
         <Col xs={24} sm={8}>
           <Card>
             <Statistic
-              title="启用指标"
+              title={t('productMetrics.stats.enabled')}
               value={metrics.filter(m => m.enabled).length}
               prefix={<BarChartOutlined />}
               valueStyle={{ color: '#52c41a' }}
@@ -354,7 +357,7 @@ const ProductMetrics: React.FC = () => {
         <Col xs={24} sm={8}>
           <Card>
             <Statistic
-              title="禁用指标"
+              title={t('productMetrics.stats.disabled')}
               value={metrics.filter(m => !m.enabled).length}
               prefix={<BarChartOutlined />}
               valueStyle={{ color: '#ff4d4f' }}
@@ -374,10 +377,10 @@ const ProductMetrics: React.FC = () => {
             pageSize: 10,
             showSizeChanger: true,
             showQuickJumper: true,
-            showTotal: (total) => `共 ${total} 条记录`,
+            showTotal: (total) => t('productMetrics.totalRecords', { total }),
           }}
           locale={{
-            emptyText: '暂无指标数据，点击上方按钮创建第一个指标',
+            emptyText: t('productMetrics.empty'),
           }}
           onRow={(record) => ({
             onClick: () => navigate(`/products/${id}/metrics/${record.id}`),

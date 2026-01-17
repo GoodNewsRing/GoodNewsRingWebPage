@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card, Row, Col, Statistic, Progress, Typography } from 'antd';
 import { ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons';
 
@@ -23,6 +24,7 @@ const StatisticsPanel: React.FC<StatisticsPanelProps> = ({
   title,
   statistics
 }) => {
+  const { t } = useTranslation();
   // 计算总值用于进度条
   const totalValue = statistics.reduce((sum, stat) => sum + stat.value, 0);
 
@@ -103,11 +105,11 @@ const StatisticsPanel: React.FC<StatisticsPanelProps> = ({
         textAlign: 'center'
       }}>
         <Text strong style={{ fontSize: '16px', color: '#333' }}>
-          总计: {totalValue} 项指标
+          {t('statistics.total')}: {totalValue} {t('statistics.itemsMetrics')}
         </Text>
         <div style={{ marginTop: '8px' }}>
           <Text type="secondary" style={{ fontSize: '12px' }}>
-            数据更新时间: {new Date().toLocaleString()}
+            {t('statistics.dataUpdateTime')}: {new Date().toLocaleString()}
           </Text>
         </div>
       </div>

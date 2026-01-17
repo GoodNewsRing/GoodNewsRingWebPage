@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Table,
   Card,
@@ -59,6 +60,7 @@ interface UserListResponse {
 }
 
 const UserManagement: React.FC = () => {
+  const { t } = useTranslation();
   const { user: currentUser } = useAuth();
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
@@ -79,7 +81,7 @@ const UserManagement: React.FC = () => {
         setStats(response.data.data);
       }
     } catch (error) {
-      console.error('获取用户统计失败:', error);
+      console.error('Failed to fetch user stats:', error);
     }
   };
 
@@ -105,8 +107,8 @@ const UserManagement: React.FC = () => {
         });
       }
     } catch (error) {
-      console.error('获取用户列表失败:', error);
-      message.error('获取用户列表失败');
+      console.error('Failed to fetch users:', error);
+      message.error(t('userManagement.messages.fetchFailed'));
     } finally {
       setLoading(false);
     }
@@ -117,12 +119,12 @@ const UserManagement: React.FC = () => {
     try {
       const response = await api.post(`/admin/users/${userId}/ban`);
       if (response.data.success) {
-        message.success('用户已封禁');
+        message.success(t('userManagement.messages.banSuccess'));
         fetchUsers(pagination.current, pagination.pageSize, searchText, statusFilter);
         fetchUserStats();
       }
     } catch (error: any) {
-      message.error(error.response?.data?.error || '封禁用户失败');
+      message.error(error.response?.data?.error || t('userManagement.messages.operationFailed'));
     }
   };
 
@@ -131,12 +133,12 @@ const UserManagement: React.FC = () => {
     try {
       const response = await api.post(`/admin/users/${userId}/unban`);
       if (response.data.success) {
-        message.success('用户已解封');
+        message.success(t('userManagement.messages.unbanSuccess'));
         fetchUsers(pagination.current, pagination.pageSize, searchText, statusFilter);
         fetchUserStats();
       }
     } catch (error: any) {
-      message.error(error.response?.data?.error || '解封用户失败');
+      message.error(error.response?.data?.error || t('userManagement.messages.operationFailed'));
     }
   };
 
@@ -147,12 +149,12 @@ const UserManagement: React.FC = () => {
         is_admin: isAdmin,
       });
       if (response.data.success) {
-        message.success(isAdmin ? '用户已设置为管理员' : '用户管理员权限已取消');
+        message.success(isAdmin ? t('userManagement.messages.makeAdminSuccess') : t('userManagement.messages.removeAdminSuccess'));
         fetchUsers(pagination.current, pagination.pageSize, searchText, statusFilter);
         fetchUserStats();
       }
     } catch (error: any) {
-      message.error(error.response?.data?.error || '设置管理员权限失败');
+      message.error(error.response?.data?.error || t('userManagement.messages.operationFailed'));
     }
   };
 
@@ -186,7 +188,7 @@ const UserManagement: React.FC = () => {
 
   const columns = [
     {
-      title: '用户',
+      title: t('userManagement.table.user'),
       dataIndex: 'username',
       key: 'username',
       render: (text: string, record: User) => (
@@ -200,21 +202,21 @@ const UserManagement: React.FC = () => {
       ),
     },
     {
-      title: '状态',
+      title: t('userManagement.table.status'),
       key: 'status',
       render: (record: User) => (
         <Space>
-          {record.is_admin && <Tag color="gold" icon={<CrownOutlined />}>管理员</Tag>}
+          {record.is_admin && <Tag color="gold" icon={<CrownOutlined />}>{t('userManagement.roles.admin')}</Tag>}
           {record.is_banned ? (
-            <Tag color="red" icon={<StopOutlined />}>已封禁</Tag>
+            <Tag color="red" icon={<StopOutlined />}>{t('userManagement.status.banned')}</Tag>
           ) : (
-            <Tag color="green" icon={<CheckCircleOutlined />}>正常</Tag>
+            <Tag color="green" icon={<CheckCircleOutlined />}>{t('userManagement.status.active')}</Tag>
           )}
         </Space>
       ),
     },
     {
-      title: '最后登录时间',
+      title: t('userManagement.table.lastLogin'),
       dataIndex: 'last_login_at',
       key: 'last_login_at',
       sorter: (a: User, b: User) => {
@@ -225,7 +227,7 @@ const UserManagement: React.FC = () => {
       },
       render: (text: string | null) => {
         if (!text) {
-          return <span style={{ color: '#999' }}>从未登录</span>;
+          return <span style={{ color: '#999' }}>{t('userManagement.table.neverLoggedIn')}</span>;
         }
         const date = new Date(text);
         return (
@@ -239,7 +241,7 @@ const UserManagement: React.FC = () => {
       },
     },
     {
-      title: '注册时间',
+      title: t('userManagement.table.createdAt'),
       dataIndex: 'created_at',
       key: 'created_at',
       sorter: (a: User, b: User) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime(),
@@ -257,7 +259,7 @@ const UserManagement: React.FC = () => {
       },
     },
     {
-      title: '操作',
+      title: t('userManagement.table.actions'),
       key: 'action',
       render: (record: User) => (
         <Space>
@@ -267,45 +269,45 @@ const UserManagement: React.FC = () => {
               size="small"
               onClick={() => unbanUser(record.id)}
             >
-              解封
+              {t('userManagement.actions.unban')}
             </Button>
           ) : (
             <Popconfirm
-              title="确定要封禁这个用户吗？"
+              title={t('userManagement.messages.banConfirm')}
               onConfirm={() => banUser(record.id)}
-              okText="确定"
-              cancelText="取消"
+              okText={t('common.confirm')}
+              cancelText={t('common.cancel')}
             >
               <Button
                 danger
                 size="small"
                 disabled={record.id === currentUser?.id || record.is_admin}
               >
-                封禁
+                {t('userManagement.actions.ban')}
               </Button>
             </Popconfirm>
           )}
           
           {record.is_admin ? (
             <Popconfirm
-              title="确定要取消这个用户的管理员权限吗？"
+              title={t('userManagement.messages.removeAdminConfirm')}
               onConfirm={() => setUserAdmin(record.id, false)}
-              okText="确定"
-              cancelText="取消"
+              okText={t('common.confirm')}
+              cancelText={t('common.cancel')}
             >
               <Button size="small" disabled={record.id === currentUser?.id}>
-                取消管理员
+                {t('userManagement.actions.removeAdmin')}
               </Button>
             </Popconfirm>
           ) : (
             <Popconfirm
-              title="确定要设置这个用户为管理员吗？"
+              title={t('userManagement.messages.makeAdminConfirm')}
               onConfirm={() => setUserAdmin(record.id, true)}
-              okText="确定"
-              cancelText="取消"
+              okText={t('common.confirm')}
+              cancelText={t('common.cancel')}
             >
               <Button type="primary" size="small">
-                设为管理员
+                {t('userManagement.actions.makeAdmin')}
               </Button>
             </Popconfirm>
           )}
@@ -316,9 +318,9 @@ const UserManagement: React.FC = () => {
 
   return (
     <div style={{ padding: '24px' }}>
-      <Title level={2}>用户管理</Title>
+      <Title level={2}>{t('userManagement.title')}</Title>
       <div style={{ marginBottom: '16px', color: '#666' }}>
-        用户列表默认按注册时间由近及远排序，点击列标题可重新排序
+        {t('userManagement.description')}
       </div>
       
       {/* 统计信息 */}
@@ -326,22 +328,22 @@ const UserManagement: React.FC = () => {
         <Row gutter={16} style={{ marginBottom: '24px' }}>
           <Col span={6}>
             <Card>
-              <Statistic title="总用户数" value={stats.total_users} />
+              <Statistic title={t('userManagement.stats.totalUsers')} value={stats.total_users} />
             </Card>
           </Col>
           <Col span={6}>
             <Card>
-              <Statistic title="活跃用户" value={stats.active_users} />
+              <Statistic title={t('userManagement.stats.activeUsers')} value={stats.active_users} />
             </Card>
           </Col>
           <Col span={6}>
             <Card>
-              <Statistic title="封禁用户" value={stats.banned_users} />
+              <Statistic title={t('userManagement.stats.bannedUsers')} value={stats.banned_users} />
             </Card>
           </Col>
           <Col span={6}>
             <Card>
-              <Statistic title="管理员" value={stats.admin_users} />
+              <Statistic title={t('userManagement.stats.adminUsers')} value={stats.admin_users} />
             </Card>
           </Col>
         </Row>
@@ -351,7 +353,7 @@ const UserManagement: React.FC = () => {
       <Card style={{ marginBottom: '16px' }}>
         <Space>
           <Search
-            placeholder="搜索用户名或邮箱"
+            placeholder={t('userManagement.searchPlaceholder')}
             allowClear
             enterButton={<SearchOutlined />}
             size="middle"
@@ -363,12 +365,12 @@ const UserManagement: React.FC = () => {
             onChange={handleStatusFilter}
             style={{ width: 120 }}
           >
-            <Option value="all">全部</Option>
-            <Option value="active">正常</Option>
-            <Option value="banned">封禁</Option>
+            <Option value="all">{t('userManagement.statusFilter.all')}</Option>
+            <Option value="active">{t('userManagement.statusFilter.active')}</Option>
+            <Option value="banned">{t('userManagement.statusFilter.banned')}</Option>
           </Select>
           <Button icon={<ReloadOutlined />} onClick={handleRefresh}>
-            刷新
+            {t('userManagement.actions.refresh')}
           </Button>
         </Space>
       </Card>
@@ -385,7 +387,7 @@ const UserManagement: React.FC = () => {
             showSizeChanger: true,
             showQuickJumper: true,
             showTotal: (total, range) =>
-              `第 ${range[0]}-${range[1]} 条，共 ${total} 条`,
+              t('userManagement.pagination.total', { start: range[0], end: range[1], total }),
           }}
           onChange={handleTableChange}
         />

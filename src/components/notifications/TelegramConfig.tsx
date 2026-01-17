@@ -6,6 +6,7 @@ import {
   KeyOutlined,
   MessageOutlined
 } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import api from '../../services/api';
 import './NotificationConfig.css';
 
@@ -17,29 +18,21 @@ interface TelegramConfigProps {
   onChange?: (value: any) => void;
 }
 
-const VARIABLE_PLACEHOLDERS = [
-  { key: '{{metric_name}}', desc: '指标名称' },
-  { key: '{{old_value}}', desc: '旧值' },
-  { key: '{{new_value}}', desc: '新值' },
-  { key: '{{change}}', desc: '变化量' },
-  { key: '{{change_percent}}', desc: '变化百分比' },
-  { key: '{{timestamp}}', desc: '时间戳' },
-  { key: '{{product_name}}', desc: '产品名称' },
-];
-
-const DEFAULT_MESSAGE = `📊 *指标变化提醒*
-
-📌 指标：{{metric_name}}
-📦 产品：{{product_name}}
-
-📉 旧值：{{old_value}}
-📈 新值：{{new_value}}
-📊 变化：{{change}} ({{change_percent}}%)
-
-⏰ 时间：{{timestamp}}`;
-
 const TelegramConfig: React.FC<TelegramConfigProps> = ({ value = {}, onChange }) => {
+  const { t } = useTranslation();
   const [testing, setTesting] = useState(false);
+
+  const VARIABLE_PLACEHOLDERS = [
+    { key: '{{metric_name}}', desc: t('telegramConfig.variables.metricName') },
+    { key: '{{old_value}}', desc: t('telegramConfig.variables.oldValue') },
+    { key: '{{new_value}}', desc: t('telegramConfig.variables.newValue') },
+    { key: '{{change}}', desc: t('telegramConfig.variables.change') },
+    { key: '{{change_percent}}', desc: t('telegramConfig.variables.changePercent') },
+    { key: '{{timestamp}}', desc: t('telegramConfig.variables.timestamp') },
+    { key: '{{product_name}}', desc: t('telegramConfig.variables.productName') },
+  ];
+
+  const DEFAULT_MESSAGE = t('telegramConfig.defaultMessage');
 
   const triggerChange = (changedValue: any) => {
     onChange?.({
@@ -62,11 +55,11 @@ const TelegramConfig: React.FC<TelegramConfigProps> = ({ value = {}, onChange })
 
   const handleTest = async () => {
     if (!value.botToken) {
-      message.error('请输入 Bot Token');
+      message.error(t('telegramConfig.enterBotToken'));
       return;
     }
     if (!value.chatId) {
-      message.error('请输入 Chat ID');
+      message.error(t('telegramConfig.enterChatId'));
       return;
     }
 
@@ -80,9 +73,9 @@ const TelegramConfig: React.FC<TelegramConfigProps> = ({ value = {}, onChange })
           message_template: value.messageTemplate || DEFAULT_MESSAGE,
         }
       });
-      message.success('Telegram 测试消息已发送！');
+      message.success(t('telegramConfig.testSent'));
     } catch (err: any) {
-      message.error(err.response?.data?.error || '测试失败');
+      message.error(err.response?.data?.error || t('telegramConfig.testFailed'));
     } finally {
       setTesting(false);
     }
@@ -91,16 +84,16 @@ const TelegramConfig: React.FC<TelegramConfigProps> = ({ value = {}, onChange })
   return (
     <Card 
       className="notification-config-card" 
-      title={<><SendOutlined /> Telegram 通知配置</>}
+      title={<><SendOutlined /> {t('telegramConfig.title')}</>}
     >
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         <Alert
-          message="如何获取 Bot Token 和 Chat ID"
+          message={t('telegramConfig.howToGetTokenAndChatId')}
           description={
             <ol style={{ margin: 0, paddingLeft: 20 }}>
-              <li>在 Telegram 中搜索 <Link href="https://t.me/BotFather" target="_blank">@BotFather</Link> 创建机器人获取 Bot Token</li>
-              <li>将机器人添加到群组或与机器人私聊</li>
-              <li>搜索 <Link href="https://t.me/userinfobot" target="_blank">@userinfobot</Link> 获取您的 Chat ID</li>
+              <li>{t('telegramConfig.step1')} <Link href="https://t.me/BotFather" target="_blank">@BotFather</Link></li>
+              <li>{t('telegramConfig.step2')}</li>
+              <li>{t('telegramConfig.step3')} <Link href="https://t.me/userinfobot" target="_blank">@userinfobot</Link></li>
             </ol>
           }
           type="info"
@@ -108,12 +101,12 @@ const TelegramConfig: React.FC<TelegramConfigProps> = ({ value = {}, onChange })
         />
 
         <Form.Item
-          label="Bot Token"
+          label={t('telegramConfig.botToken')}
           required
-          help="从 @BotFather 获取的机器人令牌"
+          help={t('telegramConfig.botTokenHelp')}
         >
           <Input.Password
-            placeholder="123456789:ABCdefGHIjklMNOpqrsTUVwxyz"
+            placeholder={t('telegramConfig.botTokenPlaceholder')}
             value={value.botToken}
             onChange={handleBotTokenChange}
             size="large"
@@ -122,12 +115,12 @@ const TelegramConfig: React.FC<TelegramConfigProps> = ({ value = {}, onChange })
         </Form.Item>
 
         <Form.Item
-          label="Chat ID"
+          label={t('telegramConfig.chatId')}
           required
-          help="接收消息的用户或群组 ID"
+          help={t('telegramConfig.chatIdHelp')}
         >
           <Input
-            placeholder="-1001234567890 或 123456789"
+            placeholder={t('telegramConfig.chatIdPlaceholder')}
             value={value.chatId}
             onChange={handleChatIdChange}
             size="large"
@@ -135,9 +128,9 @@ const TelegramConfig: React.FC<TelegramConfigProps> = ({ value = {}, onChange })
           />
         </Form.Item>
 
-        <Form.Item label="消息模板">
+        <Form.Item label={t('telegramConfig.messageTemplate')}>
           <div className="variable-hints">
-            <Text type="secondary"><InfoCircleOutlined /> 可用变量（支持 Markdown 格式）：</Text>
+            <Text type="secondary"><InfoCircleOutlined /> {t('telegramConfig.availableVariables')}</Text>
             <div className="variable-tags">
               {VARIABLE_PLACEHOLDERS.map(v => (
                 <Tag key={v.key} className="variable-tag">
@@ -160,7 +153,7 @@ const TelegramConfig: React.FC<TelegramConfigProps> = ({ value = {}, onChange })
           onClick={handleTest}
           loading={testing}
         >
-          发送测试消息
+          {t('telegramConfig.sendTest')}
         </Button>
       </Space>
     </Card>

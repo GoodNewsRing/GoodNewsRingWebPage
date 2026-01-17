@@ -6,6 +6,7 @@ import {
   SendOutlined,
   InfoCircleOutlined
 } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import api from '../../services/api';
 import './NotificationConfig.css';
 
@@ -17,35 +18,23 @@ interface EmailConfigProps {
   onChange?: (value: any) => void;
 }
 
-const VARIABLE_PLACEHOLDERS = [
-  { key: '{{metric_name}}', desc: '指标名称' },
-  { key: '{{old_value}}', desc: '旧值' },
-  { key: '{{new_value}}', desc: '新值' },
-  { key: '{{change}}', desc: '变化量' },
-  { key: '{{change_percent}}', desc: '变化百分比' },
-  { key: '{{timestamp}}', desc: '时间戳' },
-  { key: '{{product_name}}', desc: '产品名称' },
-];
-
-const DEFAULT_SUBJECT = '【指标变化提醒】{{metric_name}} 发生变化';
-const DEFAULT_BODY = `您好，
-
-您关注的指标 {{metric_name}} 发生了变化：
-
-- 产品：{{product_name}}
-- 旧值：{{old_value}}
-- 新值：{{new_value}}
-- 变化：{{change}} ({{change_percent}}%)
-- 时间：{{timestamp}}
-
-请及时关注。
-
----
-GoodNewsRing 指标监控系统`;
-
 const EmailConfig: React.FC<EmailConfigProps> = ({ value = {}, onChange }) => {
+  const { t } = useTranslation();
   const [inputEmail, setInputEmail] = useState('');
   const [testing, setTesting] = useState(false);
+
+  const VARIABLE_PLACEHOLDERS = [
+    { key: '{{metric_name}}', desc: t('emailConfig.variables.metricName') },
+    { key: '{{old_value}}', desc: t('emailConfig.variables.oldValue') },
+    { key: '{{new_value}}', desc: t('emailConfig.variables.newValue') },
+    { key: '{{change}}', desc: t('emailConfig.variables.change') },
+    { key: '{{change_percent}}', desc: t('emailConfig.variables.changePercent') },
+    { key: '{{timestamp}}', desc: t('emailConfig.variables.timestamp') },
+    { key: '{{product_name}}', desc: t('emailConfig.variables.productName') },
+  ];
+
+  const DEFAULT_SUBJECT = t('emailConfig.defaultSubject');
+  const DEFAULT_BODY = t('emailConfig.defaultBody');
 
   const recipients: string[] = value.recipients || [];
 
@@ -64,15 +53,15 @@ const EmailConfig: React.FC<EmailConfigProps> = ({ value = {}, onChange }) => {
   const addRecipient = () => {
     const email = inputEmail.trim();
     if (!email) {
-      message.warning('请输入邮箱地址');
+      message.warning(t('emailConfig.enterEmail'));
       return;
     }
     if (!isValidEmail(email)) {
-      message.error('请输入有效的邮箱地址');
+      message.error(t('emailConfig.invalidEmail'));
       return;
     }
     if (recipients.includes(email)) {
-      message.warning('该邮箱已添加');
+      message.warning(t('emailConfig.emailExists'));
       return;
     }
     triggerChange({ recipients: [...recipients, email] });
@@ -100,7 +89,7 @@ const EmailConfig: React.FC<EmailConfigProps> = ({ value = {}, onChange }) => {
 
   const handleTest = async () => {
     if (recipients.length === 0) {
-      message.error('请至少添加一个收件人');
+      message.error(t('emailConfig.atLeastOneRecipient'));
       return;
     }
 
@@ -114,21 +103,21 @@ const EmailConfig: React.FC<EmailConfigProps> = ({ value = {}, onChange }) => {
           body_template: value.bodyTemplate || DEFAULT_BODY,
         }
       });
-      message.success('测试邮件已发送！');
+      message.success(t('emailConfig.testSent'));
     } catch (err: any) {
-      message.error(err.response?.data?.error || '测试失败');
+      message.error(err.response?.data?.error || t('emailConfig.testFailed'));
     } finally {
       setTesting(false);
     }
   };
 
   return (
-    <Card className="notification-config-card" title={<><MailOutlined /> 邮件通知配置</>}>
+    <Card className="notification-config-card" title={<><MailOutlined /> {t('emailConfig.title')}</>}>
       <Space direction="vertical" style={{ width: '100%' }} size="middle">
         <Form.Item
-          label="收件人"
+          label={t('emailConfig.recipients')}
           required
-          help="输入邮箱地址后按回车添加，支持多个收件人"
+          help={t('emailConfig.recipientsHelp')}
         >
           <div className="recipient-list">
             {recipients.map(email => (
@@ -144,7 +133,7 @@ const EmailConfig: React.FC<EmailConfigProps> = ({ value = {}, onChange }) => {
           </div>
           <Space.Compact style={{ width: '100%' }}>
             <Input
-              placeholder="输入邮箱地址"
+              placeholder={t('emailConfig.recipientPlaceholder')}
               value={inputEmail}
               onChange={(e) => setInputEmail(e.target.value)}
               onKeyPress={handleKeyPress}
@@ -157,12 +146,12 @@ const EmailConfig: React.FC<EmailConfigProps> = ({ value = {}, onChange }) => {
               onClick={addRecipient}
               size="large"
             >
-              添加
+              {t('emailConfig.addRecipient')}
             </Button>
           </Space.Compact>
         </Form.Item>
 
-        <Form.Item label="邮件主题">
+        <Form.Item label={t('emailConfig.subject')}>
           <Input
             value={value.subjectTemplate || DEFAULT_SUBJECT}
             onChange={handleSubjectChange}
@@ -171,9 +160,9 @@ const EmailConfig: React.FC<EmailConfigProps> = ({ value = {}, onChange }) => {
           />
         </Form.Item>
 
-        <Form.Item label="邮件正文">
+        <Form.Item label={t('emailConfig.body')}>
           <div className="variable-hints">
-            <Text type="secondary"><InfoCircleOutlined /> 可用变量：</Text>
+            <Text type="secondary"><InfoCircleOutlined /> {t('emailConfig.availableVariables')}</Text>
             <div className="variable-tags">
               {VARIABLE_PLACEHOLDERS.map(v => (
                 <Tag key={v.key} className="variable-tag">
@@ -196,7 +185,7 @@ const EmailConfig: React.FC<EmailConfigProps> = ({ value = {}, onChange }) => {
           onClick={handleTest}
           loading={testing}
         >
-          发送测试邮件
+          {t('emailConfig.sendTest')}
         </Button>
       </Space>
     </Card>
