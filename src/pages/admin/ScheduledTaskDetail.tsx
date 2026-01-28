@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   Card,
@@ -41,9 +41,6 @@ interface ScheduledTask {
   updated_at: string;
   last_run_at?: string;
   next_run_at?: string;
-  success_count: number;
-  error_count: number;
-  total_executions: number;
 }
 
 interface TaskLog {
@@ -68,8 +65,15 @@ interface LogsResponse {
 
 const ScheduledTaskDetail: React.FC = () => {
   const { taskId } = useParams<{ taskId: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const logId = useMemo(() => {
+    const logIdParam = searchParams.get('log_id');
+    if (!logIdParam) return undefined;
+    const parsedLogId = Number(logIdParam);
+    return Number.isFinite(parsedLogId) ? parsedLogId : undefined;
+  }, [searchParams]);
   const [task, setTask] = useState<ScheduledTask | null>(null);
   const [logs, setLogs] = useState<TaskLog[]>([]);
   const [loading, setLoading] = useState(true);
@@ -99,13 +103,17 @@ const ScheduledTaskDetail: React.FC = () => {
   };
 
   // 获取任务日志
-  const fetchTaskLogs = async (page: number = 1) => {
+  const fetchTaskLogs = async (page: number = 1, logIdFilter?: number) => {
     if (!taskId) return;
     
     try {
       setLogsLoading(true);
       const response = await api.get(`/admin/scheduled-tasks/${taskId}/logs`, {
-        params: { page, page_size: 10 }
+        params: {
+          page,
+          page_size: 10,
+          ...(Number.isFinite(logIdFilter) ? { log_id: logIdFilter } : {}),
+        }
       });
       if (response.data.success) {
         const data: LogsResponse = response.data.data;
@@ -173,8 +181,8 @@ const ScheduledTaskDetail: React.FC = () => {
 
   useEffect(() => {
     fetchTaskDetail();
-    fetchTaskLogs();
-  }, [taskId]);
+    fetchTaskLogs(1, logId);
+  }, [taskId, logId]);
 
   // 状态标签颜色映射
   const getStatusColor = (status: string) => {
@@ -314,7 +322,7 @@ const ScheduledTaskDetail: React.FC = () => {
             icon={<ReloadOutlined />}
             onClick={() => {
               fetchTaskDetail();
-              fetchTaskLogs(logsPage);
+              fetchTaskLogs(logsPage, logId);
             }}
           >
             {t('scheduledTasks.detail.actions.refresh')}
@@ -372,7 +380,7 @@ const ScheduledTaskDetail: React.FC = () => {
             </Button>
             <Button
               icon={<ReloadOutlined />}
-              onClick={() => fetchTaskLogs(logsPage)}
+              onClick={() => fetchTaskLogs(logsPage, logId)}
               loading={logsLoading}
             >
               {t('scheduledTasks.detail.actions.refreshLogs')}
@@ -392,7 +400,7 @@ const ScheduledTaskDetail: React.FC = () => {
             showSizeChanger: false,
             showQuickJumper: true,
             showTotal: (total, range) => t('scheduledTasks.detail.pagination.total', { start: range[0], end: range[1], total }),
-            onChange: (page) => fetchTaskLogs(page),
+            onChange: (page) => fetchTaskLogs(page, logId),
           }}
         />
       </Card>

@@ -10,7 +10,7 @@ import api from '../../services/api';
 import './NotificationConfig.css';
 
 const { TextArea } = Input;
-const { Text, Link } = Typography;
+const { Text } = Typography;
 
 interface DiscordConfigProps {
   value?: any;
