@@ -45,6 +45,9 @@ interface TaskLog {
     name: string;
     type: string;
     description: string;
+    total_executions?: number;
+    success_count?: number;
+    error_count?: number;
   };
 }
 
@@ -135,8 +138,9 @@ const GitHubTaskHistory: React.FC = () => {
   };
 
   // 跳转到任务详情页面
-  const goToTaskDetail = (taskId: number) => {
-    navigate(`/admin/scheduled-tasks/${taskId}`);
+  const goToTaskDetail = (taskId: number, logId?: number) => {
+    const query = logId ? `?log_id=${logId}` : '';
+    navigate(`/admin/scheduled-tasks/${taskId}${query}`);
   };
 
   // 清理所有GitHub任务日志
@@ -254,6 +258,30 @@ const GitHubTaskHistory: React.FC = () => {
       ),
     },
     {
+      title: t('githubTaskHistory.stats.totalExecutions'),
+      dataIndex: ['task', 'total_executions'],
+      key: 'total_executions',
+      width: 120,
+      align: 'center' as const,
+      render: (value?: number) => value ?? '-',
+    },
+    {
+      title: t('githubTaskHistory.stats.successCount'),
+      dataIndex: ['task', 'success_count'],
+      key: 'success_count',
+      width: 120,
+      align: 'center' as const,
+      render: (value?: number) => value ?? '-',
+    },
+    {
+      title: t('githubTaskHistory.stats.errorCount'),
+      dataIndex: ['task', 'error_count'],
+      key: 'error_count',
+      width: 120,
+      align: 'center' as const,
+      render: (value?: number) => value ?? '-',
+    },
+    {
       title: t('githubTaskHistory.table.status'),
       dataIndex: 'status',
       key: 'status',
@@ -321,7 +349,10 @@ const GitHubTaskHistory: React.FC = () => {
             type="primary"
             size="small"
             icon={<EyeOutlined />}
-            onClick={() => showLogDetail(record)}
+            onClick={(event) => {
+              event.stopPropagation();
+              showLogDetail(record);
+            }}
           />
         </Tooltip>
       ),
@@ -412,11 +443,11 @@ const GitHubTaskHistory: React.FC = () => {
               t('githubTaskHistory.pagination.total', { start: range[0], end: range[1], total }),
           }}
           onChange={handleTableChange}
-          scroll={{ x: 1300 }}
+          scroll={{ x: 1600 }}
           onRow={(record) => ({
             onClick: () => {
               if (record.task_id) {
-                goToTaskDetail(record.task_id);
+                goToTaskDetail(record.task_id, record.id);
               }
             },
             style: { cursor: 'pointer' },
