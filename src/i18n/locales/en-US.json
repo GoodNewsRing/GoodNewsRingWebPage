@@ -27,7 +27,19 @@
     "description": "Description",
     "createdAt": "Created At",
     "updatedAt": "Updated At",
-    "or": "or"
+    "or": "or",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy failed, please copy manually",
+    "show": "Show",
+    "hide": "Hide",
+    "warning": "Warning",
+    "pleaseLogin": "Please login first",
+    "languageChinese": "Chinese",
+    "languageEnglish": "English",
+    "loginSuccess": "Login successful!",
+    "logoutSuccess": "Logged out",
+    "tokenRefreshError": "Token refresh error, please sign in again"
   },
   "nav": {
     "dashboard": "Dashboard",
@@ -123,6 +135,32 @@
     "guestSuccess": "Guest login successful!",
     "guestFailed": "Guest login failed"
   },
+  "setup": {
+    "pageTitle": "Initial Setup Wizard",
+    "subtitle": "Complete system configuration first, then restart backend service.",
+    "dbConfigTitle": "Database Configuration",
+    "systemConfigTitle": "System Configuration",
+    "dbTestFailed": "Database connection test failed",
+    "dbTestSuccess": "Database connection test passed",
+    "initFailed": "Initialization failed",
+    "initSaved": "Initialization configuration has been saved",
+    "restartTimeout": "Auto-restart timeout. Please run ./stop.sh && ./start.sh manually.",
+    "initCompleted": "Initialization completed",
+    "restartingDesc": "Backend is restarting automatically. You will be redirected to the login page once it is ready.",
+    "restartDoneDesc": "Backend restart completed. You will be redirected to the login page.",
+    "dbHostRequired": "Please enter database host",
+    "dbPortRequired": "Please enter database port",
+    "dbUserRequired": "Please enter database user",
+    "dbNameRequired": "Please enter database name",
+    "jwtRequired": "Please enter JWT secret",
+    "jwtMinLength": "Recommended at least 16 characters",
+    "githubClientIdOptional": "GitHub Client ID (Optional)",
+    "githubClientSecretOptional": "GitHub Client Secret (Optional)",
+    "corsRequired": "Please enter frontend origin",
+    "enableGuestMode": "Enable guest mode",
+    "testDb": "Test Database Connection",
+    "saveAndInit": "Save and Initialize"
+  },
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome to GoodNewsRing, celebrate every product growth!",
@@ -150,6 +188,13 @@
       "metricCreated": "Created new metric",
       "metricReported": "Reported metric data"
     }
+  },
+  "eventList": {
+    "recentEvents": "Recent Events",
+    "markAllRead": "Mark all read",
+    "refresh": "Refresh",
+    "noEvents": "No events",
+    "markRead": "Mark read"
   },
   "products": {
     "title": "Products",
@@ -375,9 +420,13 @@
   "websocket": {
     "status": {
       "connected": "Connected",
+      "healthy": "Real-time link is stable",
       "connecting": "Connecting...",
+      "connectingHint": "Establishing real-time connection",
       "disconnected": "Disconnected",
-      "reconnecting": "Reconnecting..."
+      "disconnectedHint": "Real-time connection unavailable",
+      "reconnecting": "Reconnecting...",
+      "reconnectingHint": "Recovering automatically"
     },
     "retryAttempt": "Retry #{{count}}",
     "retryIn": "Retry in {{time}}",
@@ -637,7 +686,13 @@
   },
   "metricDetail": {
     "loginRequired": "Please login first",
-    "fetchFailed": "Failed to fetch metric details"
+    "fetchFailed": "Failed to fetch metric details",
+    "pageTitle": "Metric Detail",
+    "currentValue": "Current Value",
+    "recentChange": "Recent Change",
+    "historyCount": "History Records",
+    "historyUnit": "records",
+    "detailsTitle": "Metric Details"
   },
   "metricAlerts": {
     "loginRequired": "Please login first",
@@ -650,7 +705,33 @@
     "testAudioSuccess": "Audio playback test completed",
     "testAudioFailed": "Audio playback failed",
     "testFailed": "Alert test failed",
-    "browserTTSNotSupported": "Browser does not support text-to-speech"
+    "browserTTSNotSupported": "Browser does not support text-to-speech",
+    "pageTitle": "Alert Configuration",
+    "actionTest": "Test Alert",
+    "actionEdit": "Edit",
+    "actionDelete": "Delete",
+    "statsTotal": "Total Alerts",
+    "statsEnabled": "Enabled Alerts",
+    "statsDisabled": "Disabled Alerts",
+    "enabledSuccess": "Alert enabled",
+    "disabledSuccess": "Alert disabled",
+    "typeSpeech": "Speech Broadcast",
+    "typeAudio": "Audio Playback",
+    "columnName": "Alert Name",
+    "triggerAny": "Any Growth",
+    "columnMethod": "Method",
+    "columnStatus": "Status",
+    "enabled": "Enabled",
+    "disabled": "Disabled",
+    "columnCreatedAt": "Created At",
+    "columnActions": "Actions",
+    "deleteConfirmTitle": "Are you sure you want to delete this alert configuration?",
+    "deleteConfirmContent": "This action cannot be undone.",
+    "pageSubtitle": "Configure growth alerts for {{metricName}}, supporting speech and audio playback",
+    "alreadyHasEnabled": "An enabled alert already exists",
+    "createAlert": "Create Alert",
+    "totalRecords": "Total {{total}} records",
+    "emptyText": "No alert configurations yet. Click the button above to create the first one."
   },
   "alertCreate": {
     "loginRequired": "Please login first",
@@ -845,7 +926,21 @@
     "metricNotFound": "Matching metric not found",
     "availableMetrics": "Available metrics",
     "receivedWSMessage": "Received WebSocket message",
-    "wsStatusChanged": "WebSocket connection status changed"
+    "wsStatusChanged": "WebSocket connection status changed",
+    "pageTitle": "Real-time Dashboard",
+    "pageTitleSuffix": "Real-time Dashboard",
+    "notFoundTitle": "Product not found",
+    "backToProducts": "Back to products",
+    "settingsTooltip": "Dashboard settings",
+    "themeEntry": "Theme",
+    "themeEntryTooltip": "Quickly switch dashboard theme",
+    "trendsTitle": "Metric Trend Analysis",
+    "trendsSubtitle": "Trend changes over the last 7 days",
+    "trendSuffix": "Trend",
+    "lastUpdated": "Last Updated",
+    "githubRepo": "GitHub Repository",
+    "voiceOnShort": "Voice On",
+    "voiceOffShort": "Voice Off"
   },
   "productNotifications": {
     "loginRequired": "Please login first",
@@ -858,6 +953,25 @@
     "testSuccessCheck": "Test notification sent successfully, please check the receiving terminal",
     "testFailed": "Test notification failed",
     "fillRequiredFields": "Please fill in required fields first",
+    "pageTitle": "External Notification Configuration",
+    "pageDescription": "Configure metric change notifications for product \"{{productName}}\"",
+    "addNotification": "Add Notification",
+    "emptyNotifications": "No notification configurations yet. Click \"Add Notification\" above to start.",
+    "editNotificationTitle": "Edit Notification Configuration",
+    "addNotificationTitle": "Add Notification Configuration",
+    "recordsTitle": "Notification Delivery Records",
+    "statsTotalSent": "Total Sent",
+    "statsSuccess": "Success",
+    "statsFailure": "Failure",
+    "statsRetrying": "Retrying",
+    "viewDetail": "View Details",
+    "recordDetailTitle": "Notification Record Details",
+    "breadcrumbProducts": "Products",
+    "breadcrumbProductDetail": "Product Detail",
+    "breadcrumbExternalNotifications": "External Notifications",
+    "back": "Back",
+    "templatePreviewTitle": "Template Preview",
+    "deleteConfirm": "Are you sure you want to delete this notification configuration?",
     "types": {
       "workWechat": "Work Wechat",
       "dingtalk": "DingTalk",
@@ -1658,6 +1772,11 @@
       "productName": "Product Name"
     },
     "defaultBody": "{\n  \"metric\": \"{{metric_name}}\",\n  \"old_value\": \"{{old_value}}\",\n  \"new_value\": \"{{new_value}}\",\n  \"change\": \"{{change}}\",\n  \"timestamp\": \"{{timestamp}}\"\n}"
+  },
+  "themeScheduler": {
+    "title": "Theme Scheduler",
+    "create": "Create Schedule",
+    "empty": "No schedule yet, click the button above to create one"
   },
   "breadcrumb": {
     "home": "Home",

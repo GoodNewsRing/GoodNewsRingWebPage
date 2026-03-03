@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
 import { Card, Row, Col, Typography, Space, Input, Tabs, Empty, Tooltip, Button, Modal, message, Tag, Divider } from 'antd';
 import { CheckOutlined, SearchOutlined, StarOutlined, StarFilled, EyeOutlined, RocketOutlined, CloudOutlined, BorderOutlined, CopyOutlined, PlusOutlined, EditOutlined, DeleteOutlined, ExportOutlined, ImportOutlined, ThunderboltOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../hooks/useTheme';
 import { THEME_CATEGORIES, ThemeCategory, ThemeConfig } from '../../contexts/ThemeContext';
 import { ThemeEditor } from '../ThemeEditor';
+import { getLocalizedThemeCategory, getLocalizedThemeDescription, getLocalizedThemeName } from '../../utils/themeI18n';
 import './ThemeSelector.css';
 
 const { Title, Text } = Typography;
@@ -33,6 +35,8 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
   showCategories = true,
   showFavorites = true
 }) => {
+  const { i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const { 
     currentTheme, 
     availableThemes, 
@@ -86,25 +90,25 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
   const handleCloneTheme = (themeId: string) => {
     const cloned = cloneTheme(themeId);
     if (cloned) {
-      message.success('主题克隆成功');
+      message.success(l('主题克隆成功', 'Theme cloned successfully'));
     } else {
-      message.error('主题克隆失败');
+      message.error(l('主题克隆失败', 'Failed to clone theme'));
     }
   };
 
   // 删除主题
   const handleDeleteTheme = (themeId: string) => {
     Modal.confirm({
-      title: '确认删除',
-      content: '确定要删除这个自定义主题吗？此操作不可恢复。',
-      okText: '删除',
+      title: l('确认删除', 'Confirm Delete'),
+      content: l('确定要删除这个自定义主题吗？此操作不可恢复。', 'Are you sure you want to delete this custom theme? This action cannot be undone.'),
+      okText: l('删除', 'Delete'),
       okType: 'danger',
-      cancelText: '取消',
+      cancelText: l('取消', 'Cancel'),
       onOk: () => {
         if (deleteCustomTheme(themeId)) {
-          message.success('主题已删除');
+          message.success(l('主题已删除', 'Theme deleted'));
         } else {
-          message.error('删除失败');
+          message.error(l('删除失败', 'Delete failed'));
         }
       }
     });
@@ -121,9 +125,9 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
       a.download = `theme-${themeId}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      message.success('主题导出成功');
+      message.success(l('主题导出成功', 'Theme exported successfully'));
     } else {
-      message.error('导出失败');
+      message.error(l('导出失败', 'Export failed'));
     }
   };
 
@@ -131,11 +135,11 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
   const handleImportTheme = () => {
     const result = importTheme(importJson);
     if (result.success) {
-      message.success('主题导入成功');
+      message.success(l('主题导入成功', 'Theme imported successfully'));
       setImportModalVisible(false);
       setImportJson('');
     } else {
-      message.error(result.error || '导入失败');
+      message.error(result.error || l('导入失败', 'Import failed'));
     }
   };
 
@@ -144,17 +148,17 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
     if (editingTheme) {
       // 更新现有主题
       if (updateCustomTheme(editingTheme.id, theme)) {
-        message.success('主题更新成功');
+        message.success(l('主题更新成功', 'Theme updated successfully'));
       } else {
-        message.error('更新失败');
+        message.error(l('更新失败', 'Update failed'));
       }
     } else {
       // 创建新主题
       const newTheme = createCustomTheme(theme);
       if (newTheme) {
-        message.success('主题创建成功');
+        message.success(l('主题创建成功', 'Theme created successfully'));
       } else {
-        message.error('创建失败');
+        message.error(l('创建失败', 'Create failed'));
       }
     }
     setEditorVisible(false);
@@ -166,13 +170,13 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
 
   // 分类标签项
   const categoryItems = [
-    { key: 'all', label: '全部' },
+    { key: 'all', label: l('全部', 'All') },
     ...THEME_CATEGORIES.map(cat => ({
       key: cat.id,
       label: (
         <Space size={4}>
           {categoryIcons[cat.icon]}
-          <span>{cat.displayName}</span>
+          <span>{getLocalizedThemeCategory(cat.id, i18n.language)}</span>
         </Space>
       )
     }))
@@ -183,6 +187,9 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
     const isPreviewing = isPreviewMode && previewTheme?.id === theme.id;
     const isFavorite = favorites.includes(theme.id);
     const isCustom = theme.isCustom === true;
+
+    const localizedThemeName = getLocalizedThemeName(theme.id, theme.displayName, i18n.language);
+    const localizedThemeDescription = getLocalizedThemeDescription(theme.id, theme.description, i18n.language);
 
     return (
       <Col xs={24} sm={12} md={8} key={theme.id}>
@@ -219,7 +226,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
                       className="preview-label"
                       style={{ color: theme.colors.textSecondary }}
                     >
-                      指标示例
+                      {l('指标示例', 'Metric Sample')}
                     </div>
                   </div>
                 </div>
@@ -242,13 +249,13 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
               
               {/* 自定义主题标识 */}
               {isCustom && (
-                <div className="custom-badge">自定义</div>
+                <div className="custom-badge">{l('自定义', 'Custom')}</div>
               )}
               
               {/* 操作按钮 */}
               <div className="theme-actions">
                 {showFavorites && (
-                  <Tooltip title={isFavorite ? '取消收藏' : '收藏'}>
+                  <Tooltip title={isFavorite ? l('取消收藏', 'Remove favorite') : l('收藏', 'Favorite')}>
                     <Button
                       type="text"
                       size="small"
@@ -262,7 +269,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
                   </Tooltip>
                 )}
                 {showPreviewButton && !isSelected && (
-                  <Tooltip title="预览">
+                  <Tooltip title={l('预览', 'Preview')}>
                     <Button
                       type="text"
                       size="small"
@@ -275,7 +282,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
                     />
                   </Tooltip>
                 )}
-                <Tooltip title="克隆">
+                <Tooltip title={l('克隆', 'Clone')}>
                   <Button
                     type="text"
                     size="small"
@@ -287,7 +294,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
                     className="action-btn clone-btn"
                   />
                 </Tooltip>
-                <Tooltip title="导出">
+                <Tooltip title={l('导出', 'Export')}>
                   <Button
                     type="text"
                     size="small"
@@ -301,7 +308,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
                 </Tooltip>
                 {isCustom && (
                   <>
-                    <Tooltip title="编辑">
+                    <Tooltip title={l('编辑', 'Edit')}>
                       <Button
                         type="text"
                         size="small"
@@ -313,7 +320,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
                         className="action-btn edit-btn"
                       />
                     </Tooltip>
-                    <Tooltip title="删除">
+                    <Tooltip title={l('删除', 'Delete')}>
                       <Button
                         type="text"
                         size="small"
@@ -348,7 +355,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
           <Card.Meta
             title={
               <Space>
-                <span>{theme.displayName}</span>
+                <span>{localizedThemeName}</span>
                 {isSelected && (
                   <CheckOutlined style={{ color: '#52c41a' }} />
                 )}
@@ -359,8 +366,8 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
             }
             description={
               <div className="theme-card-desc">
-                <Text type="secondary" ellipsis={{ tooltip: theme.description }}>
-                  {theme.description}
+                <Text type="secondary" ellipsis={{ tooltip: localizedThemeDescription }}>
+                  {localizedThemeDescription}
                 </Text>
               </div>
             }
@@ -374,8 +381,8 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
     <div className={`theme-selector ${compact ? 'compact' : ''}`}>
       {showTitle && (
         <div className="theme-selector-header">
-          <Title level={4}>选择主题</Title>
-          <Text type="secondary">选择您喜欢的监控大屏主题风格</Text>
+          <Title level={4}>{l('选择主题', 'Choose Theme')}</Title>
+          <Text type="secondary">{l('选择您喜欢的监控大屏主题风格', 'Choose your preferred dashboard visual style')}</Text>
         </div>
       )}
       
@@ -385,7 +392,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
         {showSearch && (
           <div className="theme-search">
             <Input
-              placeholder="搜索主题名称或描述..."
+              placeholder={l('搜索主题名称或描述...', 'Search theme name or description...')}
               prefix={<SearchOutlined />}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
@@ -401,13 +408,13 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
             icon={<PlusOutlined />}
             onClick={handleCreateTheme}
           >
-            创建主题
+            {l('创建主题', 'Create Theme')}
           </Button>
           <Button
             icon={<ImportOutlined />}
             onClick={() => setImportModalVisible(true)}
           >
-            导入
+            {l('导入', 'Import')}
           </Button>
         </div>
       </div>
@@ -417,7 +424,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
         <div className="favorites-section">
           <div className="section-title">
             <StarFilled style={{ color: '#faad14' }} />
-            <span>我的收藏</span>
+            <span>{l('我的收藏', 'My Favorites')}</span>
           </div>
           <Row gutter={[16, 16]} className="theme-options">
             {favoriteThemes.map((theme) => renderThemeCard(theme, false))}
@@ -432,7 +439,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
         <div className="custom-themes-section">
           <div className="section-title">
             <EditOutlined style={{ color: '#1890ff' }} />
-            <span>我的自定义主题</span>
+            <span>{l('我的自定义主题', 'My Custom Themes')}</span>
           </div>
           <Row gutter={[16, 16]} className="theme-options">
             {customThemes.map((theme) => renderThemeCard(theme))}
@@ -457,7 +464,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
         </Row>
       ) : (
         <Empty 
-          description={searchQuery ? '没有找到匹配的主题' : '该分类下暂无主题'} 
+          description={searchQuery ? l('没有找到匹配的主题', 'No matching themes found') : l('该分类下暂无主题', 'No themes in this category')} 
           image={Empty.PRESENTED_IMAGE_SIMPLE}
         />
       )}
@@ -465,7 +472,7 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
       {!compact && (
         <div className="theme-selector-footer">
           <Text type="secondary">
-            主题设置会自动保存，下次访问时会记住您的选择
+            {l('主题设置会自动保存，下次访问时会记住您的选择', 'Theme settings are auto-saved and remembered on your next visit')}
           </Text>
           
           {/* 快捷键提示 */}
@@ -473,18 +480,18 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
             <Divider orientation="left" plain>
               <Space size={4}>
                 <ThunderboltOutlined />
-                <span>快捷键</span>
+                <span>{l('快捷键', 'Shortcuts')}</span>
               </Space>
             </Divider>
             <div className="shortcuts-list">
               <Tag>{isMac ? '⌘' : 'Ctrl'}+Shift+T</Tag>
-              <Text type="secondary">打开主题选择器</Text>
+              <Text type="secondary">{l('打开主题选择器', 'Open theme selector')}</Text>
               <Tag>1-9</Tag>
-              <Text type="secondary">快速切换主题</Text>
+              <Text type="secondary">{l('快速切换主题', 'Quick switch theme')}</Text>
               <Tag>←/→</Tag>
-              <Text type="secondary">切换上/下一个主题</Text>
+              <Text type="secondary">{l('切换上/下一个主题', 'Previous/next theme')}</Text>
               <Tag>Esc</Tag>
-              <Text type="secondary">关闭选择器</Text>
+              <Text type="secondary">{l('关闭选择器', 'Close selector')}</Text>
             </div>
           </div>
         </div>
@@ -514,19 +521,19 @@ const ThemeSelector: React.FC<ThemeSelectorProps> = ({
       
       {/* 导入主题弹窗 */}
       <Modal
-        title="导入主题"
+        title={l('导入主题', 'Import Theme')}
         open={importModalVisible}
         onCancel={() => {
           setImportModalVisible(false);
           setImportJson('');
         }}
         onOk={handleImportTheme}
-        okText="导入"
-        cancelText="取消"
+        okText={l('导入', 'Import')}
+        cancelText={l('取消', 'Cancel')}
       >
         <div className="import-modal-content">
           <Text type="secondary" style={{ marginBottom: 12, display: 'block' }}>
-            粘贴主题 JSON 配置文件内容：
+            {l('粘贴主题 JSON 配置文件内容：', 'Paste theme JSON config content:')}
           </Text>
           <Input.TextArea
             rows={10}

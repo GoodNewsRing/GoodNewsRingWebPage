@@ -145,7 +145,7 @@ const Login: React.FC = () => {
                 height: 48,
                 background: '#24292e',
                 border: 'none',
-                borderRadius: 0,
+                borderRadius: 6,
               }}
             >
               {t('login.githubLogin')}
@@ -160,7 +160,7 @@ const Login: React.FC = () => {
                 block
                 style={{
                   height: 48,
-                  borderRadius: 0,
+                  borderRadius: 6,
                   borderColor: '#d9d9d9',
                 }}
               >

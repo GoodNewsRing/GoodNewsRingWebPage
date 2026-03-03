@@ -27,7 +27,19 @@
     "description": "描述",
     "createdAt": "创建时间",
     "updatedAt": "更新时间",
-    "or": "或"
+    "or": "或",
+    "copy": "复制",
+    "copied": "已复制",
+    "copyFailed": "复制失败，请手动复制",
+    "show": "显示",
+    "hide": "隐藏",
+    "warning": "警告",
+    "pleaseLogin": "请先登录",
+    "languageChinese": "中文",
+    "languageEnglish": "English",
+    "loginSuccess": "登录成功！",
+    "logoutSuccess": "已退出登录",
+    "tokenRefreshError": "Token刷新异常，请重新登录"
   },
   "nav": {
     "dashboard": "仪表板",
@@ -123,6 +135,32 @@
     "guestSuccess": "游客登录成功！",
     "guestFailed": "游客登录失败"
   },
+  "setup": {
+    "pageTitle": "首次启动配置向导",
+    "subtitle": "请先完成系统配置，保存后重启后端服务。",
+    "dbConfigTitle": "数据库配置",
+    "systemConfigTitle": "系统配置",
+    "dbTestFailed": "数据库连接测试失败",
+    "dbTestSuccess": "数据库连接测试通过",
+    "initFailed": "初始化失败",
+    "initSaved": "初始化配置已保存",
+    "restartTimeout": "自动重启等待超时，请手动执行 ./stop.sh && ./start.sh",
+    "initCompleted": "初始化已完成",
+    "restartingDesc": "后端正在自动重启，请稍候，恢复后将自动跳转登录页。",
+    "restartDoneDesc": "后端已重启完成后会自动进入登录页。",
+    "dbHostRequired": "请输入数据库地址",
+    "dbPortRequired": "请输入数据库端口",
+    "dbUserRequired": "请输入数据库用户",
+    "dbNameRequired": "请输入数据库名",
+    "jwtRequired": "请输入JWT密钥",
+    "jwtMinLength": "建议至少16位",
+    "githubClientIdOptional": "GitHub Client ID（可选）",
+    "githubClientSecretOptional": "GitHub Client Secret（可选）",
+    "corsRequired": "请输入前端地址",
+    "enableGuestMode": "启用游客模式",
+    "testDb": "测试数据库连接",
+    "saveAndInit": "保存并初始化"
+  },
   "dashboard": {
     "title": "仪表板",
     "welcome": "欢迎来到捷音坊，让每一个产品增长都值得庆祝",
@@ -150,6 +188,13 @@
       "metricCreated": "创建了新指标",
       "metricReported": "上报了指标数据"
     }
+  },
+  "eventList": {
+    "recentEvents": "最近事件",
+    "markAllRead": "全部已读",
+    "refresh": "刷新",
+    "noEvents": "暂无事件",
+    "markRead": "标记已读"
   },
   "products": {
     "title": "产品列表",
@@ -375,9 +420,13 @@
   "websocket": {
     "status": {
       "connected": "已连接",
+      "healthy": "实时连接稳定",
       "connecting": "连接中...",
+      "connectingHint": "正在建立实时连接",
       "disconnected": "已断开",
-      "reconnecting": "重连中..."
+      "disconnectedHint": "实时连接不可用",
+      "reconnecting": "重连中...",
+      "reconnectingHint": "自动恢复中"
     },
     "retryAttempt": "重试 #{{count}}",
     "retryIn": "{{time}} 后重试",
@@ -637,7 +686,13 @@
   },
   "metricDetail": {
     "loginRequired": "请先登录",
-    "fetchFailed": "获取指标详情失败"
+    "fetchFailed": "获取指标详情失败",
+    "pageTitle": "指标详情",
+    "currentValue": "当前数值",
+    "recentChange": "最近变化",
+    "historyCount": "历史记录",
+    "historyUnit": "条",
+    "detailsTitle": "指标详情"
   },
   "metricAlerts": {
     "loginRequired": "请先登录",
@@ -650,7 +705,33 @@
     "testAudioSuccess": "音频播放测试完成",
     "testAudioFailed": "音频播放失败",
     "testFailed": "测试提醒失败",
-    "browserTTSNotSupported": "浏览器不支持语音播报功能"
+    "browserTTSNotSupported": "浏览器不支持语音播报功能",
+    "pageTitle": "提醒配置",
+    "actionTest": "测试提醒",
+    "actionEdit": "编辑",
+    "actionDelete": "删除",
+    "statsTotal": "总提醒数",
+    "statsEnabled": "启用提醒",
+    "statsDisabled": "禁用提醒",
+    "enabledSuccess": "提醒已启用",
+    "disabledSuccess": "提醒已禁用",
+    "typeSpeech": "语音播报",
+    "typeAudio": "音频播放",
+    "columnName": "提醒名称",
+    "triggerAny": "任何增长",
+    "columnMethod": "提醒方式",
+    "columnStatus": "状态",
+    "enabled": "启用",
+    "disabled": "禁用",
+    "columnCreatedAt": "创建时间",
+    "columnActions": "操作",
+    "deleteConfirmTitle": "确定要删除这个提醒配置吗？",
+    "deleteConfirmContent": "删除后将无法恢复。",
+    "pageSubtitle": "为 {{metricName}} 配置增长提醒，支持语音播报和音频播放",
+    "alreadyHasEnabled": "已有启用的提醒",
+    "createAlert": "创建提醒",
+    "totalRecords": "共 {{total}} 条记录",
+    "emptyText": "暂无提醒配置，点击上方按钮创建第一个提醒"
   },
   "alertCreate": {
     "loginRequired": "请先登录",
@@ -845,7 +926,21 @@
     "metricNotFound": "未找到匹配的指标",
     "availableMetrics": "可用指标",
     "receivedWSMessage": "收到WebSocket消息",
-    "wsStatusChanged": "WebSocket连接状态变化"
+    "wsStatusChanged": "WebSocket连接状态变化",
+    "pageTitle": "实时监控大屏",
+    "pageTitleSuffix": "实时监控大屏",
+    "notFoundTitle": "产品不存在",
+    "backToProducts": "返回产品列表",
+    "settingsTooltip": "监控大屏设置",
+    "themeEntry": "主题",
+    "themeEntryTooltip": "快速切换大屏主题",
+    "trendsTitle": "指标趋势分析",
+    "trendsSubtitle": "最近7天的数据变化趋势",
+    "trendSuffix": "趋势",
+    "lastUpdated": "最后更新",
+    "githubRepo": "GitHub 仓库",
+    "voiceOnShort": "语音开",
+    "voiceOffShort": "语音关"
   },
   "productNotifications": {
     "loginRequired": "请先登录",
@@ -858,6 +953,25 @@
     "testSuccessCheck": "测试通知发送成功，请检查接收终端",
     "testFailed": "测试通知失败",
     "fillRequiredFields": "请先填写必填字段",
+    "pageTitle": "外部通知配置",
+    "pageDescription": "为产品 \"{{productName}}\" 配置指标变更通知",
+    "addNotification": "添加通知",
+    "emptyNotifications": "暂无通知配置，点击上方\"添加通知\"按钮开始配置",
+    "editNotificationTitle": "编辑通知配置",
+    "addNotificationTitle": "添加通知配置",
+    "recordsTitle": "通知发送记录",
+    "statsTotalSent": "总发送",
+    "statsSuccess": "成功",
+    "statsFailure": "失败",
+    "statsRetrying": "重试中",
+    "viewDetail": "查看详情",
+    "recordDetailTitle": "通知记录详情",
+    "breadcrumbProducts": "产品列表",
+    "breadcrumbProductDetail": "产品详情",
+    "breadcrumbExternalNotifications": "外部通知",
+    "back": "返回",
+    "templatePreviewTitle": "模板预览",
+    "deleteConfirm": "确定要删除这个通知配置吗？",
     "types": {
       "workWechat": "企业微信",
       "dingtalk": "钉钉群",
@@ -1658,6 +1772,11 @@
       "productName": "产品名称"
     },
     "defaultBody": "{\n  \"metric\": \"{{metric_name}}\",\n  \"old_value\": \"{{old_value}}\",\n  \"new_value\": \"{{new_value}}\",\n  \"change\": \"{{change}}\",\n  \"timestamp\": \"{{timestamp}}\"\n}"
+  },
+  "themeScheduler": {
+    "title": "主题调度",
+    "create": "创建调度",
+    "empty": "暂无调度，点击上方按钮创建"
   },
   "breadcrumb": {
     "home": "首页",

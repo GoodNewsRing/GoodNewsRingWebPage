@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react';
 import { Upload, Input, Switch, Slider, Button, message, Space, Spin, Typography, Row, Col, Tooltip } from 'antd';
+import { useTranslation } from 'react-i18next';
 import {
   UploadOutlined,
   DeleteOutlined,
@@ -21,266 +22,315 @@ import './BackgroundImageUploader.css';
 
 const { Text } = Typography;
 
+const PRESET_CATEGORY_EN_MAP: Record<string, string> = {
+  'Gradient': 'Gradient',
+  'Technology': 'Technology',
+  'Abstract': 'Abstract',
+  'Nature': 'Nature',
+  'City': 'City',
+  'Space': 'Space',
+  'Texture': 'Texture',
+};
+
+const PRESET_NAME_EN_MAP: Record<string, string> = {
+  'Purple Gradient': 'Purple Gradient',
+  'Blue Starfield': 'Blue Starfield',
+  'Sunset Gradient': 'Sunset Gradient',
+  'Dreamy Pink': 'Dreamy Pink',
+  'Warm Orange': 'Warm Orange',
+  'Fresh Green': 'Fresh Green',
+  'Deep Tech Blue': 'Deep Tech Blue',
+  'Circuit Board': 'Circuit Board',
+  'Network Nodes': 'Network Nodes',
+  'Data Stream': 'Data Stream',
+  'Server Room': 'Server Room',
+  'Abstract Waves': 'Abstract Waves',
+  'Light Trails': 'Light Trails',
+  'Geometric Shapes': 'Geometric Shapes',
+  'Smoky Mist': 'Smoky Mist',
+  'Liquid Metal': 'Liquid Metal',
+  'Marble Texture': 'Marble Texture',
+  'Mountain Clouds': 'Mountain Clouds',
+  'Aurora': 'Aurora',
+  'Deep Ocean Blue': 'Deep Ocean Blue',
+  'Misty Forest': 'Misty Forest',
+  'Starry Sky': 'Starry Sky',
+  'Waterfall Flow': 'Waterfall Flow',
+  'City Nightscape': 'City Nightscape',
+  'Skyline': 'Skyline',
+  'Neon Lights': 'Neon Lights',
+  'Rainy Street': 'Rainy Street',
+  'Galaxy': 'Galaxy',
+  'Nebula': 'Nebula',
+  'Earth': 'Earth',
+  'Moon Surface': 'Moon Surface',
+  'Milky Way Arch': 'Milky Way Arch',
+  'Dark Texture': 'Dark Texture',
+  'Concrete Texture': 'Concrete Texture',
+  'Wood Grain': 'Wood Grain',
+  'Brushed Metal': 'Brushed Metal',
+};
+
 // 内置精美背景图片列表 (使用 Unsplash 免费图片)
 const PRESET_BACKGROUNDS = [
-  // 渐变类
+  // Gradient类
   {
     id: 'gradient-purple',
-    name: '紫色渐变',
+    name: 'Purple Gradient',
     url: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=200&q=60',
-    category: '渐变',
+    category: 'Gradient',
   },
   {
     id: 'gradient-blue',
-    name: '蓝色星空',
+    name: 'Blue Starfield',
     url: 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?w=200&q=60',
-    category: '渐变',
+    category: 'Gradient',
   },
   {
     id: 'gradient-sunset',
-    name: '日落渐变',
+    name: 'Sunset Gradient',
     url: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1495616811223-4d98c6e9c869?w=200&q=60',
-    category: '渐变',
+    category: 'Gradient',
   },
   {
     id: 'gradient-pink',
-    name: '粉色梦幻',
+    name: 'Dreamy Pink',
     url: 'https://images.unsplash.com/photo-1557683311-eac922347aa1?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1557683311-eac922347aa1?w=200&q=60',
-    category: '渐变',
+    category: 'Gradient',
   },
   {
     id: 'gradient-orange',
-    name: '橙色暖阳',
+    name: 'Warm Orange',
     url: 'https://images.unsplash.com/photo-1557682224-5b8590cd9ec5?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1557682224-5b8590cd9ec5?w=200&q=60',
-    category: '渐变',
+    category: 'Gradient',
   },
   {
     id: 'gradient-green',
-    name: '绿色清新',
+    name: 'Fresh Green',
     url: 'https://images.unsplash.com/photo-1557682260-96773eb01377?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1557682260-96773eb01377?w=200&q=60',
-    category: '渐变',
+    category: 'Gradient',
   },
-  // 科技类
+  // Technology类
   {
     id: 'tech-dark',
-    name: '科技深蓝',
+    name: 'Deep Tech Blue',
     url: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=200&q=60',
-    category: '科技',
+    category: 'Technology',
   },
   {
     id: 'tech-circuit',
-    name: '电路板',
+    name: 'Circuit Board',
     url: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=200&q=60',
-    category: '科技',
+    category: 'Technology',
   },
   {
     id: 'tech-network',
-    name: '网络节点',
+    name: 'Network Nodes',
     url: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=200&q=60',
-    category: '科技',
+    category: 'Technology',
   },
   {
     id: 'tech-data',
-    name: '数据流',
+    name: 'Data Stream',
     url: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=200&q=60',
-    category: '科技',
+    category: 'Technology',
   },
   {
     id: 'tech-server',
-    name: '服务器机房',
+    name: 'Server Room',
     url: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=200&q=60',
-    category: '科技',
+    category: 'Technology',
   },
-  // 抽象类
+  // Abstract类
   {
     id: 'abstract-wave',
-    name: '抽象波浪',
+    name: 'Abstract Waves',
     url: 'https://images.unsplash.com/photo-1557683316-973673baf926?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1557683316-973673baf926?w=200&q=60',
-    category: '抽象',
+    category: 'Abstract',
   },
   {
     id: 'abstract-lines',
-    name: '流光线条',
+    name: 'Light Trails',
     url: 'https://images.unsplash.com/photo-1550684376-efcbd6e3f031?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1550684376-efcbd6e3f031?w=200&q=60',
-    category: '抽象',
+    category: 'Abstract',
   },
   {
     id: 'abstract-geometric',
-    name: '几何图形',
+    name: 'Geometric Shapes',
     url: 'https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1558591710-4b4a1ae0f04d?w=200&q=60',
-    category: '抽象',
+    category: 'Abstract',
   },
   {
     id: 'abstract-smoke',
-    name: '烟雾缭绕',
+    name: 'Smoky Mist',
     url: 'https://images.unsplash.com/photo-1507400492013-162706c8c05e?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1507400492013-162706c8c05e?w=200&q=60',
-    category: '抽象',
+    category: 'Abstract',
   },
   {
     id: 'abstract-liquid',
-    name: '液态金属',
+    name: 'Liquid Metal',
     url: 'https://images.unsplash.com/photo-1567095761054-7a02e69e5c43?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1567095761054-7a02e69e5c43?w=200&q=60',
-    category: '抽象',
+    category: 'Abstract',
   },
   {
     id: 'abstract-marble',
-    name: '大理石纹',
+    name: 'Marble Texture',
     url: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&q=60',
-    category: '抽象',
+    category: 'Abstract',
   },
-  // 自然类
+  // Nature类
   {
     id: 'nature-mountain',
-    name: '山峦云海',
+    name: 'Mountain Clouds',
     url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=200&q=60',
-    category: '自然',
+    category: 'Nature',
   },
   {
     id: 'nature-aurora',
-    name: '极光',
+    name: 'Aurora',
     url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=200&q=60',
-    category: '自然',
+    category: 'Nature',
   },
   {
     id: 'nature-ocean',
-    name: '深海蓝',
+    name: 'Deep Ocean Blue',
     url: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=200&q=60',
-    category: '自然',
+    category: 'Nature',
   },
   {
     id: 'nature-forest',
-    name: '森林迷雾',
+    name: 'Misty Forest',
     url: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=200&q=60',
-    category: '自然',
+    category: 'Nature',
   },
   {
     id: 'nature-stars',
-    name: '星空璀璨',
+    name: 'Starry Sky',
     url: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=200&q=60',
-    category: '自然',
+    category: 'Nature',
   },
   {
     id: 'nature-waterfall',
-    name: '瀑布飞流',
+    name: 'Waterfall Flow',
     url: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=200&q=60',
-    category: '自然',
+    category: 'Nature',
   },
-  // 城市类
+  // City类
   {
     id: 'city-night',
-    name: '城市夜景',
+    name: 'City Nightscape',
     url: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=200&q=60',
-    category: '城市',
+    category: 'City',
   },
   {
     id: 'city-skyline',
-    name: '天际线',
+    name: 'Skyline',
     url: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=200&q=60',
-    category: '城市',
+    category: 'City',
   },
   {
     id: 'city-lights',
-    name: '霓虹灯火',
+    name: 'Neon Lights',
     url: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=200&q=60',
-    category: '城市',
+    category: 'City',
   },
   {
     id: 'city-rain',
-    name: '雨夜街道',
+    name: 'Rainy Street',
     url: 'https://images.unsplash.com/photo-1428592953211-077101b2021b?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1428592953211-077101b2021b?w=200&q=60',
-    category: '城市',
+    category: 'City',
   },
-  // 宇宙类
+  // Space类
   {
     id: 'space-galaxy',
-    name: '银河星系',
+    name: 'Galaxy',
     url: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=200&q=60',
-    category: '宇宙',
+    category: 'Space',
   },
   {
     id: 'space-nebula',
-    name: '星云',
+    name: 'Nebula',
     url: 'https://images.unsplash.com/photo-1464802686167-b939a6910659?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1464802686167-b939a6910659?w=200&q=60',
-    category: '宇宙',
+    category: 'Space',
   },
   {
     id: 'space-earth',
-    name: '地球',
+    name: 'Earth',
     url: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=200&q=60',
-    category: '宇宙',
+    category: 'Space',
   },
   {
     id: 'space-moon',
-    name: '月球表面',
+    name: 'Moon Surface',
     url: 'https://images.unsplash.com/photo-1522030299830-16b8d3d049fe?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1522030299830-16b8d3d049fe?w=200&q=60',
-    category: '宇宙',
+    category: 'Space',
   },
   {
     id: 'space-milkyway',
-    name: '银河拱桥',
+    name: 'Milky Way Arch',
     url: 'https://images.unsplash.com/photo-1507400492013-162706c8c05e?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1507400492013-162706c8c05e?w=200&q=60',
-    category: '宇宙',
+    category: 'Space',
   },
-  // 纹理类
+  // Texture类
   {
     id: 'texture-dark',
-    name: '深色纹理',
+    name: 'Dark Texture',
     url: 'https://images.unsplash.com/photo-1557682257-2f9c37a3a5f3?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1557682257-2f9c37a3a5f3?w=200&q=60',
-    category: '纹理',
+    category: 'Texture',
   },
   {
     id: 'texture-concrete',
-    name: '水泥质感',
+    name: 'Concrete Texture',
     url: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=200&q=60',
-    category: '纹理',
+    category: 'Texture',
   },
   {
     id: 'texture-wood',
-    name: '木纹',
+    name: 'Wood Grain',
     url: 'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=200&q=60',
-    category: '纹理',
+    category: 'Texture',
   },
   {
     id: 'texture-metal',
-    name: '金属拉丝',
+    name: 'Brushed Metal',
     url: 'https://images.unsplash.com/photo-1553949345-eb786bb3f7ba?w=1920&q=80',
     thumbnail: 'https://images.unsplash.com/photo-1553949345-eb786bb3f7ba?w=200&q=60',
-    category: '纹理',
+    category: 'Texture',
   },
 ];
 
@@ -305,6 +355,10 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
   onOpacityChange,
   onRemove,
 }) => {
+  const { i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
+  const localizePresetName = (name: string) => (i18n.language === 'en-US' ? (PRESET_NAME_EN_MAP[name] || name) : name);
+  const localizePresetCategory = (category: string) => (i18n.language === 'en-US' ? (PRESET_CATEGORY_EN_MAP[category] || category) : category);
   const [uploading, setUploading] = useState(false);
   const [urlInput, setUrlInput] = useState('');
   const [urlLoading, setUrlLoading] = useState(false);
@@ -325,10 +379,10 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
       const result = await productDashboardUserSettingsService.uploadBackgroundImage(productId, file);
       onImageChange(result.url);
       onEnabledChange(true);
-      message.success('背景图片上传成功');
+      message.success(l('背景图片上传成功', 'Background image uploaded successfully'));
     } catch (error) {
       console.error('上传失败:', error);
-      message.error('图片上传失败，请重试');
+      message.error(l('图片上传失败，请重试', 'Image upload failed, please try again'));
     } finally {
       setUploading(false);
     }
@@ -347,7 +401,7 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
   // 处理URL输入
   const handleUrlSubmit = async () => {
     if (!urlInput.trim()) {
-      message.warning('请输入图片URL');
+      message.warning(l('请输入图片URL', 'Please enter image URL'));
       return;
     }
 
@@ -376,10 +430,10 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
       onImageChange(urlInput);
       onEnabledChange(true);
       setUrlInput('');
-      message.success('背景图片设置成功');
+      message.success(l('背景图片设置成功', 'Background image configured successfully'));
     } catch (error) {
       console.error('设置URL失败:', error);
-      message.error('设置背景图片失败');
+      message.error(l('设置背景图片失败', 'Failed to set background image'));
     } finally {
       setUrlLoading(false);
     }
@@ -390,10 +444,10 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
     try {
       await productDashboardUserSettingsService.deleteBackgroundImage(productId);
       onRemove();
-      message.success('背景图片已删除');
+      message.success(l('背景图片已删除', 'Background image deleted'));
     } catch (error) {
       console.error('删除失败:', error);
-      message.error('删除背景图片失败');
+      message.error(l('删除背景图片失败', 'Failed to delete background image'));
     }
   };
 
@@ -406,7 +460,7 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
       onEnabledChange(checked);
     } catch (error) {
       console.error('更新失败:', error);
-      message.error('更新设置失败');
+      message.error(l('更新设置失败', 'Failed to update settings'));
     }
   };
 
@@ -420,7 +474,7 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
       onOpacityChange(opacityValue);
     } catch (error) {
       console.error('更新失败:', error);
-      message.error('更新设置失败');
+      message.error(l('更新设置失败', 'Failed to update settings'));
     }
   };
 
@@ -434,10 +488,10 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
       });
       onImageChange(preset.url);
       onEnabledChange(true);
-      message.success(`已选择背景：${preset.name}`);
+      message.success(l(`已选择背景：${preset.name}`, `Selected background: ${localizePresetName(preset.name)}`));
     } catch (error) {
       console.error('设置背景失败:', error);
-      message.error('设置背景图片失败');
+      message.error(l('设置背景图片失败', 'Failed to set background image'));
       setSelectedPreset(null);
     }
   };
@@ -447,7 +501,7 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
       {/* 启用开关 */}
       <div className="setting-row">
         <div className="setting-info">
-          <Text className="setting-name">启用背景图片</Text>
+          <Text className="setting-name">{l('启用背景图片', 'Enable Background Image')}</Text>
         </div>
         <Switch
           checked={enabled}
@@ -461,10 +515,10 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
       {imageUrl && (
         <div className="current-background">
           <div className="preview-container">
-            <img src={imageUrl} alt="当前背景" className="preview-image" />
+            <img src={imageUrl} alt={l('当前背景', 'Current background')} className="preview-image" />
             <div className="preview-overlay" style={{ opacity: 1 - opacity }}>
               <CheckCircleOutlined />
-              <span>当前背景</span>
+              <span>{l('当前背景', 'Current')}</span>
             </div>
           </div>
           <Button
@@ -474,7 +528,7 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
             onClick={handleRemove}
             className="remove-btn"
           >
-            删除背景
+            {l('删除背景', 'Remove')}
           </Button>
         </div>
       )}
@@ -483,7 +537,7 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
       {imageUrl && (
         <div className={`setting-row ${!enabled ? 'disabled' : ''}`}>
           <div className="setting-info">
-            <Text className="setting-name">背景透明度</Text>
+            <Text className="setting-name">{l('背景透明度', 'Background Opacity')}</Text>
             <Text className="setting-value">{Math.round(opacity * 100)}%</Text>
           </div>
           <div className="setting-slider">
@@ -507,7 +561,7 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
           onClick={() => setInputMode('preset')}
           size="small"
         >
-          精选图片
+          {l('精选图片', 'Gallery')}
         </Button>
         <Button
           type={inputMode === 'upload' ? 'primary' : 'default'}
@@ -515,7 +569,7 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
           onClick={() => setInputMode('upload')}
           size="small"
         >
-          上传图片
+          {l('上传图片', 'Upload')}
         </Button>
         <Button
           type={inputMode === 'url' ? 'primary' : 'default'}
@@ -523,7 +577,7 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
           onClick={() => setInputMode('url')}
           size="small"
         >
-          输入URL
+          {l('输入URL', 'Input URL')}
         </Button>
       </div>
 
@@ -531,21 +585,21 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
       {inputMode === 'preset' && (
         <div className="preset-section">
           <Text type="secondary" className="preset-hint">
-            精选高清背景图片，点击即可应用
+            {l('精选高清背景图片，点击即可应用', 'Curated HD backgrounds. Click to apply.')}
           </Text>
           <Row gutter={[12, 12]} className="preset-grid">
             {PRESET_BACKGROUNDS.map((preset) => (
               <Col xs={8} sm={6} key={preset.id}>
-                <Tooltip title={`${preset.name} (${preset.category})`}>
+                <Tooltip title={`${localizePresetName(preset.name)} (${localizePresetCategory(preset.category)})`}>
                   <div
                     className={`preset-item ${imageUrl === preset.url ? 'selected' : ''} ${selectedPreset === preset.id ? 'loading' : ''}`}
                     onClick={() => handlePresetSelect(preset)}
                   >
-                    <img src={preset.thumbnail} alt={preset.name} />
+                    <img src={preset.thumbnail} alt={localizePresetName(preset.name)} />
                     <div className="preset-overlay">
                       {imageUrl === preset.url && <CheckCircleOutlined />}
                     </div>
-                    <span className="preset-name">{preset.name}</span>
+                    <span className="preset-name">{localizePresetName(preset.name)}</span>
                   </div>
                 </Tooltip>
               </Col>
@@ -561,16 +615,16 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
             {uploading ? (
               <div className="upload-loading">
                 <Spin />
-                <p>上传中...</p>
+                <p>{l('上传中...', 'Uploading...')}</p>
               </div>
             ) : (
               <>
                 <p className="ant-upload-drag-icon">
                   <PictureOutlined />
                 </p>
-                <p className="ant-upload-text">点击或拖拽图片到此处上传</p>
+                <p className="ant-upload-text">{l('点击或拖拽图片到此处上传', 'Click or drag an image here to upload')}</p>
                 <p className="ant-upload-hint">
-                  支持 JPEG、PNG、WebP 格式，最大 {formatFileSize(MAX_IMAGE_SIZE)}
+                  {l('支持 JPEG、PNG、WebP 格式，最大', 'Supports JPEG, PNG, WebP. Max size')} {formatFileSize(MAX_IMAGE_SIZE)}
                 </p>
               </>
             )}
@@ -583,7 +637,7 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
         <div className="url-section">
           <Space.Compact style={{ width: '100%' }}>
             <Input
-              placeholder="输入图片URL (http:// 或 https://)"
+              placeholder={l('输入图片URL (http:// 或 https://)', 'Enter image URL (http:// or https://)')}
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
               onPressEnter={handleUrlSubmit}
@@ -594,11 +648,11 @@ const BackgroundImageUploader: React.FC<BackgroundImageUploaderProps> = ({
               onClick={handleUrlSubmit}
               loading={urlLoading}
             >
-              确定
+              {l('确定', 'Apply')}
             </Button>
           </Space.Compact>
           <Text type="secondary" className="url-hint">
-            输入外部图片的完整URL地址
+            {l('输入外部图片的完整URL地址', 'Enter the full URL of an external image')}
           </Text>
         </div>
       )}

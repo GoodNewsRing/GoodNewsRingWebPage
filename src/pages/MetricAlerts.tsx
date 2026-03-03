@@ -89,13 +89,13 @@ const MetricAlerts: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取指标信息失败');
+        throw new Error(t('metricAlerts.fetchMetricFailed'));
       }
 
       const data = await response.json();
       setMetric(data.metric);
     } catch (error) {
-      console.error('获取指标信息失败:', error);
+      console.error('fetch metric failed:', error);
       message.error(t('metricAlerts.fetchMetricFailed'));
     }
   };
@@ -116,7 +116,7 @@ const MetricAlerts: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取提醒配置失败');
+        throw new Error(t('metricAlerts.fetchFailed'));
       }
 
       const data = await response.json();
@@ -128,7 +128,7 @@ const MetricAlerts: React.FC = () => {
       //   await createDefaultAlert();
       // }
     } catch (error) {
-      console.error('获取提醒配置失败:', error);
+      console.error('fetch alerts failed:', error);
       message.error(t('metricAlerts.fetchFailed'));
     } finally {
       setLoading(false);
@@ -163,13 +163,13 @@ const MetricAlerts: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('删除提醒配置失败');
+        throw new Error(t('metricAlerts.deleteFailed'));
       }
 
       message.success(t('metricAlerts.deleteSuccess'));
       fetchAlerts();
     } catch (error) {
-      console.error('删除提醒配置失败:', error);
+      console.error('delete alert failed:', error);
       message.error(t('metricAlerts.deleteFailed'));
     }
   };
@@ -211,13 +211,13 @@ const MetricAlerts: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('更新提醒状态失败');
+        throw new Error(t('metricAlerts.updateStatusFailed'));
       }
 
-      message.success(`提醒已${enabled ? '启用' : '禁用'}`);
+      message.success(enabled ? t('metricAlerts.enabledSuccess') : t('metricAlerts.disabledSuccess'));
       fetchAlerts();
     } catch (error) {
-      console.error('更新提醒状态失败:', error);
+      console.error('update status failed:', error);
       message.error(t('metricAlerts.updateStatusFailed'));
     }
   };
@@ -242,7 +242,7 @@ const MetricAlerts: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('测试提醒失败');
+        throw new Error(t('metricAlerts.testFailed'));
       }
 
       const data = await response.json();
@@ -267,7 +267,7 @@ const MetricAlerts: React.FC = () => {
         });
       }
     } catch (error) {
-      console.error('测试提醒失败:', error);
+      console.error('test alert failed:', error);
       message.error(t('metricAlerts.testFailed'));
     }
   };
@@ -280,8 +280,8 @@ const MetricAlerts: React.FC = () => {
   // 获取提醒类型标签
   const getAlertTypeTag = (type: string) => {
     const typeMap: { [key: string]: { color: string; icon: React.ReactNode; text: string } } = {
-      'speech': { color: 'blue', icon: <SoundOutlined />, text: '语音播报' },
-      'audio': { color: 'green', icon: <AudioOutlined />, text: '音频播放' },
+      'speech': { color: 'blue', icon: <SoundOutlined />, text: t('metricAlerts.typeSpeech') },
+      'audio': { color: 'green', icon: <AudioOutlined />, text: t('metricAlerts.typeAudio') },
     };
 
     const config = typeMap[type] || typeMap['speech'];
@@ -295,7 +295,7 @@ const MetricAlerts: React.FC = () => {
   // 表格列定义
   const columns = [
     {
-      title: '提醒名称',
+      title: t('metricAlerts.columnName'),
       dataIndex: 'name',
       key: 'name',
       render: (text: string, record: MetricAlert) => (
@@ -305,7 +305,7 @@ const MetricAlerts: React.FC = () => {
             <Text type="secondary" style={{ fontSize: '12px' }}>
               {record.trigger_condition ?
                 JSON.parse(record.trigger_condition).description :
-                '任何增长'
+                t('metricAlerts.triggerAny')
               }
             </Text>
           </div>
@@ -313,36 +313,36 @@ const MetricAlerts: React.FC = () => {
       ),
     },
     {
-      title: '提醒方式',
+      title: t('metricAlerts.columnMethod'),
       dataIndex: 'alert_type',
       key: 'alert_type',
       render: (type: string) => getAlertTypeTag(type),
     },
     {
-      title: '状态',
+      title: t('metricAlerts.columnStatus'),
       dataIndex: 'enabled',
       key: 'enabled',
       render: (enabled: boolean, record: MetricAlert) => (
         <Switch
           checked={enabled}
           onChange={(checked) => handleToggleStatus(record.id, checked)}
-          checkedChildren="启用"
-          unCheckedChildren="禁用"
+          checkedChildren={t('metricAlerts.enabled')}
+          unCheckedChildren={t('metricAlerts.disabled')}
         />
       ),
     },
     {
-      title: '创建时间',
+      title: t('metricAlerts.columnCreatedAt'),
       dataIndex: 'created_at',
       key: 'created_at',
       render: (date: string) => new Date(date).toLocaleString(),
     },
     {
-      title: '操作',
+      title: t('metricAlerts.columnActions'),
       key: 'actions',
       render: (_: any, record: MetricAlert) => (
         <Space size="small">
-          <Tooltip title="测试提醒">
+          <Tooltip title={t('metricAlerts.actionTest')}>
             <Button
               type="primary"
               size="small"
@@ -350,25 +350,25 @@ const MetricAlerts: React.FC = () => {
               onClick={() => handleTestAlert(record.id)}
             />
           </Tooltip>
-          <Tooltip title="编辑">
+          <Tooltip title={t('metricAlerts.actionEdit')}>
             <Button
               size="small"
               icon={<EditOutlined />}
               onClick={() => handleEditAlert(record)}
             />
           </Tooltip>
-          <Tooltip title="删除">
+          <Tooltip title={t('metricAlerts.actionDelete')}>
             <Button
               size="small"
               danger
               icon={<DeleteOutlined />}
               onClick={() => {
                 Modal.confirm({
-                  title: '确定要删除这个提醒配置吗？',
-                  content: '删除后将无法恢复。',
+                  title: t('metricAlerts.deleteConfirmTitle'),
+                  content: t('metricAlerts.deleteConfirmContent'),
                   onOk: () => handleDeleteAlert(record.id),
-                  okText: '确定',
-                  cancelText: '取消',
+                  okText: t('common.confirm'),
+                  cancelText: t('common.cancel'),
                 });
               }}
             />
@@ -397,10 +397,10 @@ const MetricAlerts: React.FC = () => {
       <div className="page-header">
         <div className="header-content">
           <Title level={2}>
-            <BellOutlined /> 提醒配置
+            <BellOutlined /> {t('metricAlerts.pageTitle')}
           </Title>
           <Text type="secondary">
-            为 {metric?.name} 配置增长提醒，支持语音播报和音频播放
+            {t('metricAlerts.pageSubtitle', { metricName: metric?.name || '-' })}
           </Text>
         </div>
         <Button
@@ -409,7 +409,7 @@ const MetricAlerts: React.FC = () => {
           onClick={() => navigate(`/products/${productId}/metrics/${metricId}/alerts/create`)}
           disabled={alerts.some(alert => alert.enabled)}
         >
-          {alerts.some(alert => alert.enabled) ? '已有启用的提醒' : '创建提醒'}
+          {alerts.some(alert => alert.enabled) ? t('metricAlerts.alreadyHasEnabled') : t('metricAlerts.createAlert')}
         </Button>
       </div>
 
@@ -418,7 +418,7 @@ const MetricAlerts: React.FC = () => {
         <Col xs={24} sm={8}>
           <Card>
             <Statistic
-              title="总提醒数"
+              title={t('metricAlerts.statsTotal')}
               value={alerts.length}
               prefix={<BellOutlined />}
               valueStyle={{ color: '#1890ff' }}
@@ -428,7 +428,7 @@ const MetricAlerts: React.FC = () => {
         <Col xs={24} sm={8}>
           <Card>
             <Statistic
-              title="启用提醒"
+              title={t('metricAlerts.statsEnabled')}
               value={alerts.filter(a => a.enabled).length}
               prefix={<BellOutlined />}
               valueStyle={{ color: '#52c41a' }}
@@ -438,7 +438,7 @@ const MetricAlerts: React.FC = () => {
         <Col xs={24} sm={8}>
           <Card>
             <Statistic
-              title="禁用提醒"
+              title={t('metricAlerts.statsDisabled')}
               value={alerts.filter(a => !a.enabled).length}
               prefix={<BellOutlined />}
               valueStyle={{ color: '#ff4d4f' }}
@@ -458,10 +458,10 @@ const MetricAlerts: React.FC = () => {
             pageSize: 10,
             showSizeChanger: true,
             showQuickJumper: true,
-            showTotal: (total) => `共 ${total} 条记录`,
+            showTotal: (total) => t('metricAlerts.totalRecords', { total }),
           }}
           locale={{
-            emptyText: '暂无提醒配置，点击上方按钮创建第一个提醒',
+            emptyText: t('metricAlerts.emptyText'),
           }}
         />
       </Card>

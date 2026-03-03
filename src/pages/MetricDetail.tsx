@@ -66,7 +66,8 @@ interface MetricReport {
 const MetricDetail: React.FC = () => {
   const { id: productId, metricId } = useParams<{ id: string; metricId: string }>();
   const navigate = useNavigate();
-  const { t: _t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const [metric, setMetric] = useState<Metric | null>(null);
   const [reports, setReports] = useState<MetricReport[]>([]);
   const [loading, setLoading] = useState(true);
@@ -78,7 +79,7 @@ const MetricDetail: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('metricDetail.loginRequired'));
         navigate('/login');
         return;
       }
@@ -91,14 +92,14 @@ const MetricDetail: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取指标详情失败');
+        throw new Error(t('metricDetail.fetchFailed'));
       }
 
       const data = await response.json();
       setMetric(data.metric);
     } catch (error) {
-      console.error('获取指标详情失败:', error);
-      message.error('获取指标详情失败');
+      console.error('fetch metric detail failed:', error);
+      message.error(t('metricDetail.fetchFailed'));
     }
   };
 
@@ -118,14 +119,14 @@ const MetricDetail: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取历史数据失败');
+        throw new Error(l('获取历史数据失败', 'Failed to fetch history data'));
       }
 
       const data = await response.json();
       setReports(data.history || []);
     } catch (error) {
-      console.error('获取历史数据失败:', error);
-      message.error('获取历史数据失败');
+      console.error('fetch history failed:', error);
+      message.error(l('获取历史数据失败', 'Failed to fetch history data'));
     } finally {
       setLoading(false);
     }
@@ -138,7 +139,7 @@ const MetricDetail: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('metricDetail.loginRequired'));
         return;
       }
 
@@ -152,14 +153,14 @@ const MetricDetail: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('更新指标状态失败');
+        throw new Error(l('更新指标状态失败', 'Failed to update metric status'));
       }
 
-      message.success(`指标已${enabled ? '启用' : '禁用'}`);
+      message.success(enabled ? l('指标已启用', 'Metric enabled') : l('指标已禁用', 'Metric disabled'));
       fetchMetric();
     } catch (error) {
-      console.error('更新指标状态失败:', error);
-      message.error('更新指标状态失败');
+      console.error('update metric status failed:', error);
+      message.error(l('更新指标状态失败', 'Failed to update metric status'));
     }
   };
 
@@ -168,7 +169,7 @@ const MetricDetail: React.FC = () => {
     try {
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('metricDetail.loginRequired'));
         return;
       }
 
@@ -181,14 +182,14 @@ const MetricDetail: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('删除指标失败');
+        throw new Error(l('删除指标失败', 'Failed to delete metric'));
       }
 
-      message.success('指标删除成功');
+      message.success(l('指标删除成功', 'Metric deleted successfully'));
       navigate(`/products/${productId}/metrics`);
     } catch (error) {
-      console.error('删除指标失败:', error);
-      message.error('删除指标失败');
+      console.error('delete metric failed:', error);
+      message.error(l('删除指标失败', 'Failed to delete metric'));
     }
   };
 
@@ -201,7 +202,7 @@ const MetricDetail: React.FC = () => {
       'github_issue': { color: 'orange', icon: <GithubOutlined />, text: 'GitHub Issues' },
       'github_pr': { color: 'purple', icon: <GithubOutlined />, text: 'GitHub PRs' },
       'http_api': { color: 'cyan', icon: <ApiOutlined />, text: 'HTTP API' },
-      'custom': { color: 'default', icon: <BarChartOutlined />, text: '自定义' },
+      'custom': { color: 'default', icon: <BarChartOutlined />, text: l('自定义', 'Custom') },
     };
 
     return typeMap[type] || typeMap['custom'];
@@ -210,9 +211,9 @@ const MetricDetail: React.FC = () => {
   // 复制到剪贴板
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text).then(() => {
-      message.success(`${label}已复制到剪贴板`);
+      message.success(`${label} ${l('已复制到剪贴板', 'copied to clipboard')}`);
     }).catch(() => {
-      message.error('复制失败');
+      message.error(l('复制失败', 'Copy failed'));
     });
   };
 
@@ -222,7 +223,7 @@ const MetricDetail: React.FC = () => {
       setTriggeringPull(true);
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('metricDetail.loginRequired'));
         return;
       }
 
@@ -236,18 +237,18 @@ const MetricDetail: React.FC = () => {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || '触发拉取失败');
+        throw new Error(errorData.error || l('触发拉取失败', 'Failed to trigger pull'));
       }
 
       await response.json();
-      message.success('数据拉取成功！');
+      message.success(l('数据拉取成功！', 'Data pull succeeded!'));
       
       // 刷新指标数据和历史记录
       fetchMetric();
       fetchReports();
     } catch (error: any) {
-      console.error('触发拉取失败:', error);
-      message.error(error.message || '触发拉取失败');
+      console.error('trigger pull failed:', error);
+      message.error(error.message || l('触发拉取失败', 'Failed to trigger pull'));
     } finally {
       setTriggeringPull(false);
     }
@@ -259,7 +260,7 @@ const MetricDetail: React.FC = () => {
       setSyncingGitHub(true);
       const token = localStorage.getItem('token');
       if (!token) {
-        message.error('请先登录');
+        message.error(t('metricDetail.loginRequired'));
         navigate('/login');
         return;
       }
@@ -275,7 +276,7 @@ const MetricDetail: React.FC = () => {
       if (!response.ok) {
         // 如果是401，说明token过期，跳转到登录页
         if (response.status === 401) {
-          message.error('登录已过期，请重新登录');
+          message.error(l('登录已过期，请重新登录', 'Login expired, please log in again'));
           localStorage.removeItem('token');
           localStorage.removeItem('user');
           navigate('/login');
@@ -283,18 +284,18 @@ const MetricDetail: React.FC = () => {
         }
         
         const errorData = await response.json();
-        throw new Error(errorData.error || '同步GitHub数据失败');
+        throw new Error(errorData.error || l('同步GitHub数据失败', 'Failed to sync GitHub data'));
       }
 
       await response.json();
-      message.success('GitHub数据同步成功！');
+      message.success(l('GitHub数据同步成功！', 'GitHub sync succeeded!'));
       
       // 刷新指标数据和历史记录
       fetchMetric();
       fetchReports();
     } catch (error: any) {
-      console.error('同步GitHub数据失败:', error);
-      message.error(error.message || '同步GitHub数据失败');
+      console.error('sync github failed:', error);
+      message.error(error.message || l('同步GitHub数据失败', 'Failed to sync GitHub data'));
     } finally {
       setSyncingGitHub(false);
     }
@@ -335,32 +336,32 @@ const MetricDetail: React.FC = () => {
           title={
             <Space>
               <GithubOutlined />
-              <span>GitHub同步配置</span>
+              <span>{l('GitHub同步配置', 'GitHub Sync Configuration')}</span>
             </Space>
           }
           style={{ marginTop: '16px' }}
         >
           <Alert
-            message="同步说明"
-            description="系统会按照设置的间隔自动从GitHub同步数据。您也可以点击下方按钮手动触发同步。"
+            message={l('同步说明', 'Sync Notes')}
+            description={l('系统会按照设置的间隔自动从GitHub同步数据。您也可以点击下方按钮手动触发同步。', 'System will sync data from GitHub at configured intervals. You can also trigger sync manually below.')}
             type="info"
             showIcon
             style={{ marginBottom: '16px' }}
           />
 
           <Descriptions column={1} bordered>
-            <Descriptions.Item label="仓库地址">
+            <Descriptions.Item label={l('仓库地址', 'Repository URL')}>
               {repoUrl ? (
                 <a href={repoUrl} target="_blank" rel="noopener noreferrer">
                   {repoUrl}
                 </a>
               ) : (
-                '未配置'
+                l('未配置', 'Not configured')
               )}
             </Descriptions.Item>
 
-            <Descriptions.Item label="同步间隔">
-              {config.syncInterval || '未配置'}
+            <Descriptions.Item label={l('同步间隔', 'Sync Interval')}>
+              {config.syncInterval || l('未配置', 'Not configured')}
             </Descriptions.Item>
           </Descriptions>
 
@@ -373,9 +374,9 @@ const MetricDetail: React.FC = () => {
               onClick={handleSyncGitHub}
               loading={syncingGitHub}
             >
-              手动同步GitHub数据
+              {l('手动同步GitHub数据', 'Sync GitHub Data')}
             </Button>
-            <Text type="secondary">点击此按钮立即从GitHub同步最新数据</Text>
+            <Text type="secondary">{l('点击此按钮立即从GitHub同步最新数据', 'Click to sync latest data from GitHub now')}</Text>
           </Space>
         </Card>
       );
@@ -397,30 +398,30 @@ const MetricDetail: React.FC = () => {
           title={
             <Space>
               <ApiOutlined />
-              <span>HTTP拉取配置</span>
+              <span>{l('HTTP拉取配置', 'HTTP Pull Configuration')}</span>
             </Space>
           }
           style={{ marginTop: '16px' }}
         >
           <Alert
-            message="拉取说明"
-            description="系统会按照设置的间隔自动从API拉取数据。您也可以点击下方按钮手动触发拉取。"
+            message={l('拉取说明', 'Pull Notes')}
+            description={l('系统会按照设置的间隔自动从API拉取数据。您也可以点击下方按钮手动触发拉取。', 'System will pull data from API at configured intervals. You can also trigger pull manually below.')}
             type="info"
             showIcon
             style={{ marginBottom: '16px' }}
           />
 
           <Descriptions column={1} bordered>
-            <Descriptions.Item label="API地址">
-              {config.apiUrl || '未配置'}
+            <Descriptions.Item label={l('API地址', 'API URL')}>
+              {config.apiUrl || l('未配置', 'Not configured')}
             </Descriptions.Item>
 
-            <Descriptions.Item label="拉取间隔">
-              {config.pullInterval || '未配置'}
+            <Descriptions.Item label={l('拉取间隔', 'Pull Interval')}>
+              {config.pullInterval || l('未配置', 'Not configured')}
             </Descriptions.Item>
 
-            <Descriptions.Item label="响应值路径">
-              {config.responseValuePath || '未配置'}
+            <Descriptions.Item label={l('响应值路径', 'Response Value Path')}>
+              {config.responseValuePath || l('未配置', 'Not configured')}
             </Descriptions.Item>
           </Descriptions>
 
@@ -433,9 +434,9 @@ const MetricDetail: React.FC = () => {
               onClick={handleTriggerPull}
               loading={triggeringPull}
             >
-              手动触发拉取
+              {l('手动触发拉取', 'Trigger Pull')}
             </Button>
-            <Text type="secondary">点击此按钮立即从API拉取最新数据</Text>
+            <Text type="secondary">{l('点击此按钮立即从API拉取最新数据', 'Click to pull latest data from API now')}</Text>
           </Space>
         </Card>
       );
@@ -460,13 +461,13 @@ const MetricDetail: React.FC = () => {
         // 如果是JSON path selector（包含点），生成嵌套结构
         pushDataExample = {
           ...generateNestedJson(valueField, 123),
-          message: "数据更新说明（可选）"
+          message: l("数据更新说明（可选）", "Data update note (optional)")
         };
       } else {
         // 如果是简单字段名，直接使用
         pushDataExample = {
           [valueField]: 123,
-          message: "数据更新说明（可选）"
+          message: l("数据更新说明（可选）", "Data update note (optional)")
         };
       }
 
@@ -475,14 +476,14 @@ const MetricDetail: React.FC = () => {
           title={
             <Space>
               <SendOutlined />
-              <span>HTTP推送配置</span>
+              <span>{l('HTTP推送配置', 'HTTP Push Configuration')}</span>
             </Space>
           }
           style={{ marginTop: '16px' }}
         >
           <Alert
-            message="推送说明"
-            description="使用以下信息向您的指标推送数据。请妥善保管认证令牌，不要泄露给他人。"
+            message={l('推送说明', 'Push Notes')}
+            description={l('使用以下信息向您的指标推送数据。请妥善保管认证令牌，不要泄露给他人。', 'Use the following information to push data to your metric. Keep auth token safe and do not expose it.')}
             type="info"
             showIcon
             style={{ marginBottom: '16px' }}
@@ -492,7 +493,7 @@ const MetricDetail: React.FC = () => {
             <Descriptions.Item label="Webhook URL">
               <Input.Group compact>
                 <Input
-                  value={config.webhookUrl || '未生成'}
+                  value={config.webhookUrl || l('未生成', 'Not generated')}
                   readOnly
                   style={{ width: 'calc(100% - 32px)' }}
                 />
@@ -504,44 +505,44 @@ const MetricDetail: React.FC = () => {
               </Input.Group>
             </Descriptions.Item>
 
-            <Descriptions.Item label="认证令牌">
+            <Descriptions.Item label={l('认证令牌', 'Auth Token')}>
               <Input.Group compact>
                 <Input.Password
-                  value={config.authToken || '未生成'}
+                  value={config.authToken || l('未生成', 'Not generated')}
                   readOnly
                   style={{ width: 'calc(100% - 32px)' }}
                 />
                 <Button
                   icon={<CopyOutlined />}
-                  onClick={() => copyToClipboard(config.authToken || '', '认证令牌')}
+                  onClick={() => copyToClipboard(config.authToken || '', l('认证令牌', 'Auth Token'))}
                   disabled={!config.authToken}
                 />
               </Input.Group>
             </Descriptions.Item>
 
-            <Descriptions.Item label="数据格式">
+            <Descriptions.Item label={l('数据格式', 'Data Format')}>
               {config.dataFormat || 'JSON'}
             </Descriptions.Item>
 
-            <Descriptions.Item label="字段JSON Path Selector">
-              {config.valueField || '未配置'}
+            <Descriptions.Item label={l('字段JSON Path Selector', 'Field JSON Path Selector')}>
+              {config.valueField || l('未配置', 'Not configured')}
             </Descriptions.Item>
           </Descriptions>
 
           <Divider />
 
-          <Typography.Title level={5}>推送示例</Typography.Title>
+          <Typography.Title level={5}>{l('推送示例', 'Push Example')}</Typography.Title>
 
           {/* JSON数据示例 */}
           <div style={{ marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <Typography.Text strong>JSON数据格式：</Typography.Text>
+              <Typography.Text strong>{l('JSON数据格式：', 'JSON data format:')}</Typography.Text>
               <Button
                 size="small"
                 icon={<CopyOutlined />}
-                onClick={() => copyToClipboard(JSON.stringify(pushDataExample, null, 2), 'JSON示例')}
+                onClick={() => copyToClipboard(JSON.stringify(pushDataExample, null, 2), l('JSON示例', 'JSON example'))}
               >
-                复制JSON
+                {l('复制JSON', 'Copy JSON')}
               </Button>
             </div>
             <Typography.Text
@@ -562,16 +563,16 @@ const MetricDetail: React.FC = () => {
           {/* cURL命令示例 */}
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-              <Typography.Text strong>cURL命令示例：</Typography.Text>
+              <Typography.Text strong>{l('cURL命令示例：', 'cURL command example:')}</Typography.Text>
               <Button
                 size="small"
                 icon={<CopyOutlined />}
                 onClick={() => copyToClipboard(
                   `curl -X POST "${config.webhookUrl || 'YOUR_WEBHOOK_URL'}" \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer ${config.authToken || 'YOUR_AUTH_TOKEN'}" \\\n  -d '${JSON.stringify(pushDataExample, null, 2)}'`,
-                  'cURL命令'
+                  l('cURL命令', 'cURL command')
                 )}
               >
-                复制命令
+                {l('复制命令', 'Copy command')}
               </Button>
             </div>
             <Typography.Text
@@ -601,13 +602,13 @@ const MetricDetail: React.FC = () => {
   // 历史数据表格列
   const historyColumns = [
     {
-      title: '时间',
+      title: l('时间', 'Time'),
       dataIndex: 'created_at',
       key: 'created_at',
       render: (date: string) => new Date(date).toLocaleString(),
     },
     {
-      title: '数值',
+      title: l('数值', 'Value'),
       dataIndex: 'value',
       key: 'value',
       render: (value: number) => (
@@ -617,7 +618,7 @@ const MetricDetail: React.FC = () => {
       ),
     },
     {
-      title: '变化',
+      title: l('变化', 'Change'),
       dataIndex: 'change',
       key: 'change',
       render: (change: number) => {
@@ -632,7 +633,7 @@ const MetricDetail: React.FC = () => {
       },
     },
     {
-      title: '说明',
+      title: l('说明', 'Description'),
       dataIndex: 'message',
       key: 'message',
       render: (message: string) => message || '-',
@@ -647,7 +648,7 @@ const MetricDetail: React.FC = () => {
   }, [metricId]);
 
   if (!metric) {
-    return <div>加载中...</div>;
+    return <div>{t('common.loading')}</div>;
   }
 
   const typeInfo = getMetricTypeInfo(metric.type);
@@ -659,7 +660,7 @@ const MetricDetail: React.FC = () => {
       <div className="page-header">
         <div className="header-content">
           <Title level={2}>{metric.name}</Title>
-          <Text type="secondary">{metric.description || '暂无描述'}</Text>
+          <Text type="secondary">{metric.description || l('暂无描述', 'No description')}</Text>
         </div>
         <Space>
           <Button
@@ -669,34 +670,34 @@ const MetricDetail: React.FC = () => {
               fetchReports();
             }}
           >
-            刷新
+            {l('刷新', 'Refresh')}
           </Button>
           <Button
             icon={<EditOutlined />}
             onClick={() => navigate(`/products/${productId}/metrics/${metricId}/edit`)}
           >
-            编辑
+            {l('编辑', 'Edit')}
           </Button>
           <Button
             icon={<SettingOutlined />}
             onClick={() => navigate(`/products/${productId}/metrics/${metricId}/alerts`)}
           >
-            提醒配置
+            {l('提醒配置', 'Alert Configuration')}
           </Button>
           <Button
             danger
             icon={<DeleteOutlined />}
             onClick={() => {
               Modal.confirm({
-                title: '确定要删除这个指标吗？',
-                content: '删除后将无法恢复，相关的历史数据也会被删除。',
+                title: l('确定要删除这个指标吗？', 'Are you sure you want to delete this metric?'),
+                content: l('删除后将无法恢复，相关的历史数据也会被删除。', 'This action cannot be undone and related history data will be removed.'),
                 onOk: handleDeleteMetric,
-                okText: '确定',
-                cancelText: '取消',
+                okText: t('common.confirm'),
+                cancelText: t('common.cancel'),
               });
             }}
           >
-            删除
+            {l('删除', 'Delete')}
           </Button>
         </Space>
       </div>
@@ -706,7 +707,7 @@ const MetricDetail: React.FC = () => {
         <Col xs={24} sm={8}>
           <Card>
             <Statistic
-              title="当前数值"
+              title={t('metricDetail.currentValue')}
               value={latestReport?.value || 0}
               suffix={metric.unit}
               valueStyle={{ color: '#1890ff' }}
@@ -717,7 +718,7 @@ const MetricDetail: React.FC = () => {
         <Col xs={24} sm={8}>
           <Card>
             <Statistic
-              title="最近变化"
+              title={t('metricDetail.recentChange')}
               value={latestReport?.change || 0}
               suffix={metric.unit}
               valueStyle={{
@@ -734,9 +735,9 @@ const MetricDetail: React.FC = () => {
         <Col xs={24} sm={8}>
           <Card>
             <Statistic
-              title="历史记录"
+              title={t('metricDetail.historyCount')}
               value={reports.length}
-              suffix="条"
+              suffix={t('metricDetail.historyUnit')}
               valueStyle={{ color: '#722ed1' }}
               prefix={<HistoryOutlined />}
             />
@@ -746,37 +747,37 @@ const MetricDetail: React.FC = () => {
 
       {/* 详细信息和图表 */}
       <Tabs defaultActiveKey="overview">
-        <TabPane tab="概览信息" key="overview">
+        <TabPane tab={l('概览信息', 'Overview')} key="overview">
           <Card>
-            <Descriptions title="指标详情" bordered column={2}>
-              <Descriptions.Item label="指标名称">{metric.name}</Descriptions.Item>
-              <Descriptions.Item label="状态">
+            <Descriptions title={t('metricDetail.detailsTitle')} bordered column={2}>
+              <Descriptions.Item label={l('指标名称', 'Metric Name')}>{metric.name}</Descriptions.Item>
+              <Descriptions.Item label={l('状态', 'Status')}>
                 <Switch
                   checked={metric.enabled}
                   onChange={handleToggleStatus}
-                  checkedChildren="启用"
-                  unCheckedChildren="禁用"
+                  checkedChildren={l('启用', 'Enabled')}
+                  unCheckedChildren={l('禁用', 'Disabled')}
                 />
               </Descriptions.Item>
-              <Descriptions.Item label="数据类型">
+              <Descriptions.Item label={l('数据类型', 'Data Type')}>
                 <Tag color={typeInfo.color} icon={typeInfo.icon}>
                   {typeInfo.text}
                 </Tag>
               </Descriptions.Item>
-              <Descriptions.Item label="单位">{metric.unit || '-'}</Descriptions.Item>
-              <Descriptions.Item label="创建时间">
+              <Descriptions.Item label={l('单位', 'Unit')}>{metric.unit || '-'}</Descriptions.Item>
+              <Descriptions.Item label={l('创建时间', 'Created At')}>
                 {new Date(metric.created_at).toLocaleString()}
               </Descriptions.Item>
-              <Descriptions.Item label="更新时间">
+              <Descriptions.Item label={l('更新时间', 'Updated At')}>
                 {new Date(metric.updated_at).toLocaleString()}
               </Descriptions.Item>
-              <Descriptions.Item label="配置信息" span={2}>
+              <Descriptions.Item label={l('配置信息', 'Configuration')} span={2}>
                 <Text code style={{ wordBreak: 'break-all' }}>
-                  {metric.config || '无配置'}
+                  {metric.config || l('无配置', 'No configuration')}
                 </Text>
               </Descriptions.Item>
-              <Descriptions.Item label="描述" span={2}>
-                {metric.description || '暂无描述'}
+              <Descriptions.Item label={l('描述', 'Description')} span={2}>
+                {metric.description || l('暂无描述', 'No description')}
               </Descriptions.Item>
             </Descriptions>
           </Card>
@@ -791,11 +792,11 @@ const MetricDetail: React.FC = () => {
           {renderHttpPushConfig()}
         </TabPane>
 
-        <TabPane tab="趋势图表" key="chart">
+        <TabPane tab={l('趋势图表', 'Trend Chart')} key="chart">
           <Card>
             {reports.length > 0 ? (
               <MetricChart
-                title={`${metric.name} 趋势图`}
+                title={`${metric.name} ${l('趋势图', 'Trend')}`}
                 data={reports.map(report => ({
                   date: report.created_at, // 保留完整的时间信息，让MetricChart智能处理
                   value: report.value,
@@ -806,13 +807,13 @@ const MetricDetail: React.FC = () => {
               />
             ) : (
               <div style={{ textAlign: 'center', padding: '60px 0', color: '#999' }}>
-                暂无历史数据
+                {l('暂无历史数据', 'No history data')}
               </div>
             )}
           </Card>
         </TabPane>
 
-        <TabPane tab="历史记录" key="history">
+        <TabPane tab={l('历史记录', 'History')} key="history">
           <Card>
             <Table
               columns={historyColumns}
@@ -823,10 +824,10 @@ const MetricDetail: React.FC = () => {
                 pageSize: 10,
                 showSizeChanger: true,
                 showQuickJumper: true,
-                showTotal: (total) => `共 ${total} 条记录`,
+                showTotal: (total) => l(`共 ${total} 条记录`, `Total ${total} records`),
               }}
               locale={{
-                emptyText: '暂无历史数据',
+                emptyText: l('暂无历史数据', 'No history data'),
               }}
             />
           </Card>

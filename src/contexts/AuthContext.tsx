@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useRef } from 'react';
 import { message } from 'antd';
+import i18n from '../i18n';
 import { API_URL } from '../config/api';
 import { isTokenExpired, parseJWT } from '../utils/jwt';
 
@@ -99,7 +100,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     await fetchUserInfo(token);
     // 设置自动刷新
     scheduleTokenRefresh(token);
-    message.success('登录成功！');
+    message.success(i18n.t('common.loginSuccess', 'Login successful!'));
   };
 
   const logout = () => {
@@ -109,7 +110,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
     localStorage.removeItem('token');
     setUser(null);
-    message.success('已退出登录');
+    message.success(i18n.t('common.logoutSuccess', 'Logged out'));
   };
 
   // 刷新JWT token
@@ -124,7 +125,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
     if (refreshCountRef.current > 5) {
       console.error('⚠️ Token refresh loop detected! Stopping auto-refresh.');
-      message.error('Token刷新异常，请重新登录');
+      message.error(i18n.t('common.tokenRefreshError', 'Token refresh error, please sign in again'));
       logout();
       return false;
     }

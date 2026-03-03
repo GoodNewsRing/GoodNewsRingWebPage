@@ -39,27 +39,31 @@ export const ConnectionStatusIndicator: React.FC<ConnectionStatusIndicatorProps>
     switch (status) {
       case 'connected':
         return {
-          icon: '●',
+          icon: '✓',
           label: t('websocket.status.connected', '已连接'),
+          hint: t('websocket.status.healthy', '实时连接稳定'),
           className: 'status-connected',
         };
       case 'connecting':
         return {
           icon: '◐',
           label: t('websocket.status.connecting', '连接中...'),
+          hint: t('websocket.status.connectingHint', '正在建立实时连接'),
           className: 'status-connecting',
         };
       case 'reconnecting':
         return {
           icon: '◐',
           label: t('websocket.status.reconnecting', '重连中...'),
+          hint: t('websocket.status.reconnectingHint', '自动恢复中'),
           className: 'status-reconnecting',
         };
       case 'disconnected':
       default:
         return {
-          icon: '○',
+          icon: '!',
           label: t('websocket.status.disconnected', '已断开'),
+          hint: t('websocket.status.disconnectedHint', '实时连接不可用'),
           className: 'status-disconnected',
         };
     }
@@ -73,7 +77,7 @@ export const ConnectionStatusIndicator: React.FC<ConnectionStatusIndicatorProps>
         className={`connection-status-indicator compact ${statusConfig.className}`}
         title={statusConfig.label}
       >
-        <span className="status-icon">{statusConfig.icon}</span>
+        <span className="status-icon compact-dot" />
       </div>
     );
   }
@@ -81,8 +85,13 @@ export const ConnectionStatusIndicator: React.FC<ConnectionStatusIndicatorProps>
   return (
     <div className={`connection-status-indicator ${statusConfig.className}`}>
       <div className="status-main">
-        <span className="status-icon">{statusConfig.icon}</span>
-        <span className="status-label">{statusConfig.label}</span>
+        <span className="status-icon-badge">
+          <span className="status-icon">{statusConfig.icon}</span>
+        </span>
+        <div className="status-text">
+          <span className="status-label">{statusConfig.label}</span>
+          <span className="status-hint">{statusConfig.hint}</span>
+        </div>
       </div>
 
       {showDetails && status === 'reconnecting' && (

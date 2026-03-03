@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Form, Input, Select, Radio, Typography, Card, Space } from 'antd';
 import { ApiOutlined, SendOutlined, DownloadOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import DurationInput from './DurationInput';
 import KeyValueEditor from './KeyValueEditor';
 import CurlImporter from './CurlImporter';
@@ -15,6 +16,8 @@ interface HttpApiMetricConfigProps {
 }
 
 const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
+  const { i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const [apiMode, setApiMode] = useState<string>('push');
   const [httpMethod, setHttpMethod] = useState<string>('POST');
   const form = Form.useFormInstance();
@@ -37,8 +40,8 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
         apiUrl: curlData.url,
         method: curlData.method,
         headers: curlData.headers,
-        requestBody: curlData.body || ''
-      }
+        requestBody: curlData.body || '',
+      },
     });
   };
 
@@ -46,42 +49,42 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
     <div className="http-api-metric-config">
       <div className="config-header">
         <ApiOutlined className="config-icon" />
-        <Text strong>HTTP API 配置</Text>
+        <Text strong>{l('HTTP API 配置', 'HTTP API Configuration')}</Text>
       </div>
 
       <Form.Item
         name={['config', 'mode']}
-        label="API 模式"
-        rules={[{ required: true, message: '请选择API模式' }]}
+        label={l('API 模式', 'API Mode')}
+        rules={[{ required: true, message: l('请选择API模式', 'Please select API mode') }]}
         initialValue="push"
       >
         <Radio.Group onChange={(e) => setApiMode(e.target.value)} size="large">
           <Radio.Button value="push">
-            <SendOutlined /> 推送模式
+            <SendOutlined /> {l('推送模式', 'Push Mode')}
           </Radio.Button>
           <Radio.Button value="pull">
-            <DownloadOutlined /> 拉取模式
+            <DownloadOutlined /> {l('拉取模式', 'Pull Mode')}
           </Radio.Button>
         </Radio.Group>
       </Form.Item>
 
       {apiMode === 'push' && (
-        <Card 
-          title={
+        <Card
+          title={(
             <Space>
               <SendOutlined />
-              <span>推送模式配置</span>
+              <span>{l('推送模式配置', 'Push Mode Settings')}</span>
             </Space>
-          }
+          )}
           className="mode-config-card"
         >
           <Form.Item
             name={['config', 'webhookUrl']}
             label="Webhook URL"
-            extra="系统将自动生成一个唯一的Webhook URL供您推送数据"
+            extra={l('系统将自动生成一个唯一的Webhook URL供您推送数据', 'A unique webhook URL will be generated automatically for data push')}
           >
             <Input
-              placeholder="将在创建后自动生成"
+              placeholder={l('将在创建后自动生成', 'Will be generated after creation')}
               size="large"
               disabled
               prefix={<ApiOutlined />}
@@ -90,11 +93,11 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
 
           <Form.Item
             name={['config', 'authToken']}
-            label="认证令牌"
-            extra="用于验证推送请求的安全令牌，将在创建后自动生成"
+            label={l('认证令牌', 'Auth Token')}
+            extra={l('用于验证推送请求的安全令牌，将在创建后自动生成', 'Security token for validating push requests, auto-generated after creation')}
           >
             <Input.Password
-              placeholder="将在创建后自动生成"
+              placeholder={l('将在创建后自动生成', 'Will be generated after creation')}
               size="large"
               disabled
             />
@@ -102,16 +105,12 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
 
           <Form.Item
             name={['config', 'httpMethod']}
-            label="HTTP方法"
-            extra="选择推送数据时使用的HTTP方法"
-            rules={[{ required: true, message: '请选择HTTP方法' }]}
+            label={l('HTTP方法', 'HTTP Method')}
+            extra={l('选择推送数据时使用的HTTP方法', 'Choose HTTP method for pushing data')}
+            rules={[{ required: true, message: l('请选择HTTP方法', 'Please select HTTP method') }]}
             initialValue="POST"
           >
-            <Radio.Group
-              onChange={(e) => setHttpMethod(e.target.value)}
-              size="large"
-              value={httpMethod}
-            >
+            <Radio.Group onChange={(e) => setHttpMethod(e.target.value)} size="large" value={httpMethod}>
               <Radio.Button value="POST">POST</Radio.Button>
               <Radio.Button value="GET">GET</Radio.Button>
             </Radio.Group>
@@ -121,10 +120,10 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
             <>
               <Form.Item
                 name={['config', 'dataFormat']}
-                label="数据格式"
-                extra="推送数据时使用的格式"
+                label={l('数据格式', 'Data Format')}
+                extra={l('推送数据时使用的格式', 'Data format used when pushing')}
               >
-                <Select placeholder="选择数据格式" size="large" defaultValue="json">
+                <Select placeholder={l('选择数据格式', 'Select data format')} size="large" defaultValue="json">
                   <Option value="json">JSON</Option>
                   <Option value="form">Form Data</Option>
                   <Option value="xml">XML</Option>
@@ -133,12 +132,12 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
 
               <Form.Item
                 name={['config', 'valueField']}
-                label="字段JSON Path Selector"
-                extra="推送数据中包含指标数值的JSON路径表达式，支持使用gjson语法"
-                rules={[{ required: true, message: '请输入字段JSON路径选择器' }]}
+                label={l('字段JSON Path Selector', 'Value JSON Path Selector')}
+                extra={l('推送数据中包含指标数值的JSON路径表达式，支持使用gjson语法', 'JSON path expression of metric value in payload (gjson syntax supported)')}
+                rules={[{ required: true, message: l('请输入字段JSON路径选择器', 'Please enter value JSON path selector') }]}
               >
                 <Input
-                  placeholder="例如：value, data.count, result.metrics.total"
+                  placeholder={l('例如：value, data.count, result.metrics.total', 'e.g. value, data.count, result.metrics.total')}
                   size="large"
                 />
               </Form.Item>
@@ -148,12 +147,12 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
           {httpMethod === 'GET' && (
             <Form.Item
               name={['config', 'valueParam']}
-              label="数值参数名"
-              extra="GET请求中包含指标数值的query string参数名称"
-              rules={[{ required: true, message: '请输入数值参数名' }]}
+              label={l('数值参数名', 'Value Query Parameter')}
+              extra={l('GET请求中包含指标数值的query string参数名称', 'Query parameter name carrying metric value in GET request')}
+              rules={[{ required: true, message: l('请输入数值参数名', 'Please enter value query parameter') }]}
             >
               <Input
-                placeholder="例如：value, count, total"
+                placeholder={l('例如：value, count, total', 'e.g. value, count, total')}
                 size="large"
               />
             </Form.Item>
@@ -163,26 +162,26 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
 
       {apiMode === 'pull' && (
         <Card
-          title={
+          title={(
             <Space>
               <DownloadOutlined />
-              <span>拉取模式配置</span>
+              <span>{l('拉取模式配置', 'Pull Mode Settings')}</span>
             </Space>
-          }
-          extra={
+          )}
+          extra={(
             <CurlImporter
               onImport={handleCurlImport}
               size="middle"
             />
-          }
+          )}
           className="mode-config-card"
         >
           <Form.Item
             name={['config', 'apiUrl']}
-            label="API 地址"
+            label={l('API 地址', 'API URL')}
             rules={[
-              { required: true, message: '请输入API地址' },
-              { type: 'url', message: '请输入有效的URL地址' }
+              { required: true, message: l('请输入API地址', 'Please enter API URL') },
+              { type: 'url', message: l('请输入有效的URL地址', 'Please enter a valid URL') },
             ]}
           >
             <Input
@@ -194,9 +193,9 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
 
           <Form.Item
             name={['config', 'method']}
-            label="请求方法"
+            label={l('请求方法', 'Request Method')}
           >
-            <Select placeholder="选择请求方法" size="large" defaultValue="GET">
+            <Select placeholder={l('选择请求方法', 'Select request method')} size="large" defaultValue="GET">
               <Option value="GET">GET</Option>
               <Option value="POST">POST</Option>
               <Option value="PUT">PUT</Option>
@@ -206,24 +205,24 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
 
           <Form.Item
             name={['config', 'headers']}
-            label="请求头 (可选)"
-            extra="设置HTTP请求头，支持多个键值对"
+            label={l('请求头 (可选)', 'Headers (Optional)')}
+            extra={l('设置HTTP请求头，支持多个键值对', 'Set HTTP headers with multiple key-value pairs')}
           >
             <KeyValueEditor
               placeholder={{
-                key: '请输入请求头名称',
-                value: '请输入请求头值'
+                key: l('请输入请求头名称', 'Header name'),
+                value: l('请输入请求头值', 'Header value'),
               }}
-              title="HTTP请求头"
-              description="例如：Authorization、Content-Type等"
+              title={l('HTTP请求头', 'HTTP Headers')}
+              description={l('例如：Authorization、Content-Type等', 'e.g. Authorization, Content-Type')}
               size="large"
             />
           </Form.Item>
 
           <Form.Item
             name={['config', 'requestBody']}
-            label="请求体 (可选)"
-            extra="POST/PUT请求的请求体内容"
+            label={l('请求体 (可选)', 'Request Body (Optional)')}
+            extra={l('POST/PUT请求的请求体内容', 'Request body for POST/PUT')}
           >
             <TextArea
               rows={3}
@@ -233,9 +232,9 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
 
           <Form.Item
             name={['config', 'responseValuePath']}
-            label="响应数值路径"
-            rules={[{ required: true, message: '请输入响应数值的JSON路径' }]}
-            extra="使用点号分隔的JSON路径，例如：data.count 或 result.metrics.total"
+            label={l('响应数值路径', 'Response Value Path')}
+            rules={[{ required: true, message: l('请输入响应数值的JSON路径', 'Please enter JSON path for response value') }]}
+            extra={l('使用点号分隔的JSON路径，例如：data.count 或 result.metrics.total', 'Dot-separated JSON path, e.g. data.count or result.metrics.total')}
           >
             <Input
               placeholder="data.count"
@@ -245,14 +244,12 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
 
           <Form.Item
             name={['config', 'pullInterval']}
-            label="拉取频率"
-            extra="数据拉取的时间间隔，最低1秒，最长1年"
-            rules={[
-              { required: true, message: '请设置拉取频率' }
-            ]}
+            label={l('拉取频率', 'Pull Interval')}
+            extra={l('数据拉取的时间间隔，最低1秒，最长1年', 'Data pull interval, minimum 1 second and maximum 1 year')}
+            rules={[{ required: true, message: l('请设置拉取频率', 'Please set pull interval') }]}
           >
             <DurationInput
-              placeholder="请输入拉取频率"
+              placeholder={l('请输入拉取频率', 'Please enter pull interval')}
               size="large"
             />
           </Form.Item>
@@ -261,8 +258,8 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
 
       <Form.Item
         name={['config', 'timeout']}
-        label="超时时间 (秒)"
-        extra="API请求的超时时间"
+        label={l('超时时间 (秒)', 'Timeout (seconds)')}
+        extra={l('API请求的超时时间', 'Timeout for API requests')}
       >
         <Input
           type="number"
@@ -275,12 +272,12 @@ const HttpApiMetricConfig: React.FC<HttpApiMetricConfigProps> = () => {
 
       <Form.Item
         name={['config', 'description']}
-        label="配置说明 (可选)"
-        extra="描述这个API配置的用途或注意事项"
+        label={l('配置说明 (可选)', 'Description (Optional)')}
+        extra={l('描述这个API配置的用途或注意事项', 'Describe this API config usage or notes')}
       >
         <TextArea
           rows={2}
-          placeholder="例如：从用户管理系统获取活跃用户数"
+          placeholder={l('例如：从用户管理系统获取活跃用户数', 'e.g. Fetch active users from user management system')}
           maxLength={200}
           showCount
         />

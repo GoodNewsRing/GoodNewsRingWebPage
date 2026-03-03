@@ -4,13 +4,12 @@ import { GlobalOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import type { MenuProps } from 'antd';
 
-const languages = [
-  { key: 'zh-CN', label: '中文' },
-  { key: 'en-US', label: 'English' },
-];
-
 const LanguageSwitcher: React.FC = () => {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
+  const languages = [
+    { key: 'zh-CN', label: t('common.languageChinese', '中文') },
+    { key: 'en-US', label: t('common.languageEnglish', 'English') },
+  ];
 
   const handleChange = (key: string) => {
     i18n.changeLanguage(key);

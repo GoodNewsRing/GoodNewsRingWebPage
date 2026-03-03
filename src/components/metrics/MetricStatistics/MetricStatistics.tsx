@@ -20,7 +20,7 @@ interface MetricStatisticsProps {
 
 const MetricStatistics: React.FC<MetricStatisticsProps> = ({
   metrics,
-  title = "项目综合统计",
+  title = 'Project Overview Statistics',
   className = ''
 }) => {
   // 根据指标类型选择合适的图标和颜色

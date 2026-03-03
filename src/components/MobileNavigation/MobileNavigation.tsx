@@ -20,8 +20,8 @@ export interface MobileNavigationProps {
 }
 
 const defaultItems: MobileNavigationItem[] = [
-  { key: 'overview', label: '概览', icon: <BookOutlined /> },
-  { key: 'report-metric', label: '上报', icon: <ApiOutlined /> },
+  { key: 'overview', label: 'Overview', icon: <BookOutlined /> },
+  { key: 'report-metric', label: 'Report', icon: <ApiOutlined /> },
   { key: 'javascript', label: 'JS', icon: <CodeOutlined /> },
   { key: 'python', label: 'Python', icon: <CodeOutlined /> },
 ];

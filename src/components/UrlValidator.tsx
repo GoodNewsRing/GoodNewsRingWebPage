@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CheckCircleOutlined, CloseCircleOutlined, LoadingOutlined } from '@ant-design/icons';
 import { Tooltip } from 'antd';
+import { useTranslation } from 'react-i18next';
 import './UrlValidator.css';
 
 interface UrlValidatorProps {
@@ -11,6 +12,8 @@ interface UrlValidatorProps {
 type ValidationStatus = 'idle' | 'loading' | 'success' | 'error';
 
 const UrlValidator: React.FC<UrlValidatorProps> = ({ url, onValidationChange }) => {
+  const { i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const [status, setStatus] = useState<ValidationStatus>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
 
@@ -27,7 +30,7 @@ const UrlValidator: React.FC<UrlValidatorProps> = ({ url, onValidationChange }) 
       new URL(url);
     } catch {
       setStatus('error');
-      setErrorMessage('URL格式不正确');
+      setErrorMessage(l('URL格式不正确', 'Invalid URL format'));
       onValidationChange?.(false);
       return;
     }
@@ -61,10 +64,10 @@ const UrlValidator: React.FC<UrlValidatorProps> = ({ url, onValidationChange }) 
     } catch (error: any) {
       if (error.name === 'AbortError') {
         setStatus('error');
-        setErrorMessage('请求超时，URL可能无法访问');
+        setErrorMessage(l('请求超时，URL可能无法访问', 'Request timeout, URL may be unreachable'));
       } else {
         setStatus('error');
-        setErrorMessage('URL无法访问或不存在');
+        setErrorMessage(l('URL无法访问或不存在', 'URL is unreachable or does not exist'));
       }
       onValidationChange?.(false);
     }
@@ -76,19 +79,19 @@ const UrlValidator: React.FC<UrlValidatorProps> = ({ url, onValidationChange }) 
     switch (status) {
       case 'loading':
         return (
-          <Tooltip title="正在验证URL...">
+          <Tooltip title={l('正在验证URL...', 'Validating URL...')}>
             <LoadingOutlined className="url-validator-icon loading" />
           </Tooltip>
         );
       case 'success':
         return (
-          <Tooltip title="URL可以正常访问">
+          <Tooltip title={l('URL可以正常访问', 'URL is reachable')}>
             <CheckCircleOutlined className="url-validator-icon success" />
           </Tooltip>
         );
       case 'error':
         return (
-          <Tooltip title={errorMessage || 'URL验证失败'}>
+          <Tooltip title={errorMessage || l('URL验证失败', 'URL validation failed')}>
             <CloseCircleOutlined className="url-validator-icon error" />
           </Tooltip>
         );

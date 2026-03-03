@@ -1,5 +1,6 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Modal, Typography, Space, Switch, Slider, Segmented, Button, message } from 'antd';
+import { useTranslation } from 'react-i18next';
 import { 
   SettingOutlined, 
   BgColorsOutlined, 
@@ -13,6 +14,7 @@ import {
 import ThemeSelector from '../ThemeSelector';
 import BackgroundImageUploader from '../BackgroundImageUploader';
 import { useTheme } from '../../hooks/useTheme';
+import { getLocalizedThemeName } from '../../utils/themeI18n';
 import './SettingsModal.css';
 
 const { Text } = Typography;
@@ -20,6 +22,7 @@ const { Text } = Typography;
 interface SettingsModalProps {
   visible: boolean;
   onClose: () => void;
+  initialTab?: 'theme' | 'background' | 'voice' | 'display';
   onVoiceToggle?: (enabled: boolean) => void;
   isVoiceEnabled?: boolean;
   onThemeChange?: (themeId: string) => void;
@@ -51,6 +54,7 @@ interface SettingsModalProps {
 const SettingsModal: React.FC<SettingsModalProps> = ({
   visible,
   onClose,
+  initialTab = 'theme',
   onVoiceToggle,
   isVoiceEnabled = false,
   onThemeChange,
@@ -60,8 +64,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   productId,
   userSettings
 }) => {
-  const { currentTheme } = useTheme();
-  const [activeTab, setActiveTab] = useState<string>('theme');
+  const { i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
+  const { currentTheme, setSelectedCategory, setSearchQuery } = useTheme();
+  const [activeTab, setActiveTab] = useState<string>(initialTab);
   const [localVoiceEnabled, setLocalVoiceEnabled] = useState(isVoiceEnabled);
   const [voiceVolume, setVoiceVolume] = useState(userSettings?.voice_volume || 1.0);
   const [voiceSpeed, setVoiceSpeed] = useState(userSettings?.voice_speed || 1.0);
@@ -77,10 +83,20 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null
   );
 
+  useEffect(() => {
+    if (visible) {
+      setActiveTab(initialTab);
+      if (initialTab === 'theme') {
+        setSelectedCategory('all');
+        setSearchQuery('');
+      }
+    }
+  }, [visible, initialTab, setSearchQuery, setSelectedCategory]);
+
   // 试听语音效果
   const handleVoicePreview = () => {
     if (!speechSynthesisRef.current) {
-      message.warning('您的浏览器不支持语音合成功能');
+      message.warning(l('您的浏览器不支持语音合成功能', 'Your browser does not support speech synthesis'));
       return;
     }
 
@@ -92,10 +108,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     }
 
     // 开始播放试听
-    const testText = '恭喜！您的项目获得了新的Star，大吉大利，今晚吃鸡！';
+    const testText = l('恭喜！您的项目获得了新的Star，大吉大利，今晚吃鸡！', 'Congratulations! Your project got new stars. Keep it up!');
     const utterance = new SpeechSynthesisUtterance(testText);
     
-    utterance.lang = 'zh-CN';
+    utterance.lang = i18n.language === 'en-US' ? 'en-US' : 'zh-CN';
     utterance.rate = voiceSpeed;
     utterance.volume = voiceVolume;
     utterance.pitch = 1;
@@ -113,7 +129,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
     utterance.onend = () => setIsPlaying(false);
     utterance.onerror = () => {
       setIsPlaying(false);
-      message.error('语音播放失败');
+      message.error(l('语音播放失败', 'Speech playback failed'));
     };
 
     speechSynthesisRef.current.speak(utterance);
@@ -150,17 +166,17 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   const tabOptions = [
-    { label: <span><BgColorsOutlined /> 主题</span>, value: 'theme' },
-    { label: <span><PictureOutlined /> 背景</span>, value: 'background' },
-    { label: <span><SoundOutlined /> 语音</span>, value: 'voice' },
-    { label: <span><EyeOutlined /> 显示</span>, value: 'display' },
+    { label: <span><BgColorsOutlined /> {l('主题', 'Theme')}</span>, value: 'theme' },
+    { label: <span><PictureOutlined /> {l('背景', 'Background')}</span>, value: 'background' },
+    { label: <span><SoundOutlined /> {l('语音', 'Voice')}</span>, value: 'voice' },
+    { label: <span><EyeOutlined /> {l('显示', 'Display')}</span>, value: 'display' },
   ];
 
   const renderThemeTab = () => (
     <div className="settings-panel">
       <div className="panel-header">
-        <Text className="panel-title">主题风格</Text>
-        <Text className="panel-desc">选择您喜欢的监控大屏主题</Text>
+        <Text className="panel-title">{l('主题风格', 'Theme Style')}</Text>
+        <Text className="panel-desc">{l('选择您喜欢的监控大屏主题', 'Choose your preferred dashboard theme')}</Text>
       </div>
       
       <ThemeSelector 
@@ -172,7 +188,9 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       <div className="current-theme-bar">
         <div className="theme-bar-left">
           <CheckCircleFilled style={{ color: currentTheme.colors.primary }} />
-          <Text className="theme-name">{currentTheme.displayName}</Text>
+          <Text className="theme-name">
+            {getLocalizedThemeName(currentTheme.id, currentTheme.displayName, i18n.language)}
+          </Text>
         </div>
         <div className="theme-colors-row">
           <div className="color-pill" style={{ backgroundColor: currentTheme.colors.primary }} />
@@ -186,8 +204,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   const renderBackgroundTab = () => (
     <div className="settings-panel">
       <div className="panel-header">
-        <Text className="panel-title">背景图片</Text>
-        <Text className="panel-desc">自定义大屏背景图片</Text>
+        <Text className="panel-title">{l('背景图片', 'Background Image')}</Text>
+        <Text className="panel-desc">{l('自定义大屏背景图片', 'Customize dashboard background image')}</Text>
       </div>
       
       {productId ? (
@@ -218,7 +236,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
           }}
         />
       ) : (
-        <Text type="secondary">无法加载背景设置</Text>
+        <Text type="secondary">{l('无法加载背景设置', 'Unable to load background settings')}</Text>
       )}
     </div>
   );
@@ -226,14 +244,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   const renderVoiceTab = () => (
     <div className="settings-panel">
       <div className="panel-header">
-        <Text className="panel-title">语音播报</Text>
-        <Text className="panel-desc">配置数据变化时的语音提醒</Text>
+        <Text className="panel-title">{l('语音播报', 'Voice Announcements')}</Text>
+        <Text className="panel-desc">{l('配置数据变化时的语音提醒', 'Configure voice alerts for data changes')}</Text>
       </div>
       
       <div className="settings-grid">
         <div className="setting-row">
           <div className="setting-info">
-            <Text className="setting-name">启用语音播报</Text>
+            <Text className="setting-name">{l('启用语音播报', 'Enable Voice Alerts')}</Text>
           </div>
           <Switch
             checked={localVoiceEnabled}
@@ -244,7 +262,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         
         <div className={`setting-row ${!localVoiceEnabled ? 'disabled' : ''}`}>
           <div className="setting-info">
-            <Text className="setting-name">音量</Text>
+            <Text className="setting-name">{l('音量', 'Volume')}</Text>
             <Text className="setting-value">{Math.round(voiceVolume * 100)}%</Text>
           </div>
           <div className="setting-slider">
@@ -261,7 +279,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         
         <div className={`setting-row ${!localVoiceEnabled ? 'disabled' : ''}`}>
           <div className="setting-info">
-            <Text className="setting-name">语速</Text>
+            <Text className="setting-name">{l('语速', 'Speed')}</Text>
             <Text className="setting-value">{voiceSpeed}x</Text>
           </div>
           <div className="setting-slider">
@@ -286,10 +304,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             disabled={!localVoiceEnabled}
             className="voice-preview-btn"
           >
-            {isPlaying ? '停止试听' : '试听效果'}
+            {isPlaying ? l('停止试听', 'Stop Preview') : l('试听效果', 'Preview Voice')}
           </Button>
           <Text type="secondary" className="preview-hint">
-            点击试听当前语音设置效果
+            {l('点击试听当前语音设置效果', 'Click to preview current voice settings')}
           </Text>
         </div>
       </div>
@@ -299,14 +317,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   const renderDisplayTab = () => (
     <div className="settings-panel">
       <div className="panel-header">
-        <Text className="panel-title">显示设置</Text>
-        <Text className="panel-desc">配置数据刷新和显示选项</Text>
+        <Text className="panel-title">{l('显示设置', 'Display Settings')}</Text>
+        <Text className="panel-desc">{l('配置数据刷新和显示选项', 'Configure refresh and display options')}</Text>
       </div>
       
       <div className="settings-grid">
         <div className="setting-row">
           <div className="setting-info">
-            <Text className="setting-name">自动刷新</Text>
+            <Text className="setting-name">{l('自动刷新', 'Auto Refresh')}</Text>
           </div>
           <Switch
             checked={autoRefresh}
@@ -317,8 +335,8 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         
         <div className={`setting-row ${!autoRefresh ? 'disabled' : ''}`}>
           <div className="setting-info">
-            <Text className="setting-name">刷新间隔</Text>
-            <Text className="setting-value">{refreshInterval}秒</Text>
+            <Text className="setting-name">{l('刷新间隔', 'Refresh Interval')}</Text>
+            <Text className="setting-value">{refreshInterval}{l('秒', 's')}</Text>
           </div>
           <div className="setting-slider">
             <Slider
@@ -328,14 +346,14 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
               max={60}
               disabled={!autoRefresh}
               marks={{ 1: '1s', 30: '30s', 60: '60s' }}
-              tooltip={{ formatter: (v) => `${v}秒` }}
+              tooltip={{ formatter: (v) => `${v}${l('秒', 's')}` }}
             />
           </div>
         </div>
       </div>
       
       <div className="quick-interval-btns">
-        <Text className="quick-label">快速设置：</Text>
+        <Text className="quick-label">{l('快速设置：', 'Quick Set:')}</Text>
         <Space size={8}>
           {[1, 5, 10, 30, 60].map(sec => (
             <button
@@ -357,7 +375,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       title={
         <Space className="modal-title-space">
           <SettingOutlined />
-          <span>监控大屏设置</span>
+          <span>{l('监控大屏设置', 'Dashboard Settings')}</span>
         </Space>
       }
       open={visible}

@@ -330,30 +330,30 @@ const AlertCreate: React.FC = () => {
     // Voice mapping rules - Map Azure voice IDs to browser available voices
     const voiceMapping: { [key: string]: string[] } = {
       // Female voice mapping
-      'zh-CN-XiaoxiaoNeural': ['婷婷', '语舒', 'Flo (中文（中国大陆）)', 'Sandy (中文（中国大陆）)', 'Shelley (中文（中国大陆）)'],
-      'zh-CN-XiaoyiNeural': ['语舒', 'Sandy (中文（中国大陆）)', 'Flo (中文（中国大陆）)', '婷婷'],
-      'zh-CN-XiaochenNeural': ['Flo (中文（中国大陆）)', 'Sandy (中文（中国大陆）)', '语舒', 'Shelley (中文（中国大陆）)'],
-      'zh-CN-XiaomengNeural': ['Shelley (中文（中国大陆）)', 'Sandy (中文（中国大陆）)', '婷婷', '语舒'],
-      'zh-CN-XiaoruiNeural': ['Shelley (中文（中国大陆）)', 'Flo (中文（中国大陆）)', '语舒', '婷婷'],
+      'zh-CN-XiaoxiaoNeural': ['Tingting', 'Yushu', 'Flo (Chinese (Mainland China))', 'Sandy (Chinese (Mainland China))', 'Shelley (Chinese (Mainland China))'],
+      'zh-CN-XiaoyiNeural': ['Yushu', 'Sandy (Chinese (Mainland China))', 'Flo (Chinese (Mainland China))', 'Tingting'],
+      'zh-CN-XiaochenNeural': ['Flo (Chinese (Mainland China))', 'Sandy (Chinese (Mainland China))', 'Yushu', 'Shelley (Chinese (Mainland China))'],
+      'zh-CN-XiaomengNeural': ['Shelley (Chinese (Mainland China))', 'Sandy (Chinese (Mainland China))', 'Tingting', 'Yushu'],
+      'zh-CN-XiaoruiNeural': ['Shelley (Chinese (Mainland China))', 'Flo (Chinese (Mainland China))', 'Yushu', 'Tingting'],
 
       // Male voice mapping
-      'zh-CN-YunxiNeural': ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Rocko (中文（中国大陆）)'],
-      'zh-CN-YunyangNeural': ['Reed (中文（中国大陆）)', 'Rocko (中文（中国大陆）)', 'Grandpa (中文（中国大陆）)', 'Li-Mu'],
-      'zh-CN-YunjianNeural': ['Grandpa (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Rocko (中文（中国大陆）)', 'Li-Mu'],
-      'zh-CN-YunyeNeural': ['Rocko (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Grandpa (中文（中国大陆）)', 'Li-Mu'],
-      'zh-CN-YunfengNeural': ['Reed (中文（中国大陆）)', 'Eddy (中文（中国大陆）)', 'Li-Mu', 'Rocko (中文（中国大陆）)'],
+      'zh-CN-YunxiNeural': ['Li-Mu', 'Eddy (Chinese (Mainland China))', 'Reed (Chinese (Mainland China))', 'Rocko (Chinese (Mainland China))'],
+      'zh-CN-YunyangNeural': ['Reed (Chinese (Mainland China))', 'Rocko (Chinese (Mainland China))', 'Grandpa (Chinese (Mainland China))', 'Li-Mu'],
+      'zh-CN-YunjianNeural': ['Grandpa (Chinese (Mainland China))', 'Reed (Chinese (Mainland China))', 'Rocko (Chinese (Mainland China))', 'Li-Mu'],
+      'zh-CN-YunyeNeural': ['Rocko (Chinese (Mainland China))', 'Reed (Chinese (Mainland China))', 'Grandpa (Chinese (Mainland China))', 'Li-Mu'],
+      'zh-CN-YunfengNeural': ['Reed (Chinese (Mainland China))', 'Eddy (Chinese (Mainland China))', 'Li-Mu', 'Rocko (Chinese (Mainland China))'],
 
       // Special style mapping
-      'zh-CN-Narrator': ['Reed (中文（中国大陆）)', 'Grandpa (中文（中国大陆）)', 'Rocko (中文（中国大陆）)'],
-      'zh-CN-NewsAnchor': ['Shelley (中文（中国大陆）)', '婷婷', 'Flo (中文（中国大陆）)'],
-      'zh-CN-Happy': ['Flo (中文（中国大陆）)', 'Sandy (中文（中国大陆）)', 'Eddy (中文（中国大陆）)'],
-      'zh-CN-Calm': ['Reed (中文（中国大陆）)', 'Grandpa (中文（中国大陆）)', 'Shelley (中文（中国大陆）)'],
-      'zh-CN-Energetic': ['Eddy (中文（中国大陆）)', 'Flo (中文（中国大陆）)', 'Sandy (中文（中国大陆）)'],
-      'zh-CN-Gentle': ['婷婷', 'Shelley (中文（中国大陆）)', '语舒'],
-      'zh-CN-Confident': ['Reed (中文（中国大陆）)', 'Li-Mu', 'Rocko (中文（中国大陆）)'],
+      'zh-CN-Narrator': ['Reed (Chinese (Mainland China))', 'Grandpa (Chinese (Mainland China))', 'Rocko (Chinese (Mainland China))'],
+      'zh-CN-NewsAnchor': ['Shelley (Chinese (Mainland China))', 'Tingting', 'Flo (Chinese (Mainland China))'],
+      'zh-CN-Happy': ['Flo (Chinese (Mainland China))', 'Sandy (Chinese (Mainland China))', 'Eddy (Chinese (Mainland China))'],
+      'zh-CN-Calm': ['Reed (Chinese (Mainland China))', 'Grandpa (Chinese (Mainland China))', 'Shelley (Chinese (Mainland China))'],
+      'zh-CN-Energetic': ['Eddy (Chinese (Mainland China))', 'Flo (Chinese (Mainland China))', 'Sandy (Chinese (Mainland China))'],
+      'zh-CN-Gentle': ['Tingting', 'Shelley (Chinese (Mainland China))', 'Yushu'],
+      'zh-CN-Confident': ['Reed (Chinese (Mainland China))', 'Li-Mu', 'Rocko (Chinese (Mainland China))'],
 
       // Default mapping
-      'system-default': ['婷婷', '语舒', 'Li-Mu']
+      'system-default': ['Tingting', 'Yushu', 'Li-Mu']
     };
 
     // Try exact match
@@ -374,7 +374,7 @@ const AlertCreate: React.FC = () => {
 
       if (voiceConfig.gender === 'male') {
         // Male voice priority: Li-Mu > Eddy > Reed > Rocko > Grandpa
-        const maleVoices = ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Rocko (中文（中国大陆）)', 'Grandpa (中文（中国大陆）)'];
+        const maleVoices = ['Li-Mu', 'Eddy (Chinese (Mainland China))', 'Reed (Chinese (Mainland China))', 'Rocko (Chinese (Mainland China))', 'Grandpa (Chinese (Mainland China))'];
         for (const maleName of maleVoices) {
           const voice = chineseVoices.find(v => v.name === maleName);
           if (voice) {
@@ -383,8 +383,8 @@ const AlertCreate: React.FC = () => {
           }
         }
       } else if (voiceConfig.gender === 'female') {
-        // Female voice priority: 婷婷 > 语舒 > Flo > Sandy > Shelley > Grandma
-        const femaleVoices = ['婷婷', '语舒', 'Flo (中文（中国大陆）)', 'Sandy (中文（中国大陆）)', 'Shelley (中文（中国大陆）)', 'Grandma (中文（中国大陆）)'];
+        // Female voice priority: Tingting > Yushu > Flo > Sandy > Shelley > Grandma
+        const femaleVoices = ['Tingting', 'Yushu', 'Flo (Chinese (Mainland China))', 'Sandy (Chinese (Mainland China))', 'Shelley (Chinese (Mainland China))', 'Grandma (Chinese (Mainland China))'];
         for (const femaleName of femaleVoices) {
           const voice = chineseVoices.find(v => v.name === femaleName);
           if (voice) {
