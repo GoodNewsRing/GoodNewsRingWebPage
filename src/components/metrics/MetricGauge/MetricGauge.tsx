@@ -42,7 +42,7 @@ const MetricGauge: React.FC<MetricGaugeProps> = ({
   return (
     <div className={`metric-gauge ${className}`}>
       <GaugeChart
-        title={`${name} 监控`}
+        title={`${name} Monitor`}
         value={value}
         max={max}
         unit={unit}

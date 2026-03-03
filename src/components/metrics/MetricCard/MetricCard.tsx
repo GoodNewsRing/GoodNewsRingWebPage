@@ -21,16 +21,20 @@ const MetricCard: React.FC<MetricCardProps> = ({
   changeType,
   className = ''
 }) => {
+  const valueColor = changeType === 'increase'
+    ? 'var(--theme-status-increase, #16a34a)'
+    : 'var(--theme-status-decrease, #dc2626)';
+
   return (
-    <Card className={`metric-card ${className}`}>
+    <Card className={`metric-card ${changeType} ${className}`}>
       <Statistic
         title={name}
         value={value}
         suffix={unit}
         valueStyle={{
-          color: changeType === 'increase' ? '#3f8600' : '#cf1322',
-          fontSize: '2rem',
-          fontWeight: 'bold'
+          color: valueColor,
+          fontSize: '2.15rem',
+          fontWeight: 700
         }}
         prefix={
           change !== 0 ? (

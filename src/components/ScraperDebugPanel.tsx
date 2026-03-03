@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Card, Button, Typography, Space, Tag, Spin, Alert, Collapse, Descriptions } from 'antd';
+import { useTranslation } from 'react-i18next';
 import { 
   BugOutlined, 
   CheckCircleOutlined, 
@@ -37,6 +38,8 @@ interface ScraperDebugPanelProps {
 }
 
 const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
+  const { i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DebugResult | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -46,11 +49,11 @@ const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
     
     // 前端验证
     if (!config.url) {
-      setError('请先输入目标网页 URL');
+      setError(l('请先输入目标网页 URL', 'Please enter target webpage URL first'));
       return;
     }
     if (!config.selector) {
-      setError('请先输入选择器表达式');
+      setError(l('请先输入选择器表达式', 'Please enter selector expression first'));
       return;
     }
 
@@ -73,7 +76,7 @@ const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
       } else if (err.message) {
         setError(err.message);
       } else {
-        setError('调试请求失败，请检查网络连接');
+        setError(l('调试请求失败，请检查网络连接', 'Debug request failed, please check network'));
       }
     } finally {
       setLoading(false);
@@ -86,13 +89,13 @@ const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
     if (result.success) {
       return (
         <Tag icon={<CheckCircleOutlined />} color="success">
-          采集成功
+          {l('采集成功', 'Scrape Success')}
         </Tag>
       );
     } else {
       return (
         <Tag icon={<CloseCircleOutlined />} color="error">
-          采集失败
+          {l('采集失败', 'Scrape Failed')}
         </Tag>
       );
     }
@@ -103,7 +106,7 @@ const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
       return (
         <div className="debug-loading">
           <Spin size="large" />
-          <Text type="secondary">正在测试采集配置...</Text>
+          <Text type="secondary">{l('正在测试采集配置...', 'Testing scraper configuration...')}</Text>
         </div>
       );
     }
@@ -111,7 +114,7 @@ const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
     if (error) {
       return (
         <Alert
-          message="调试失败"
+          message={l('调试失败', 'Debug Failed')}
           description={error}
           type="error"
           showIcon
@@ -123,7 +126,7 @@ const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
       return (
         <div className="debug-placeholder">
           <BugOutlined className="placeholder-icon" />
-          <Text type="secondary">点击"测试采集"按钮验证配置是否正确</Text>
+          <Text type="secondary">{l('点击"测试采集"按钮验证配置是否正确', 'Click "Test Scrape" to validate configuration')}</Text>
         </div>
       );
     }
@@ -133,27 +136,27 @@ const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
         <Space direction="vertical" style={{ width: '100%' }} size="middle">
           {/* 状态和响应信息 */}
           <Descriptions bordered size="small" column={2}>
-            <Descriptions.Item label="状态">
+            <Descriptions.Item label={l('状态', 'Status')}>
               {renderStatusTag()}
             </Descriptions.Item>
-            <Descriptions.Item label="HTTP 状态码">
+            <Descriptions.Item label={l('HTTP 状态码', 'HTTP Status')}>
               <Tag color={result.status_code === 200 ? 'green' : 'orange'}>
                 {result.status_code || 'N/A'}
               </Tag>
             </Descriptions.Item>
-            <Descriptions.Item label="响应时间">
+            <Descriptions.Item label={l('响应时间', 'Response Time')}>
               <Space>
                 <ClockCircleOutlined />
                 <Text>{result.response_time_ms ? `${result.response_time_ms} ms` : 'N/A'}</Text>
               </Space>
             </Descriptions.Item>
-            <Descriptions.Item label="提取结果">
+            <Descriptions.Item label={l('提取结果', 'Extracted Result')}>
               {result.success ? (
                 <Text strong className="extracted-value">
-                  {result.extracted_value || '(空值)'}
+                  {result.extracted_value || l('(空值)', '(empty)')}
                 </Text>
               ) : (
-                <Text type="danger">未能提取</Text>
+                <Text type="danger">{l('未能提取', 'No extraction')}</Text>
               )}
             </Descriptions.Item>
           </Descriptions>
@@ -161,7 +164,7 @@ const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
           {/* 安全警告 */}
           {result.security_warning && (
             <Alert
-              message="安全警告"
+              message={l('安全警告', 'Security Warning')}
               description={result.security_warning}
               type="warning"
               showIcon
@@ -172,7 +175,7 @@ const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
           {/* 错误信息 */}
           {result.error && (
             <Alert
-              message="错误信息"
+              message={l('错误信息', 'Error')}
               description={result.error}
               type="error"
               showIcon
@@ -186,7 +189,7 @@ const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
                 header={
                   <Space>
                     <CodeOutlined />
-                    <span>匹配的 HTML 元素</span>
+                    <span>{l('匹配的 HTML 元素', 'Matched HTML Elements')}</span>
                   </Space>
                 } 
                 key="html"
@@ -208,7 +211,7 @@ const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
       title={
         <Space>
           <BugOutlined />
-          <span>在线调试</span>
+          <span>{l('在线调试', 'Online Debug')}</span>
         </Space>
       }
       extra={
@@ -218,7 +221,7 @@ const ScraperDebugPanel: React.FC<ScraperDebugPanelProps> = ({ getConfig }) => {
           loading={loading}
           icon={<BugOutlined />}
         >
-          测试采集
+          {l('测试采集', 'Test Scrape')}
         </Button>
       }
     >

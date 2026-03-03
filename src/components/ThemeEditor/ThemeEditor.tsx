@@ -8,6 +8,7 @@ import {
   ThemeEffects 
 } from '../../contexts/ThemeContext';
 import { validateThemeConfig, ValidationResult } from '../../utils/themeValidation';
+import { getLocalizedThemeCategory } from '../../utils/themeI18n';
 import './ThemeEditor.css';
 
 interface ThemeEditorProps {
@@ -26,30 +27,30 @@ interface ColorField {
 
 // 颜色字段定义
 const COLOR_FIELDS: ColorField[] = [
-  { key: 'primary', label: '主色调', path: ['colors', 'primary'], type: 'color' },
-  { key: 'secondary', label: '次要色', path: ['colors', 'secondary'], type: 'color' },
-  { key: 'accent', label: '强调色', path: ['colors', 'accent'], type: 'color' },
-  { key: 'textPrimary', label: '主文字色', path: ['colors', 'textPrimary'], type: 'color' },
-  { key: 'textSecondary', label: '次要文字色', path: ['colors', 'textSecondary'], type: 'color' },
-  { key: 'textAccent', label: '强调文字色', path: ['colors', 'textAccent'], type: 'color' },
-  { key: 'borderPrimary', label: '边框色', path: ['colors', 'borderPrimary'], type: 'color' },
-  { key: 'bgSecondary', label: '次要背景色', path: ['colors', 'bgSecondary'], type: 'color' },
+  { key: 'primary', label: 'Primary', path: ['colors', 'primary'], type: 'color' },
+  { key: 'secondary', label: 'Secondary', path: ['colors', 'secondary'], type: 'color' },
+  { key: 'accent', label: 'Accent', path: ['colors', 'accent'], type: 'color' },
+  { key: 'textPrimary', label: 'Text Primary', path: ['colors', 'textPrimary'], type: 'color' },
+  { key: 'textSecondary', label: 'Text Secondary', path: ['colors', 'textSecondary'], type: 'color' },
+  { key: 'textAccent', label: 'Text Accent', path: ['colors', 'textAccent'], type: 'color' },
+  { key: 'borderPrimary', label: 'Border', path: ['colors', 'borderPrimary'], type: 'color' },
+  { key: 'bgSecondary', label: 'Background Secondary', path: ['colors', 'bgSecondary'], type: 'color' },
 ];
 
 const CHART_COLOR_FIELDS: ColorField[] = [
-  { key: 'chart.primary', label: '图表主色', path: ['colors', 'chart', 'primary'], type: 'color' },
-  { key: 'chart.secondary', label: '图表次色', path: ['colors', 'chart', 'secondary'], type: 'color' },
-  { key: 'chart.success', label: '成功色', path: ['colors', 'chart', 'success'], type: 'color' },
-  { key: 'chart.warning', label: '警告色', path: ['colors', 'chart', 'warning'], type: 'color' },
-  { key: 'chart.error', label: '错误色', path: ['colors', 'chart', 'error'], type: 'color' },
-  { key: 'chart.info', label: '信息色', path: ['colors', 'chart', 'info'], type: 'color' },
+  { key: 'chart.primary', label: 'Chart Primary', path: ['colors', 'chart', 'primary'], type: 'color' },
+  { key: 'chart.secondary', label: 'Chart Secondary', path: ['colors', 'chart', 'secondary'], type: 'color' },
+  { key: 'chart.success', label: 'Success', path: ['colors', 'chart', 'success'], type: 'color' },
+  { key: 'chart.warning', label: 'Warning', path: ['colors', 'chart', 'warning'], type: 'color' },
+  { key: 'chart.error', label: 'Error', path: ['colors', 'chart', 'error'], type: 'color' },
+  { key: 'chart.info', label: 'Info', path: ['colors', 'chart', 'info'], type: 'color' },
 ];
 
 const STATUS_COLOR_FIELDS: ColorField[] = [
-  { key: 'status.connected', label: '已连接', path: ['colors', 'status', 'connected'], type: 'color' },
-  { key: 'status.disconnected', label: '已断开', path: ['colors', 'status', 'disconnected'], type: 'color' },
-  { key: 'status.increase', label: '上升', path: ['colors', 'status', 'increase'], type: 'color' },
-  { key: 'status.decrease', label: '下降', path: ['colors', 'status', 'decrease'], type: 'color' },
+  { key: 'status.connected', label: 'Connected', path: ['colors', 'status', 'connected'], type: 'color' },
+  { key: 'status.disconnected', label: 'Disconnected', path: ['colors', 'status', 'disconnected'], type: 'color' },
+  { key: 'status.increase', label: 'Increase', path: ['colors', 'status', 'increase'], type: 'color' },
+  { key: 'status.decrease', label: 'Decrease', path: ['colors', 'status', 'decrease'], type: 'color' },
 ];
 
 // 默认主题模板
@@ -110,7 +111,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
   onCancel,
   onPreview,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [theme, setTheme] = useState<Partial<ThemeConfig>>(
     initialTheme || getDefaultTheme()
   );
@@ -215,25 +216,25 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
   return (
     <div className="theme-editor">
       <div className="theme-editor-header">
-        <h3>{initialTheme ? t('themeEditor.editTheme', '编辑主题') : t('themeEditor.createTheme', '创建主题')}</h3>
+        <h3>{initialTheme ? t('themeEditor.editTheme', 'Edit Theme') : t('themeEditor.createTheme', 'Create Theme')}</h3>
         <div className="theme-editor-tabs">
           <button
             className={activeTab === 'basic' ? 'active' : ''}
             onClick={() => setActiveTab('basic')}
           >
-            {t('themeEditor.basicInfo', '基本信息')}
+            {t('themeEditor.basicInfo', 'Basic Info')}
           </button>
           <button
             className={activeTab === 'colors' ? 'active' : ''}
             onClick={() => setActiveTab('colors')}
           >
-            {t('themeEditor.colors', '颜色配置')}
+            {t('themeEditor.colors', 'Color Settings')}
           </button>
           <button
             className={activeTab === 'effects' ? 'active' : ''}
             onClick={() => setActiveTab('effects')}
           >
-            {t('themeEditor.effects', '特效设置')}
+            {t('themeEditor.effects', 'Effects')}
           </button>
         </div>
       </div>
@@ -242,12 +243,12 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
         {activeTab === 'basic' && (
           <div className="theme-editor-section">
             <div className="theme-editor-field">
-              <label>{t('themeEditor.themeName', '主题名称')} *</label>
+              <label>{t('themeEditor.themeName', 'Theme Name')} *</label>
               <input
                 type="text"
                 value={theme.displayName || ''}
                 onChange={(e) => handleBasicChange('displayName', e.target.value)}
-                placeholder={t('themeEditor.themeNamePlaceholder', '输入主题名称')}
+                placeholder={t('themeEditor.themeNamePlaceholder', 'Enter theme name')}
               />
               {getFieldError('displayName') && (
                 <span className="error-message">{getFieldError('displayName')}</span>
@@ -255,11 +256,11 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
             </div>
 
             <div className="theme-editor-field">
-              <label>{t('themeEditor.description', '描述')}</label>
+              <label>{t('themeEditor.description', 'Description')}</label>
               <textarea
                 value={theme.description || ''}
                 onChange={(e) => handleBasicChange('description', e.target.value)}
-                placeholder={t('themeEditor.descriptionPlaceholder', '输入主题描述')}
+                placeholder={t('themeEditor.descriptionPlaceholder', 'Enter theme description')}
                 rows={3}
               />
               {getFieldError('description') && (
@@ -268,13 +269,15 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
             </div>
 
             <div className="theme-editor-field">
-              <label>{t('themeEditor.category', '分类')} *</label>
+              <label>{t('themeEditor.category', 'Category')} *</label>
               <select
                 value={theme.category || 'tech'}
                 onChange={(e) => handleBasicChange('category', e.target.value as ThemeCategory)}
               >
                 {THEME_CATEGORIES.map(cat => (
-                  <option key={cat.id} value={cat.id}>{cat.displayName}</option>
+                  <option key={cat.id} value={cat.id}>
+                    {getLocalizedThemeCategory(cat.id, i18n.language)}
+                  </option>
                 ))}
               </select>
             </div>
@@ -284,21 +287,21 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
         {activeTab === 'colors' && (
           <div className="theme-editor-section">
             <div className="color-section">
-              <h4>{t('themeEditor.basicColors', '基础颜色')}</h4>
+              <h4>{t('themeEditor.basicColors', 'Basic Colors')}</h4>
               <div className="color-grid">
                 {COLOR_FIELDS.map(renderColorPicker)}
               </div>
             </div>
 
             <div className="color-section">
-              <h4>{t('themeEditor.chartColors', '图表颜色')}</h4>
+              <h4>{t('themeEditor.chartColors', 'Chart Colors')}</h4>
               <div className="color-grid">
                 {CHART_COLOR_FIELDS.map(renderColorPicker)}
               </div>
             </div>
 
             <div className="color-section">
-              <h4>{t('themeEditor.statusColors', '状态颜色')}</h4>
+              <h4>{t('themeEditor.statusColors', 'Status Colors')}</h4>
               <div className="color-grid">
                 {STATUS_COLOR_FIELDS.map(renderColorPicker)}
               </div>
@@ -315,27 +318,27 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
                   checked={theme.effects?.particleEnabled || false}
                   onChange={(e) => handleEffectsChange('particleEnabled', e.target.checked)}
                 />
-                {t('themeEditor.enableParticles', '启用粒子效果')}
+                {t('themeEditor.enableParticles', 'Enable Particles')}
               </label>
             </div>
 
             {theme.effects?.particleEnabled && (
               <>
                 <div className="theme-editor-field">
-                  <label>{t('themeEditor.particleType', '粒子类型')}</label>
+                  <label>{t('themeEditor.particleType', 'Particle Type')}</label>
                   <select
                     value={theme.effects?.particleType || 'dots'}
                     onChange={(e) => handleEffectsChange('particleType', e.target.value)}
                   >
-                    <option value="dots">{t('themeEditor.particleDots', '圆点')}</option>
-                    <option value="lines">{t('themeEditor.particleLines', '线条')}</option>
-                    <option value="stars">{t('themeEditor.particleStars', '星星')}</option>
-                    <option value="snow">{t('themeEditor.particleSnow', '雪花')}</option>
+                    <option value="dots">{t('themeEditor.particleDots', 'Dots')}</option>
+                    <option value="lines">{t('themeEditor.particleLines', 'Lines')}</option>
+                    <option value="stars">{t('themeEditor.particleStars', 'Stars')}</option>
+                    <option value="snow">{t('themeEditor.particleSnow', 'Snow')}</option>
                   </select>
                 </div>
 
                 <div className="theme-editor-field">
-                  <label>{t('themeEditor.particleDensity', '粒子密度')}: {theme.effects?.particleDensity || 30}</label>
+                  <label>{t('themeEditor.particleDensity', 'Particle Density')}: {theme.effects?.particleDensity || 30}</label>
                   <input
                     type="range"
                     min="1"
@@ -346,7 +349,7 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
                 </div>
 
                 <div className="theme-editor-field">
-                  <label>{t('themeEditor.particleSpeed', '粒子速度')}: {theme.effects?.particleSpeed || 50}</label>
+                  <label>{t('themeEditor.particleSpeed', 'Particle Speed')}: {theme.effects?.particleSpeed || 50}</label>
                   <input
                     type="range"
                     min="1"
@@ -365,13 +368,13 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
                   checked={theme.effects?.gradientAnimation || false}
                   onChange={(e) => handleEffectsChange('gradientAnimation', e.target.checked)}
                 />
-                {t('themeEditor.enableGradientAnimation', '启用渐变动画')}
+                {t('themeEditor.enableGradientAnimation', 'Enable Gradient Animation')}
               </label>
             </div>
 
             {theme.effects?.gradientAnimation && (
               <div className="theme-editor-field">
-                <label>{t('themeEditor.animationSpeed', '动画速度')}: {theme.effects?.animationSpeed || 50}</label>
+                <label>{t('themeEditor.animationSpeed', 'Animation Speed')}: {theme.effects?.animationSpeed || 50}</label>
                 <input
                   type="range"
                   min="1"
@@ -397,10 +400,10 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
 
       <div className="theme-editor-footer">
         <button className="btn-cancel" onClick={onCancel}>
-          {t('common.cancel', '取消')}
+          {t('common.cancel', 'Cancel')}
         </button>
         <button className="btn-save" onClick={handleSave}>
-          {t('common.save', '保存')}
+          {t('common.save', 'Save')}
         </button>
       </div>
     </div>

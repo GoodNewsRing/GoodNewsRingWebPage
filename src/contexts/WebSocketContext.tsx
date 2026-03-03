@@ -48,7 +48,7 @@ function getWebSocketUrl(productId: number, baseUrl?: string): string {
   const host = window.location.hostname;
   const port = import.meta.env.VITE_API_PORT || '58306';
   
-  return `${protocol}//${host}:${port}/api/products/${productId}/ws`;
+  return `${protocol}//${host}:${port}/ws/products/${productId}`;
 }
 
 // 获取 Token

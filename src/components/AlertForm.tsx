@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Modal,
   Form,
@@ -70,6 +71,8 @@ const AlertForm: React.FC<AlertFormProps> = ({
   onCancel,
   loading = false,
 }) => {
+  const { i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const [form] = Form.useForm();
   const [, setAlertType] = useState<string>('speech');
   const [, setAudioType] = useState<string>('builtin');
@@ -120,11 +123,11 @@ const AlertForm: React.FC<AlertFormProps> = ({
 
     // 替换变量为示例值
     const previewText = speechText
-      .replace(/\$\{metric_name\}/g, '示例指标')
-      .replace(/\$\{product_name\}/g, '示例产品')
+      .replace(/\$\{metric_name\}/g, l('示例指标', 'Sample Metric'))
+      .replace(/\$\{product_name\}/g, l('示例产品', 'Sample Product'))
       .replace(/\$\{current_value\}/g, '100')
       .replace(/\$\{change_value\}/g, '5')
-      .replace(/\$\{repo_name\}/g, '示例仓库')
+      .replace(/\$\{repo_name\}/g, l('示例仓库', 'sample-repo'))
       .replace(/\$\{timestamp\}/g, '2025-08-13 15:30:00');
 
     if ('speechSynthesis' in window) {
@@ -153,7 +156,7 @@ const AlertForm: React.FC<AlertFormProps> = ({
           }
         }
       } else {
-        utterance.lang = 'zh-CN';
+        utterance.lang = i18n.language === 'en-US' ? 'en-US' : 'zh-CN';
       }
 
       speechSynthesis.speak(utterance);
@@ -168,12 +171,12 @@ const AlertForm: React.FC<AlertFormProps> = ({
 
   // 支持的变量列表
   const variables = [
-    { key: 'metric_name', label: '指标名称' },
-    { key: 'product_name', label: '产品名称' },
-    { key: 'current_value', label: '当前数值' },
-    { key: 'change_value', label: '变化数值' },
-    { key: 'repo_name', label: '仓库名称' },
-    { key: 'timestamp', label: '时间戳' },
+    { key: 'metric_name', label: l('指标名称', 'Metric Name') },
+    { key: 'product_name', label: l('产品名称', 'Product Name') },
+    { key: 'current_value', label: l('当前数值', 'Current Value') },
+    { key: 'change_value', label: l('变化数值', 'Change Value') },
+    { key: 'repo_name', label: l('仓库名称', 'Repository Name') },
+    { key: 'timestamp', label: l('时间戳', 'Timestamp') },
   ];
 
   return (
@@ -194,38 +197,38 @@ const AlertForm: React.FC<AlertFormProps> = ({
         {/* 基础设置 */}
         <Form.Item
           name="name"
-          label="提醒名称"
-          rules={[{ required: true, message: '请输入提醒名称' }]}
+          label={l('提醒名称', 'Alert Name')}
+          rules={[{ required: true, message: l('请输入提醒名称', 'Please enter alert name') }]}
         >
-          <Input placeholder="例如：GitHub Stars增长提醒" />
+          <Input placeholder={l('例如：GitHub Stars增长提醒', 'e.g. GitHub Stars Growth Alert')} />
         </Form.Item>
 
         <Form.Item
           name="enabled"
-          label="启用状态"
+          label={l('启用状态', 'Enabled')}
           valuePropName="checked"
           initialValue={true}
         >
           <Switch
-            checkedChildren="启用"
-            unCheckedChildren="禁用"
+            checkedChildren={l('启用', 'On')}
+            unCheckedChildren={l('禁用', 'Off')}
             defaultChecked={true}
           />
         </Form.Item>
 
         {/* 触发条件 */}
-        <Divider>触发条件</Divider>
+        <Divider>{l('触发条件', 'Trigger Conditions')}</Divider>
         
         <Form.Item
           name="trigger_type"
-          label="触发类型"
-          rules={[{ required: true, message: '请选择触发类型' }]}
+          label={l('触发类型', 'Trigger Type')}
+          rules={[{ required: true, message: l('请选择触发类型', 'Please select trigger type') }]}
           initialValue="any"
         >
           <Radio.Group>
-            <Radio value="any">任何增长</Radio>
-            <Radio value="absolute">绝对增长</Radio>
-            <Radio value="relative">相对增长</Radio>
+            <Radio value="any">{l('任何增长', 'Any Increase')}</Radio>
+            <Radio value="absolute">{l('绝对增长', 'Absolute Increase')}</Radio>
+            <Radio value="relative">{l('相对增长', 'Relative Increase')}</Radio>
           </Radio.Group>
         </Form.Item>
 
@@ -241,13 +244,13 @@ const AlertForm: React.FC<AlertFormProps> = ({
               return (
                 <Form.Item
                   name="threshold"
-                  label="增长阈值"
-                  rules={[{ required: true, message: '请输入增长阈值' }]}
+                  label={l('增长阈值', 'Increase Threshold')}
+                  rules={[{ required: true, message: l('请输入增长阈值', 'Please enter threshold') }]}
                 >
                   <InputNumber
                     min={0}
-                    placeholder="例如：5"
-                    addonAfter="个"
+                    placeholder={l('例如：5', 'e.g. 5')}
+                    addonAfter={l('个', 'units')}
                     style={{ width: '100%' }}
                   />
                 </Form.Item>
@@ -256,13 +259,13 @@ const AlertForm: React.FC<AlertFormProps> = ({
               return (
                 <Form.Item
                   name="threshold"
-                  label="增长百分比"
-                  rules={[{ required: true, message: '请输入增长百分比' }]}
+                  label={l('增长百分比', 'Increase Percentage')}
+                  rules={[{ required: true, message: l('请输入增长百分比', 'Please enter percentage') }]}
                 >
                   <InputNumber
                     min={0}
                     max={1000}
-                    placeholder="例如：10"
+                    placeholder={l('例如：10', 'e.g. 10')}
                     addonAfter="%"
                     style={{ width: '100%' }}
                   />
@@ -274,20 +277,20 @@ const AlertForm: React.FC<AlertFormProps> = ({
         </Form.Item>
 
         {/* 提醒方式 */}
-        <Divider>提醒方式</Divider>
+        <Divider>{l('提醒方式', 'Alert Method')}</Divider>
         
         <Form.Item
           name="alert_type"
-          label="提醒类型"
-          rules={[{ required: true, message: '请选择提醒类型' }]}
+          label={l('提醒类型', 'Alert Type')}
+          rules={[{ required: true, message: l('请选择提醒类型', 'Please select alert type') }]}
           initialValue="speech"
         >
           <Radio.Group onChange={(e) => handleAlertTypeChange(e.target.value)}>
             <Radio value="speech">
-              <SoundOutlined /> 语音播报
+              <SoundOutlined /> {l('语音播报', 'Speech')}
             </Radio>
             <Radio value="audio">
-              <AudioOutlined /> 音频播放
+              <AudioOutlined /> {l('音频播放', 'Audio')}
             </Radio>
           </Radio.Group>
         </Form.Item>
@@ -306,17 +309,17 @@ const AlertForm: React.FC<AlertFormProps> = ({
                 <>
                   <Form.Item
                     name="speech_text"
-                    label="播报文本"
-                    rules={[{ required: true, message: '请输入播报文本' }]}
+                    label={l('播报文本', 'Speech Text')}
+                    rules={[{ required: true, message: l('请输入播报文本', 'Please enter speech text') }]}
                   >
                     <TextArea
                       rows={4}
-                      placeholder="例如：${product_name}的${metric_name}增加了${change_value}个"
+                      placeholder={l('例如：${product_name}的${metric_name}增加了${change_value}个', 'e.g. ${product_name} ${metric_name} increased by ${change_value}')}
                     />
                   </Form.Item>
 
                   <div style={{ marginBottom: '16px' }}>
-                    <Text strong>快速插入：</Text>
+                    <Text strong>{l('快速插入：', 'Quick Insert:')}</Text>
                     <div style={{ marginTop: '8px' }}>
                       <Space wrap>
                         {speechTemplates.map((template, index) => (
@@ -325,7 +328,7 @@ const AlertForm: React.FC<AlertFormProps> = ({
                             size="small"
                             onClick={() => insertTemplate(template)}
                           >
-                            模板{index + 1}
+                            {l(`模板${index + 1}`, `Template ${index + 1}`)}
                           </Button>
                         ))}
                       </Space>
@@ -333,7 +336,7 @@ const AlertForm: React.FC<AlertFormProps> = ({
                   </div>
 
                   <div style={{ marginBottom: '16px' }}>
-                    <Text strong>支持变量：</Text>
+                    <Text strong>{l('支持变量：', 'Supported Variables:')}</Text>
                     <div style={{ marginTop: '8px' }}>
                       <Space wrap>
                         {variables.map((variable) => (
@@ -352,10 +355,10 @@ const AlertForm: React.FC<AlertFormProps> = ({
 
                   <Form.Item
                     name="voice_type"
-                    label="语音类型"
+                    label={l('语音类型', 'Voice Type')}
                     initialValue="zh-CN-XiaoxiaoNeural"
                   >
-                    <Select placeholder="选择语音类型" showSearch optionFilterProp="children">
+                    <Select placeholder={l('选择语音类型', 'Select voice type')} showSearch optionFilterProp="children">
                       {voiceTypes.map((voice) => (
                         <Option key={voice.id} value={voice.id}>
                           <div>
@@ -374,7 +377,7 @@ const AlertForm: React.FC<AlertFormProps> = ({
                     onClick={previewSpeech}
                     style={{ marginBottom: '16px' }}
                   >
-                    预览语音
+                    {l('预览语音', 'Preview Speech')}
                   </Button>
                 </>
               );
@@ -397,12 +400,12 @@ const AlertForm: React.FC<AlertFormProps> = ({
                 <>
                   <Form.Item
                     name="audio_type"
-                    label="音频类型"
+                    label={l('音频类型', 'Audio Type')}
                     initialValue="builtin"
                   >
                     <Radio.Group onChange={(e) => handleAudioTypeChange(e.target.value)}>
-                      <Radio value="builtin">内置音频</Radio>
-                      <Radio value="custom">自定义音频</Radio>
+                      <Radio value="builtin">{l('内置音频', 'Built-in Audio')}</Radio>
+                      <Radio value="custom">{l('自定义音频', 'Custom Audio')}</Radio>
                     </Radio.Group>
                   </Form.Item>
 
@@ -418,10 +421,10 @@ const AlertForm: React.FC<AlertFormProps> = ({
                         return (
                           <Form.Item
                             name="audio_file"
-                            label="选择音频"
-                            rules={[{ required: true, message: '请选择音频文件' }]}
+                            label={l('选择音频', 'Select Audio')}
+                            rules={[{ required: true, message: l('请选择音频文件', 'Please select audio file') }]}
                           >
-                            <Select placeholder="选择内置音频">
+                            <Select placeholder={l('选择内置音频', 'Select built-in audio')}>
                               {builtinAudios.map((audio) => (
                                 <Option key={audio.id} value={audio.file}>
                                   <Space>
@@ -445,14 +448,14 @@ const AlertForm: React.FC<AlertFormProps> = ({
                         return (
                           <Form.Item
                             name="audio_file"
-                            label="音频文件"
-                            rules={[{ required: true, message: '请上传音频文件' }]}
+                            label={l('音频文件', 'Audio File')}
+                            rules={[{ required: true, message: l('请上传音频文件', 'Please upload audio file') }]}
                           >
                             <Input
-                              placeholder="音频文件URL或路径"
+                              placeholder={l('音频文件URL或路径', 'Audio file URL or path')}
                               addonAfter={
                                 <Button icon={<PlusOutlined />} size="small">
-                                  上传
+                                  {l('上传', 'Upload')}
                                 </Button>
                               }
                             />
@@ -469,8 +472,8 @@ const AlertForm: React.FC<AlertFormProps> = ({
         </Form.Item>
 
         <Alert
-          message="提醒说明"
-          description="语音播报使用浏览器内置的语音合成功能，音频播放支持常见的音频格式。变量会在触发时自动替换为实际值。"
+          message={l('提醒说明', 'Alert Notes')}
+          description={l('语音播报使用浏览器内置的语音合成功能，音频播放支持常见的音频格式。变量会在触发时自动替换为实际值。', 'Speech uses browser text-to-speech, audio playback supports common formats, and variables are replaced with real values on trigger.')}
           type="info"
           showIcon
           style={{ marginBottom: '24px' }}
@@ -479,10 +482,10 @@ const AlertForm: React.FC<AlertFormProps> = ({
         <Form.Item style={{ marginBottom: 0, textAlign: 'right' }}>
           <Space>
             <Button onClick={onCancel}>
-              取消
+              {l('取消', 'Cancel')}
             </Button>
             <Button type="primary" htmlType="submit" loading={loading}>
-              保存
+              {l('保存', 'Save')}
             </Button>
           </Space>
         </Form.Item>

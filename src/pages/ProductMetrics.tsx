@@ -79,7 +79,7 @@ const ProductMetrics: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取产品信息失败');
+        throw new Error('Failed to fetch product info');
       }
 
       const data = await response.json();
@@ -108,7 +108,7 @@ const ProductMetrics: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取指标列表失败');
+        throw new Error('Failed to fetch metrics');
       }
 
       const data = await response.json();
@@ -141,7 +141,7 @@ const ProductMetrics: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('删除指标失败');
+        throw new Error('Failed to delete metric');
       }
 
       message.success(t('productMetrics.messages.deleteSuccess'));
@@ -171,7 +171,7 @@ const ProductMetrics: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('更新指标状态失败');
+        throw new Error('Failed to update metric status');
       }
 
       const status = enabled ? t('productMetrics.status.enabled') : t('productMetrics.status.disabled');

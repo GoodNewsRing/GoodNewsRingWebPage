@@ -1,23 +1,23 @@
 .metric-chart-card {
-  background: rgba(255, 255, 255, 0.98) !important;
-  border-radius: 20px !important;
-  border: 1px solid rgba(255, 255, 255, 0.3) !important;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15) !important;
-  backdrop-filter: blur(20px);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: var(--theme-metric-card-bg, rgba(15, 23, 42, 0.82)) !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--theme-metric-card-border, rgba(148, 163, 184, 0.28)) !important;
+  box-shadow: var(--theme-metric-card-shadow, 0 8px 24px rgba(15, 23, 42, 0.18)) !important;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   position: relative;
   overflow: hidden;
-  margin-bottom: 32px;
+  margin-bottom: 12px;
 }
 
 .metric-chart-card:hover {
-  transform: translateY(-8px) scale(1.02);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2) !important;
-  border-color: rgba(255, 255, 255, 0.5) !important;
+  transform: translateY(-2px);
+  box-shadow: var(--theme-card-shadow-hover, 0 12px 28px rgba(15, 23, 42, 0.22)) !important;
+  border-color: color-mix(in srgb, var(--theme-primary, #1677ff) 35%, transparent) !important;
 }
 
 .metric-chart-card::before {
-  content: '';
+  content: none;
   position: absolute;
   top: 0;
   left: 0;
@@ -39,22 +39,22 @@
 }
 
 .metric-chart-card .ant-card-body {
-  padding: 24px !important;
+  padding: 16px !important;
   position: relative;
 }
 
 /* 图表标题样式 */
 .metric-chart-card .chart-title {
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 600;
-  color: #262626;
-  margin-bottom: 16px;
-  text-align: center;
+  color: var(--theme-text-primary, #1f2937);
+  margin-bottom: 10px;
+  text-align: left;
   position: relative;
 }
 
 .metric-chart-card .chart-title::after {
-  content: '';
+  content: none;
   position: absolute;
   bottom: -8px;
   left: 50%;
@@ -71,7 +71,7 @@
 }
 
 .metric-chart-card .echarts-for-react::after {
-  content: '';
+  content: none;
   position: absolute;
   top: 0;
   left: 0;
@@ -88,12 +88,12 @@
 
 /* 响应式设计 */
 @media (max-width: 768px) {
-  .metric-chart-card .ant-card-body {
-    padding: 20px !important;
+.metric-chart-card .ant-card-body {
+    padding: 14px !important;
   }
 
   .metric-chart-card .chart-title {
-    font-size: 16px;
+    font-size: 14px;
   }
 }
 
@@ -111,18 +111,4 @@
   }
 }
 
-/* 动画效果 */
-.metric-chart-card {
-  animation: slideInUp 0.6s ease;
-}
-
-@keyframes slideInUp {
-  0% {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+/* 保持扁平风格，避免入场动效造成视觉噪声 */

@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Row, Col, Typography, Button, message, Spin, Space, Tooltip } from 'antd';
-import { SoundOutlined, MutedOutlined, SettingOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import { Row, Col, Typography, Button, message, Spin, Tooltip } from 'antd';
+import { SoundOutlined, MutedOutlined, SettingOutlined, ArrowLeftOutlined, BgColorsOutlined } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
 import { MetricCard } from '../components/metrics';
 import EventList from '../components/EventList';
@@ -23,6 +23,7 @@ import {
   MetricUpdatePayload,
   ScreenEventPayload,
 } from '../utils/websocket/messageProtocol';
+import { getLocalizedThemeName } from '../utils/themeI18n';
 import './ProductDashboard.css';
 import '../styles/themes/neon-tech.css';
 
@@ -53,17 +54,53 @@ interface MetricHistoryData {
   }[];
 }
 
+const AUTO_STYLE_THEME_POOL = [
+  'deep-ocean',
+  'forest-green',
+  'sunset-orange',
+  'cyber-purple',
+  'midnight-blue',
+  'aurora-green',
+];
+
+const AUTO_STYLE_BACKGROUND_POOL = [
+  'https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1920&q=80',
+  'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=1920&q=80',
+  'https://images.unsplash.com/photo-1557683316-973673baf926?w=1920&q=80',
+  'https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1920&q=80',
+  'https://images.unsplash.com/photo-1419242902214-272b3f66ee7a?w=1920&q=80',
+  'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1920&q=80',
+];
+
+interface DeterministicAutoStyle {
+  themeId: string;
+  backgroundUrl: string;
+  opacity: number;
+}
+
+const getDeterministicAutoStyle = (productId: number): DeterministicAutoStyle => {
+  // 使用 productId 构造稳定 seed，确保同一产品始终映射到同一套风格
+  const seed = (productId * 2654435761) >>> 0;
+  const themeId = AUTO_STYLE_THEME_POOL[seed % AUTO_STYLE_THEME_POOL.length];
+  const backgroundUrl = AUTO_STYLE_BACKGROUND_POOL[(seed >>> 8) % AUTO_STYLE_BACKGROUND_POOL.length];
+  const opacity = 0.22 + (((seed >>> 16) % 17) / 100); // 0.22 - 0.38
+
+  return { themeId, backgroundUrl, opacity };
+};
+
 const ProductDashboardContent: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { currentTheme, isPreviewMode, previewTheme, confirmPreview, cancelPreview, effectSettings } = useTheme();
+  const { currentTheme, isPreviewMode, previewTheme, confirmPreview, cancelPreview, effectSettings, switchTheme } = useTheme();
   const [product, setProduct] = useState<Product | null>(null);
   const [metrics, setMetrics] = useState<Metric[]>([]);
   const [metricsHistory, setMetricsHistory] = useState<MetricHistoryData>({});
   const [loading, setLoading] = useState(true);
   const [isVoiceEnabled, setIsVoiceEnabled] = useState(true);
   const [settingsVisible, setSettingsVisible] = useState(false);
+  const [settingsInitialTab, setSettingsInitialTab] = useState<'theme' | 'background' | 'voice' | 'display'>('theme');
   const [userSettings, setUserSettings] = useState<ProductDashboardUserSettings | null>(null);
   const [settingsLoading, setSettingsLoading] = useState(false);
   // 背景图片状态
@@ -110,6 +147,52 @@ const ProductDashboardContent: React.FC = () => {
       setBackgroundImageUrl(settings.background_image_url || '');
       setBackgroundImageEnabled(settings.background_image_enabled || false);
       setBackgroundOpacity(settings.background_opacity || 0.3);
+
+      const productId = parseInt(id);
+      const autoStyle = getDeterministicAutoStyle(productId);
+
+      // 应用主题设置：优先使用用户已设置主题；如果为空则使用产品维度的固定风格
+      const configuredThemeId = (settings.theme_id || '').trim();
+      if (configuredThemeId) {
+        switchTheme(configuredThemeId);
+      } else {
+        switchTheme(autoStyle.themeId);
+        try {
+          const updated = await saveUserSettings({ theme_id: autoStyle.themeId });
+          if (updated) {
+            setUserSettings(updated);
+          }
+        } catch {
+          // 主题写回失败不影响当前页面展示
+        }
+      }
+
+      // 首次未个性化时：按 productId 固定映射主题+背景图并持久化（不依赖 localStorage）
+      const looksUnconfigured =
+        (settings.theme_id === 'tech-blue' || !settings.theme_id) &&
+        !settings.background_image_enabled &&
+        !settings.background_image_url;
+
+      if (looksUnconfigured) {
+        switchTheme(autoStyle.themeId);
+        setBackgroundImageUrl(autoStyle.backgroundUrl);
+        setBackgroundImageEnabled(true);
+        setBackgroundOpacity(autoStyle.opacity);
+
+        try {
+          const updated = await saveUserSettings({
+            theme_id: autoStyle.themeId,
+            background_image_url: autoStyle.backgroundUrl,
+            background_image_enabled: true,
+            background_opacity: autoStyle.opacity,
+          });
+          if (updated) {
+            setUserSettings(updated);
+          }
+        } catch {
+          // 自动风格写回失败不影响页面展示
+        }
+      }
 
       console.log(t('productDashboard.userSettingsLoaded'), settings);
     } catch (error) {
@@ -286,12 +369,12 @@ const ProductDashboardContent: React.FC = () => {
 
       if (!selectedVoice) {
         // 如果没有找到，尝试模糊匹配
-        if (voiceType.includes('Xiaoxiao') || voiceType.includes('晓晓')) {
+        if (voiceType.includes('Xiaoxiao') || voiceType.includes('Xiaoxiao')) {
           selectedVoice = voices.find(voice =>
             voice.lang.includes('zh') && voice.name.toLowerCase().includes('female')
           );
           console.log(t('productDashboard.femaleMatch'), selectedVoice?.name || t('productDashboard.notFound'));
-        } else if (voiceType.includes('Yunxi') || voiceType.includes('云希')) {
+        } else if (voiceType.includes('Yunxi') || voiceType.includes('Yunxi')) {
           selectedVoice = voices.find(voice =>
             voice.lang.includes('zh') && voice.name.toLowerCase().includes('male')
           );
@@ -494,15 +577,21 @@ const ProductDashboardContent: React.FC = () => {
       let voiceMessage = '';
       if (metric_name === 'github_stars') {
         if (change > 0) {
-          voiceMessage = `项目${currentProduct.name}增加了${change}个star，大吉大利，今晚吃鸡！`;
+          voiceMessage = l(
+            `Project ${currentProduct.name} gained ${change} stars. Great news!`,
+            `Project ${currentProduct.name} gained ${change} stars. Great news!`
+          );
         } else if (change < 0) {
-          voiceMessage = `项目${currentProduct.name}减少了${Math.abs(change)}个star`;
+          voiceMessage = l(
+            `Project ${currentProduct.name} lost ${Math.abs(change)} stars.`,
+            `Project ${currentProduct.name} lost ${Math.abs(change)} stars.`
+          );
         }
       } else {
         if (change > 0) {
-          voiceMessage = `${displayName}增加了${change}，恭喜恭喜！`;
+          voiceMessage = l(`${displayName} increased by ${change}. Great job!`, `${displayName} increased by ${change}. Great job!`);
         } else if (change < 0) {
-          voiceMessage = `${displayName}减少了${Math.abs(change)}`;
+          voiceMessage = l(`${displayName} decreased by ${Math.abs(change)}.`, `${displayName} decreased by ${Math.abs(change)}.`);
         }
       }
 
@@ -538,7 +627,7 @@ const ProductDashboardContent: React.FC = () => {
 
   // 使用新的 WebSocket Hook
   const token = localStorage.getItem('token') || '';
-  const wsUrl = id ? `${getWsUrl()}/api/products/${id}/ws` : '';
+  const wsUrl = id ? `${getWsUrl()}/ws/products/${id}` : '';
   
   const {
     status: wsStatus,
@@ -644,6 +733,12 @@ const ProductDashboardContent: React.FC = () => {
 
   // 打开设置弹窗
   const openSettings = () => {
+    setSettingsInitialTab('theme');
+    setSettingsVisible(true);
+  };
+
+  const openThemeSettings = () => {
+    setSettingsInitialTab('theme');
     setSettingsVisible(true);
   };
 
@@ -656,7 +751,7 @@ const ProductDashboardContent: React.FC = () => {
     return (
       <div className="product-dashboard-loading">
         <Spin size="large" />
-        <p>加载中...</p>
+        <p>{t('common.loading')}</p>
       </div>
     );
   }
@@ -664,8 +759,8 @@ const ProductDashboardContent: React.FC = () => {
   if (!product) {
     return (
       <div className="product-dashboard-error">
-        <Title level={3}>产品不存在</Title>
-        <Button onClick={() => navigate('/products')}>返回产品列表</Button>
+        <Title level={3}>{t('productDashboard.notFoundTitle')}</Title>
+        <Button onClick={() => navigate('/products')}>{t('productDashboard.backToProducts')}</Button>
       </div>
     );
   }
@@ -692,56 +787,78 @@ const ProductDashboardContent: React.FC = () => {
       
       <div className="dashboard-header">
           <div className="header-content">
-            <Title level={2}>{product.name} - 实时监控大屏</Title>
+            <Title level={2}>{`${product.name} - ${t('productDashboard.pageTitleSuffix')}`}</Title>
             <Text type="secondary">{product.description}</Text>
           </div>
           <div className="header-controls">
-            <Space size="middle">
-              {/* 返回产品详情按钮 */}
-              <Tooltip title={t('productDashboard.backToDetail')}>
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<ArrowLeftOutlined />}
-                  onClick={() => navigate(`/products/${id}`)}
-                  className="back-to-detail-btn"
+            <div className="header-toolbar">
+              <div className="header-group nav-group">
+                {/* 返回产品详情按钮 */}
+                <Tooltip title={t('productDashboard.backToDetail')}>
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<ArrowLeftOutlined />}
+                    onClick={() => navigate(`/products/${id}`)}
+                    className="back-to-detail-btn toolbar-text-btn"
+                  >
+                    {t('common.back')}
+                  </Button>
+                </Tooltip>
+              </div>
+
+              <div className="header-group action-group">
+                {/* 语音开关 */}
+                <Tooltip title={isVoiceEnabled ? t('productDashboard.toggleVoiceOff') : t('productDashboard.toggleVoice')}>
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={isVoiceEnabled ? <SoundOutlined /> : <MutedOutlined />}
+                    onClick={toggleVoice}
+                    className={`voice-toggle-btn toolbar-text-btn ${isVoiceEnabled ? 'enabled' : 'disabled'}`}
+                  >
+                    {isVoiceEnabled
+                      ? t('productDashboard.voiceOnShort', 'Voice On')
+                      : t('productDashboard.voiceOffShort', 'Voice Off')}
+                  </Button>
+                </Tooltip>
+
+                {/* 主题入口按钮 */}
+                <Tooltip title={t('productDashboard.themeEntryTooltip')}>
+                  <Button
+                    size="small"
+                    icon={<BgColorsOutlined />}
+                    onClick={openThemeSettings}
+                    className="theme-entry-btn"
+                  >
+                    {t('productDashboard.themeEntry')}
+                  </Button>
+                </Tooltip>
+
+                {/* 设置按钮 */}
+                <Tooltip title={t('productDashboard.settingsTooltip')}>
+                  <Button
+                    type="text"
+                    size="small"
+                    icon={<SettingOutlined />}
+                    onClick={openSettings}
+                    className="settings-btn"
+                  />
+                </Tooltip>
+              </div>
+
+              <div className="header-group status-group">
+                {/* 连接状态指示器 */}
+                <ConnectionStatusIndicator
+                  status={wsStatus}
+                  reconnectAttempt={reconnectAttempt}
+                  nextRetryIn={nextRetryIn}
+                  onReconnect={wsReconnect}
+                  compact={false}
+                  showDetails={true}
                 />
-              </Tooltip>
-
-              {/* 语音开关 - 改为小图标按钮 */}
-              <Tooltip title={isVoiceEnabled ? t('productDashboard.toggleVoiceOff') : t('productDashboard.toggleVoice')}>
-                <Button
-                  type="text"
-                  size="small"
-                  icon={isVoiceEnabled ? <SoundOutlined /> : <MutedOutlined />}
-                  onClick={toggleVoice}
-                  className={`voice-toggle-btn ${isVoiceEnabled ? 'enabled' : 'disabled'}`}
-                />
-              </Tooltip>
-
-
-
-              {/* 设置按钮 */}
-              <Tooltip title="监控大屏设置">
-                <Button
-                  type="text"
-                  size="small"
-                  icon={<SettingOutlined />}
-                  onClick={openSettings}
-                  className="settings-btn"
-                />
-              </Tooltip>
-
-              {/* 连接状态指示器 - 使用新组件 */}
-              <ConnectionStatusIndicator
-                status={wsStatus}
-                reconnectAttempt={reconnectAttempt}
-                nextRetryIn={nextRetryIn}
-                onReconnect={wsReconnect}
-                compact={false}
-                showDetails={true}
-              />
-            </Space>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -762,8 +879,8 @@ const ProductDashboardContent: React.FC = () => {
 
       {/* 图表区域标题 */}
       <div className="charts-section-title">
-        <Title level={3}>指标趋势分析</Title>
-        <Text>最近7天的数据变化趋势</Text>
+        <Title level={3}>{t('productDashboard.trendsTitle')}</Title>
+        <Text>{t('productDashboard.trendsSubtitle')}</Text>
       </div>
 
       {/* 折线图区域 */}
@@ -775,7 +892,7 @@ const ProductDashboardContent: React.FC = () => {
           return (
             <Col xs={24} lg={12} key={`chart-${metric.id}`}>
               <MetricChart
-                title={`${metric.name} 趋势`}
+                title={`${metric.name} ${t('productDashboard.trendSuffix')}`}
                 data={historyData}
                 unit={metric.unit}
                 color={getMetricColor(metric.name)}
@@ -798,12 +915,12 @@ const ProductDashboardContent: React.FC = () => {
 
       <div className="dashboard-footer">
         <Text type="secondary">
-          最后更新: {new Date().toLocaleString()}
+          {t('productDashboard.lastUpdated')}: {new Date().toLocaleString()}
           {product.github_repo && (
             <>
               {' | '}
               <a href={product.github_repo} target="_blank" rel="noopener noreferrer">
-                GitHub 仓库
+                {t('productDashboard.githubRepo')}
               </a>
             </>
           )}
@@ -814,6 +931,7 @@ const ProductDashboardContent: React.FC = () => {
       {!settingsLoading && (
         <SettingsModal
           visible={settingsVisible}
+          initialTab={settingsInitialTab}
           onClose={closeSettings}
           onVoiceToggle={async (enabled) => {
             setIsVoiceEnabled(enabled);
@@ -821,6 +939,7 @@ const ProductDashboardContent: React.FC = () => {
           }}
           isVoiceEnabled={isVoiceEnabled}
           onThemeChange={async (themeId) => {
+            switchTheme(themeId);
             await saveUserSettings({ theme_id: themeId });
           }}
           onVoiceSettingsChange={async (settings) => {
@@ -846,7 +965,7 @@ const ProductDashboardContent: React.FC = () => {
       {/* 主题预览栏 */}
       {isPreviewMode && previewTheme && (
         <PreviewBar
-          themeName={previewTheme.displayName}
+          themeName={getLocalizedThemeName(previewTheme.id, previewTheme.displayName, i18n.language)}
           onConfirm={confirmPreview}
           onCancel={cancelPreview}
         />

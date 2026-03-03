@@ -23,6 +23,19 @@ const MetricChart: React.FC<MetricChartProps> = ({
   color = '#667eea',
   height = 300
 }) => {
+  const readCssVar = (name: string, fallback: string): string => {
+    if (typeof window === 'undefined') return fallback;
+    const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return value || fallback;
+  };
+
+  const themeTextPrimary = readCssVar('--theme-text-primary', '#e5e7eb');
+  const themeTextSecondary = readCssVar('--theme-text-secondary', '#94a3b8');
+  const themeBorder = readCssVar('--theme-border-primary', 'rgba(148,163,184,0.25)');
+  const themeCardBg = readCssVar('--theme-metric-card-bg', 'rgba(15,23,42,0.78)');
+  const areaStartColor = `${color}55`;
+  const areaEndColor = `${color}12`;
+
   // 如果没有数据，生成最近7天的零值数据
   const generateDefaultData = (): MetricDataPoint[] => {
     const defaultData: MetricDataPoint[] = [];
@@ -87,7 +100,7 @@ const MetricChart: React.FC<MetricChartProps> = ({
       text: title,
       left: 'center',
       textStyle: {
-        color: '#333',
+        color: themeTextPrimary,
         fontSize: 16,
         fontWeight: 'bold'
       }
@@ -98,11 +111,11 @@ const MetricChart: React.FC<MetricChartProps> = ({
         const point = params[0];
         return `${point.axisValue}<br/>${title}: ${point.value}${unit}`;
       },
-      backgroundColor: 'rgba(255, 255, 255, 0.95)',
-      borderColor: color,
+      backgroundColor: themeCardBg,
+      borderColor: themeBorder,
       borderWidth: 1,
       textStyle: {
-        color: '#333'
+        color: themeTextPrimary
       }
     },
     grid: {
@@ -118,11 +131,11 @@ const MetricChart: React.FC<MetricChartProps> = ({
       data: xAxisLabels,
       axisLine: {
         lineStyle: {
-          color: '#e8e8e8'
+          color: themeBorder
         }
       },
       axisLabel: {
-        color: '#666',
+        color: themeTextSecondary,
         fontSize: 12,
         rotate: xAxisLabels.length > 10 ? 45 : 0, // 数据点多时旋转标签
         interval: xAxisLabels.length > 20 ? 'auto' : 0 // 自动间隔显示
@@ -132,11 +145,11 @@ const MetricChart: React.FC<MetricChartProps> = ({
       type: 'value',
       axisLine: {
         lineStyle: {
-          color: '#e8e8e8'
+          color: themeBorder
         }
       },
       axisLabel: {
-        color: '#666',
+        color: themeTextSecondary,
         fontSize: 12,
         formatter: (value: number) => {
           if (value >= 1000) {
@@ -147,7 +160,7 @@ const MetricChart: React.FC<MetricChartProps> = ({
       },
       splitLine: {
         lineStyle: {
-          color: '#f0f0f0',
+          color: themeBorder,
           type: 'dashed'
         }
       }
@@ -178,11 +191,11 @@ const MetricChart: React.FC<MetricChartProps> = ({
             colorStops: [
               {
                 offset: 0,
-                color: `${color}40`
+                color: areaStartColor
               },
               {
                 offset: 1,
-                color: `${color}10`
+                color: areaEndColor
               }
             ]
           }

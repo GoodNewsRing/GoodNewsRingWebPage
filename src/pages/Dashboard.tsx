@@ -90,6 +90,14 @@ const Dashboard: React.FC = () => {
     return t('dashboard.justNow');
   };
 
+  const translateActivityTitle = (title: string) => {
+    // Backend returns keys like "activity.productCreated", while i18n uses "dashboard.activity.productCreated".
+    if (title.startsWith('activity.')) {
+      return t(`dashboard.${title}`, { defaultValue: t(title, { defaultValue: title }) });
+    }
+    return t(title, { defaultValue: title });
+  };
+
   if (loading) {
     return (
       <div className="dashboard-container dashboard-loading">
@@ -191,7 +199,7 @@ const Dashboard: React.FC = () => {
                         avatar={<Avatar icon={getActivityIcon(item.type)} />}
                         title={
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ color: '#262626' }}>{t(item.title)}</span>
+                            <span style={{ color: '#262626' }}>{translateActivityTitle(item.title)}</span>
                             <Text className="activity-time">{formatTime(item.created_at)}</Text>
                           </div>
                         }

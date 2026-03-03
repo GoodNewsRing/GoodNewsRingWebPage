@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Input, Button, Space, Card, Typography } from 'antd';
 import { PlusOutlined, DeleteOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import './KeyValueEditor.css';
 
 const { Text } = Typography;
@@ -26,11 +27,13 @@ interface KeyValueEditorProps {
 const KeyValueEditor: React.FC<KeyValueEditorProps> = ({
   value = {},
   onChange,
-  placeholder = { key: '请输入键', value: '请输入值' },
-  title = '键值对',
+  placeholder = { key: 'Key', value: 'Value' },
+  title = 'Key-Value Pairs',
   description,
   size = 'large'
 }) => {
+  const { i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const [pairs, setPairs] = useState<KeyValuePair[]>([]);
 
   // 初始化键值对
@@ -158,7 +161,7 @@ const KeyValueEditor: React.FC<KeyValueEditorProps> = ({
           size={size}
           className="add-pair-button"
         >
-          添加键值对
+          {l('添加键值对', 'Add Key-Value Pair')}
         </Button>
       </div>
     </div>

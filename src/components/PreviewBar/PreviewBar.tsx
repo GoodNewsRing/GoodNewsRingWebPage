@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button, Space, Typography } from 'antd';
 import { EyeOutlined, CheckOutlined, CloseOutlined } from '@ant-design/icons';
+import { useTranslation } from 'react-i18next';
 import './PreviewBar.css';
 
 const { Text } = Typography;
@@ -16,13 +17,15 @@ const PreviewBar: React.FC<PreviewBarProps> = ({
   onConfirm,
   onCancel
 }) => {
+  const { i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   return (
     <div className="preview-bar">
       <div className="preview-bar-content">
         <Space>
           <EyeOutlined className="preview-icon" />
           <Text className="preview-text">
-            正在预览主题：<strong>{themeName}</strong>
+            {l('正在预览主题：', 'Previewing theme: ')}<strong>{themeName}</strong>
           </Text>
         </Space>
         
@@ -33,14 +36,14 @@ const PreviewBar: React.FC<PreviewBarProps> = ({
             onClick={onConfirm}
             className="confirm-btn"
           >
-            应用主题
+            {l('应用主题', 'Apply Theme')}
           </Button>
           <Button
             icon={<CloseOutlined />}
             onClick={onCancel}
             className="cancel-btn"
           >
-            取消
+            {l('取消', 'Cancel')}
           </Button>
         </Space>
       </div>

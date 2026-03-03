@@ -38,7 +38,8 @@ interface User {
 
 const ApiDocs: React.FC = () => {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeNavKey, setActiveNavKey] = useState('overview');
@@ -64,7 +65,7 @@ const ApiDocs: React.FC = () => {
       });
 
       if (!response.ok) {
-        throw new Error('获取用户信息失败');
+        throw new Error('Failed to fetch user info');
       }
 
       const data = await response.json();
@@ -94,7 +95,7 @@ const ApiDocs: React.FC = () => {
     });
 
     if (!response.ok) {
-      throw new Error('重新生成API Token失败');
+      throw new Error('Failed to regenerate API token');
     }
 
     const data = await response.json();
@@ -278,7 +279,7 @@ Content-Type: application/json`}
       <CodeBlock
         code={`{
   "value": 100,
-  "message": "指标数据描述（可选）"
+  "message": "Metric data description (optional)"
 }`}
         language="json"
       />
@@ -293,7 +294,7 @@ Content-Type: application/json`}
     "user_id": 1,
     "value": 100,
     "change": 5,
-    "message": "指标数据描述",
+    "message": "Metric data description",
     "created_at": "2024-01-01T12:00:00Z"
   }
 }`}
@@ -307,7 +308,7 @@ Content-Type: application/json`}
   -H "Content-Type: application/json" \\
   -d '{
     "value": 100,
-    "message": "GitHub Stars增加了5个"
+    "message": "GitHub Stars increased by 5"
   }'`}
         language="bash"
       />
@@ -352,9 +353,9 @@ Content-Type: application/json`}
 const api = new GoodNewsRingAPI('${user?.api_token || 'YOUR_API_TOKEN'}');
 
 // 上报GitHub Stars数量
-api.reportMetric(1, 150, 'GitHub Stars增加')
-  .then(result => console.log('上报成功:', result))
-  .catch(error => console.error('上报失败:', error));`}
+api.reportMetric(1, 150, 'GitHub Stars increased')
+  .then(result => console.log('Report success:', result))
+  .catch(error => console.error('Report failed:', error));`}
         language="javascript"
         title="browser.js"
       />
@@ -429,7 +430,7 @@ class GoodNewsRingAPI:
         }
 
     def report_metric(self, metric_id, value, message=''):
-        """上报指标数据"""
+        """Report metric data"""
         url = f'{self.base_url}/api-token/metrics/{metric_id}/report'
         data = {'value': value, 'message': message}
 
@@ -437,14 +438,14 @@ class GoodNewsRingAPI:
         response.raise_for_status()
         return response.json()
 
-# 使用示例
+# Usage example
 api = GoodNewsRingAPI('${user?.api_token || 'YOUR_API_TOKEN'}')
 
 try:
-    result = api.report_metric(1, 150, 'GitHub Stars增加')
-    print('上报成功:', result)
+    result = api.report_metric(1, 150, 'GitHub Stars increased')
+    print('Report success:', result)
 except requests.exceptions.RequestException as e:
-    print('上报失败:', e)`}
+    print('Report failed:', e)`}
         language="python"
         title="api_client.py"
       />
@@ -466,16 +467,16 @@ class MetricsReporter:
         }
 
     def report_github_stars(self, metric_id, repo_owner, repo_name):
-        """获取并上报GitHub Stars数量"""
+        """Fetch and report GitHub Stars"""
         try:
-            # 获取GitHub仓库信息
+            # Fetch GitHub repository info
             github_url = f'https://api.github.com/repos/{repo_owner}/{repo_name}'
             github_response = requests.get(github_url)
             github_response.raise_for_status()
 
             stars = github_response.json()['stargazers_count']
 
-            # 上报到捷音坊
+            # Report to GoodNewsRing
             url = f'{self.base_url}/api-token/metrics/{metric_id}/report'
             data = {
                 'value': stars,
@@ -485,17 +486,17 @@ class MetricsReporter:
             response = requests.post(url, headers=self.headers, json=data)
             response.raise_for_status()
 
-            print(f'成功上报 {repo_owner}/{repo_name} Stars: {stars}')
+            print(f'${l('成功上报', 'Reported successfully')} {repo_owner}/{repo_name} Stars: {stars}')
             return response.json()
 
         except Exception as e:
-            print(f'上报失败: {e}')
+            print(f'${l('上报失败', 'Report failed')}: {e}')
             return None
 
-# 创建报告器实例
+# Create reporter instance
 reporter = MetricsReporter('${user?.api_token || 'YOUR_API_TOKEN'}')
 
-# 定时任务：每小时上报一次
+# Scheduled task: report once per hour
 schedule.every().hour.do(
     reporter.report_github_stars,
     metric_id=1,
@@ -503,7 +504,7 @@ schedule.every().hour.do(
     repo_name='react'
 )
 
-# 运行定时任务
+# Run scheduled task
 while True:
     schedule.run_pending()
     time.sleep(60)`}

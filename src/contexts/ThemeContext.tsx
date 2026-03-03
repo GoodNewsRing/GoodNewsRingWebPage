@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { findSimilarThemes, isWarmColor, isCoolColor } from '../utils/colorContrast';
+import i18n from '../i18n';
+import { getLocalizedThemeCategory, getLocalizedThemeName } from '../utils/themeI18n';
 
 // 主题分类类型
 export type ThemeCategory = 'tech' | 'nature' | 'minimal' | 'vibrant';
@@ -679,10 +681,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   // 从本地存储加载主题
   const loadThemeFromStorage = (): string => {
     try {
-      return localStorage.getItem('dashboard-theme') || 'pure-white';
+      return localStorage.getItem('dashboard-theme') || 'tech-blue';
     } catch (error) {
       console.warn('Failed to load theme from localStorage:', error);
-      return 'pure-white';
+      return 'tech-blue';
     }
   };
 
@@ -905,12 +907,13 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
       return null;
     }
 
+    const isEn = i18n.language === 'en-US';
     const clonedTheme: ThemeConfig = {
       ...sourceTheme,
       id: generateThemeId(),
       name: `${sourceTheme.name}-clone-${Date.now()}`,
-      displayName: newName || `${sourceTheme.displayName} (副本)`,
-      description: `基于 ${sourceTheme.displayName} 创建`,
+      displayName: newName || `${sourceTheme.displayName} ${isEn ? '(Copy)' : '(副本)'}`,
+      description: isEn ? `Based on ${sourceTheme.displayName}` : `基于 ${sourceTheme.displayName} 创建`,
       isCustom: true,
       basedOn: sourceTheme.id,
       createdAt: new Date().toISOString(),
@@ -954,24 +957,31 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   // 导入主题
   const importTheme = (json: string): { success: boolean; theme?: ThemeConfig; error?: string } => {
     try {
+      const isEn = i18n.language === 'en-US';
       const data = JSON.parse(json);
       
       // 验证版本
       if (!data.version || !data.theme) {
-        return { success: false, error: '无效的主题文件格式' };
+        return {
+          success: false,
+          error: i18n.language === 'en-US' ? 'Invalid theme file format' : '无效的主题文件格式'
+        };
       }
 
       const { theme } = data;
       
       // 验证必填字段
       if (!theme.displayName || !theme.colors || !theme.styles || !theme.category) {
-        return { success: false, error: '主题配置不完整' };
+        return {
+          success: false,
+          error: i18n.language === 'en-US' ? 'Incomplete theme configuration' : '主题配置不完整'
+        };
       }
 
       // 创建新主题
       const newTheme = createCustomTheme({
         name: theme.name || `imported-${Date.now()}`,
-        displayName: `${theme.displayName} (导入)`,
+        displayName: `${theme.displayName} ${isEn ? '(Imported)' : '(导入)'}`,
         description: theme.description || '',
         category: theme.category,
         colors: theme.colors,
@@ -980,12 +990,18 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
       });
 
       if (!newTheme) {
-        return { success: false, error: '创建主题失败' };
+        return {
+          success: false,
+          error: i18n.language === 'en-US' ? 'Failed to create theme' : '创建主题失败'
+        };
       }
 
       return { success: true, theme: newTheme };
     } catch (error) {
-      return { success: false, error: '无效的 JSON 格式' };
+      return {
+        success: false,
+        error: i18n.language === 'en-US' ? 'Invalid JSON format' : '无效的 JSON 格式'
+      };
     }
   };
 
@@ -1230,7 +1246,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
             if (!existing) {
               recommendations.push({
                 theme,
-                reason: `与您收藏的「${favTheme.displayName}」风格相似`,
+                reason:
+                  i18n.language === 'en-US'
+                    ? `Similar style to your favorite "${getLocalizedThemeName(favTheme.id, favTheme.displayName, i18n.language)}"`
+                    : `与您收藏的「${getLocalizedThemeName(favTheme.id, favTheme.displayName, i18n.language)}」风格相似`,
                 score: similarity
               });
             }
@@ -1255,7 +1274,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
         if ((isCurrentWarm && isThemeWarm) || (isCurrentCool && isThemeCool)) {
           recommendations.push({
             theme,
-            reason: isThemeWarm ? '暖色调主题，与当前风格相近' : '冷色调主题，与当前风格相近',
+            reason:
+              i18n.language === 'en-US'
+                ? (isThemeWarm ? 'Warm-toned theme close to your current style' : 'Cool-toned theme close to your current style')
+                : (isThemeWarm ? '暖色调主题，与当前风格相近' : '冷色调主题，与当前风格相近'),
             score: 50
           });
         }
@@ -1279,7 +1301,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
         if (usedCategories.has(theme.category)) {
           recommendations.push({
             theme,
-            reason: `您常用的「${THEME_CATEGORIES.find(c => c.id === theme.category)?.displayName || theme.category}」分类主题`,
+            reason:
+              i18n.language === 'en-US'
+                ? `Theme from your frequently used "${getLocalizedThemeCategory(theme.category, i18n.language)}" category`
+                : `您常用的「${getLocalizedThemeCategory(theme.category, i18n.language)}」分类主题`,
             score: 30
           });
         }

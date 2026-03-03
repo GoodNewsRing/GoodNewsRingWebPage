@@ -112,7 +112,8 @@ interface Product {
 }
 
 const ProductNotifications: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
@@ -194,7 +195,7 @@ const ProductNotifications: React.FC = () => {
         navigate('/products');
       }
     } catch (error) {
-      console.error('获取产品信息失败:', error);
+      console.error('fetch product failed:', error);
       message.error(t('productNotifications.fetchProductFailed'));
     }
   };
@@ -224,7 +225,7 @@ const ProductNotifications: React.FC = () => {
         message.error(t('productNotifications.fetchFailed'));
       }
     } catch (error) {
-      console.error('获取通知配置失败:', error);
+      console.error('fetch notifications failed:', error);
       message.error(t('productNotifications.fetchFailed'));
     } finally {
       setLoading(false);
@@ -252,7 +253,7 @@ const ProductNotifications: React.FC = () => {
         setRecordsTotal(data.total || 0);
       }
     } catch (error) {
-      console.error('获取通知记录失败:', error);
+      console.error('fetch records failed:', error);
     } finally {
       setRecordsLoading(false);
     }
@@ -277,7 +278,7 @@ const ProductNotifications: React.FC = () => {
         setStats(data.stats);
       }
     } catch (error) {
-      console.error('获取统计信息失败:', error);
+      console.error('fetch stats failed:', error);
     }
   };
 
@@ -299,7 +300,7 @@ const ProductNotifications: React.FC = () => {
         body: JSON.stringify({
           title_template: values.title_template,
           content_template: values.content_template,
-          product_name: product?.name || '示例产品',
+          product_name: product?.name || l('示例产品', 'Sample Product'),
         }),
       });
 
@@ -308,10 +309,10 @@ const ProductNotifications: React.FC = () => {
         setTemplatePreview({ title: data.title, content: data.content });
       } else {
         const errorData = await response.json();
-        message.error(errorData.error || '模板预览失败');
+        message.error(errorData.error || l('模板预览失败', 'Template preview failed'));
       }
     } catch (error) {
-      console.error('模板预览失败:', error);
+      console.error('template preview failed:', error);
     } finally {
       setPreviewLoading(false);
     }
@@ -436,15 +437,15 @@ const ProductNotifications: React.FC = () => {
       });
 
       if (response.ok) {
-        message.success(editingNotification ? '通知配置更新成功' : '通知配置创建成功');
+        message.success(editingNotification ? l('通知配置更新成功', 'Notification updated successfully') : l('通知配置创建成功', 'Notification created successfully'));
         handleCloseModal();
         fetchNotifications();
       } else {
         const errorData = await response.json();
-        message.error(errorData.error || '操作失败');
+        message.error(errorData.error || l('操作失败', 'Operation failed'));
       }
     } catch (error) {
-      console.error('保存通知配置失败:', error);
+      console.error('save notification failed:', error);
       message.error(t('productNotifications.saveFailed'));
     }
   };
@@ -471,10 +472,10 @@ const ProductNotifications: React.FC = () => {
         fetchNotifications();
       } else {
         const errorData = await response.json();
-        message.error(errorData.error || '删除失败');
+        message.error(errorData.error || l('删除失败', 'Delete failed'));
       }
     } catch (error) {
-      console.error('删除通知配置失败:', error);
+      console.error('delete notification failed:', error);
       message.error(t('productNotifications.deleteFailed'));
     }
   };
@@ -500,10 +501,10 @@ const ProductNotifications: React.FC = () => {
         message.success(t('productNotifications.testSuccess'));
       } else {
         const errorData = await response.json();
-        message.error(errorData.error || '测试通知发送失败');
+        message.error(errorData.error || l('测试通知发送失败', 'Test notification failed'));
       }
     } catch (error) {
-      console.error('测试通知失败:', error);
+      console.error('test notification failed:', error);
       message.error(t('productNotifications.testFailed'));
     }
   };
@@ -551,13 +552,13 @@ const ProductNotifications: React.FC = () => {
         message.success(t('productNotifications.testSuccessCheck'));
       } else {
         const errorData = await response.json();
-        message.error(errorData.error || '测试通知发送失败');
+        message.error(errorData.error || l('测试通知发送失败', 'Test notification failed'));
       }
     } catch (error: any) {
       if (error.errorFields) {
         message.error(t('productNotifications.fillRequiredFields'));
       } else {
-        console.error('测试通知失败:', error);
+        console.error('test notification failed:', error);
         message.error(t('productNotifications.testFailed'));
       }
     } finally {
@@ -573,7 +574,7 @@ const ProductNotifications: React.FC = () => {
           <Form.Item
             name="webhook_url"
             label="Webhook URL"
-            rules={[{ required: true, message: '请输入企业微信机器人Webhook URL' }]}
+            rules={[{ required: true, message: l('请输入企业微信机器人Webhook URL', 'Please enter Work WeChat bot Webhook URL') }]}
           >
             <Input placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..." />
           </Form.Item>
@@ -584,11 +585,11 @@ const ProductNotifications: React.FC = () => {
             <Form.Item
               name="webhook_url"
               label="Webhook URL"
-              rules={[{ required: true, message: '请输入钉钉群机器人Webhook URL' }]}
+              rules={[{ required: true, message: l('请输入钉钉群机器人Webhook URL', 'Please enter DingTalk bot Webhook URL') }]}
             >
               <Input placeholder="https://oapi.dingtalk.com/robot/send?access_token=..." />
             </Form.Item>
-            <Form.Item name="secret" label="密钥" help="可选，用于加签验证">
+            <Form.Item name="secret" label={l('密钥', 'Secret')} help={l('可选，用于加签验证', 'Optional, used for signature verification')}>
               <Input placeholder="SEC..." />
             </Form.Item>
           </>
@@ -599,12 +600,12 @@ const ProductNotifications: React.FC = () => {
             <Form.Item
               name="webhook_url"
               label="Webhook URL"
-              rules={[{ required: true, message: '请输入飞书群机器人Webhook URL' }]}
+              rules={[{ required: true, message: l('请输入飞书群机器人Webhook URL', 'Please enter Feishu bot Webhook URL') }]}
             >
               <Input placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..." />
             </Form.Item>
-            <Form.Item name="secret" label="密钥" help="可选，用于签名验证">
-              <Input placeholder="密钥" />
+            <Form.Item name="secret" label={l('密钥', 'Secret')} help={l('可选，用于签名验证', 'Optional, used for signature verification')}>
+              <Input placeholder={l('密钥', 'Secret')} />
             </Form.Item>
           </>
         );
@@ -613,44 +614,44 @@ const ProductNotifications: React.FC = () => {
           <Form.Item
             name="send_key"
             label="SendKey"
-            rules={[{ required: true, message: '请输入Server酱SendKey' }]}
+            rules={[{ required: true, message: l('请输入Server酱SendKey', 'Please enter ServerChan SendKey') }]}
           >
             <Input placeholder="SCT..." />
           </Form.Item>
         );
       case 'webhook':
         return (
-          <Form.Item name="webhook_config" label="WebHook 配置">
+          <Form.Item name="webhook_config" label={l('WebHook 配置', 'Webhook Configuration')}>
             <WebHookConfig />
           </Form.Item>
         );
       case 'email':
         return (
-          <Form.Item name="email_config" label="邮件配置">
+          <Form.Item name="email_config" label={l('邮件配置', 'Email Configuration')}>
             <EmailConfig />
           </Form.Item>
         );
       case 'telegram':
         return (
-          <Form.Item name="telegram_config" label="Telegram 配置">
+          <Form.Item name="telegram_config" label={l('Telegram 配置', 'Telegram Configuration')}>
             <TelegramConfig />
           </Form.Item>
         );
       case 'slack':
         return (
-          <Form.Item name="slack_config" label="Slack 配置">
+          <Form.Item name="slack_config" label={l('Slack 配置', 'Slack Configuration')}>
             <SlackConfig />
           </Form.Item>
         );
       case 'discord':
         return (
-          <Form.Item name="discord_config" label="Discord 配置">
+          <Form.Item name="discord_config" label={l('Discord 配置', 'Discord Configuration')}>
             <DiscordConfig />
           </Form.Item>
         );
       case 'browser_push':
         return (
-          <Form.Item name="browser_push_config" label="浏览器推送配置">
+          <Form.Item name="browser_push_config" label={l('浏览器推送配置', 'Browser Push Configuration')}>
             <BrowserPushConfig />
           </Form.Item>
         );
@@ -662,11 +663,11 @@ const ProductNotifications: React.FC = () => {
   // 渲染触发条件配置
   const renderTriggerFields = () => (
     <Collapse ghost>
-      <Panel header={<><SettingOutlined /> 触发条件配置</>} key="trigger">
+      <Panel header={<><SettingOutlined /> {l('触发条件配置', 'Trigger Configuration')}</>} key="trigger">
         <Form.Item
           name="trigger_type"
-          label="触发类型"
-          tooltip="选择何时触发通知"
+          label={l('触发类型', 'Trigger Type')}
+          tooltip={l('选择何时触发通知', 'Choose when to trigger notifications')}
         >
           <Select>
             {triggerTypes.map(t => (
@@ -687,10 +688,10 @@ const ProductNotifications: React.FC = () => {
               return (
                 <Form.Item
                   name="trigger_threshold"
-                  label="绝对阈值"
-                  tooltip="变化量超过此值时触发通知"
+                  label={l('绝对阈值', 'Absolute Threshold')}
+                  tooltip={l('变化量超过此值时触发通知', 'Trigger when change exceeds this value')}
                 >
-                  <InputNumber min={0} style={{ width: '100%' }} placeholder="例如: 10" />
+                  <InputNumber min={0} style={{ width: '100%' }} placeholder={l('例如: 10', 'e.g. 10')} />
                 </Form.Item>
               );
             }
@@ -698,10 +699,10 @@ const ProductNotifications: React.FC = () => {
               return (
                 <Form.Item
                   name="trigger_threshold"
-                  label="相对阈值 (%)"
-                  tooltip="变化百分比超过此值时触发通知"
+                  label={l('相对阈值 (%)', 'Relative Threshold (%)')}
+                  tooltip={l('变化百分比超过此值时触发通知', 'Trigger when change percentage exceeds this value')}
                 >
-                  <InputNumber min={0} max={100} style={{ width: '100%' }} placeholder="例如: 5" />
+                  <InputNumber min={0} max={100} style={{ width: '100%' }} placeholder={l('例如: 5', 'e.g. 5')} />
                 </Form.Item>
               );
             }
@@ -711,10 +712,10 @@ const ProductNotifications: React.FC = () => {
 
         <Form.Item
           name="cooldown_minutes"
-          label="静默期 (分钟)"
-          tooltip="同一指标在静默期内不会重复发送通知"
+          label={l('静默期 (分钟)', 'Cooldown (minutes)')}
+          tooltip={l('同一指标在静默期内不会重复发送通知', 'Do not send repeated notifications during cooldown')}
         >
-          <InputNumber min={0} style={{ width: '100%' }} placeholder="0 表示不限制" />
+          <InputNumber min={0} style={{ width: '100%' }} placeholder={l('0 表示不限制', '0 means no limit')} />
         </Form.Item>
       </Panel>
     </Collapse>
@@ -723,31 +724,31 @@ const ProductNotifications: React.FC = () => {
   // 渲染模板配置
   const renderTemplateFields = () => (
     <Collapse ghost>
-      <Panel header={<><EditOutlined /> 自定义模板</>} key="template">
+      <Panel header={<><EditOutlined /> {l('自定义模板', 'Custom Templates')}</>} key="template">
         <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
-          支持变量: {'${product_name}'}, {'${metric_name}'}, {'${old_value}'}, {'${new_value}'}, 
+          {l('支持变量', 'Supported variables')}: {'${product_name}'}, {'${metric_name}'}, {'${old_value}'}, {'${new_value}'}, 
           {'${change_value}'}, {'${change_percent}'}, {'${unit}'}, {'${timestamp}'}
         </Text>
         
-        <Form.Item name="title_template" label="标题模板">
-          <Input placeholder="留空使用默认模板，例如: 🔔 ${product_name} - 指标变更通知" />
+        <Form.Item name="title_template" label={l('标题模板', 'Title Template')}>
+          <Input placeholder={l('留空使用默认模板，例如: 🔔 ${product_name} - 指标变更通知', 'Leave empty to use default template, e.g. 🔔 ${product_name} - Metric Change Notification')} />
         </Form.Item>
 
-        <Form.Item name="content_template" label="内容模板">
+        <Form.Item name="content_template" label={l('内容模板', 'Content Template')}>
           <TextArea
             rows={4}
-            placeholder="留空使用默认模板"
+            placeholder={l('留空使用默认模板', 'Leave empty to use default template')}
           />
         </Form.Item>
 
         <Space>
           <Button onClick={handlePreviewTemplate} loading={previewLoading}>
-            预览模板
+            {l('预览模板', 'Preview Template')}
           </Button>
         </Space>
 
         {templatePreview && (
-          <Card size="small" style={{ marginTop: 16 }} title="模板预览">
+          <Card size="small" style={{ marginTop: 16 }} title={t('productNotifications.templatePreviewTitle')}>
             <Paragraph strong>{templatePreview.title}</Paragraph>
             <Paragraph style={{ whiteSpace: 'pre-wrap' }}>{templatePreview.content}</Paragraph>
           </Card>
@@ -759,19 +760,19 @@ const ProductNotifications: React.FC = () => {
   // 渲染重试配置
   const renderRetryFields = () => (
     <Collapse ghost>
-      <Panel header={<><SyncOutlined /> 重试配置</>} key="retry">
+      <Panel header={<><SyncOutlined /> {l('重试配置', 'Retry Settings')}</>} key="retry">
         <Form.Item
           name="max_retries"
-          label="最大重试次数"
-          tooltip="发送失败后的最大重试次数"
+          label={l('最大重试次数', 'Max Retry Attempts')}
+          tooltip={l('发送失败后的最大重试次数', 'Maximum retries after failure')}
         >
           <InputNumber min={0} max={10} style={{ width: '100%' }} />
         </Form.Item>
 
         <Form.Item
           name="retry_interval"
-          label="初始重试间隔 (秒)"
-          tooltip="首次重试的等待时间，后续重试会指数增长"
+          label={l('初始重试间隔 (秒)', 'Initial Retry Interval (seconds)')}
+          tooltip={l('首次重试的等待时间，后续重试会指数增长', 'Wait time before first retry; subsequent retries use exponential backoff')}
         >
           <InputNumber min={10} max={3600} style={{ width: '100%' }} />
         </Form.Item>
@@ -781,7 +782,7 @@ const ProductNotifications: React.FC = () => {
 
   const columns = [
     {
-      title: '名称',
+      title: l('名称', 'Name'),
       dataIndex: 'name',
       key: 'name',
       render: (text: string, record: ProductNotification) => (
@@ -798,7 +799,7 @@ const ProductNotifications: React.FC = () => {
       ),
     },
     {
-      title: '类型',
+      title: l('类型', 'Type'),
       dataIndex: 'type',
       key: 'type',
       render: (type: string) => {
@@ -807,14 +808,14 @@ const ProductNotifications: React.FC = () => {
       },
     },
     {
-      title: '触发条件',
+      title: l('触发条件', 'Trigger'),
       key: 'trigger',
       render: (_: any, record: ProductNotification) => {
         const triggerInfo = triggerTypes.find(t => t.value === record.trigger_type);
         return (
           <Tooltip title={triggerInfo?.description}>
             <Tag>
-              {triggerInfo?.label || '任意变化'}
+              {triggerInfo?.label || l('任意变化', 'Any change')}
               {record.trigger_type !== 'any_change' && ` (${record.trigger_threshold}${record.trigger_type === 'relative' ? '%' : ''})`}
             </Tag>
           </Tooltip>
@@ -822,53 +823,53 @@ const ProductNotifications: React.FC = () => {
       },
     },
     {
-      title: '状态',
+      title: l('状态', 'Status'),
       dataIndex: 'enabled',
       key: 'enabled',
       render: (enabled: boolean) => (
         <Tag color={enabled ? 'green' : 'red'}>
-          {enabled ? '启用' : '禁用'}
+          {enabled ? l('启用', 'Enabled') : l('禁用', 'Disabled')}
         </Tag>
       ),
     },
     {
-      title: '健康状态',
+      title: l('健康状态', 'Health'),
       key: 'health',
       render: (_: any, record: ProductNotification) => {
         if (record.total_sent === 0) {
-          return <Tag>暂无数据</Tag>;
+          return <Tag>{l('暂无数据', 'No data')}</Tag>;
         }
         return (
-          <Tooltip title={`成功率: ${record.success_rate.toFixed(1)}%`}>
+          <Tooltip title={`${l('成功率', 'Success rate')}: ${record.success_rate.toFixed(1)}%`}>
             <Tag color={record.is_healthy ? 'green' : 'red'} icon={record.is_healthy ? <CheckCircleOutlined /> : <CloseCircleOutlined />}>
-              {record.is_healthy ? '健康' : '异常'}
+              {record.is_healthy ? l('健康', 'Healthy') : l('异常', 'Unhealthy')}
             </Tag>
           </Tooltip>
         );
       },
     },
     {
-      title: '操作',
+      title: l('操作', 'Actions'),
       key: 'actions',
       render: (_: any, record: ProductNotification) => (
         <Space>
           <Button type="link" icon={<HistoryOutlined />} onClick={() => handleOpenRecordsModal(record.id)} size="small">
-            记录
+            {l('记录', 'Records')}
           </Button>
           <Button type="link" icon={<ExperimentOutlined />} onClick={() => handleTest(record.id)} size="small">
-            测试
+            {l('测试', 'Test')}
           </Button>
           <Button type="link" icon={<EditOutlined />} onClick={() => handleOpenModal(record)} size="small">
-            编辑
+            {l('编辑', 'Edit')}
           </Button>
           <Popconfirm
-            title="确定要删除这个通知配置吗？"
+            title={t('productNotifications.deleteConfirm')}
             onConfirm={() => handleDelete(record.id)}
-            okText="确定"
-            cancelText="取消"
+            okText={t('common.confirm')}
+            cancelText={t('common.cancel')}
           >
             <Button type="link" danger icon={<DeleteOutlined />} size="small">
-              删除
+              {l('删除', 'Delete')}
             </Button>
           </Popconfirm>
         </Space>
@@ -878,7 +879,7 @@ const ProductNotifications: React.FC = () => {
 
   const recordColumns = [
     {
-      title: '状态',
+      title: l('状态', 'Status'),
       dataIndex: 'status',
       key: 'status',
       render: (status: string) => (
@@ -886,46 +887,46 @@ const ProductNotifications: React.FC = () => {
       ),
     },
     {
-      title: '发送时间',
+      title: l('发送时间', 'Sent At'),
       dataIndex: 'created_at',
       key: 'created_at',
       render: (time: string) => new Date(time).toLocaleString(),
     },
     {
-      title: '重试次数',
+      title: l('重试次数', 'Retries'),
       dataIndex: 'retry_count',
       key: 'retry_count',
     },
     {
-      title: '错误信息',
+      title: l('错误信息', 'Error'),
       dataIndex: 'error_message',
       key: 'error_message',
       ellipsis: true,
       render: (text: string) => text || '-',
     },
     {
-      title: '操作',
+      title: l('操作', 'Actions'),
       key: 'actions',
       render: (_: any, record: NotificationRecord) => (
-        <Tooltip title="查看详情">
+        <Tooltip title={t('productNotifications.viewDetail')}>
           <Button
             type="link"
             icon={<EyeOutlined />}
             size="small"
             onClick={() => {
               Modal.info({
-                title: '通知记录详情',
+                title: t('productNotifications.recordDetailTitle'),
                 width: 600,
                 content: (
                   <div>
-                    <Paragraph><Text strong>状态:</Text> {statusLabels[record.status]}</Paragraph>
-                    <Paragraph><Text strong>发送时间:</Text> {new Date(record.created_at).toLocaleString()}</Paragraph>
-                    <Paragraph><Text strong>重试次数:</Text> {record.retry_count}</Paragraph>
+                    <Paragraph><Text strong>{l('状态', 'Status')}:</Text> {statusLabels[record.status]}</Paragraph>
+                    <Paragraph><Text strong>{l('发送时间', 'Sent At')}:</Text> {new Date(record.created_at).toLocaleString()}</Paragraph>
+                    <Paragraph><Text strong>{l('重试次数', 'Retries')}:</Text> {record.retry_count}</Paragraph>
                     {record.error_message && (
-                      <Paragraph><Text strong>错误信息:</Text> {record.error_message}</Paragraph>
+                      <Paragraph><Text strong>{l('错误信息', 'Error')}:</Text> {record.error_message}</Paragraph>
                     )}
                     {record.next_retry_at && (
-                      <Paragraph><Text strong>下次重试:</Text> {new Date(record.next_retry_at).toLocaleString()}</Paragraph>
+                      <Paragraph><Text strong>{l('下次重试', 'Next Retry')}:</Text> {new Date(record.next_retry_at).toLocaleString()}</Paragraph>
                     )}
                   </div>
                 ),
@@ -941,7 +942,7 @@ const ProductNotifications: React.FC = () => {
     return (
       <div className="product-notifications-loading">
         <Spin size="large" />
-        <p>加载中...</p>
+        <p>{t('common.loading')}</p>
       </div>
     );
   }
@@ -950,30 +951,30 @@ const ProductNotifications: React.FC = () => {
     <div className="product-notifications">
       <Breadcrumb
         items={[
-          { title: '产品列表', path: '/products' },
-          { title: product?.name || '产品详情', path: `/products/${id}` },
-          { title: '外部通知' },
+          { title: t('productNotifications.breadcrumbProducts'), path: '/products' },
+          { title: product?.name || t('productNotifications.breadcrumbProductDetail'), path: `/products/${id}` },
+          { title: t('productNotifications.breadcrumbExternalNotifications') },
         ]}
       />
 
       <div className="product-notifications-header">
         <div className="header-left">
           <Button icon={<ArrowLeftOutlined />} onClick={handleBack} className="back-button">
-            返回
+            {t('productNotifications.back')}
           </Button>
           <div className="header-info">
             <Title level={2} className="page-title">
               <NotificationOutlined style={{ marginRight: 8 }} />
-              外部通知配置
+              {t('productNotifications.pageTitle')}
             </Title>
             <Text type="secondary">
-              为产品 "{product?.name}" 配置指标变更通知
+              {t('productNotifications.pageDescription', { productName: product?.name || '-' })}
             </Text>
           </div>
         </div>
         <div className="header-actions">
           <Button type="primary" icon={<PlusOutlined />} onClick={() => handleOpenModal()} size="large">
-            添加通知
+            {t('productNotifications.addNotification')}
           </Button>
         </div>
       </div>
@@ -984,13 +985,13 @@ const ProductNotifications: React.FC = () => {
           dataSource={notifications}
           rowKey="id"
           pagination={false}
-          locale={{ emptyText: '暂无通知配置，点击上方"添加通知"按钮开始配置' }}
+          locale={{ emptyText: t('productNotifications.emptyNotifications') }}
         />
       </Card>
 
       {/* 创建/编辑模态框 */}
       <Modal
-        title={editingNotification ? '编辑通知配置' : '添加通知配置'}
+        title={editingNotification ? t('productNotifications.editNotificationTitle') : t('productNotifications.addNotificationTitle')}
         open={modalVisible}
         onCancel={handleCloseModal}
         footer={null}
@@ -1008,19 +1009,19 @@ const ProductNotifications: React.FC = () => {
           <Tabs defaultActiveKey="basic" items={[
             {
               key: 'basic',
-              label: '基本配置',
+              label: l('基本配置', 'Basic Settings'),
               children: (
                 <div className="form-section">
                   <Row gutter={24}>
                     <Col span={12}>
-                      <Form.Item name="name" label="配置名称" rules={[{ required: true, message: '请输入配置名称' }]}>
-                        <Input placeholder="例如：开发群通知" size="large" />
+                      <Form.Item name="name" label={l('配置名称', 'Configuration Name')} rules={[{ required: true, message: l('请输入配置名称', 'Please enter configuration name') }]}>
+                        <Input placeholder={l('例如：开发群通知', 'e.g. Dev group notification')} size="large" />
                       </Form.Item>
                     </Col>
                     <Col span={12}>
-                      <Form.Item name="type" label="通知类型" rules={[{ required: true, message: '请选择通知类型' }]}>
+                      <Form.Item name="type" label={l('通知类型', 'Notification Type')} rules={[{ required: true, message: l('请选择通知类型', 'Please select notification type') }]}>
                         <Select
-                          placeholder="选择通知类型"
+                          placeholder={l('选择通知类型', 'Select notification type')}
                           size="large"
                           onChange={() => {
                             const configFields = ['webhook_url', 'secret', 'send_key'];
@@ -1050,13 +1051,13 @@ const ProductNotifications: React.FC = () => {
 
                   <Row gutter={24}>
                     <Col span={18}>
-                      <Form.Item name="description" label="描述">
-                        <TextArea placeholder="可选，描述这个通知配置的用途" rows={2} />
+                      <Form.Item name="description" label={l('描述', 'Description')}>
+                        <TextArea placeholder={l('可选，描述这个通知配置的用途', 'Optional, describe the purpose of this configuration')} rows={2} />
                       </Form.Item>
                     </Col>
                     <Col span={6}>
-                      <Form.Item name="enabled" label="启用状态" valuePropName="checked">
-                        <Switch checkedChildren="启用" unCheckedChildren="禁用" />
+                      <Form.Item name="enabled" label={l('启用状态', 'Enabled Status')} valuePropName="checked">
+                        <Switch checkedChildren={l('启用', 'Enabled')} unCheckedChildren={l('禁用', 'Disabled')} />
                       </Form.Item>
                     </Col>
                   </Row>
@@ -1065,7 +1066,7 @@ const ProductNotifications: React.FC = () => {
             },
             {
               key: 'advanced',
-              label: '高级配置',
+              label: l('高级配置', 'Advanced Settings'),
               children: (
                 <div className="form-section advanced-section">
                   {renderTriggerFields()}
@@ -1080,12 +1081,12 @@ const ProductNotifications: React.FC = () => {
 
           <div className="modal-footer">
             <Space size="middle">
-              <Button onClick={handleCloseModal}>取消</Button>
+              <Button onClick={handleCloseModal}>{t('common.cancel')}</Button>
               <Button icon={<ExperimentOutlined />} onClick={handleTestInModal} loading={testingNotification}>
-                测试通知
+                {l('测试通知', 'Test Notification')}
               </Button>
               <Button type="primary" htmlType="submit" size="large">
-                {editingNotification ? '更新配置' : '创建配置'}
+                {editingNotification ? l('更新配置', 'Update Configuration') : l('创建配置', 'Create Configuration')}
               </Button>
             </Space>
           </div>
@@ -1094,7 +1095,7 @@ const ProductNotifications: React.FC = () => {
 
       {/* 通知记录模态框 */}
       <Modal
-        title="通知发送记录"
+        title={t('productNotifications.recordsTitle')}
         open={recordsModalVisible}
         onCancel={handleCloseRecordsModal}
         footer={null}
@@ -1105,20 +1106,20 @@ const ProductNotifications: React.FC = () => {
           <Card size="small" style={{ marginBottom: 16 }}>
             <Row gutter={16}>
               <Col span={4}>
-                <Statistic title="总发送" value={stats.total_sent} />
+                <Statistic title={t('productNotifications.statsTotalSent')} value={stats.total_sent} />
               </Col>
               <Col span={4}>
-                <Statistic title="成功" value={stats.success_count} valueStyle={{ color: '#3f8600' }} prefix={<CheckCircleOutlined />} />
+                <Statistic title={t('productNotifications.statsSuccess')} value={stats.success_count} valueStyle={{ color: '#3f8600' }} prefix={<CheckCircleOutlined />} />
               </Col>
               <Col span={4}>
-                <Statistic title="失败" value={stats.failure_count} valueStyle={{ color: '#cf1322' }} prefix={<CloseCircleOutlined />} />
+                <Statistic title={t('productNotifications.statsFailure')} value={stats.failure_count} valueStyle={{ color: '#cf1322' }} prefix={<CloseCircleOutlined />} />
               </Col>
               <Col span={4}>
-                <Statistic title="重试中" value={stats.retrying_count} valueStyle={{ color: '#faad14' }} prefix={<SyncOutlined />} />
+                <Statistic title={t('productNotifications.statsRetrying')} value={stats.retrying_count} valueStyle={{ color: '#faad14' }} prefix={<SyncOutlined />} />
               </Col>
               <Col span={8}>
                 <div style={{ textAlign: 'center' }}>
-                  <Text type="secondary">成功率</Text>
+                  <Text type="secondary">{l('成功率', 'Success Rate')}</Text>
                   <Progress
                     percent={stats.success_rate}
                     status={stats.is_healthy ? 'success' : 'exception'}
@@ -1146,7 +1147,7 @@ const ProductNotifications: React.FC = () => {
               }
             },
           }}
-          locale={{ emptyText: '暂无发送记录' }}
+          locale={{ emptyText: l('暂无发送记录', 'No delivery records') }}
         />
       </Modal>
     </div>

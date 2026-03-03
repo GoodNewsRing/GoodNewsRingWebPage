@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { List, Typography, Tag, Button, Space, message, Spin, Empty } from 'antd';
 import { ClockCircleOutlined, CheckOutlined, ReloadOutlined } from '@ant-design/icons';
 import { apiService } from '../services/api';
+import { useTranslation } from 'react-i18next';
 import './EventList.css';
 
 const { Title, Text } = Typography;
@@ -37,6 +38,8 @@ const EventList: React.FC<EventListProps> = ({
   height = 400,
   websocket = null
 }) => {
+  const { i18n, t } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const [events, setEvents] = useState<ScreenEvent[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -54,7 +57,7 @@ const EventList: React.FC<EventListProps> = ({
       setEvents(response.events || []);
     } catch (error) {
       console.error('获取事件列表失败:', error);
-      message.error('获取事件列表失败');
+      message.error(l('获取事件列表失败', 'Failed to fetch events'));
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -70,10 +73,10 @@ const EventList: React.FC<EventListProps> = ({
           event.id === eventId ? { ...event, is_read: true } : event
         )
       );
-      message.success('已标记为已读');
+      message.success(l('已标记为已读', 'Marked as read'));
     } catch (error) {
       console.error('标记已读失败:', error);
-      message.error('标记已读失败');
+      message.error(l('标记已读失败', 'Failed to mark as read'));
     }
   };
 
@@ -84,10 +87,10 @@ const EventList: React.FC<EventListProps> = ({
       setEvents(prevEvents => 
         prevEvents.map(event => ({ ...event, is_read: true }))
       );
-      message.success('已标记所有事件为已读');
+      message.success(l('已标记所有事件为已读', 'All events marked as read'));
     } catch (error) {
       console.error('标记所有已读失败:', error);
-      message.error('标记所有已读失败');
+      message.error(l('标记所有已读失败', 'Failed to mark all as read'));
     }
   };
 
@@ -99,7 +102,7 @@ const EventList: React.FC<EventListProps> = ({
       'github_watch': { name: 'Watch', color: 'green' },
       'github_issue': { name: 'Issue', color: 'orange' },
       'github_pr': { name: 'PR', color: 'purple' },
-      'custom': { name: '自定义', color: 'default' },
+      'custom': { name: l('自定义', 'Custom'), color: 'default' },
       'http_api': { name: 'API', color: 'cyan' }
     };
     return typeMap[eventType] || { name: eventType, color: 'default' };
@@ -112,11 +115,11 @@ const EventList: React.FC<EventListProps> = ({
     const diff = now.getTime() - time.getTime();
     
     if (diff < 60000) { // 1分钟内
-      return '刚刚';
+      return l('刚刚', 'Just now');
     } else if (diff < 3600000) { // 1小时内
-      return `${Math.floor(diff / 60000)}分钟前`;
+      return l(`${Math.floor(diff / 60000)}分钟前`, `${Math.floor(diff / 60000)} min ago`);
     } else if (diff < 86400000) { // 24小时内
-      return `${Math.floor(diff / 3600000)}小时前`;
+      return l(`${Math.floor(diff / 3600000)}小时前`, `${Math.floor(diff / 3600000)} h ago`);
     } else {
       return time.toLocaleDateString() + ' ' + time.toLocaleTimeString();
     }
@@ -182,12 +185,12 @@ const EventList: React.FC<EventListProps> = ({
       <div className="event-list-container">
         {showTitle && (
           <div className="event-list-header">
-            <Title level={4}>最近事件</Title>
+            <Title level={4}>{l('最近事件', 'Recent Events')}</Title>
           </div>
         )}
         <div className="event-list-loading">
           <Spin size="large" />
-          <Text>加载事件中...</Text>
+          <Text>{l('加载事件中...', 'Loading events...')}</Text>
         </div>
       </div>
     );
@@ -198,10 +201,10 @@ const EventList: React.FC<EventListProps> = ({
       {showTitle && (
         <div className="event-list-header">
           <div className="header-left">
-            <Title level={4}>最近事件</Title>
+            <Title level={4}>{t('eventList.recentEvents', 'Recent Events')}</Title>
             {unreadCount > 0 && (
               <Tag color="red" className="unread-badge">
-                {unreadCount} 条未读
+                {l(`${unreadCount} 条未读`, `${unreadCount} unread`)}
               </Tag>
             )}
           </div>
@@ -213,7 +216,7 @@ const EventList: React.FC<EventListProps> = ({
                   icon={<CheckOutlined />}
                   onClick={markAllAsRead}
                 >
-                  全部已读
+                  {t('eventList.markAllRead', 'Mark all read')}
                 </Button>
               )}
               <Button 
@@ -222,7 +225,7 @@ const EventList: React.FC<EventListProps> = ({
                 loading={refreshing}
                 onClick={() => fetchEvents(false)}
               >
-                刷新
+                {t('eventList.refresh', 'Refresh')}
               </Button>
             </Space>
           </div>
@@ -232,7 +235,7 @@ const EventList: React.FC<EventListProps> = ({
       <div className="event-list-content" style={{ height: height }}>
         {events.length === 0 ? (
           <Empty 
-            description="暂无事件"
+            description={t('eventList.noEvents', 'No events')}
             image={Empty.PRESENTED_IMAGE_SIMPLE}
           />
         ) : (
@@ -251,7 +254,7 @@ const EventList: React.FC<EventListProps> = ({
                         size="small"
                         onClick={() => markAsRead(event.id)}
                       >
-                        标记已读
+                        {t('eventList.markRead', 'Mark read')}
                       </Button>
                     )
                   ].filter(Boolean)}

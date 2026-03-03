@@ -99,7 +99,7 @@ interface SpeechTemplate {
 }
 
 const AlertEdit: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id: productId, metricId, alertId } = useParams<{
     id: string;
     metricId: string;
@@ -108,159 +108,35 @@ const AlertEdit: React.FC = () => {
   const navigate = useNavigate();
   const [form] = Form.useForm();
 
-  // Built-in template data - keeping templates in original language as they are user-facing content
-  const builtinTemplates: SpeechTemplate[] = [
-    {
-      id: 1,
-      text: "${product_name}的${metric_name}增加了${change_value}${unit}",
-      preview: "测试GitHub自动指标创建的GitHub Stars增加了5${unit}",
-      category: "基础"
-    },
-    {
-      id: 2,
-      text: "恭喜！${metric_name}达到了${current_value}${unit}",
-      preview: "恭喜！GitHub Stars达到了100${unit}",
-      category: "庆祝"
-    },
-    {
-      id: 3,
-      text: "GitHub仓库${repo_name}的${metric_name}增长了${change_value}个",
-      preview: "GitHub仓库示例仓库的GitHub Stars增长了5个",
-      category: "GitHub"
-    },
-    {
-      id: 4,
-      text: "太棒了！${product_name}又有新的增长，${metric_name}增加了${change_value}${unit}",
-      preview: "太棒了！测试GitHub自动指标创建又有新的增长，GitHub Stars增加了5${unit}",
-      category: "激励"
-    },
-    {
-      id: 5,
-      text: "好消息！${metric_name}在${timestamp}增长了${change_value}${unit}",
-      preview: "好消息！GitHub Stars在2025-08-13 15:30:00增长了5${unit}",
-      category: "时间"
-    },
-    {
-      id: 6,
-      text: "🎉 庆祝！${product_name}的${metric_name}突破了${current_value}${unit}！",
-      preview: "🎉 庆祝！测试GitHub自动指标创建的GitHub Stars突破了100${unit}！",
-      category: "里程碑"
-    },
-    {
-      id: 7,
-      text: "🚀 厉害了！${metric_name}又增长了${change_value}${unit}，继续加油！",
-      preview: "🚀 厉害了！GitHub Stars又增长了5${unit}，继续加油！",
-      category: "激励"
-    },
-    {
-      id: 8,
-      text: "✨ 太棒了！${product_name}在${metric_name}方面取得了新突破！",
-      preview: "✨ 太棒了！测试GitHub自动指标创建在GitHub Stars方面取得了新突破！",
-      category: "突破"
-    },
-    {
-      id: 9,
-      text: "🎊 恭喜恭喜！${metric_name}增长了${change_value}${unit}，值得庆祝！",
-      preview: "🎊 恭喜恭喜！GitHub Stars增长了5${unit}，值得庆祝！",
-      category: "庆祝"
-    },
-    {
-      id: 10,
-      text: "🌟 好消息！${product_name}的${metric_name}达到了新高度：${current_value}${unit}！",
-      preview: "🌟 好消息！测试GitHub自动指标创建的GitHub Stars达到了新高度：100${unit}！",
-      category: "成就"
-    },
-    {
-      id: 11,
-      text: "💪 加油！${product_name}的${metric_name}正在稳步增长，已达${current_value}${unit}！",
-      preview: "💪 加油！测试GitHub自动指标创建的GitHub Stars正在稳步增长，已达100${unit}！",
-      category: "进步"
-    },
-    {
-      id: 12,
-      text: "🔥 热烈祝贺！${metric_name}增长了${change_value}${unit}，势头很好！",
-      preview: "🔥 热烈祝贺！GitHub Stars增长了5${unit}，势头很好！",
-      category: "热烈"
-    },
-    {
-      id: 13,
-      text: "⭐ 优秀！${product_name}在${timestamp}实现了${metric_name}的新增长！",
-      preview: "⭐ 优秀！测试GitHub自动指标创建在2025-08-13 15:30:00实现了GitHub Stars的新增长！",
-      category: "优秀"
-    },
-    {
-      id: 14,
-      text: "🎯 目标达成！${metric_name}成功增长${change_value}${unit}！",
-      preview: "🎯 目标达成！GitHub Stars成功增长5${unit}！",
-      category: "目标"
-    },
-    {
-      id: 15,
-      text: "📈 数据喜人！${product_name}的${metric_name}持续上升，现已达${current_value}${unit}！",
-      preview: "📈 数据喜人！测试GitHub自动指标创建的GitHub Stars持续上升，现已达100${unit}！",
-      category: "数据"
-    },
-    {
-      id: 16,
-      text: "👨‍💻 开源项目${repo_name}获得了${change_value}个新的${metric_name}！",
-      preview: "👨‍💻 开源项目示例仓库获得了5个新的GitHub Stars！",
-      category: "开源"
-    },
-    {
-      id: 17,
-      text: "🌟 GitHub仓库${repo_name}的${metric_name}突破${current_value}个，太棒了！",
-      preview: "🌟 GitHub仓库示例仓库的GitHub Stars突破100个，太棒了！",
-      category: "GitHub"
-    },
-    {
-      id: 18,
-      text: "🚀 开源力量！${repo_name}项目的${metric_name}增长了${change_value}个！",
-      preview: "🚀 开源力量！示例仓库项目的GitHub Stars增长了5个！",
-      category: "开源"
-    },
-    {
-      id: 19,
-      text: "💻 代码的魅力！${repo_name}仓库${metric_name}达到${current_value}个里程碑！",
-      preview: "💻 代码的魅力！示例仓库仓库GitHub Stars达到100个里程碑！",
-      category: "代码"
-    },
-    {
-      id: 20,
-      text: "🎉 开源社区的认可！${repo_name}的${metric_name}又增加了${change_value}个！",
-      preview: "🎉 开源社区的认可！示例仓库的GitHub Stars又增加了5个！",
-      category: "社区"
-    },
-    {
-      id: 21,
-      text: "📊 数据报告：${product_name}的${metric_name}指标在${timestamp}增长${change_value}${unit}",
-      preview: "📊 数据报告：测试GitHub自动指标创建的GitHub Stars指标在2025-08-13 15:30:00增长5${unit}",
-      category: "报告"
-    },
-    {
-      id: 22,
-      text: "📈 增长分析：${metric_name}表现优异，当前值为${current_value}${unit}",
-      preview: "📈 增长分析：GitHub Stars表现优异，当前值为100${unit}",
-      category: "分析"
-    },
-    {
-      id: 23,
-      text: "🎯 业绩提升：${product_name}在${metric_name}方面实现${change_value}${unit}的增长",
-      preview: "🎯 业绩提升：测试GitHub自动指标创建在GitHub Stars方面实现5${unit}的增长",
-      category: "业绩"
-    },
-    {
-      id: 24,
-      text: "💼 商业成功：${metric_name}指标持续向好，已达${current_value}${unit}",
-      preview: "💼 商业成功：GitHub Stars指标持续向好，已达100${unit}",
-      category: "商业"
-    },
-    {
-      id: 25,
-      text: "🏆 成就解锁：${product_name}的${metric_name}创下${current_value}${unit}新纪录！",
-      preview: "🏆 成就解锁：测试GitHub自动指标创建的GitHub Stars创下100${unit}新纪录！",
-      category: "成就"
-    }
+  const zhBuiltinTemplates: SpeechTemplate[] = [];
+  const enBuiltinTemplates: SpeechTemplate[] = [
+    { id: 1, text: '${product_name} ${metric_name} increased by ${change_value}${unit}', preview: 'GitHub Stars of Sample Product increased by 5${unit}', category: 'Basic' },
+    { id: 2, text: 'Great news! ${metric_name} reached ${current_value}${unit}', preview: 'Great news! GitHub Stars reached 100${unit}', category: 'Celebrate' },
+    { id: 3, text: 'GitHub repo ${repo_name} ${metric_name} increased by ${change_value}', preview: 'GitHub repo sample-repo GitHub Stars increased by 5', category: 'GitHub' },
+    { id: 4, text: 'Awesome! ${product_name} keeps growing, ${metric_name} increased by ${change_value}${unit}', preview: 'Awesome! Sample Product keeps growing, GitHub Stars increased by 5${unit}', category: 'Motivation' },
+    { id: 5, text: 'Good news! ${metric_name} increased by ${change_value}${unit} at ${timestamp}', preview: 'Good news! GitHub Stars increased by 5${unit} at 2025-08-13 15:30:00', category: 'Time' },
+    { id: 6, text: 'Milestone! ${product_name} ${metric_name} broke ${current_value}${unit}!', preview: 'Milestone! Sample Product GitHub Stars broke 100${unit}!', category: 'Milestone' },
+    { id: 7, text: 'Keep it up! ${metric_name} increased by ${change_value}${unit}', preview: 'Keep it up! GitHub Stars increased by 5${unit}', category: 'Motivation' },
+    { id: 8, text: 'Breakthrough! ${product_name} made new progress on ${metric_name}', preview: 'Breakthrough! Sample Product made new progress on GitHub Stars', category: 'Breakthrough' },
+    { id: 9, text: 'Congratulations! ${metric_name} increased by ${change_value}${unit}', preview: 'Congratulations! GitHub Stars increased by 5${unit}', category: 'Celebrate' },
+    { id: 10, text: '${product_name} ${metric_name} reached a new high: ${current_value}${unit}', preview: 'Sample Product GitHub Stars reached a new high: 100${unit}', category: 'Achievement' },
+    { id: 11, text: 'Nice progress! ${product_name} ${metric_name} is now ${current_value}${unit}', preview: 'Nice progress! Sample Product GitHub Stars is now 100${unit}', category: 'Progress' },
+    { id: 12, text: 'Fantastic momentum! ${metric_name} increased by ${change_value}${unit}', preview: 'Fantastic momentum! GitHub Stars increased by 5${unit}', category: 'Momentum' },
+    { id: 13, text: 'Excellent! ${product_name} gained new ${metric_name} at ${timestamp}', preview: 'Excellent! Sample Product gained new GitHub Stars at 2025-08-13 15:30:00', category: 'Excellent' },
+    { id: 14, text: 'Target achieved! ${metric_name} increased by ${change_value}${unit}', preview: 'Target achieved! GitHub Stars increased by 5${unit}', category: 'Target' },
+    { id: 15, text: 'Data update: ${product_name} ${metric_name} keeps rising to ${current_value}${unit}', preview: 'Data update: Sample Product GitHub Stars keeps rising to 100${unit}', category: 'Data' },
+    { id: 16, text: 'Open-source project ${repo_name} got ${change_value} new ${metric_name}', preview: 'Open-source project sample-repo got 5 new GitHub Stars', category: 'Open Source' },
+    { id: 17, text: 'GitHub repo ${repo_name} ${metric_name} surpassed ${current_value}', preview: 'GitHub repo sample-repo GitHub Stars surpassed 100', category: 'GitHub' },
+    { id: 18, text: 'Open-source power! ${repo_name} ${metric_name} increased by ${change_value}', preview: 'Open-source power! sample-repo GitHub Stars increased by 5', category: 'Open Source' },
+    { id: 19, text: 'Code wins! ${repo_name} ${metric_name} reached milestone ${current_value}', preview: 'Code wins! sample-repo GitHub Stars reached milestone 100', category: 'Code' },
+    { id: 20, text: 'Community recognition! ${repo_name} ${metric_name} increased by ${change_value}', preview: 'Community recognition! sample-repo GitHub Stars increased by 5', category: 'Community' },
+    { id: 21, text: 'Report: ${product_name} ${metric_name} increased ${change_value}${unit} at ${timestamp}', preview: 'Report: Sample Product GitHub Stars increased 5${unit} at 2025-08-13 15:30:00', category: 'Report' },
+    { id: 22, text: 'Analysis: ${metric_name} performs well, current value is ${current_value}${unit}', preview: 'Analysis: GitHub Stars performs well, current value is 100${unit}', category: 'Analysis' },
+    { id: 23, text: 'Performance boost: ${product_name} achieved ${change_value}${unit} growth on ${metric_name}', preview: 'Performance boost: Sample Product achieved 5${unit} growth on GitHub Stars', category: 'Performance' },
+    { id: 24, text: 'Business success: ${metric_name} remains strong at ${current_value}${unit}', preview: 'Business success: GitHub Stars remains strong at 100${unit}', category: 'Business' },
+    { id: 25, text: 'Achievement unlocked: ${product_name} ${metric_name} hit a new record ${current_value}${unit}', preview: 'Achievement unlocked: Sample Product GitHub Stars hit a new record 100${unit}', category: 'Achievement' },
   ];
+  const builtinTemplates: SpeechTemplate[] = i18n.language === 'en-US' ? enBuiltinTemplates : (zhBuiltinTemplates.length > 0 ? zhBuiltinTemplates : enBuiltinTemplates);
   const [metric, setMetric] = useState<Metric | null>(null);
   const [alert, setAlert] = useState<MetricAlert | null>(null);
   const [builtinAudios, setBuiltinAudios] = useState<BuiltinAudio[]>([]);
@@ -286,28 +162,28 @@ const AlertEdit: React.FC = () => {
     // Voice mapping table
     const voiceMapping: { [key: string]: string[] } = {
       // Female voice mapping
-      'zh-CN-XiaoxiaoNeural': ['婷婷', '语舒', 'Flo (中文（中国大陆）)', 'Tingting', 'Yaoyao', 'Xiaoyi'],
-      'zh-CN-XiaoyiNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoyi', 'Tingting', 'Yaoyao'],
-      'zh-CN-XiaochenNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaochen', 'Tingting', 'Yaoyao'],
+      'zh-CN-XiaoxiaoNeural': ['Tingting', 'Yushu', 'Flo (Chinese (Mainland China))', 'Tingting', 'Yaoyao', 'Xiaoyi'],
+      'zh-CN-XiaoyiNeural': ['Yushu', 'Tingting', 'Flo (Chinese (Mainland China))', 'Xiaoyi', 'Tingting', 'Yaoyao'],
+      'zh-CN-XiaochenNeural': ['Yushu', 'Tingting', 'Flo (Chinese (Mainland China))', 'Xiaochen', 'Tingting', 'Yaoyao'],
 
       // Male voice mapping
-      'zh-CN-YunxiNeural': ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Yunxi', 'Kangkang'],
-      'zh-CN-YunyangNeural': ['Eddy (中文（中国大陆）)', 'Li-Mu', 'Reed (中文（中国大陆）)', 'Yunyang', 'Kangkang'],
-      'zh-CN-YunjianNeural': ['Reed (中文（中国大陆）)', 'Eddy (中文（中国大陆）)', 'Li-Mu', 'Yunjian', 'Kangkang'],
+      'zh-CN-YunxiNeural': ['Li-Mu', 'Eddy (Chinese (Mainland China))', 'Reed (Chinese (Mainland China))', 'Yunxi', 'Kangkang'],
+      'zh-CN-YunyangNeural': ['Eddy (Chinese (Mainland China))', 'Li-Mu', 'Reed (Chinese (Mainland China))', 'Yunyang', 'Kangkang'],
+      'zh-CN-YunjianNeural': ['Reed (Chinese (Mainland China))', 'Eddy (Chinese (Mainland China))', 'Li-Mu', 'Yunjian', 'Kangkang'],
 
       // Special style mapping
-      'zh-CN-XiaoxuanNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoxuan', 'Tingting'],
-      'zh-CN-XiaohanNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaohan', 'Tingting'],
-      'zh-CN-XiaomoNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaomo', 'Tingting'],
-      'zh-CN-XiaoqiuNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoqiu', 'Tingting'],
-      'zh-CN-XiaoruiNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaorui', 'Tingting'],
-      'zh-CN-XiaoshuangNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoshuang', 'Tingting'],
-      'zh-CN-XiaoyanNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoyan', 'Tingting'],
-      'zh-CN-XiaoyouNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaoyou', 'Tingting'],
-      'zh-CN-XiaozhenNeural': ['语舒', '婷婷', 'Flo (中文（中国大陆）)', 'Xiaozhen', 'Tingting'],
-      'zh-CN-YunfengNeural': ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Yunfeng', 'Kangkang'],
-      'zh-CN-YunhaoNeural': ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Yunhao', 'Kangkang'],
-      'zh-CN-YunzeNeural': ['Li-Mu', 'Eddy (中文（中国大陆）)', 'Reed (中文（中国大陆）)', 'Yunze', 'Kangkang']
+      'zh-CN-XiaoxuanNeural': ['Yushu', 'Tingting', 'Flo (Chinese (Mainland China))', 'Xiaoxuan', 'Tingting'],
+      'zh-CN-XiaohanNeural': ['Yushu', 'Tingting', 'Flo (Chinese (Mainland China))', 'Xiaohan', 'Tingting'],
+      'zh-CN-XiaomoNeural': ['Yushu', 'Tingting', 'Flo (Chinese (Mainland China))', 'Xiaomo', 'Tingting'],
+      'zh-CN-XiaoqiuNeural': ['Yushu', 'Tingting', 'Flo (Chinese (Mainland China))', 'Xiaoqiu', 'Tingting'],
+      'zh-CN-XiaoruiNeural': ['Yushu', 'Tingting', 'Flo (Chinese (Mainland China))', 'Xiaorui', 'Tingting'],
+      'zh-CN-XiaoshuangNeural': ['Yushu', 'Tingting', 'Flo (Chinese (Mainland China))', 'Xiaoshuang', 'Tingting'],
+      'zh-CN-XiaoyanNeural': ['Yushu', 'Tingting', 'Flo (Chinese (Mainland China))', 'Xiaoyan', 'Tingting'],
+      'zh-CN-XiaoyouNeural': ['Yushu', 'Tingting', 'Flo (Chinese (Mainland China))', 'Xiaoyou', 'Tingting'],
+      'zh-CN-XiaozhenNeural': ['Yushu', 'Tingting', 'Flo (Chinese (Mainland China))', 'Xiaozhen', 'Tingting'],
+      'zh-CN-YunfengNeural': ['Li-Mu', 'Eddy (Chinese (Mainland China))', 'Reed (Chinese (Mainland China))', 'Yunfeng', 'Kangkang'],
+      'zh-CN-YunhaoNeural': ['Li-Mu', 'Eddy (Chinese (Mainland China))', 'Reed (Chinese (Mainland China))', 'Yunhao', 'Kangkang'],
+      'zh-CN-YunzeNeural': ['Li-Mu', 'Eddy (Chinese (Mainland China))', 'Reed (Chinese (Mainland China))', 'Yunze', 'Kangkang']
     };
 
     // First layer: exact match with predefined mapping
@@ -335,13 +211,13 @@ const AlertEdit: React.FC = () => {
     // Chinese voice filtering
     const chineseVoices = voices.filter(voice =>
       voice.lang.includes('zh') || voice.lang.includes('CN') ||
-      voice.name.includes('中文') || voice.name.includes('Chinese')
+      voice.name.includes('Chinese')
     );
 
     if (isFemaleVoice) {
       // Find female voice
       const femaleVoice = chineseVoices.find(voice =>
-        voice.name.includes('婷婷') || voice.name.includes('语舒') ||
+        voice.name.includes('Tingting') || voice.name.includes('Yushu') ||
         voice.name.includes('Flo') || voice.name.includes('Tingting') ||
         voice.name.includes('Yaoyao') || voice.name.includes('Xiaoyi') ||
         voice.name.includes('female') || voice.name.includes('Female')

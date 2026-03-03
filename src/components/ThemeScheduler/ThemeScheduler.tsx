@@ -5,6 +5,7 @@ import { PlusOutlined, DeleteOutlined, ClockCircleOutlined, SunOutlined, MoonOut
 import dayjs from 'dayjs';
 import { useTheme } from '../../hooks/useTheme';
 import { ThemeSchedule } from '../../contexts/ThemeContext';
+import { getLocalizedThemeName } from '../../utils/themeI18n';
 import './ThemeScheduler.css';
 
 const { Option } = Select;
@@ -14,7 +15,8 @@ interface ThemeSchedulerProps {
 }
 
 export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const {
     schedules,
     createSchedule,
@@ -76,26 +78,26 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
   // 保存调度
   const handleSave = () => {
     if (!formData.name.trim()) {
-      message.error('请输入调度名称');
+      message.error(l('请输入调度名称', 'Please enter schedule name'));
       return;
     }
 
     if (formData.type === 'custom' && !formData.themeId) {
-      message.error('请选择主题');
+      message.error(l('请选择主题', 'Please select a theme'));
       return;
     }
 
     if (formData.type === 'daynight' && (!formData.daylightThemeId || !formData.nightThemeId)) {
-      message.error('请选择日间和夜间主题');
+      message.error(l('请选择日间和夜间主题', 'Please select day and night themes'));
       return;
     }
 
     if (editingSchedule) {
       updateSchedule(editingSchedule.id, formData);
-      message.success('调度更新成功');
+      message.success(l('调度更新成功', 'Schedule updated'));
     } else {
       createSchedule(formData);
-      message.success('调度创建成功');
+      message.success(l('调度创建成功', 'Schedule created'));
     }
 
     setModalVisible(false);
@@ -104,14 +106,14 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
   // 删除调度
   const handleDelete = (scheduleId: string) => {
     Modal.confirm({
-      title: '确认删除',
-      content: '确定要删除这个调度吗？',
-      okText: '删除',
+      title: l('确认删除', 'Confirm Delete'),
+      content: l('确定要删除这个调度吗？', 'Are you sure you want to delete this schedule?'),
+      okText: l('删除', 'Delete'),
       okType: 'danger',
-      cancelText: '取消',
+      cancelText: l('取消', 'Cancel'),
       onOk: () => {
         deleteSchedule(scheduleId);
-        message.success('调度已删除');
+        message.success(l('调度已删除', 'Schedule deleted'));
       },
     });
   };
@@ -124,7 +126,8 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
   // 获取主题名称
   const getThemeName = (themeId: string): string => {
     const theme = allThemes.find(t => t.id === themeId);
-    return theme?.displayName || themeId;
+    if (!theme) return themeId;
+    return getLocalizedThemeName(theme.id, theme.displayName, i18n.language);
   };
 
   // 渲染调度卡片
@@ -139,9 +142,9 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
           <span className="schedule-name">{schedule.name}</span>
           <span className="schedule-type">
             {schedule.type === 'daynight' ? (
-              <><SunOutlined /> / <MoonOutlined /> 日夜模式</>
+              <><SunOutlined /> / <MoonOutlined /> {l('日夜模式', 'Day/Night')}</>
             ) : (
-              <><ClockCircleOutlined /> 定时切换</>
+              <><ClockCircleOutlined /> {l('定时切换', 'Scheduled')}</>
             )}
           </span>
         </div>
@@ -169,16 +172,16 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
           </div>
         ) : (
           <div className="schedule-theme">
-            主题: {getThemeName(schedule.themeId)}
+            {l('主题', 'Theme')}: {getThemeName(schedule.themeId)}
           </div>
         )}
       </div>
       
       <div className="schedule-actions">
         <Button size="small" onClick={() => handleEdit(schedule)}>
-          编辑
+          {l('编辑', 'Edit')}
         </Button>
-        <Tooltip title="删除">
+        <Tooltip title={l('删除', 'Delete')}>
           <Button
             size="small"
             danger
@@ -200,7 +203,7 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
           onClick={handleCreate}
           size={compact ? 'small' : 'middle'}
         >
-          {t('themeScheduler.create', '创建调度')}
+          {t('themeScheduler.create', 'Create Schedule')}
         </Button>
       </div>
 
@@ -216,38 +219,38 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
       )}
 
       <Modal
-        title={editingSchedule ? '编辑调度' : '创建调度'}
+        title={editingSchedule ? l('编辑调度', 'Edit Schedule') : l('创建调度', 'Create Schedule')}
         open={modalVisible}
         onCancel={() => setModalVisible(false)}
         onOk={handleSave}
-        okText="保存"
-        cancelText="取消"
+        okText={l('保存', 'Save')}
+        cancelText={l('取消', 'Cancel')}
       >
         <div className="schedule-form">
           <div className="form-item">
-            <label>调度名称</label>
+            <label>{l('调度名称', 'Schedule Name')}</label>
             <input
               type="text"
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              placeholder="输入调度名称"
+              placeholder={l('输入调度名称', 'Enter schedule name')}
             />
           </div>
 
           <div className="form-item">
-            <label>调度类型</label>
+            <label>{l('调度类型', 'Schedule Type')}</label>
             <Select
               value={formData.type}
               onChange={(value) => setFormData({ ...formData, type: value })}
               style={{ width: '100%' }}
             >
-              <Option value="custom">定时切换</Option>
-              <Option value="daynight">日夜模式</Option>
+              <Option value="custom">{l('定时切换', 'Scheduled')}</Option>
+              <Option value="daynight">{l('日夜模式', 'Day/Night')}</Option>
             </Select>
           </div>
 
           <div className="form-item">
-            <label>时间范围</label>
+            <label>{l('时间范围', 'Time Range')}</label>
             <Space>
               <TimePicker
                 value={dayjs(formData.startTime, 'HH:mm')}
@@ -257,7 +260,7 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
                 })}
                 format="HH:mm"
               />
-              <span>至</span>
+              <span>{l('至', 'to')}</span>
               <TimePicker
                 value={dayjs(formData.endTime, 'HH:mm')}
                 onChange={(time) => setFormData({ 
@@ -271,7 +274,7 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
 
           {formData.type === 'custom' ? (
             <div className="form-item">
-              <label>选择主题</label>
+              <label>{l('选择主题', 'Select Theme')}</label>
               <Select
                 value={formData.themeId}
                 onChange={(value) => setFormData({ ...formData, themeId: value })}
@@ -279,7 +282,7 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
               >
                 {allThemes.map(theme => (
                   <Option key={theme.id} value={theme.id}>
-                    {theme.displayName}
+                    {getLocalizedThemeName(theme.id, theme.displayName, i18n.language)}
                   </Option>
                 ))}
               </Select>
@@ -287,7 +290,7 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
           ) : (
             <>
               <div className="form-item">
-                <label><SunOutlined /> 日间主题</label>
+                <label><SunOutlined /> {l('日间主题', 'Day Theme')}</label>
                 <Select
                   value={formData.daylightThemeId}
                   onChange={(value) => setFormData({ ...formData, daylightThemeId: value })}
@@ -295,13 +298,13 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
                 >
                   {allThemes.map(theme => (
                     <Option key={theme.id} value={theme.id}>
-                      {theme.displayName}
+                      {getLocalizedThemeName(theme.id, theme.displayName, i18n.language)}
                     </Option>
                   ))}
                 </Select>
               </div>
               <div className="form-item">
-                <label><MoonOutlined /> 夜间主题</label>
+                <label><MoonOutlined /> {l('夜间主题', 'Night Theme')}</label>
                 <Select
                   value={formData.nightThemeId}
                   onChange={(value) => setFormData({ ...formData, nightThemeId: value })}
@@ -309,7 +312,7 @@ export const ThemeScheduler: React.FC<ThemeSchedulerProps> = ({ compact = false 
                 >
                   {allThemes.map(theme => (
                     <Option key={theme.id} value={theme.id}>
-                      {theme.displayName}
+                      {getLocalizedThemeName(theme.id, theme.displayName, i18n.language)}
                     </Option>
                   ))}
                 </Select>
