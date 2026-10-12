@@ -93,8 +93,8 @@ export class ReconnectManager {
    * @returns 是否成功调度（如果是手动断开或超过最大重试次数则返回 false）
    */
   scheduleReconnect(): boolean {
-    // 如果是手动断开，不自动重连
-    if (this.isManualDisconnect) {
+    // 手动断开，或还没有可调用的重连回调时，不调度。
+    if (this.isManualDisconnect || !this.onReconnect) {
       return false;
     }
 
@@ -106,17 +106,16 @@ export class ReconnectManager {
     // 取消之前的定时器
     this.cancel();
 
-    // 计算延迟
+    // 计算延迟。回调已在上方确认存在，收进局部变量后定时器里无需再判空。
     const delay = calculateBackoffDelay(this.attempt, this.config);
+    const reconnect = this.onReconnect;
     this.nextRetryTime = Date.now() + delay;
 
     // 设置定时器
     this.timerId = setTimeout(() => {
       this.attempt++;
       this.nextRetryTime = null;
-      if (this.onReconnect) {
-        this.onReconnect();
-      }
+      reconnect();
     }, delay);
 
     return true;

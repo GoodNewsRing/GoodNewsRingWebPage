@@ -10,6 +10,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import api from '../../services/api';
 import { validateWebhookUrl } from '../../utils/securityValidation';
+import { mergeNotificationForm, notificationVariablePlaceholders } from '../../utils/notificationForm';
 import './NotificationConfig.css';
 
 const { TextArea } = Input;
@@ -29,23 +30,12 @@ const WebHookConfig: React.FC<WebHookConfigProps> = ({ value = {}, onChange }) =
   );
   const [testing, setTesting] = useState(false);
 
-  const VARIABLE_PLACEHOLDERS = [
-    { key: '{{metric_name}}', desc: t('webhookConfig.variables.metricName') },
-    { key: '{{old_value}}', desc: t('webhookConfig.variables.oldValue') },
-    { key: '{{new_value}}', desc: t('webhookConfig.variables.newValue') },
-    { key: '{{change}}', desc: t('webhookConfig.variables.change') },
-    { key: '{{change_percent}}', desc: t('webhookConfig.variables.changePercent') },
-    { key: '{{timestamp}}', desc: t('webhookConfig.variables.timestamp') },
-    { key: '{{product_name}}', desc: t('webhookConfig.variables.productName') },
-  ];
+  const VARIABLE_PLACEHOLDERS = notificationVariablePlaceholders(t, 'webhookConfig.variables');
 
   const DEFAULT_BODY_TEMPLATE = t('webhookConfig.defaultBody');
 
-  const triggerChange = (changedValue: any) => {
-    onChange?.({
-      ...value,
-      ...changedValue,
-    });
+  const triggerChange = (changedValue: Record<string, unknown>) => {
+    onChange?.(mergeNotificationForm(value, changedValue));
   };
 
   const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {

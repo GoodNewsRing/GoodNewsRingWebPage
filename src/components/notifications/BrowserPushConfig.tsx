@@ -9,6 +9,7 @@ import {
   ExclamationCircleOutlined
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
+import { mergeNotificationForm, notificationVariablePlaceholders } from '../../utils/notificationForm';
 import './NotificationConfig.css';
 
 const { Text } = Typography;
@@ -25,13 +26,11 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
   const [permissionState, setPermissionState] = useState<PermissionState>('default');
   const [requesting, setRequesting] = useState(false);
 
-  const VARIABLE_PLACEHOLDERS = [
-    { key: '{{metric_name}}', desc: t('notifications.browserPush.variables.metricName') },
-    { key: '{{old_value}}', desc: t('notifications.browserPush.variables.oldValue') },
-    { key: '{{new_value}}', desc: t('notifications.browserPush.variables.newValue') },
-    { key: '{{change}}', desc: t('notifications.browserPush.variables.change') },
-    { key: '{{product_name}}', desc: t('notifications.browserPush.variables.productName') },
-  ];
+  const VARIABLE_PLACEHOLDERS = notificationVariablePlaceholders(
+    t,
+    'notifications.browserPush.variables',
+    ['{{change_percent}}', '{{timestamp}}'],
+  );
 
   const DEFAULT_TITLE = t('notifications.browserPush.defaultTitle');
   const DEFAULT_BODY = t('notifications.browserPush.defaultBody');
@@ -48,11 +47,8 @@ const BrowserPushConfig: React.FC<BrowserPushConfigProps> = ({ value = {}, onCha
     setPermissionState(Notification.permission as PermissionState);
   };
 
-  const triggerChange = (changedValue: any) => {
-    onChange?.({
-      ...value,
-      ...changedValue,
-    });
+  const triggerChange = (changedValue: Record<string, unknown>) => {
+    onChange?.(mergeNotificationForm(value, changedValue));
   };
 
   const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {

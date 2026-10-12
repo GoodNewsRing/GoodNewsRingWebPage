@@ -248,10 +248,22 @@ describe('reconnectManager', () => {
     it('should reconnect immediately when requested', () => {
       const callback = vi.fn();
       manager.setReconnectCallback(callback);
-      
+
       manager.reconnectNow();
-      
+
       expect(callback).toHaveBeenCalledTimes(1);
+    });
+
+    it('立即重连会取消已排期的定时器，回调只触发一次', () => {
+      const callback = vi.fn();
+      manager.setReconnectCallback(callback);
+      manager.scheduleReconnect();
+
+      manager.reconnectNow();
+      vi.advanceTimersByTime(10000);
+
+      expect(callback).toHaveBeenCalledTimes(1);
+      expect(manager.getAttempt()).toBe(1);
     });
 
     it('should track attempt count', () => {
@@ -271,10 +283,52 @@ describe('reconnectManager', () => {
 
     it('should return correct state', () => {
       const state = manager.getState();
-      
+
       expect(state.attempt).toBe(0);
       expect(state.isReconnecting).toBe(false);
       expect(state.nextRetryIn).toBeNull();
+      expect(state.lastAttemptTime).toBeNull();
+    });
+
+    it('等待重连期间报告剩余时间和上次尝试时间', () => {
+      manager.setReconnectCallback(vi.fn());
+      manager.scheduleReconnect();
+
+      const state = manager.getState();
+      expect(state.isReconnecting).toBe(true);
+      expect(state.nextRetryIn).toBe(1000);
+      // 首次尝试的退避延迟就是 initialDelay。
+      expect(state.lastAttemptTime).toBe(Date.now());
+    });
+
+    it('没有排期时下次重试时间为空，排期后给出剩余毫秒', () => {
+      expect(manager.getNextRetryIn()).toBeNull();
+
+      manager.setReconnectCallback(vi.fn());
+      manager.scheduleReconnect();
+      expect(manager.getNextRetryIn()).toBe(1000);
+
+      vi.advanceTimersByTime(400);
+      expect(manager.getNextRetryIn()).toBe(600);
+    });
+
+    it('还没有注册回调时不调度重连', () => {
+      expect(manager.scheduleReconnect()).toBe(false);
+
+      vi.advanceTimersByTime(10000);
+      expect(manager.getAttempt()).toBe(0);
+      expect(manager.isWaitingToReconnect()).toBe(false);
+    });
+
+    it('没有设置回调时立即重连只清除手动断开标记，不增加尝试次数', () => {
+      manager.markManualDisconnect();
+      manager.scheduleReconnect();
+
+      manager.reconnectNow();
+
+      expect(manager.isManuallyDisconnected()).toBe(false);
+      expect(manager.isWaitingToReconnect()).toBe(false);
+      expect(manager.getAttempt()).toBe(0);
     });
 
     it('should update config', () => {

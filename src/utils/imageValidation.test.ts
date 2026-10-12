@@ -3,11 +3,14 @@
  * Feature: dashboard-background-image
  */
 
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import {
   validateImageFormat,
   validateImageSize,
   validateImageURL,
   validateImageFile,
+  loadAndValidateImageURL,
+  formatFileSize,
   ALLOWED_IMAGE_FORMATS,
   MAX_IMAGE_SIZE,
 } from './imageValidation';
@@ -168,6 +171,47 @@ describe('Image Validation', () => {
   /**
    * 完整文件验证测试
    */
+  describe('validateImageURL boundaries', () => {
+    test('空白字符串与纯空白都视为未填写，直接通过', () => {
+      expect(validateImageURL('')).toEqual({ valid: true });
+      expect(validateImageURL('   ')).toEqual({ valid: true });
+    });
+
+    test('缺少协议时指出必须以 http 或 https 开头', () => {
+      expect(validateImageURL('example.com/a.jpg')).toEqual({
+        valid: false,
+        error: '图片URL必须以 http:// 或 https:// 开头',
+      });
+    });
+
+    test('长度恰好 2048 通过，2049 被拒绝', () => {
+      const base = 'https://example.com/';
+      const atLimit = base + 'a'.repeat(2048 - base.length);
+      expect(atLimit).toHaveLength(2048);
+      expect(validateImageURL(atLimit)).toEqual({ valid: true });
+      expect(validateImageURL(atLimit + 'a')).toEqual({ valid: false, error: '图片URL过长' });
+    });
+
+    test('协议合法但路径里夹带危险片段时仍被拒绝，且大小写不敏感', () => {
+      expect(validateImageURL('https://example.com/?q=JavaScript:alert(1)')).toEqual({
+        valid: false,
+        error: '图片URL包含不安全的内容',
+      });
+      expect(validateImageURL('https://example.com/DATA:text')).toEqual({
+        valid: false,
+        error: '图片URL包含不安全的内容',
+      });
+      expect(validateImageURL('http://example.com/VBScript:msgbox')).toEqual({
+        valid: false,
+        error: '图片URL包含不安全的内容',
+      });
+    });
+
+    test('协议和长度都合法但无法解析时给出格式错误', () => {
+      expect(validateImageURL('http://')).toEqual({ valid: false, error: '请输入有效的图片URL' });
+    });
+  });
+
   describe('validateImageFile', () => {
     test('should accept valid image file', () => {
       const file = createMockFile('image/jpeg', 1024 * 1024);
@@ -187,6 +231,85 @@ describe('Image Validation', () => {
       const result = validateImageFile(file);
       expect(result.valid).toBe(false);
       expect(result.error).toContain('5MB');
+    });
+
+    test('格式错误优先于大小错误返回', () => {
+      const file = createMockFile('image/gif', MAX_IMAGE_SIZE + 1);
+      expect(validateImageFile(file).error).toBe('仅支持 JPEG、PNG、WebP 格式的图片');
+    });
+  });
+
+  describe('loadAndValidateImageURL', () => {
+    const OriginalImage = globalThis.Image;
+
+    afterEach(() => {
+      globalThis.Image = OriginalImage;
+      vi.useRealTimers();
+    });
+
+    // jsdom 的 Image 不会真的发起加载，用可控的桩分别驱动 onload、onerror 和超时。
+    function stubImage(behavior: 'load' | 'error' | 'pending') {
+      globalThis.Image = class {
+        onload: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        set src(_: string) {
+          if (behavior === 'load') this.onload?.();
+          if (behavior === 'error') this.onerror?.();
+        }
+      } as unknown as typeof Image;
+    }
+
+    test('格式不合法时不尝试加载，直接返回格式错误', async () => {
+      stubImage('load');
+      await expect(loadAndValidateImageURL('notaurl')).resolves.toEqual({
+        valid: false,
+        error: '图片URL必须以 http:// 或 https:// 开头',
+      });
+    });
+
+    test('空地址和纯空白都视为有效，不触发加载', async () => {
+      stubImage('error');
+      await expect(loadAndValidateImageURL('')).resolves.toEqual({ valid: true });
+      await expect(loadAndValidateImageURL('   ')).resolves.toEqual({ valid: true });
+    });
+
+    test('图片加载成功即判定有效', async () => {
+      stubImage('load');
+      await expect(loadAndValidateImageURL('https://example.com/a.jpg')).resolves.toEqual({
+        valid: true,
+      });
+    });
+
+    test('图片加载失败时说明无法加载', async () => {
+      stubImage('error');
+      await expect(loadAndValidateImageURL('https://example.com/missing.jpg')).resolves.toEqual({
+        valid: false,
+        error: '无法加载图片，请检查URL是否正确',
+      });
+    });
+
+    test('10 秒内既未成功也未失败则判定超时', async () => {
+      vi.useFakeTimers();
+      stubImage('pending');
+      const pending = loadAndValidateImageURL('https://example.com/slow.jpg');
+      await vi.advanceTimersByTimeAsync(10000);
+      await expect(pending).resolves.toEqual({
+        valid: false,
+        error: '图片加载超时，请检查URL是否正确',
+      });
+    });
+  });
+
+  describe('formatFileSize', () => {
+    test('按 1024 进位并保留两位小数', () => {
+      expect(formatFileSize(0)).toBe('0 B');
+      expect(formatFileSize(1)).toBe('1 B');
+      expect(formatFileSize(1023)).toBe('1023 B');
+      expect(formatFileSize(1024)).toBe('1 KB');
+      expect(formatFileSize(1536)).toBe('1.5 KB');
+      expect(formatFileSize(1024 * 1024)).toBe('1 MB');
+      expect(formatFileSize(1024 ** 3)).toBe('1 GB');
+      expect(formatFileSize(5 * 1024 * 1024)).toBe('5 MB');
     });
   });
 });

@@ -8,6 +8,7 @@ import {
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import api from '../../services/api';
+import { mergeNotificationForm, notificationVariablePlaceholders } from '../../utils/notificationForm';
 import './NotificationConfig.css';
 
 const { TextArea } = Input;
@@ -22,23 +23,12 @@ const TelegramConfig: React.FC<TelegramConfigProps> = ({ value = {}, onChange })
   const { t } = useTranslation();
   const [testing, setTesting] = useState(false);
 
-  const VARIABLE_PLACEHOLDERS = [
-    { key: '{{metric_name}}', desc: t('telegramConfig.variables.metricName') },
-    { key: '{{old_value}}', desc: t('telegramConfig.variables.oldValue') },
-    { key: '{{new_value}}', desc: t('telegramConfig.variables.newValue') },
-    { key: '{{change}}', desc: t('telegramConfig.variables.change') },
-    { key: '{{change_percent}}', desc: t('telegramConfig.variables.changePercent') },
-    { key: '{{timestamp}}', desc: t('telegramConfig.variables.timestamp') },
-    { key: '{{product_name}}', desc: t('telegramConfig.variables.productName') },
-  ];
+  const VARIABLE_PLACEHOLDERS = notificationVariablePlaceholders(t, 'telegramConfig.variables');
 
   const DEFAULT_MESSAGE = t('telegramConfig.defaultMessage');
 
-  const triggerChange = (changedValue: any) => {
-    onChange?.({
-      ...value,
-      ...changedValue,
-    });
+  const triggerChange = (changedValue: Record<string, unknown>) => {
+    onChange?.(mergeNotificationForm(value, changedValue));
   };
 
   const handleBotTokenChange = (e: React.ChangeEvent<HTMLInputElement>) => {

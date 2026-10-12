@@ -194,13 +194,156 @@ interface ThemeContextType {
 // 创建主题上下文
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+/** 把 HH:mm 换成一天中的分钟数。非法输入得到 NaN，调用方的比较自然为 false。 */
+export const parseTimeToMinutes = (time: string): number => {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours * 60 + minutes;
+};
+
+/**
+ * 当前时刻生效的调度：只看启用的，窗口含当前分钟（跨午夜的窗口反向判断），
+ * 多个同时命中时取最近创建的那个。
+ */
+export const selectActiveSchedule = (schedules: ThemeSchedule[], now: Date): ThemeSchedule | null => {
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+  const matching = schedules.filter((schedule) => {
+    if (!schedule.enabled) return false;
+    const startMinutes = parseTimeToMinutes(schedule.startTime);
+    const endMinutes = parseTimeToMinutes(schedule.endTime);
+    // 非法时间得到 NaN，NaN 比较恒为 false，会把坏数据误判成跨午夜窗口。
+    if (!Number.isFinite(startMinutes) || !Number.isFinite(endMinutes)) return false;
+    if (startMinutes <= endMinutes) {
+      return currentMinutes >= startMinutes && currentMinutes < endMinutes;
+    }
+    return currentMinutes >= startMinutes || currentMinutes < endMinutes;
+  });
+
+  if (matching.length === 0) return null;
+  return matching.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
+};
+
+/**
+ * 调度要求当前使用的主题：日夜模式按 6 点到 18 点算白天，其余用调度自身的主题。
+ * 没有生效调度时返回 null。
+ */
+export type ThemeTone = 'warm' | 'cool' | 'neutral';
+
+/** 只看主色：暖、冷，两者都不是时为中性。 */
+export const themeTone = (theme: ThemeConfig): ThemeTone => {
+  if (isWarmColor(theme.colors.primary)) return 'warm';
+  if (isCoolColor(theme.colors.primary)) return 'cool';
+  return 'neutral';
+};
+
+/** 与收藏主题颜色相近的推荐理由。 */
+export const favoriteSimilarityReason = (favorite: ThemeConfig, language: string): string => {
+  const name = getLocalizedThemeName(favorite.id, favorite.displayName, language);
+  return language === 'en-US'
+    ? `Similar style to your favorite "${name}"`
+    : `与您收藏的「${name}」风格相似`;
+};
+
+/** 与当前主题冷暖色调一致的推荐理由。中性色调没有对应文案。 */
+export const toneMatchReason = (tone: Exclude<ThemeTone, 'neutral'>, language: string): string => {
+  if (language === 'en-US') {
+    return tone === 'warm'
+      ? 'Warm-toned theme close to your current style'
+      : 'Cool-toned theme close to your current style';
+  }
+  return tone === 'warm' ? '暖色调主题，与当前风格相近' : '冷色调主题，与当前风格相近';
+};
+
+/** 与常用主题同分类的推荐理由。 */
+export const frequentCategoryReason = (category: string, language: string): string => {
+  const label = getLocalizedThemeCategory(category, language);
+  return language === 'en-US'
+    ? `Theme from your frequently used "${label}" category`
+    : `您常用的「${label}」分类主题`;
+};
+
+export interface ThemeRecommendationInput {
+  themes: ThemeConfig[];
+  favorites: string[];
+  currentTheme: ThemeConfig | null;
+  mostUsed: ThemeUsageStats[];
+  language: string;
+  limit?: number;
+  /** 每个收藏主题的相似主题，默认取颜色相似度最高的三个。 */
+  similarTo?: (favorite: ThemeConfig) => Array<{ theme: ThemeConfig; similarity: number }>;
+}
+
+/**
+ * 推荐排序：与收藏主题颜色相似（按相似度计分）优先，其次同冷暖色调（50 分），
+ * 最后是常用主题所在分类的其他主题（30 分）。收藏、当前主题和已推荐过的都跳过。
+ */
+export const recommendThemes = ({
+  themes,
+  favorites,
+  currentTheme,
+  mostUsed,
+  language,
+  limit = 5,
+  similarTo = (favorite) => findSimilarThemes(favorite, themes, 3),
+}: ThemeRecommendationInput): Array<{ theme: ThemeConfig; reason: string }> => {
+  const recommendations: Array<{ theme: ThemeConfig; reason: string; score: number }> = [];
+  const already = (id: string) => recommendations.some((item) => item.theme.id === id);
+
+  themes
+    .filter((theme) => favorites.includes(theme.id))
+    .forEach((favorite) => {
+      similarTo(favorite).forEach(({ theme, similarity }) => {
+        if (favorites.includes(theme.id) || theme.id === currentTheme?.id || already(theme.id)) return;
+        recommendations.push({ theme, reason: favoriteSimilarityReason(favorite, language), score: similarity });
+      });
+    });
+
+  if (currentTheme) {
+    const currentTone = themeTone(currentTheme);
+    themes.forEach((theme) => {
+      if (theme.id === currentTheme.id || favorites.includes(theme.id) || already(theme.id)) return;
+      const tone = themeTone(theme);
+      if (currentTone !== 'neutral' && tone === currentTone) {
+        recommendations.push({ theme, reason: toneMatchReason(tone, language), score: 50 });
+      }
+    });
+  }
+
+  if (mostUsed.length > 0) {
+    const usedCategories = new Set(
+      mostUsed
+        .map((stat) => themes.find((theme) => theme.id === stat.themeId)?.category)
+        .filter((category): category is ThemeCategory => category !== undefined),
+    );
+    themes.forEach((theme) => {
+      if (theme.id === currentTheme?.id || favorites.includes(theme.id) || already(theme.id)) return;
+      if (mostUsed.some((stat) => stat.themeId === theme.id)) return;
+      if (!usedCategories.has(theme.category)) return;
+      recommendations.push({ theme, reason: frequentCategoryReason(theme.category, language), score: 30 });
+    });
+  }
+
+  return recommendations
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ theme, reason }) => ({ theme, reason }));
+};
+
+export const scheduledThemeId = (schedule: ThemeSchedule | null, now: Date): string | null => {
+  if (!schedule) return null;
+  if (schedule.type !== 'daynight') return schedule.themeId;
+  const isDaytime = now.getHours() >= 6 && now.getHours() < 18;
+  return (isDaytime ? schedule.daylightThemeId : schedule.nightThemeId) ?? null;
+};
+
 // 主题提供者组件
 interface ThemeProviderProps {
   children: ReactNode;
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
-  const [currentTheme, setCurrentTheme] = useState<ThemeConfig | null>(null);
+  // 首帧用默认主题占位，挂载 effect 再按本地存储覆盖，所以对外始终有当前主题。
+  const [currentTheme, setCurrentTheme] = useState<ThemeConfig>(() => BUILTIN_THEMES[0]);
   const [isThemeLoading, setIsThemeLoading] = useState(true);
   // 分类过滤状态
   const [selectedCategory, setSelectedCategory] = useState<ThemeCategory | 'all'>('all');
@@ -222,9 +365,691 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
   const [usageStats, setUsageStats] = useState<ThemeUsageStats[]>([]);
   const [themeStartTime, setThemeStartTime] = useState<number>(Date.now());
 
-  // 获取所有可用主题
-  const getAvailableThemes = (): ThemeConfig[] => {
-    return [
+  // 获取所有可用主题（内置主题在模块级常量里，自定义主题追加在后）
+  const getAvailableThemes = (): ThemeConfig[] => [...BUILTIN_THEMES, ...customThemes];
+
+  const availableThemes = getAvailableThemes();
+
+  // 从本地存储加载主题
+  const loadThemeFromStorage = (): string => {
+    try {
+      return localStorage.getItem('dashboard-theme') || 'tech-blue';
+    } catch (error) {
+      console.warn('Failed to load theme from localStorage:', error);
+      return 'tech-blue';
+    }
+  };
+
+  // 保存主题到本地存储
+  const saveThemeToStorage = (themeId: string): void => {
+    try {
+      localStorage.setItem('dashboard-theme', themeId);
+    } catch (error) {
+      console.warn('Failed to save theme to localStorage:', error);
+    }
+  };
+
+  // 切换主题
+  const switchTheme = (themeId: string): void => {
+    const allThemes = [...availableThemes, ...customThemes];
+    const theme = allThemes.find(t => t.id === themeId);
+    if (theme) {
+      const duration = Date.now() - themeStartTime;
+      updateUsageStats(currentTheme.id, duration);
+
+      setCurrentTheme(theme);
+      setThemeStartTime(Date.now());
+      saveThemeToStorage(themeId);
+      applyThemeToDOM(theme);
+      // 退出预览模式
+      setIsPreviewMode(false);
+      setPreviewTheme(null);
+      setPreviousTheme(null);
+    }
+  };
+
+  // 获取过滤后的主题列表
+  const getFilteredThemes = (): ThemeConfig[] => {
+    // 合并内置主题和自定义主题
+    let filtered = [...availableThemes, ...customThemes];
+    
+    // 按分类过滤
+    if (selectedCategory !== 'all') {
+      filtered = filtered.filter(theme => theme.category === selectedCategory);
+    }
+    
+    // 按搜索词过滤
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase().trim();
+      filtered = filtered.filter(theme => 
+        theme.displayName.toLowerCase().includes(query) ||
+        theme.description.toLowerCase().includes(query)
+      );
+    }
+    
+    return filtered;
+  };
+
+  // 开始预览主题
+  const startPreview = (themeId: string): void => {
+    const allThemes = [...availableThemes, ...customThemes];
+    const theme = allThemes.find(t => t.id === themeId);
+    if (theme) {
+      if (!isPreviewMode) {
+        setPreviousTheme(currentTheme);
+      }
+      setPreviewTheme(theme);
+      setIsPreviewMode(true);
+      applyThemeToDOM(theme);
+    }
+  };
+
+  // 确认预览，应用主题
+  const confirmPreview = (): void => {
+    if (previewTheme) {
+      setCurrentTheme(previewTheme);
+      saveThemeToStorage(previewTheme.id);
+      setIsPreviewMode(false);
+      setPreviewTheme(null);
+      setPreviousTheme(null);
+    }
+  };
+
+  // 取消预览，恢复之前的主题
+  const cancelPreview = (): void => {
+    if (previousTheme) {
+      setCurrentTheme(previousTheme);
+      applyThemeToDOM(previousTheme);
+    }
+    setIsPreviewMode(false);
+    setPreviewTheme(null);
+    setPreviousTheme(null);
+  };
+
+  // 切换收藏状态
+  const toggleFavorite = (themeId: string): void => {
+    setFavorites(prev => {
+      const newFavorites = prev.includes(themeId)
+        ? prev.filter(id => id !== themeId)
+        : [...prev, themeId];
+      // 保存到本地存储
+      try {
+        localStorage.setItem('dashboard-theme-favorites', JSON.stringify(newFavorites));
+      } catch (error) {
+        console.warn('Failed to save favorites to localStorage:', error);
+      }
+      return newFavorites;
+    });
+  };
+
+  // 从本地存储加载收藏
+  const loadFavoritesFromStorage = (): string[] => {
+    try {
+      const saved = localStorage.getItem('dashboard-theme-favorites');
+      return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+      console.warn('Failed to load favorites from localStorage:', error);
+      return [];
+    }
+  };
+
+  // 从本地存储加载自定义主题
+  const loadCustomThemesFromStorage = (): ThemeConfig[] => {
+    try {
+      const saved = localStorage.getItem('dashboard-custom-themes');
+      return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+      console.warn('Failed to load custom themes from localStorage:', error);
+      return [];
+    }
+  };
+
+  // 保存自定义主题到本地存储
+  const saveCustomThemesToStorage = (themes: ThemeConfig[]): void => {
+    try {
+      localStorage.setItem('dashboard-custom-themes', JSON.stringify(themes));
+    } catch (error) {
+      console.warn('Failed to save custom themes to localStorage:', error);
+    }
+  };
+
+  // 生成唯一ID
+  const generateThemeId = (): string => {
+    return `custom-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  };
+
+  // 创建自定义主题
+  const createCustomTheme = (theme: Partial<ThemeConfig>): ThemeConfig | null => {
+    if (!theme.displayName || !theme.colors || !theme.styles || !theme.category) {
+      console.warn('Invalid theme configuration');
+      return null;
+    }
+
+    const newTheme: ThemeConfig = {
+      id: generateThemeId(),
+      name: theme.name || `custom-${Date.now()}`,
+      displayName: theme.displayName,
+      description: theme.description || '',
+      category: theme.category,
+      colors: theme.colors,
+      styles: theme.styles,
+      isCustom: true,
+      createdAt: new Date().toISOString(),
+      effects: theme.effects,
+    };
+
+    setCustomThemes(prev => {
+      const updated = [...prev, newTheme];
+      saveCustomThemesToStorage(updated);
+      return updated;
+    });
+
+    return newTheme;
+  };
+
+  // 更新自定义主题
+  const updateCustomTheme = (themeId: string, updates: Partial<ThemeConfig>): boolean => {
+    const themeIndex = customThemes.findIndex(t => t.id === themeId);
+    if (themeIndex === -1) {
+      console.warn('Theme not found:', themeId);
+      return false;
+    }
+
+    setCustomThemes(prev => {
+      const updated = [...prev];
+      updated[themeIndex] = { ...updated[themeIndex], ...updates };
+      saveCustomThemesToStorage(updated);
+      return updated;
+    });
+
+    return true;
+  };
+
+  // 删除自定义主题
+  const deleteCustomTheme = (themeId: string): boolean => {
+    const themeIndex = customThemes.findIndex(t => t.id === themeId);
+    if (themeIndex === -1) {
+      console.warn('Theme not found:', themeId);
+      return false;
+    }
+
+    setCustomThemes(prev => {
+      const updated = prev.filter(t => t.id !== themeId);
+      saveCustomThemesToStorage(updated);
+      return updated;
+    });
+
+    // 如果当前主题被删除，切换到默认主题
+    if (currentTheme.id === themeId) {
+      switchTheme('tech-blue');
+    }
+
+    return true;
+  };
+
+  // 克隆主题
+  const cloneTheme = (themeId: string, newName?: string): ThemeConfig | null => {
+    const allThemes = [...availableThemes, ...customThemes];
+    const sourceTheme = allThemes.find(t => t.id === themeId);
+    if (!sourceTheme) {
+      console.warn('Source theme not found:', themeId);
+      return null;
+    }
+
+    const isEn = i18n.language === 'en-US';
+    const clonedTheme: ThemeConfig = {
+      ...sourceTheme,
+      id: generateThemeId(),
+      name: `${sourceTheme.name}-clone-${Date.now()}`,
+      displayName: newName || `${sourceTheme.displayName} ${isEn ? '(Copy)' : '(副本)'}`,
+      description: isEn ? `Based on ${sourceTheme.displayName}` : `基于 ${sourceTheme.displayName} 创建`,
+      isCustom: true,
+      basedOn: sourceTheme.id,
+      createdAt: new Date().toISOString(),
+    };
+
+    setCustomThemes(prev => {
+      const updated = [...prev, clonedTheme];
+      saveCustomThemesToStorage(updated);
+      return updated;
+    });
+
+    return clonedTheme;
+  };
+
+  // 导出主题为 JSON
+  const exportTheme = (themeId: string): string | null => {
+    const allThemes = [...availableThemes, ...customThemes];
+    const theme = allThemes.find(t => t.id === themeId);
+    if (!theme) {
+      console.warn('Theme not found:', themeId);
+      return null;
+    }
+
+    const exportData = {
+      version: '1.0',
+      exportedAt: new Date().toISOString(),
+      theme: {
+        name: theme.name,
+        displayName: theme.displayName,
+        description: theme.description,
+        category: theme.category,
+        colors: theme.colors,
+        styles: theme.styles,
+        effects: theme.effects,
+      },
+    };
+
+    return JSON.stringify(exportData, null, 2);
+  };
+
+  // 导入主题
+  const importTheme = (json: string): { success: boolean; theme?: ThemeConfig; error?: string } => {
+    try {
+      const isEn = i18n.language === 'en-US';
+      const data = JSON.parse(json);
+      
+      // 验证版本
+      if (!data.version || !data.theme) {
+        return {
+          success: false,
+          error: i18n.language === 'en-US' ? 'Invalid theme file format' : '无效的主题文件格式'
+        };
+      }
+
+      const { theme } = data;
+      
+      // 验证必填字段
+      if (!theme.displayName || !theme.colors || !theme.styles || !theme.category) {
+        return {
+          success: false,
+          error: i18n.language === 'en-US' ? 'Incomplete theme configuration' : '主题配置不完整'
+        };
+      }
+
+      // 创建新主题
+      // 必填字段已在上面校验过，createCustomTheme 这里不会返回 null。
+      const newTheme = createCustomTheme({
+        name: theme.name || `imported-${Date.now()}`,
+        displayName: `${theme.displayName} ${isEn ? '(Imported)' : '(导入)'}`,
+        description: theme.description || '',
+        category: theme.category,
+        colors: theme.colors,
+        styles: theme.styles,
+        effects: theme.effects,
+      }) as ThemeConfig;
+
+      return { success: true, theme: newTheme };
+    } catch (error) {
+      return {
+        success: false,
+        error: i18n.language === 'en-US' ? 'Invalid JSON format' : '无效的 JSON 格式'
+      };
+    }
+  };
+
+  // ========== 主题调度功能 ==========
+
+  // 从本地存储加载调度
+  const loadSchedulesFromStorage = (): ThemeSchedule[] => {
+    try {
+      const saved = localStorage.getItem('dashboard-theme-schedules');
+      return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+      console.warn('Failed to load schedules from localStorage:', error);
+      return [];
+    }
+  };
+
+  // 保存调度到本地存储
+  const saveSchedulesToStorage = (scheduleList: ThemeSchedule[]): void => {
+    try {
+      localStorage.setItem('dashboard-theme-schedules', JSON.stringify(scheduleList));
+    } catch (error) {
+      console.warn('Failed to save schedules to localStorage:', error);
+    }
+  };
+
+  // 生成调度ID
+  const generateScheduleId = (): string => {
+    return `schedule-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+  };
+
+  // 创建调度
+  const createSchedule = (schedule: Omit<ThemeSchedule, 'id' | 'createdAt'>): ThemeSchedule => {
+    const newSchedule: ThemeSchedule = {
+      ...schedule,
+      id: generateScheduleId(),
+      createdAt: new Date().toISOString(),
+    };
+
+    setSchedules(prev => {
+      const updated = [...prev, newSchedule];
+      saveSchedulesToStorage(updated);
+      return updated;
+    });
+
+    return newSchedule;
+  };
+
+  // 更新调度
+  const updateSchedule = (scheduleId: string, updates: Partial<ThemeSchedule>): boolean => {
+    const scheduleIndex = schedules.findIndex(s => s.id === scheduleId);
+    if (scheduleIndex === -1) {
+      console.warn('Schedule not found:', scheduleId);
+      return false;
+    }
+
+    setSchedules(prev => {
+      const updated = [...prev];
+      updated[scheduleIndex] = { ...updated[scheduleIndex], ...updates };
+      saveSchedulesToStorage(updated);
+      return updated;
+    });
+
+    return true;
+  };
+
+  // 删除调度
+  const deleteSchedule = (scheduleId: string): boolean => {
+    const scheduleIndex = schedules.findIndex(s => s.id === scheduleId);
+    if (scheduleIndex === -1) {
+      console.warn('Schedule not found:', scheduleId);
+      return false;
+    }
+
+    setSchedules(prev => {
+      const updated = prev.filter(s => s.id !== scheduleId);
+      saveSchedulesToStorage(updated);
+      return updated;
+    });
+
+    return true;
+  };
+
+  // 获取当前活动的调度
+  const getActiveSchedule = (): ThemeSchedule | null => {
+    return selectActiveSchedule(schedules, new Date());
+  };
+
+  // ========== 主题特效功能 ==========
+
+  // 从本地存储加载特效设置
+  const loadEffectSettingsFromStorage = (): ThemeEffects => {
+    try {
+      const saved = localStorage.getItem('dashboard-theme-effects');
+      return saved ? JSON.parse(saved) : DEFAULT_THEME_EFFECTS;
+    } catch (error) {
+      console.warn('Failed to load effect settings from localStorage:', error);
+      return DEFAULT_THEME_EFFECTS;
+    }
+  };
+
+  // 保存特效设置到本地存储
+  const saveEffectSettingsToStorage = (settings: ThemeEffects): void => {
+    try {
+      localStorage.setItem('dashboard-theme-effects', JSON.stringify(settings));
+    } catch (error) {
+      console.warn('Failed to save effect settings to localStorage:', error);
+    }
+  };
+
+  // 更新特效设置
+  const updateEffectSettings = (updates: Partial<ThemeEffects>): void => {
+    setEffectSettings(prev => {
+      const updated = { ...prev, ...updates };
+      saveEffectSettingsToStorage(updated);
+      return updated;
+    });
+  };
+
+  // 禁用所有特效
+  const disableAllEffects = (): void => {
+    const disabled: ThemeEffects = {
+      ...DEFAULT_THEME_EFFECTS,
+      particleEnabled: false,
+      gradientAnimation: false,
+    };
+    setEffectSettings(disabled);
+    saveEffectSettingsToStorage(disabled);
+  };
+
+  // ========== 使用统计功能 ==========
+
+  // 从本地存储加载使用统计
+  const loadUsageStatsFromStorage = (): ThemeUsageStats[] => {
+    try {
+      const saved = localStorage.getItem('dashboard-theme-usage-stats');
+      return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+      console.warn('Failed to load usage stats from localStorage:', error);
+      return [];
+    }
+  };
+
+  // 保存使用统计到本地存储
+  const saveUsageStatsToStorage = (stats: ThemeUsageStats[]): void => {
+    try {
+      localStorage.setItem('dashboard-theme-usage-stats', JSON.stringify(stats));
+    } catch (error) {
+      console.warn('Failed to save usage stats to localStorage:', error);
+    }
+  };
+
+  // 更新主题使用统计
+  const updateUsageStats = (themeId: string, duration: number): void => {
+    setUsageStats(prev => {
+      const existingIndex = prev.findIndex(s => s.themeId === themeId);
+      let updated: ThemeUsageStats[];
+      
+      if (existingIndex >= 0) {
+        updated = [...prev];
+        updated[existingIndex] = {
+          ...updated[existingIndex],
+          totalDuration: updated[existingIndex].totalDuration + duration,
+          lastUsed: new Date().toISOString(),
+          usageCount: updated[existingIndex].usageCount + 1,
+        };
+      } else {
+        updated = [...prev, {
+          themeId,
+          totalDuration: duration,
+          lastUsed: new Date().toISOString(),
+          usageCount: 1,
+        }];
+      }
+      
+      saveUsageStatsToStorage(updated);
+      return updated;
+    });
+  };
+
+  // 获取最常使用的主题
+  const getMostUsedThemes = (limit: number = 5): ThemeUsageStats[] => {
+    return [...usageStats]
+      .sort((a, b) => b.totalDuration - a.totalDuration)
+      .slice(0, limit);
+  };
+
+  // 获取最近使用的主题
+  const getRecentlyUsedThemes = (limit: number = 5): ThemeUsageStats[] => {
+    return [...usageStats]
+      .sort((a, b) => new Date(b.lastUsed).getTime() - new Date(a.lastUsed).getTime())
+      .slice(0, limit);
+  };
+
+  // ========== 主题推荐功能 ==========
+
+  // 获取推荐主题
+  const getRecommendedThemes = (limit: number = 5): Array<{ theme: ThemeConfig; reason: string }> => {
+    return recommendThemes({
+      themes: [...availableThemes, ...customThemes],
+      favorites,
+      currentTheme,
+      mostUsed: getMostUsedThemes(3),
+      language: i18n.language,
+      limit,
+    });
+  };
+
+  // 应用主题到DOM
+  const applyThemeToDOM = (theme: ThemeConfig): void => {
+    const root = document.documentElement;
+    
+    // 设置CSS变量
+    root.style.setProperty('--theme-primary', theme.colors.primary);
+    root.style.setProperty('--theme-secondary', theme.colors.secondary);
+    root.style.setProperty('--theme-accent', theme.colors.accent);
+    root.style.setProperty('--theme-background-gradient', theme.colors.backgroundGradient);
+    root.style.setProperty('--theme-card-gradient', theme.colors.cardGradient);
+    root.style.setProperty('--theme-text-primary', theme.colors.textPrimary);
+    root.style.setProperty('--theme-text-secondary', theme.colors.textSecondary);
+    root.style.setProperty('--theme-text-accent', theme.colors.textAccent);
+
+    // 边框和背景颜色
+    root.style.setProperty('--theme-border-primary', theme.colors.borderPrimary);
+    root.style.setProperty('--theme-bg-secondary', theme.colors.bgSecondary);
+
+    // 指标卡片样式
+    root.style.setProperty('--theme-metric-card-bg', theme.colors.metricCard.background);
+    root.style.setProperty('--theme-metric-card-border', theme.colors.metricCard.border);
+    root.style.setProperty('--theme-metric-card-shadow', theme.colors.metricCard.shadow);
+    
+    // 图表颜色
+    root.style.setProperty('--theme-chart-primary', theme.colors.chart.primary);
+    root.style.setProperty('--theme-chart-secondary', theme.colors.chart.secondary);
+    root.style.setProperty('--theme-chart-success', theme.colors.chart.success);
+    root.style.setProperty('--theme-chart-warning', theme.colors.chart.warning);
+    root.style.setProperty('--theme-chart-error', theme.colors.chart.error);
+    root.style.setProperty('--theme-chart-info', theme.colors.chart.info);
+    
+    // 状态颜色
+    root.style.setProperty('--theme-status-connected', theme.colors.status.connected);
+    root.style.setProperty('--theme-status-disconnected', theme.colors.status.disconnected);
+    root.style.setProperty('--theme-status-increase', theme.colors.status.increase);
+    root.style.setProperty('--theme-status-decrease', theme.colors.status.decrease);
+    
+    // 按钮颜色
+    root.style.setProperty('--theme-button-primary', theme.colors.button.primary);
+    root.style.setProperty('--theme-button-primary-hover', theme.colors.button.primaryHover);
+    root.style.setProperty('--theme-button-secondary', theme.colors.button.secondary);
+    root.style.setProperty('--theme-button-secondary-hover', theme.colors.button.secondaryHover);
+    
+    // 样式配置
+    root.style.setProperty('--theme-border-radius', theme.styles.borderRadius);
+    root.style.setProperty('--theme-card-shadow', theme.styles.cardShadow);
+    root.style.setProperty('--theme-card-shadow-hover', theme.styles.cardShadowHover);
+    root.style.setProperty('--theme-backdrop-filter', theme.styles.backdropFilter);
+    root.style.setProperty('--theme-card-opacity', theme.styles.cardOpacity.toString());
+  };
+
+  // 初始化主题和收藏
+  useEffect(() => {
+    const savedThemeId = loadThemeFromStorage();
+    const savedCustomThemes = loadCustomThemesFromStorage();
+    const savedSchedules = loadSchedulesFromStorage();
+    const savedEffects = loadEffectSettingsFromStorage();
+    const savedUsageStats = loadUsageStatsFromStorage();
+    const allThemes = [...availableThemes, ...savedCustomThemes];
+    const theme = allThemes.find(t => t.id === savedThemeId) || availableThemes[0];
+    const savedFavorites = loadFavoritesFromStorage();
+    
+    setCurrentTheme(theme);
+    setCustomThemes(savedCustomThemes);
+    setSchedules(savedSchedules);
+    setEffectSettings(savedEffects);
+    setUsageStats(savedUsageStats);
+    setThemeStartTime(Date.now());
+    setFavorites(savedFavorites);
+    applyThemeToDOM(theme);
+    setIsThemeLoading(false);
+  }, []);
+
+  // 主题调度定时检查
+  useEffect(() => {
+    const checkSchedule = () => {
+      const targetThemeId = scheduledThemeId(selectActiveSchedule(schedules, new Date()), new Date());
+      if (targetThemeId && currentTheme.id !== targetThemeId) {
+        switchTheme(targetThemeId);
+      }
+    };
+
+    // 每分钟检查一次
+    const interval = setInterval(checkSchedule, 60000);
+    // 初始检查
+    checkSchedule();
+
+    return () => clearInterval(interval);
+  }, [schedules, currentTheme]);
+
+  const contextValue: ThemeContextType = {
+    currentTheme,
+    availableThemes,
+    switchTheme,
+    isThemeLoading,
+    // 分类过滤
+    selectedCategory,
+    setSelectedCategory,
+    getFilteredThemes,
+    // 搜索功能
+    searchQuery,
+    setSearchQuery,
+    // 预览功能
+    previewTheme,
+    isPreviewMode,
+    startPreview,
+    confirmPreview,
+    cancelPreview,
+    // 收藏功能
+    favorites,
+    toggleFavorite,
+    // 自定义主题管理
+    customThemes,
+    createCustomTheme,
+    updateCustomTheme,
+    deleteCustomTheme,
+    cloneTheme,
+    // 导入导出
+    exportTheme,
+    importTheme,
+    // 主题调度
+    schedules,
+    createSchedule,
+    updateSchedule,
+    deleteSchedule,
+    getActiveSchedule,
+    // 主题特效
+    effectSettings,
+    updateEffectSettings,
+    disableAllEffects,
+    // 使用统计
+    usageStats,
+    getMostUsedThemes,
+    getRecentlyUsedThemes,
+    // 主题推荐
+    getRecommendedThemes,
+  };
+
+  return (
+    <ThemeContext.Provider value={contextValue}>
+      {children}
+    </ThemeContext.Provider>
+  );
+};
+
+// 自定义Hook用于使用主题
+export const useTheme = (): ThemeContextType => {
+  const context = useContext(ThemeContext);
+  if (context === undefined) {
+    throw new Error('useTheme must be used within a ThemeProvider');
+  }
+  return context;
+};
+
+export default ThemeContext;
+
+// 内置主题。模块级常量，便于首帧占位时直接取用，不必等组件内函数声明。
+const BUILTIN_THEMES: ThemeConfig[] = [
       // 科技蓝主题 - 深蓝色科技风格，专业且现代
       {
         id: 'tech-blue',
@@ -674,821 +1499,3 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
       },
 
     ];
-  };
-
-  const availableThemes = getAvailableThemes();
-
-  // 从本地存储加载主题
-  const loadThemeFromStorage = (): string => {
-    try {
-      return localStorage.getItem('dashboard-theme') || 'tech-blue';
-    } catch (error) {
-      console.warn('Failed to load theme from localStorage:', error);
-      return 'tech-blue';
-    }
-  };
-
-  // 保存主题到本地存储
-  const saveThemeToStorage = (themeId: string): void => {
-    try {
-      localStorage.setItem('dashboard-theme', themeId);
-    } catch (error) {
-      console.warn('Failed to save theme to localStorage:', error);
-    }
-  };
-
-  // 切换主题
-  const switchTheme = (themeId: string): void => {
-    const allThemes = [...availableThemes, ...customThemes];
-    const theme = allThemes.find(t => t.id === themeId);
-    if (theme) {
-      // 记录上一个主题的使用时长
-      if (currentTheme) {
-        const duration = Date.now() - themeStartTime;
-        updateUsageStats(currentTheme.id, duration);
-      }
-      
-      setCurrentTheme(theme);
-      setThemeStartTime(Date.now());
-      saveThemeToStorage(themeId);
-      applyThemeToDOM(theme);
-      // 退出预览模式
-      setIsPreviewMode(false);
-      setPreviewTheme(null);
-      setPreviousTheme(null);
-    }
-  };
-
-  // 获取过滤后的主题列表
-  const getFilteredThemes = (): ThemeConfig[] => {
-    // 合并内置主题和自定义主题
-    let filtered = [...availableThemes, ...customThemes];
-    
-    // 按分类过滤
-    if (selectedCategory !== 'all') {
-      filtered = filtered.filter(theme => theme.category === selectedCategory);
-    }
-    
-    // 按搜索词过滤
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase().trim();
-      filtered = filtered.filter(theme => 
-        theme.displayName.toLowerCase().includes(query) ||
-        theme.description.toLowerCase().includes(query)
-      );
-    }
-    
-    return filtered;
-  };
-
-  // 开始预览主题
-  const startPreview = (themeId: string): void => {
-    const allThemes = [...availableThemes, ...customThemes];
-    const theme = allThemes.find(t => t.id === themeId);
-    if (theme && currentTheme) {
-      if (!isPreviewMode) {
-        setPreviousTheme(currentTheme);
-      }
-      setPreviewTheme(theme);
-      setIsPreviewMode(true);
-      applyThemeToDOM(theme);
-    }
-  };
-
-  // 确认预览，应用主题
-  const confirmPreview = (): void => {
-    if (previewTheme) {
-      setCurrentTheme(previewTheme);
-      saveThemeToStorage(previewTheme.id);
-      setIsPreviewMode(false);
-      setPreviewTheme(null);
-      setPreviousTheme(null);
-    }
-  };
-
-  // 取消预览，恢复之前的主题
-  const cancelPreview = (): void => {
-    if (previousTheme) {
-      setCurrentTheme(previousTheme);
-      applyThemeToDOM(previousTheme);
-    }
-    setIsPreviewMode(false);
-    setPreviewTheme(null);
-    setPreviousTheme(null);
-  };
-
-  // 切换收藏状态
-  const toggleFavorite = (themeId: string): void => {
-    setFavorites(prev => {
-      const newFavorites = prev.includes(themeId)
-        ? prev.filter(id => id !== themeId)
-        : [...prev, themeId];
-      // 保存到本地存储
-      try {
-        localStorage.setItem('dashboard-theme-favorites', JSON.stringify(newFavorites));
-      } catch (error) {
-        console.warn('Failed to save favorites to localStorage:', error);
-      }
-      return newFavorites;
-    });
-  };
-
-  // 从本地存储加载收藏
-  const loadFavoritesFromStorage = (): string[] => {
-    try {
-      const saved = localStorage.getItem('dashboard-theme-favorites');
-      return saved ? JSON.parse(saved) : [];
-    } catch (error) {
-      console.warn('Failed to load favorites from localStorage:', error);
-      return [];
-    }
-  };
-
-  // 从本地存储加载自定义主题
-  const loadCustomThemesFromStorage = (): ThemeConfig[] => {
-    try {
-      const saved = localStorage.getItem('dashboard-custom-themes');
-      return saved ? JSON.parse(saved) : [];
-    } catch (error) {
-      console.warn('Failed to load custom themes from localStorage:', error);
-      return [];
-    }
-  };
-
-  // 保存自定义主题到本地存储
-  const saveCustomThemesToStorage = (themes: ThemeConfig[]): void => {
-    try {
-      localStorage.setItem('dashboard-custom-themes', JSON.stringify(themes));
-    } catch (error) {
-      console.warn('Failed to save custom themes to localStorage:', error);
-    }
-  };
-
-  // 生成唯一ID
-  const generateThemeId = (): string => {
-    return `custom-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-  };
-
-  // 创建自定义主题
-  const createCustomTheme = (theme: Partial<ThemeConfig>): ThemeConfig | null => {
-    if (!theme.displayName || !theme.colors || !theme.styles || !theme.category) {
-      console.warn('Invalid theme configuration');
-      return null;
-    }
-
-    const newTheme: ThemeConfig = {
-      id: generateThemeId(),
-      name: theme.name || `custom-${Date.now()}`,
-      displayName: theme.displayName,
-      description: theme.description || '',
-      category: theme.category,
-      colors: theme.colors,
-      styles: theme.styles,
-      isCustom: true,
-      createdAt: new Date().toISOString(),
-      effects: theme.effects,
-    };
-
-    setCustomThemes(prev => {
-      const updated = [...prev, newTheme];
-      saveCustomThemesToStorage(updated);
-      return updated;
-    });
-
-    return newTheme;
-  };
-
-  // 更新自定义主题
-  const updateCustomTheme = (themeId: string, updates: Partial<ThemeConfig>): boolean => {
-    const themeIndex = customThemes.findIndex(t => t.id === themeId);
-    if (themeIndex === -1) {
-      console.warn('Theme not found:', themeId);
-      return false;
-    }
-
-    setCustomThemes(prev => {
-      const updated = [...prev];
-      updated[themeIndex] = { ...updated[themeIndex], ...updates };
-      saveCustomThemesToStorage(updated);
-      return updated;
-    });
-
-    return true;
-  };
-
-  // 删除自定义主题
-  const deleteCustomTheme = (themeId: string): boolean => {
-    const themeIndex = customThemes.findIndex(t => t.id === themeId);
-    if (themeIndex === -1) {
-      console.warn('Theme not found:', themeId);
-      return false;
-    }
-
-    setCustomThemes(prev => {
-      const updated = prev.filter(t => t.id !== themeId);
-      saveCustomThemesToStorage(updated);
-      return updated;
-    });
-
-    // 如果当前主题被删除，切换到默认主题
-    if (currentTheme?.id === themeId) {
-      switchTheme('tech-blue');
-    }
-
-    return true;
-  };
-
-  // 克隆主题
-  const cloneTheme = (themeId: string, newName?: string): ThemeConfig | null => {
-    const allThemes = [...availableThemes, ...customThemes];
-    const sourceTheme = allThemes.find(t => t.id === themeId);
-    if (!sourceTheme) {
-      console.warn('Source theme not found:', themeId);
-      return null;
-    }
-
-    const isEn = i18n.language === 'en-US';
-    const clonedTheme: ThemeConfig = {
-      ...sourceTheme,
-      id: generateThemeId(),
-      name: `${sourceTheme.name}-clone-${Date.now()}`,
-      displayName: newName || `${sourceTheme.displayName} ${isEn ? '(Copy)' : '(副本)'}`,
-      description: isEn ? `Based on ${sourceTheme.displayName}` : `基于 ${sourceTheme.displayName} 创建`,
-      isCustom: true,
-      basedOn: sourceTheme.id,
-      createdAt: new Date().toISOString(),
-    };
-
-    setCustomThemes(prev => {
-      const updated = [...prev, clonedTheme];
-      saveCustomThemesToStorage(updated);
-      return updated;
-    });
-
-    return clonedTheme;
-  };
-
-  // 导出主题为 JSON
-  const exportTheme = (themeId: string): string | null => {
-    const allThemes = [...availableThemes, ...customThemes];
-    const theme = allThemes.find(t => t.id === themeId);
-    if (!theme) {
-      console.warn('Theme not found:', themeId);
-      return null;
-    }
-
-    const exportData = {
-      version: '1.0',
-      exportedAt: new Date().toISOString(),
-      theme: {
-        name: theme.name,
-        displayName: theme.displayName,
-        description: theme.description,
-        category: theme.category,
-        colors: theme.colors,
-        styles: theme.styles,
-        effects: theme.effects,
-      },
-    };
-
-    return JSON.stringify(exportData, null, 2);
-  };
-
-  // 导入主题
-  const importTheme = (json: string): { success: boolean; theme?: ThemeConfig; error?: string } => {
-    try {
-      const isEn = i18n.language === 'en-US';
-      const data = JSON.parse(json);
-      
-      // 验证版本
-      if (!data.version || !data.theme) {
-        return {
-          success: false,
-          error: i18n.language === 'en-US' ? 'Invalid theme file format' : '无效的主题文件格式'
-        };
-      }
-
-      const { theme } = data;
-      
-      // 验证必填字段
-      if (!theme.displayName || !theme.colors || !theme.styles || !theme.category) {
-        return {
-          success: false,
-          error: i18n.language === 'en-US' ? 'Incomplete theme configuration' : '主题配置不完整'
-        };
-      }
-
-      // 创建新主题
-      const newTheme = createCustomTheme({
-        name: theme.name || `imported-${Date.now()}`,
-        displayName: `${theme.displayName} ${isEn ? '(Imported)' : '(导入)'}`,
-        description: theme.description || '',
-        category: theme.category,
-        colors: theme.colors,
-        styles: theme.styles,
-        effects: theme.effects,
-      });
-
-      if (!newTheme) {
-        return {
-          success: false,
-          error: i18n.language === 'en-US' ? 'Failed to create theme' : '创建主题失败'
-        };
-      }
-
-      return { success: true, theme: newTheme };
-    } catch (error) {
-      return {
-        success: false,
-        error: i18n.language === 'en-US' ? 'Invalid JSON format' : '无效的 JSON 格式'
-      };
-    }
-  };
-
-  // ========== 主题调度功能 ==========
-
-  // 从本地存储加载调度
-  const loadSchedulesFromStorage = (): ThemeSchedule[] => {
-    try {
-      const saved = localStorage.getItem('dashboard-theme-schedules');
-      return saved ? JSON.parse(saved) : [];
-    } catch (error) {
-      console.warn('Failed to load schedules from localStorage:', error);
-      return [];
-    }
-  };
-
-  // 保存调度到本地存储
-  const saveSchedulesToStorage = (scheduleList: ThemeSchedule[]): void => {
-    try {
-      localStorage.setItem('dashboard-theme-schedules', JSON.stringify(scheduleList));
-    } catch (error) {
-      console.warn('Failed to save schedules to localStorage:', error);
-    }
-  };
-
-  // 生成调度ID
-  const generateScheduleId = (): string => {
-    return `schedule-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-  };
-
-  // 创建调度
-  const createSchedule = (schedule: Omit<ThemeSchedule, 'id' | 'createdAt'>): ThemeSchedule => {
-    const newSchedule: ThemeSchedule = {
-      ...schedule,
-      id: generateScheduleId(),
-      createdAt: new Date().toISOString(),
-    };
-
-    setSchedules(prev => {
-      const updated = [...prev, newSchedule];
-      saveSchedulesToStorage(updated);
-      return updated;
-    });
-
-    return newSchedule;
-  };
-
-  // 更新调度
-  const updateSchedule = (scheduleId: string, updates: Partial<ThemeSchedule>): boolean => {
-    const scheduleIndex = schedules.findIndex(s => s.id === scheduleId);
-    if (scheduleIndex === -1) {
-      console.warn('Schedule not found:', scheduleId);
-      return false;
-    }
-
-    setSchedules(prev => {
-      const updated = [...prev];
-      updated[scheduleIndex] = { ...updated[scheduleIndex], ...updates };
-      saveSchedulesToStorage(updated);
-      return updated;
-    });
-
-    return true;
-  };
-
-  // 删除调度
-  const deleteSchedule = (scheduleId: string): boolean => {
-    const scheduleIndex = schedules.findIndex(s => s.id === scheduleId);
-    if (scheduleIndex === -1) {
-      console.warn('Schedule not found:', scheduleId);
-      return false;
-    }
-
-    setSchedules(prev => {
-      const updated = prev.filter(s => s.id !== scheduleId);
-      saveSchedulesToStorage(updated);
-      return updated;
-    });
-
-    return true;
-  };
-
-  // 解析时间字符串为分钟数
-  const parseTimeToMinutes = (time: string): number => {
-    const [hours, minutes] = time.split(':').map(Number);
-    return hours * 60 + minutes;
-  };
-
-  // 获取当前活动的调度
-  const getActiveSchedule = (): ThemeSchedule | null => {
-    const now = new Date();
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
-
-    // 过滤启用的调度
-    const enabledSchedules = schedules.filter(s => s.enabled);
-    if (enabledSchedules.length === 0) return null;
-
-    // 找到当前时间匹配的调度
-    const matchingSchedules = enabledSchedules.filter(schedule => {
-      const startMinutes = parseTimeToMinutes(schedule.startTime);
-      const endMinutes = parseTimeToMinutes(schedule.endTime);
-
-      // 处理跨午夜的情况
-      if (startMinutes <= endMinutes) {
-        return currentMinutes >= startMinutes && currentMinutes < endMinutes;
-      } else {
-        return currentMinutes >= startMinutes || currentMinutes < endMinutes;
-      }
-    });
-
-    if (matchingSchedules.length === 0) return null;
-
-    // 如果有多个匹配，返回最近创建的
-    return matchingSchedules.sort((a, b) => 
-      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    )[0];
-  };
-
-  // ========== 主题特效功能 ==========
-
-  // 从本地存储加载特效设置
-  const loadEffectSettingsFromStorage = (): ThemeEffects => {
-    try {
-      const saved = localStorage.getItem('dashboard-theme-effects');
-      return saved ? JSON.parse(saved) : DEFAULT_THEME_EFFECTS;
-    } catch (error) {
-      console.warn('Failed to load effect settings from localStorage:', error);
-      return DEFAULT_THEME_EFFECTS;
-    }
-  };
-
-  // 保存特效设置到本地存储
-  const saveEffectSettingsToStorage = (settings: ThemeEffects): void => {
-    try {
-      localStorage.setItem('dashboard-theme-effects', JSON.stringify(settings));
-    } catch (error) {
-      console.warn('Failed to save effect settings to localStorage:', error);
-    }
-  };
-
-  // 更新特效设置
-  const updateEffectSettings = (updates: Partial<ThemeEffects>): void => {
-    setEffectSettings(prev => {
-      const updated = { ...prev, ...updates };
-      saveEffectSettingsToStorage(updated);
-      return updated;
-    });
-  };
-
-  // 禁用所有特效
-  const disableAllEffects = (): void => {
-    const disabled: ThemeEffects = {
-      ...DEFAULT_THEME_EFFECTS,
-      particleEnabled: false,
-      gradientAnimation: false,
-    };
-    setEffectSettings(disabled);
-    saveEffectSettingsToStorage(disabled);
-  };
-
-  // ========== 使用统计功能 ==========
-
-  // 从本地存储加载使用统计
-  const loadUsageStatsFromStorage = (): ThemeUsageStats[] => {
-    try {
-      const saved = localStorage.getItem('dashboard-theme-usage-stats');
-      return saved ? JSON.parse(saved) : [];
-    } catch (error) {
-      console.warn('Failed to load usage stats from localStorage:', error);
-      return [];
-    }
-  };
-
-  // 保存使用统计到本地存储
-  const saveUsageStatsToStorage = (stats: ThemeUsageStats[]): void => {
-    try {
-      localStorage.setItem('dashboard-theme-usage-stats', JSON.stringify(stats));
-    } catch (error) {
-      console.warn('Failed to save usage stats to localStorage:', error);
-    }
-  };
-
-  // 更新主题使用统计
-  const updateUsageStats = (themeId: string, duration: number): void => {
-    setUsageStats(prev => {
-      const existingIndex = prev.findIndex(s => s.themeId === themeId);
-      let updated: ThemeUsageStats[];
-      
-      if (existingIndex >= 0) {
-        updated = [...prev];
-        updated[existingIndex] = {
-          ...updated[existingIndex],
-          totalDuration: updated[existingIndex].totalDuration + duration,
-          lastUsed: new Date().toISOString(),
-          usageCount: updated[existingIndex].usageCount + 1,
-        };
-      } else {
-        updated = [...prev, {
-          themeId,
-          totalDuration: duration,
-          lastUsed: new Date().toISOString(),
-          usageCount: 1,
-        }];
-      }
-      
-      saveUsageStatsToStorage(updated);
-      return updated;
-    });
-  };
-
-  // 获取最常使用的主题
-  const getMostUsedThemes = (limit: number = 5): ThemeUsageStats[] => {
-    return [...usageStats]
-      .sort((a, b) => b.totalDuration - a.totalDuration)
-      .slice(0, limit);
-  };
-
-  // 获取最近使用的主题
-  const getRecentlyUsedThemes = (limit: number = 5): ThemeUsageStats[] => {
-    return [...usageStats]
-      .sort((a, b) => new Date(b.lastUsed).getTime() - new Date(a.lastUsed).getTime())
-      .slice(0, limit);
-  };
-
-  // ========== 主题推荐功能 ==========
-
-  // 获取推荐主题
-  const getRecommendedThemes = (limit: number = 5): Array<{ theme: ThemeConfig; reason: string }> => {
-    const allThemes = [...availableThemes, ...customThemes];
-    const recommendations: Array<{ theme: ThemeConfig; reason: string; score: number }> = [];
-    
-    // 获取收藏的主题
-    const favoriteThemesList = allThemes.filter(t => favorites.includes(t.id));
-    
-    // 基于收藏主题的颜色相似度推荐
-    if (favoriteThemesList.length > 0) {
-      favoriteThemesList.forEach(favTheme => {
-        const similar = findSimilarThemes(favTheme, allThemes, 3);
-        similar.forEach(({ theme, similarity }) => {
-          if (!favorites.includes(theme.id) && theme.id !== currentTheme?.id) {
-            const existing = recommendations.find(r => r.theme.id === theme.id);
-            if (!existing) {
-              recommendations.push({
-                theme,
-                reason:
-                  i18n.language === 'en-US'
-                    ? `Similar style to your favorite "${getLocalizedThemeName(favTheme.id, favTheme.displayName, i18n.language)}"`
-                    : `与您收藏的「${getLocalizedThemeName(favTheme.id, favTheme.displayName, i18n.language)}」风格相似`,
-                score: similarity
-              });
-            }
-          }
-        });
-      });
-    }
-    
-    // 基于当前主题的颜色风格推荐
-    if (currentTheme) {
-      const isCurrentWarm = isWarmColor(currentTheme.colors.primary);
-      const isCurrentCool = isCoolColor(currentTheme.colors.primary);
-      
-      allThemes.forEach(theme => {
-        if (theme.id === currentTheme.id || favorites.includes(theme.id)) return;
-        if (recommendations.find(r => r.theme.id === theme.id)) return;
-        
-        const isThemeWarm = isWarmColor(theme.colors.primary);
-        const isThemeCool = isCoolColor(theme.colors.primary);
-        
-        // 推荐相同色调的主题
-        if ((isCurrentWarm && isThemeWarm) || (isCurrentCool && isThemeCool)) {
-          recommendations.push({
-            theme,
-            reason:
-              i18n.language === 'en-US'
-                ? (isThemeWarm ? 'Warm-toned theme close to your current style' : 'Cool-toned theme close to your current style')
-                : (isThemeWarm ? '暖色调主题，与当前风格相近' : '冷色调主题，与当前风格相近'),
-            score: 50
-          });
-        }
-      });
-    }
-    
-    // 基于使用频率推荐同分类的主题
-    const mostUsed = getMostUsedThemes(3);
-    if (mostUsed.length > 0) {
-      const usedCategories = new Set<string>();
-      mostUsed.forEach(stat => {
-        const theme = allThemes.find(t => t.id === stat.themeId);
-        if (theme) usedCategories.add(theme.category);
-      });
-      
-      allThemes.forEach(theme => {
-        if (theme.id === currentTheme?.id || favorites.includes(theme.id)) return;
-        if (recommendations.find(r => r.theme.id === theme.id)) return;
-        if (mostUsed.find(s => s.themeId === theme.id)) return;
-        
-        if (usedCategories.has(theme.category)) {
-          recommendations.push({
-            theme,
-            reason:
-              i18n.language === 'en-US'
-                ? `Theme from your frequently used "${getLocalizedThemeCategory(theme.category, i18n.language)}" category`
-                : `您常用的「${getLocalizedThemeCategory(theme.category, i18n.language)}」分类主题`,
-            score: 30
-          });
-        }
-      });
-    }
-    
-    // 按分数排序并返回
-    return recommendations
-      .sort((a, b) => b.score - a.score)
-      .slice(0, limit)
-      .map(({ theme, reason }) => ({ theme, reason }));
-  };
-
-  // 应用主题到DOM
-  const applyThemeToDOM = (theme: ThemeConfig): void => {
-    const root = document.documentElement;
-    
-    // 设置CSS变量
-    root.style.setProperty('--theme-primary', theme.colors.primary);
-    root.style.setProperty('--theme-secondary', theme.colors.secondary);
-    root.style.setProperty('--theme-accent', theme.colors.accent);
-    root.style.setProperty('--theme-background-gradient', theme.colors.backgroundGradient);
-    root.style.setProperty('--theme-card-gradient', theme.colors.cardGradient);
-    root.style.setProperty('--theme-text-primary', theme.colors.textPrimary);
-    root.style.setProperty('--theme-text-secondary', theme.colors.textSecondary);
-    root.style.setProperty('--theme-text-accent', theme.colors.textAccent);
-
-    // 边框和背景颜色
-    root.style.setProperty('--theme-border-primary', theme.colors.borderPrimary);
-    root.style.setProperty('--theme-bg-secondary', theme.colors.bgSecondary);
-
-    // 指标卡片样式
-    root.style.setProperty('--theme-metric-card-bg', theme.colors.metricCard.background);
-    root.style.setProperty('--theme-metric-card-border', theme.colors.metricCard.border);
-    root.style.setProperty('--theme-metric-card-shadow', theme.colors.metricCard.shadow);
-    
-    // 图表颜色
-    root.style.setProperty('--theme-chart-primary', theme.colors.chart.primary);
-    root.style.setProperty('--theme-chart-secondary', theme.colors.chart.secondary);
-    root.style.setProperty('--theme-chart-success', theme.colors.chart.success);
-    root.style.setProperty('--theme-chart-warning', theme.colors.chart.warning);
-    root.style.setProperty('--theme-chart-error', theme.colors.chart.error);
-    root.style.setProperty('--theme-chart-info', theme.colors.chart.info);
-    
-    // 状态颜色
-    root.style.setProperty('--theme-status-connected', theme.colors.status.connected);
-    root.style.setProperty('--theme-status-disconnected', theme.colors.status.disconnected);
-    root.style.setProperty('--theme-status-increase', theme.colors.status.increase);
-    root.style.setProperty('--theme-status-decrease', theme.colors.status.decrease);
-    
-    // 按钮颜色
-    root.style.setProperty('--theme-button-primary', theme.colors.button.primary);
-    root.style.setProperty('--theme-button-primary-hover', theme.colors.button.primaryHover);
-    root.style.setProperty('--theme-button-secondary', theme.colors.button.secondary);
-    root.style.setProperty('--theme-button-secondary-hover', theme.colors.button.secondaryHover);
-    
-    // 样式配置
-    root.style.setProperty('--theme-border-radius', theme.styles.borderRadius);
-    root.style.setProperty('--theme-card-shadow', theme.styles.cardShadow);
-    root.style.setProperty('--theme-card-shadow-hover', theme.styles.cardShadowHover);
-    root.style.setProperty('--theme-backdrop-filter', theme.styles.backdropFilter);
-    root.style.setProperty('--theme-card-opacity', theme.styles.cardOpacity.toString());
-  };
-
-  // 初始化主题和收藏
-  useEffect(() => {
-    const savedThemeId = loadThemeFromStorage();
-    const savedCustomThemes = loadCustomThemesFromStorage();
-    const savedSchedules = loadSchedulesFromStorage();
-    const savedEffects = loadEffectSettingsFromStorage();
-    const savedUsageStats = loadUsageStatsFromStorage();
-    const allThemes = [...availableThemes, ...savedCustomThemes];
-    const theme = allThemes.find(t => t.id === savedThemeId) || availableThemes[0];
-    const savedFavorites = loadFavoritesFromStorage();
-    
-    setCurrentTheme(theme);
-    setCustomThemes(savedCustomThemes);
-    setSchedules(savedSchedules);
-    setEffectSettings(savedEffects);
-    setUsageStats(savedUsageStats);
-    setThemeStartTime(Date.now());
-    setFavorites(savedFavorites);
-    applyThemeToDOM(theme);
-    setIsThemeLoading(false);
-  }, []);
-
-  // 主题调度定时检查
-  useEffect(() => {
-    const checkSchedule = () => {
-      const activeSchedule = getActiveSchedule();
-      if (activeSchedule && currentTheme?.id !== activeSchedule.themeId) {
-        // 日夜模式处理
-        if (activeSchedule.type === 'daynight') {
-          const now = new Date();
-          const hour = now.getHours();
-          // 简单判断：6-18点为白天
-          const isDaytime = hour >= 6 && hour < 18;
-          const targetThemeId = isDaytime 
-            ? activeSchedule.daylightThemeId 
-            : activeSchedule.nightThemeId;
-          if (targetThemeId && currentTheme?.id !== targetThemeId) {
-            switchTheme(targetThemeId);
-          }
-        } else {
-          switchTheme(activeSchedule.themeId);
-        }
-      }
-    };
-
-    // 每分钟检查一次
-    const interval = setInterval(checkSchedule, 60000);
-    // 初始检查
-    checkSchedule();
-
-    return () => clearInterval(interval);
-  }, [schedules, currentTheme]);
-
-  // 如果主题还在加载中，返回加载状态
-  if (!currentTheme) {
-    return null;
-  }
-
-  const contextValue: ThemeContextType = {
-    currentTheme,
-    availableThemes,
-    switchTheme,
-    isThemeLoading,
-    // 分类过滤
-    selectedCategory,
-    setSelectedCategory,
-    getFilteredThemes,
-    // 搜索功能
-    searchQuery,
-    setSearchQuery,
-    // 预览功能
-    previewTheme,
-    isPreviewMode,
-    startPreview,
-    confirmPreview,
-    cancelPreview,
-    // 收藏功能
-    favorites,
-    toggleFavorite,
-    // 自定义主题管理
-    customThemes,
-    createCustomTheme,
-    updateCustomTheme,
-    deleteCustomTheme,
-    cloneTheme,
-    // 导入导出
-    exportTheme,
-    importTheme,
-    // 主题调度
-    schedules,
-    createSchedule,
-    updateSchedule,
-    deleteSchedule,
-    getActiveSchedule,
-    // 主题特效
-    effectSettings,
-    updateEffectSettings,
-    disableAllEffects,
-    // 使用统计
-    usageStats,
-    getMostUsedThemes,
-    getRecentlyUsedThemes,
-    // 主题推荐
-    getRecommendedThemes,
-  };
-
-  return (
-    <ThemeContext.Provider value={contextValue}>
-      {children}
-    </ThemeContext.Provider>
-  );
-};
-
-// 自定义Hook用于使用主题
-export const useTheme = (): ThemeContextType => {
-  const context = useContext(ThemeContext);
-  if (context === undefined) {
-    throw new Error('useTheme must be used within a ThemeProvider');
-  }
-  return context;
-};
-
-export default ThemeContext;

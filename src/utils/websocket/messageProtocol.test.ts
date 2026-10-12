@@ -16,6 +16,9 @@ import {
   MessageDeduplicator,
   isConnectionAckMessage,
   isMetricUpdateMessage,
+  isScreenEventMessage,
+  isSubscriptionAckMessage,
+  isTokenExpiredMessage,
   isErrorMessage,
   isHeartbeatPingMessage,
   WebSocketMessage,
@@ -110,9 +113,19 @@ describe('messageProtocol', () => {
   describe('createUnsubscribeMessage', () => {
     it('should create an unsubscribe message', () => {
       const msg = createUnsubscribeMessage('sub-123');
-      
+
       expect(msg.type).toBe('unsubscribe');
       expect(msg.payload.subscription_id).toBe('sub-123');
+    });
+  });
+
+  describe('createMessageAck', () => {
+    it('确认消息回带被确认的消息 id', () => {
+      const msg = createMessageAck('msg-42');
+
+      expect(msg.type).toBe('message_ack');
+      expect(msg.payload.acked_message_id).toBe('msg-42');
+      expect(msg.message_id).toBeTruthy();
     });
   });
 
@@ -280,6 +293,23 @@ describe('messageProtocol', () => {
       };
 
       expect(isErrorMessage(errorMsg)).toBe(true);
+    });
+
+    it.each([
+      ['screen_event', isScreenEventMessage],
+      ['subscription_ack', isSubscriptionAckMessage],
+      ['token_expired', isTokenExpiredMessage],
+    ] as const)('%s 守卫只认自己的类型', (type, guard) => {
+      const match: WebSocketMessage = {
+        type,
+        payload: {},
+        timestamp: new Date().toISOString(),
+        message_id: 'msg-1',
+      };
+      const other: WebSocketMessage = { ...match, type: 'metric_update' };
+
+      expect(guard(match)).toBe(true);
+      expect(guard(other)).toBe(false);
     });
 
     it('isHeartbeatPingMessage should identify heartbeat_ping messages', () => {

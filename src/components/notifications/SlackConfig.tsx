@@ -8,6 +8,7 @@ import {
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import api from '../../services/api';
+import { mergeNotificationForm, notificationVariablePlaceholders } from '../../utils/notificationForm';
 import './NotificationConfig.css';
 
 const { TextArea } = Input;
@@ -22,23 +23,12 @@ const SlackConfig: React.FC<SlackConfigProps> = ({ value = {}, onChange }) => {
   const { t } = useTranslation();
   const [testing, setTesting] = useState(false);
 
-  const VARIABLE_PLACEHOLDERS = [
-    { key: '{{metric_name}}', desc: t('slackConfig.variables.metricName') },
-    { key: '{{old_value}}', desc: t('slackConfig.variables.oldValue') },
-    { key: '{{new_value}}', desc: t('slackConfig.variables.newValue') },
-    { key: '{{change}}', desc: t('slackConfig.variables.change') },
-    { key: '{{change_percent}}', desc: t('slackConfig.variables.changePercent') },
-    { key: '{{timestamp}}', desc: t('slackConfig.variables.timestamp') },
-    { key: '{{product_name}}', desc: t('slackConfig.variables.productName') },
-  ];
+  const VARIABLE_PLACEHOLDERS = notificationVariablePlaceholders(t, 'slackConfig.variables');
 
   const DEFAULT_MESSAGE = t('slackConfig.defaultMessage');
 
-  const triggerChange = (changedValue: any) => {
-    onChange?.({
-      ...value,
-      ...changedValue,
-    });
+  const triggerChange = (changedValue: Record<string, unknown>) => {
+    onChange?.(mergeNotificationForm(value, changedValue));
   };
 
   const handleWebhookUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {

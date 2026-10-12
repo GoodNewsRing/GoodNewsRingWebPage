@@ -118,9 +118,12 @@ export function validateImportedJson(json: string): ImportResult {
     return { success: false, error: '缺少样式配置' };
   }
 
-  // 构建主题配置
+  // 导出格式故意不带运行时 id，导入时补一个，否则校验会因缺少 id 永远失败，
+  // 刚导出的主题无法再导回来。
+  const importedId = `imported-${Date.now()}`;
   const theme: Partial<ThemeConfig> = {
-    name: (themeData.name as string) || `imported-${Date.now()}`,
+    id: typeof themeData.id === 'string' && themeData.id ? themeData.id : importedId,
+    name: (themeData.name as string) || importedId,
     displayName: themeData.displayName as string,
     description: (themeData.description as string) || '',
     category: themeData.category as ThemeCategory,

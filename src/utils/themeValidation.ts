@@ -22,6 +22,11 @@ const VALID_CATEGORIES: ThemeCategory[] = ['tech', 'nature', 'minimal', 'vibrant
 // 有效的粒子类型
 const VALID_PARTICLE_TYPES: ParticleType[] = ['dots', 'lines', 'stars', 'snow'];
 
+// 1-100 的有限数字。NaN 的 typeof 是 'number'，但 NaN < 1 为 false，必须单独排除。
+function isUnitRange(value: unknown): boolean {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 1 && value <= 100;
+}
+
 // 颜色格式正则表达式
 const HEX_COLOR_REGEX = /^#([0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/;
 const RGBA_COLOR_REGEX = /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+))?\s*\)$/;
@@ -111,16 +116,12 @@ export function validateEffects(effects: ThemeEffects | undefined): ValidationRe
   }
   
   // 验证粒子密度
-  if (typeof effects.particleDensity !== 'number' || 
-      effects.particleDensity < 1 || 
-      effects.particleDensity > 100) {
+  if (!isUnitRange(effects.particleDensity)) {
     errors.push({ field: 'effects.particleDensity', message: '粒子密度必须是 1-100 之间的数字' });
   }
-  
+
   // 验证粒子速度
-  if (typeof effects.particleSpeed !== 'number' || 
-      effects.particleSpeed < 1 || 
-      effects.particleSpeed > 100) {
+  if (!isUnitRange(effects.particleSpeed)) {
     errors.push({ field: 'effects.particleSpeed', message: '粒子速度必须是 1-100 之间的数字' });
   }
   
@@ -135,9 +136,7 @@ export function validateEffects(effects: ThemeEffects | undefined): ValidationRe
   }
   
   // 验证动画速度
-  if (typeof effects.animationSpeed !== 'number' || 
-      effects.animationSpeed < 1 || 
-      effects.animationSpeed > 100) {
+  if (!isUnitRange(effects.animationSpeed)) {
     errors.push({ field: 'effects.animationSpeed', message: '动画速度必须是 1-100 之间的数字' });
   }
   
@@ -255,9 +254,10 @@ export function validateThemeStyles(styles: ThemeConfig['styles']): ValidationRe
     errors.push({ field: 'styles.backdropFilter', message: '背景滤镜必须是有效的 CSS 值' });
   }
   
-  // 验证卡片透明度
-  if (typeof styles.cardOpacity !== 'number' || 
-      styles.cardOpacity < 0 || 
+  // 验证卡片透明度。NaN 和 Infinity 是 number，但不是合法透明度。
+  if (typeof styles.cardOpacity !== 'number' ||
+      !Number.isFinite(styles.cardOpacity) ||
+      styles.cardOpacity < 0 ||
       styles.cardOpacity > 1) {
     errors.push({ field: 'styles.cardOpacity', message: '卡片透明度必须是 0-1 之间的数字' });
   }
