@@ -7,6 +7,7 @@ import {
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import api from '../../services/api';
+import { mergeNotificationForm, notificationVariablePlaceholders } from '../../utils/notificationForm';
 import './NotificationConfig.css';
 
 const { TextArea } = Input;
@@ -21,23 +22,12 @@ const DiscordConfig: React.FC<DiscordConfigProps> = ({ value = {}, onChange }) =
   const { t } = useTranslation();
   const [testing, setTesting] = useState(false);
 
-  const VARIABLE_PLACEHOLDERS = [
-    { key: '{{metric_name}}', desc: t('discordConfig.variables.metricName') },
-    { key: '{{old_value}}', desc: t('discordConfig.variables.oldValue') },
-    { key: '{{new_value}}', desc: t('discordConfig.variables.newValue') },
-    { key: '{{change}}', desc: t('discordConfig.variables.change') },
-    { key: '{{change_percent}}', desc: t('discordConfig.variables.changePercent') },
-    { key: '{{timestamp}}', desc: t('discordConfig.variables.timestamp') },
-    { key: '{{product_name}}', desc: t('discordConfig.variables.productName') },
-  ];
+  const VARIABLE_PLACEHOLDERS = notificationVariablePlaceholders(t, 'discordConfig.variables');
 
   const DEFAULT_MESSAGE = t('discordConfig.defaultMessage');
 
-  const triggerChange = (changedValue: any) => {
-    onChange?.({
-      ...value,
-      ...changedValue,
-    });
+  const triggerChange = (changedValue: Record<string, unknown>) => {
+    onChange?.(mergeNotificationForm(value, changedValue));
   };
 
   const handleWebhookUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {

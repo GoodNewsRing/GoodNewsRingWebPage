@@ -31,8 +31,23 @@ const ALLOWED_PORTS = [80, 443, 8080, 8443];
 /**
  * 检查 IP 地址是否为私有地址
  */
+// 把 IPv4 映射地址还原成点分形式。URL 解析器会把 ::ffff:127.0.0.1 规范成
+// ::ffff:7f00:1，只认点分写法会让 127.0.0.1 从 IPv6 字面量绕过内网检查。
+function unwrapMappedIPv4(host: string): string | null {
+  const dotted = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(host);
+  if (dotted) return dotted[1];
+
+  const hex = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/i.exec(host);
+  if (!hex) return null;
+  const hi = parseInt(hex[1], 16);
+  const lo = parseInt(hex[2], 16);
+  return `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+}
+
 export function isPrivateIP(hostname: string): boolean {
-  return PRIVATE_IP_RANGES.some(pattern => pattern.test(hostname));
+  // `new URL()` 对 IPv6 保留方括号（"[::1]"），而规则写的是裸地址。
+  const host = unwrapMappedIPv4(hostname.replace(/^\[|\]$/g, '')) ?? hostname.replace(/^\[|\]$/g, '');
+  return PRIVATE_IP_RANGES.some(pattern => pattern.test(host));
 }
 
 /**

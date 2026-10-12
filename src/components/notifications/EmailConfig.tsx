@@ -8,6 +8,7 @@ import {
 } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import api from '../../services/api';
+import { mergeNotificationForm, notificationVariablePlaceholders } from '../../utils/notificationForm';
 import './NotificationConfig.css';
 
 const { TextArea } = Input;
@@ -23,26 +24,15 @@ const EmailConfig: React.FC<EmailConfigProps> = ({ value = {}, onChange }) => {
   const [inputEmail, setInputEmail] = useState('');
   const [testing, setTesting] = useState(false);
 
-  const VARIABLE_PLACEHOLDERS = [
-    { key: '{{metric_name}}', desc: t('emailConfig.variables.metricName') },
-    { key: '{{old_value}}', desc: t('emailConfig.variables.oldValue') },
-    { key: '{{new_value}}', desc: t('emailConfig.variables.newValue') },
-    { key: '{{change}}', desc: t('emailConfig.variables.change') },
-    { key: '{{change_percent}}', desc: t('emailConfig.variables.changePercent') },
-    { key: '{{timestamp}}', desc: t('emailConfig.variables.timestamp') },
-    { key: '{{product_name}}', desc: t('emailConfig.variables.productName') },
-  ];
+  const VARIABLE_PLACEHOLDERS = notificationVariablePlaceholders(t, 'emailConfig.variables');
 
   const DEFAULT_SUBJECT = t('emailConfig.defaultSubject');
   const DEFAULT_BODY = t('emailConfig.defaultBody');
 
   const recipients: string[] = value.recipients || [];
 
-  const triggerChange = (changedValue: any) => {
-    onChange?.({
-      ...value,
-      ...changedValue,
-    });
+  const triggerChange = (changedValue: Record<string, unknown>) => {
+    onChange?.(mergeNotificationForm(value, changedValue));
   };
 
   const isValidEmail = (email: string): boolean => {

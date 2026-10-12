@@ -9,36 +9,46 @@ const resources = {
 };
 
 // 支持的语言列表
-const supportedLanguages = ['zh-CN', 'en-US'];
+export const supportedLanguages = ['zh-CN', 'en-US'];
 
-// 获取保存的语言偏好
-const getDefaultLanguage = (): string => {
-  // 1. 优先使用用户保存的语言偏好
-  const saved = localStorage.getItem('language');
+// 语言来源：已保存的偏好优先，其次浏览器语言，最后回退中文。
+export interface LanguageSource {
+  saved: string | null;
+  browserLanguage: string;
+}
+
+// 按优先级解析默认语言：
+// 1. 已保存且受支持的偏好原样返回；
+// 2. 浏览器语言精确命中（zh-CN / en-US）；
+// 3. 只看语言前缀（zh-Hans -> zh-CN，en-GB -> en-US）；
+// 4. 都无法识别时回退 zh-CN。
+export const resolveDefaultLanguage = ({ saved, browserLanguage }: LanguageSource): string => {
   if (saved && supportedLanguages.includes(saved)) {
     return saved;
   }
-  
-  // 2. 首次访问时检测浏览器语言
-  const browserLang = navigator.language || (navigator as any).userLanguage || '';
-  
-  // 精确匹配
-  if (supportedLanguages.includes(browserLang)) {
-    return browserLang;
+
+  if (supportedLanguages.includes(browserLanguage)) {
+    return browserLanguage;
   }
-  
-  // 语言前缀匹配 (如 zh -> zh-CN, en -> en-US)
-  const langPrefix = browserLang.split('-')[0].toLowerCase();
+
+  const langPrefix = browserLanguage.split('-')[0].toLowerCase();
   if (langPrefix === 'zh') {
     return 'zh-CN';
   }
   if (langPrefix === 'en') {
     return 'en-US';
   }
-  
-  // 3. 默认中文
+
   return 'zh-CN';
 };
+
+// 从浏览器读取语言来源。navigator.language 为空时回退到旧版 IE 的 userLanguage。
+const readLanguageSource = (): LanguageSource => ({
+  saved: localStorage.getItem('language'),
+  browserLanguage: navigator.language || (navigator as { userLanguage?: string }).userLanguage || '',
+});
+
+const getDefaultLanguage = (): string => resolveDefaultLanguage(readLanguageSource());
 
 i18n.use(initReactI18next).init({
   resources,

@@ -359,6 +359,8 @@ export function getLightness(hex: string): number {
  * 判断颜色是否为暖色调
  */
 export function isWarmColor(hex: string): boolean {
+  // 无彩色的色相恒为 0，不代表红色，先排除。
+  if (getSaturation(hex) === 0) return false;
   const hue = getHue(hex);
   // 暖色调：红色、橙色、黄色 (0-60, 300-360)
   return (hue >= 0 && hue <= 60) || (hue >= 300 && hue <= 360);
@@ -368,6 +370,7 @@ export function isWarmColor(hex: string): boolean {
  * 判断颜色是否为冷色调
  */
 export function isCoolColor(hex: string): boolean {
+  if (getSaturation(hex) === 0) return false;
   const hue = getHue(hex);
   // 冷色调：绿色、蓝色、紫色 (120-270)
   return hue >= 120 && hue <= 270;
