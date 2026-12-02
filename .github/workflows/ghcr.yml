@@ -32,10 +32,9 @@ concurrency:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: goodnewsring/goodnewsring-frontend
-  # 生产前端访问的后端地址，构建期写进静态文件。
-  VITE_API_BASE_URL: https://api.goodnewsring.online
-  # GitHub OAuth client_id 本来就是公开值（会出现在每个用户的浏览器里）。
-  VITE_GITHUB_CLIENT_ID: Ov23liUcRVge2EzA50Je
+  # 生产前端访问的后端地址与 OAuth client_id 都是构建期变量，下面直接内联进
+  # build-args。刻意不放在 job 级 env：vitest 会把进程环境里的 VITE_* 当成
+  # import.meta.env 注入，导致单元测试按生产地址断言而失败。
   KEEP_VERSIONS: 3
 
 jobs:
@@ -96,8 +95,8 @@ jobs:
           platforms: linux/amd64
           push: false
           build-args: |
-            VITE_API_BASE_URL=${{ env.VITE_API_BASE_URL }}
-            VITE_GITHUB_CLIENT_ID=${{ env.VITE_GITHUB_CLIENT_ID }}
+            VITE_API_BASE_URL=https://api.goodnewsring.online
+            VITE_GITHUB_CLIENT_ID=Ov23liUcRVge2EzA50Je
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:check-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -112,8 +111,8 @@ jobs:
           platforms: linux/amd64
           push: true
           build-args: |
-            VITE_API_BASE_URL=${{ env.VITE_API_BASE_URL }}
-            VITE_GITHUB_CLIENT_ID=${{ env.VITE_GITHUB_CLIENT_ID }}
+            VITE_API_BASE_URL=https://api.goodnewsring.online
+            VITE_GITHUB_CLIENT_ID=Ov23liUcRVge2EzA50Je
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
@@ -136,8 +135,8 @@ jobs:
             sleep 2
           done
           # 构建参数真的进了静态文件：页面里能搜到生产 API 地址与 client_id。
-          docker exec verify sh -c "grep -q '$VITE_API_BASE_URL' /usr/share/nginx/html/assets/*.js"
-          docker exec verify sh -c "grep -q '$VITE_GITHUB_CLIENT_ID' /usr/share/nginx/html/assets/*.js"
+          docker exec verify sh -c "grep -q 'https://api.goodnewsring.online' /usr/share/nginx/html/assets/*.js"
+          docker exec verify sh -c "grep -q 'Ov23liUcRVge2EzA50Je' /usr/share/nginx/html/assets/*.js"
           docker rm -f verify
 
   retain:
