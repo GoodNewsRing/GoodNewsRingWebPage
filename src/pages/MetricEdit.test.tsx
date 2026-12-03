@@ -263,7 +263,7 @@ describe('MetricEdit UI Translation Coverage', () => {
       ),
       { numRuns: 4 } // Run 4 times total (2 for each language)
     );
-  }, 10000); // 10 second timeout
+  }, 30000); // CI 上公开仓库的 runner 较慢，这块是文案覆盖属性测试，放宽到 30s
 
   /**
    * Additional test: Verify specific UI elements are translated
