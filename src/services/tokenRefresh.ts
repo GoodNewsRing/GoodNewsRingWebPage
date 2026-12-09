@@ -10,6 +10,8 @@ export interface RetryableRequest {
 export interface TokenRefreshDeps<TRequest extends RetryableRequest> {
   readToken: () => string | null;
   writeToken: (token: string) => void;
+  /** 新 token 写入后调用，用来广播给其它标签页（可选）。 */
+  afterWrite?: (token: string) => void;
   /** 用当前 token 换一个新 token，失败时返回 null 或抛出。 */
   refresh: (currentToken: string) => Promise<string | null>;
   /** 用新 token 重放原来的请求。 */
@@ -63,6 +65,7 @@ export function createTokenRefresh<TRequest extends RetryableRequest>(deps: Toke
         throw error;
       }
       deps.writeToken(fresh);
+      deps.afterWrite?.(fresh);
       flush(null, fresh);
       refreshing = false;
       return deps.replay(config, fresh);

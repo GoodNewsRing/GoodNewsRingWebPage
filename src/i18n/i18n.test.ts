@@ -246,7 +246,10 @@ describe('i18n Translation Tests', () => {
       'slackConfig', 'discordConfig', 'telegramConfig', 'webhookConfig',
       'browserPushConfig', 'curlImporter', 'durationInput', 'productMetrics',
       'adminDashboard', 'userManagement', 'scheduledTasks', 'githubTaskHistory',
-      'breadcrumb'
+      'breadcrumb',
+      // 这三个命名空间是页面/组件直接在用的，之前漏登记在允许列表里，
+      // 导致下面两条属性测试把它们报成非法。
+      'setup', 'eventList', 'themeScheduler',
     ];
     
     test('all keys should follow namespace.key pattern', () => {

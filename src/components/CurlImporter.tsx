@@ -19,49 +19,107 @@ interface CurlImporterProps {
   size?: 'small' | 'middle' | 'large';
 }
 
+// 把 curl 命令拆成 token，正确处理单引号、双引号和行尾续行符。
+// 直接用正则匹配空格分隔会踩两个坑：`-X POST` 的值被当成 URL；
+// `-d '{"k":"v"}'` 这类「单引号里带双引号」的请求体被截断成 `{`。
+const tokenizeCurl = (command: string): string[] => {
+  const tokens: string[] = [];
+  let current = '';
+  let quote: '"' | "'" | null = null;
+
+  for (let i = 0; i < command.length; i++) {
+    const ch = command[i];
+    if (quote) {
+      if (ch === quote) {
+        quote = null;
+      } else if (ch === '\\' && quote === '"') {
+        // 双引号内允许转义，保留转义字符本身，交给下游处理。
+        current += ch + (command[++i] ?? '');
+      } else {
+        current += ch;
+      }
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      quote = ch;
+    } else if (ch === '\\') {
+      // 续行符后面的换行直接吃掉；其它转义原样保留。
+      const next = command[++i];
+      if (next !== '\n') current += ch + (next ?? '');
+    } else if (ch === '\n' || ch === '\r' || ch === '\t' || ch === ' ') {
+      if (current) {
+        tokens.push(current);
+        current = '';
+      }
+    } else {
+      current += ch;
+    }
+  }
+  if (current) tokens.push(current);
+  return tokens;
+};
+
+// 这些选项后面紧跟一个值，值不能当成 URL。
+const VALUE_OPTIONS = new Set([
+  '-X', '--request', '-H', '--header', '-d', '--data', '--data-raw', '--data-binary',
+  '-u', '--user', '-A', '--user-agent', '-e', '--referer', '-o', '--output',
+  '-F', '--form', '-T', '--upload-file', '-b', '--cookie', '-c', '--cookie-jar',
+  '--url', '-m', '--max-time', '--connect-timeout', '-x', '--proxy', '--resolve',
+]);
+
 // 解析curl命令
 const parseCurl = (curlCommand: string, t: (key: string) => string): CurlData | null => {
   try {
-    // 清理命令，移除多余的空格和换行
-    const cleanCommand = curlCommand.trim().replace(/\\\s*\n\s*/g, ' ');
-    
-    // 提取URL
-    const urlMatch = cleanCommand.match(/curl\s+(?:-[^\s]+\s+)*['"]?([^'"\s]+)['"]?/);
-    if (!urlMatch) {
+    const tokens = tokenizeCurl(curlCommand.trim());
+    // 第一条必须确实是 curl（允许 /usr/bin/curl 这种带路径的写法）。
+    if (!tokens[0] || !tokens[0].toLowerCase().includes('curl')) {
       throw new Error(t('curlImporter.parseError'));
     }
-    const url = urlMatch[1];
 
-    // 提取HTTP方法
-    const methodMatch = cleanCommand.match(/-X\s+([A-Z]+)/i);
-    const method = methodMatch ? methodMatch[1].toUpperCase() : 'GET';
+    // 找位置参数：跳过选项和它的取值。`-s` 这类没有取值的开关只跳自己。
+    let url = '';
+    for (let i = 1; i < tokens.length; i++) {
+      const token = tokens[i];
+      if (token.startsWith('--url=')) {
+        url = token.slice('--url='.length);
+        break;
+      }
+      if (token.startsWith('-')) {
+        if (VALUE_OPTIONS.has(token)) i++;
+        continue;
+      }
+      url = token;
+      break;
+    }
+    if (!url) {
+      throw new Error(t('curlImporter.parseError'));
+    }
 
-    // 提取请求头
+    // 选项取值：取 token 后一个位置。
+    const valueOf = (...names: string[]): string | undefined => {
+      for (let i = 1; i < tokens.length - 1; i++) {
+        if (names.includes(tokens[i])) return tokens[i + 1];
+      }
+      return undefined;
+    };
+
+    const method = (valueOf('-X', '--request') ?? 'GET').toUpperCase();
+
     const headers: Record<string, string> = {};
-    const headerMatches = cleanCommand.matchAll(/-H\s+['"]([^'"]+)['"]/g);
-    for (const match of headerMatches) {
-      const headerLine = match[1];
+    for (let i = 1; i < tokens.length - 1; i++) {
+      if (tokens[i] !== '-H' && tokens[i] !== '--header') continue;
+      const headerLine = tokens[i + 1];
       const colonIndex = headerLine.indexOf(':');
       if (colonIndex > 0) {
-        const key = headerLine.substring(0, colonIndex).trim();
-        const value = headerLine.substring(colonIndex + 1).trim();
-        headers[key] = value;
+        headers[headerLine.substring(0, colonIndex).trim()] = headerLine
+          .substring(colonIndex + 1)
+          .trim();
       }
     }
 
-    // 提取请求体
-    let body: string | undefined;
-    const bodyMatch = cleanCommand.match(/-d\s+['"]([^'"]*)['"]/);
-    if (bodyMatch) {
-      body = bodyMatch[1];
-    }
+    const body = valueOf('-d', '--data', '--data-raw', '--data-binary');
 
-    return {
-      url,
-      method,
-      headers,
-      body
-    };
+    return { url, method, headers, body };
   } catch (error) {
     console.error('解析curl命令失败:', error);
     return null;

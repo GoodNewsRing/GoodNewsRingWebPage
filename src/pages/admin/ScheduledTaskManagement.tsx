@@ -305,7 +305,8 @@ const ScheduledTaskManagement: React.FC = () => {
       title: t('scheduledTasks.management.table.actions'),
       key: 'action',
       render: (record: ScheduledTask) => (
-        <Space>
+        // 行点击会跳详情，操作列整体停住冒泡，按钮才落到自己的目标上。
+        <Space onClick={(e) => e.stopPropagation()}>
           <Tooltip title={record.type === 'github_sync' ? t('scheduledTasks.management.actions.viewHistory') : t('scheduledTasks.management.actions.viewDetails')}>
             <Button
               size="small"

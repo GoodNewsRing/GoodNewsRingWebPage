@@ -247,6 +247,9 @@ const ProductMetrics: React.FC = () => {
       render: (enabled: boolean, record: Metric) => (
         <Switch
           checked={enabled}
+          // 行上绑了「点行进详情」，开关点击必须就地停住，否则切换状态的同时被跳到详情页。
+          // rc-switch 的 onClick 签名是 (checked, event)，事件在第二个参数上。
+          onClick={(_, e) => e.stopPropagation()}
           onChange={(checked) => handleToggleStatus(record.id, checked)}
           checkedChildren={t('productMetrics.status.enabled')}
           unCheckedChildren={t('productMetrics.status.disabled')}
@@ -263,7 +266,8 @@ const ProductMetrics: React.FC = () => {
       title: t('productMetrics.table.actions'),
       key: 'actions',
       render: (_: any, record: Metric) => (
-        <Space size="small">
+        // 行点击会跳详情；操作列整体停住冒泡，按钮才落到自己的目标上。
+        <Space size="small" onClick={(e) => e.stopPropagation()}>
           <Tooltip title={t('productMetrics.actions.view')}>
             <Button
               type="primary"
@@ -298,6 +302,7 @@ const ProductMetrics: React.FC = () => {
                 size="small"
                 danger
                 icon={<DeleteOutlined />}
+                onClick={(e) => e.stopPropagation()}
               />
             </Tooltip>
           </Popconfirm>

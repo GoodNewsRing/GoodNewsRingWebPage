@@ -513,15 +513,20 @@ const ApiTokens: React.FC = () => {
 
           <Form.Item label={t('apiTokens.permissions')}>
             <Space direction="vertical">
+              {/* Form.Item 只能有一个子节点，否则 antd 不接管字段，开关的值不会进表单。
+                  noStyle 去掉后会把 Switch 和文字拆成两个子节点，这里改用 Space 包一层。 */}
               <Form.Item name="can_read" valuePropName="checked" noStyle>
-                <Switch /> {t('apiTokens.readPermission')}
+                <Switch />
               </Form.Item>
+              <span>{t('apiTokens.readPermission')}</span>
               <Form.Item name="can_write" valuePropName="checked" noStyle>
-                <Switch /> {t('apiTokens.writePermission')}
+                <Switch />
               </Form.Item>
+              <span>{t('apiTokens.writePermission')}</span>
               <Form.Item name="can_report" valuePropName="checked" noStyle>
-                <Switch /> {t('apiTokens.reportPermission')}
+                <Switch />
               </Form.Item>
+              <span>{t('apiTokens.reportPermission')}</span>
             </Space>
           </Form.Item>
 

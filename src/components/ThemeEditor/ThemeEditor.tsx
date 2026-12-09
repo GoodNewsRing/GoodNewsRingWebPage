@@ -53,6 +53,11 @@ const STATUS_COLOR_FIELDS: ColorField[] = [
   { key: 'status.decrease', label: 'Decrease', path: ['colors', 'status', 'decrease'], type: 'color' },
 ];
 
+// 新主题的内部标识：theme-<时间戳><随机后缀>，满足「小写字母 / 数字 / 连字符」的命名规则。
+let themeSeq = 0
+const makeThemeId = () =>
+  `theme-${Date.now().toString(36)}-${(themeSeq++).toString(36)}-${Math.random().toString(36).slice(2, 6)}`
+
 // 默认主题模板
 const getDefaultTheme = (): Partial<ThemeConfig> => ({
   displayName: '',
@@ -173,13 +178,20 @@ export const ThemeEditor: React.FC<ThemeEditorProps> = ({
 
   // 验证并保存
   const handleSave = useCallback(() => {
-    const result = validateThemeConfig(theme);
+    // 新主题的 id / name 由编辑器自动生成：用户只需要填显示名称，
+    // 不必再手写一份只允许小写字母和连字符的内部标识。
+    const draft = {
+      ...theme,
+      id: theme.id || makeThemeId(),
+      name: theme.name || theme.id || makeThemeId(),
+    };
+    const result = validateThemeConfig(draft);
     if (!result.valid) {
       setErrors(result.errors);
       return;
     }
     setErrors([]);
-    onSave(theme);
+    onSave(draft);
   }, [theme, onSave]);
 
   // 渲染颜色选择器

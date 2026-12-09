@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { createApiService } from './apiService';
 import { createTokenRefresh, RetryableRequest } from './tokenRefresh';
+import { notifyTokenChange } from '../utils/tokenEvents';
 // import { isTokenExpired } from '../utils/jwt';
 
 // 获取API基础URL
@@ -61,6 +62,8 @@ const refreshToken = async (currentToken: string): Promise<string | null> => {
 const onTokenExpired = createTokenRefresh<RetriedRequest>({
   readToken: () => localStorage.getItem('token'),
   writeToken: (token) => localStorage.setItem('token', token),
+  // 其它标签页（例如大屏）需要知道 token 变了才知道该重连。
+  afterWrite: (token) => notifyTokenChange(token),
   refresh: refreshToken,
   replay: (request, token) => {
     request.headers['Authorization'] = `Bearer ${token}`;

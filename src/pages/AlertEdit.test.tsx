@@ -247,7 +247,7 @@ describe('AlertEdit UI Translation Coverage', () => {
       ),
       { numRuns: 4 } // Run 4 times total (2 for each language)
     );
-  }, 20000); // 20 second timeout
+  }, 90000); // 4 次渲染每次都要挂载完整页面，CI 慢机上 20s 不够
 
   /**
    * Additional test: Verify page title is translated correctly

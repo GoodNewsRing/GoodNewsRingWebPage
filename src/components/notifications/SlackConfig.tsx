@@ -47,7 +47,7 @@ const SlackConfig: React.FC<SlackConfigProps> = ({ value = {}, onChange }) => {
 
     setTesting(true);
     try {
-      await api.post('/notifications/test', {
+      await api.post('/notifications/test-config', {
         type: 'slack',
         config: {
           webhook_url: value.webhookUrl,
