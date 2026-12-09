@@ -96,9 +96,16 @@ const WebHookConfig: React.FC<WebHookConfigProps> = ({ value = {}, onChange }) =
       return;
     }
 
+    // 目标 URL 由用户填写，发送测试前先做 SSRF 校验：不能指向本机/内网/云元数据地址。
+    const validation = validateWebhookUrl(value.url);
+    if (!validation.valid) {
+      message.error(validation.error || t('webhookConfig.invalidUrl'));
+      return;
+    }
+
     setTesting(true);
     try {
-      await api.post('/notifications/test', {
+      await api.post('/notifications/test-config', {
         type: 'webhook',
         config: {
           url: value.url,

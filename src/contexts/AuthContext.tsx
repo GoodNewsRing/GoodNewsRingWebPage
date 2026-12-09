@@ -3,6 +3,7 @@ import { message } from 'antd';
 import i18n from '../i18n';
 import { API_URL } from '../config/api';
 import { isTokenExpired, parseJWT } from '../utils/jwt';
+import { notifyTokenChange as notifyTokenChangeShared } from '../utils/tokenEvents';
 
 interface User {
   id: number;
@@ -97,6 +98,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const login = async (token: string) => {
     localStorage.setItem('token', token);
+    // 浏览器原生不会把本页写入的 localStorage 广播给本页；大屏等其它标签页
+    // 需要知道登录状态变了，这里显式补发一个 storage 事件。
+    notifyTokenChangeShared(token);
     await fetchUserInfo(token);
     // 设置自动刷新
     scheduleTokenRefresh(token);
@@ -109,6 +113,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       clearTimeout(refreshTimeoutRef.current);
     }
     localStorage.removeItem('token');
+    notifyTokenChangeShared(null);
     setUser(null);
     message.success(i18n.t('common.logoutSuccess', 'Logged out'));
   };

@@ -55,7 +55,7 @@ const DiscordConfig: React.FC<DiscordConfigProps> = ({ value = {}, onChange }) =
 
     setTesting(true);
     try {
-      await api.post('/notifications/test', {
+      await api.post('/notifications/test-config', {
         type: 'discord',
         config: {
           webhook_url: value.webhookUrl,

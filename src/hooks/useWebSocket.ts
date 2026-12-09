@@ -56,7 +56,8 @@ export interface UseWebSocketReturn {
   unsubscribe: (subscriptionId: string) => void;
   disconnect: () => void;
   reconnect: () => void;
-  connect: () => void;
+  /** 手动重连：用户意图明确，需要绕过「已主动断开」标记。 */
+  connect: (options?: { force?: boolean }) => void;
 }
 
 // 订阅信息
@@ -230,10 +231,11 @@ export function useWebSocket(config: UseWebSocketConfig): UseWebSocketReturn {
   }, [enableMessageAck]);
 
   // 连接 WebSocket
-  const connect = useCallback(() => {
-    // 如果已经连接或正在连接，不重复连接
-    if (wsRef.current?.readyState === WebSocket.OPEN || 
-        wsRef.current?.readyState === WebSocket.CONNECTING) {
+  const connect = useCallback((options?: { force?: boolean }) => {
+    // 如果已经连接或正在连接，不重复连接。
+    // force 用于用户主动点「重连」：先关掉现有连接再重新开一条。
+    if (!options?.force && (wsRef.current?.readyState === WebSocket.OPEN ||
+        wsRef.current?.readyState === WebSocket.CONNECTING)) {
       return;
     }
 
@@ -303,7 +305,7 @@ export function useWebSocket(config: UseWebSocketConfig): UseWebSocketReturn {
 
   // 设置重连回调
   useEffect(() => {
-    reconnectManagerRef.current.setReconnectCallback(connect);
+    reconnectManagerRef.current.setReconnectCallback(() => connect());
   }, [connect]);
 
   // 断开连接
@@ -367,7 +369,8 @@ export function useWebSocket(config: UseWebSocketConfig): UseWebSocketReturn {
 
   // 自动连接
   useEffect(() => {
-    if (autoConnect && url && token && productId) {
+    // 用户主动断开后，即使 token 刷新也不该自己连回去。
+    if (autoConnect && url && token && productId && !reconnectManagerRef.current.isManuallyDisconnected()) {
       connect();
     }
 

@@ -85,7 +85,7 @@ const EmailConfig: React.FC<EmailConfigProps> = ({ value = {}, onChange }) => {
 
     setTesting(true);
     try {
-      await api.post('/notifications/test', {
+      await api.post('/notifications/test-config', {
         type: 'email',
         config: {
           recipients: recipients,

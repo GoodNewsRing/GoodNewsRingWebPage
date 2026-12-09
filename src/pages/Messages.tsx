@@ -59,6 +59,13 @@ const Messages: React.FC = () => {
     loadMessages();
   }, [page, statusFilter]);
 
+  // 切换筛选时回到第一页。否则停在第 2 页再切到「只看未读」，
+  // 未读不足两页时服务端返回空列表，页面会显示「没有消息」。
+  const toggleStatusFilter = () => {
+    setPage(1);
+    setStatusFilter(statusFilter === 'unread' ? '' : 'unread');
+  };
+
   // 标记消息为已读
   const handleMarkAsRead = async (messageId: number) => {
     try {
@@ -253,9 +260,9 @@ const Messages: React.FC = () => {
         }
         extra={
           <Space>
-            <Button 
+            <Button
               type="link"
-              onClick={() => setStatusFilter(statusFilter === 'unread' ? '' : 'unread')}
+              onClick={toggleStatusFilter}
             >
               {statusFilter === 'unread' ? t('messages.showAll') : t('messages.showUnread')}
             </Button>

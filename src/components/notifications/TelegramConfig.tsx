@@ -55,7 +55,7 @@ const TelegramConfig: React.FC<TelegramConfigProps> = ({ value = {}, onChange })
 
     setTesting(true);
     try {
-      await api.post('/notifications/test', {
+      await api.post('/notifications/test-config', {
         type: 'telegram',
         config: {
           bot_token: value.botToken,
