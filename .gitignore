@@ -175,3 +175,11 @@ $RECYCLE.BIN/
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# ===== 本地部署产物 =====
+server-url.txt
+
+# 各环境的 .env 一律不入库（只保留 .env.example）
+.env.production
+.env.development
+.env.test
