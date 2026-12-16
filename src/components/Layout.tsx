@@ -1,6 +1,6 @@
 import React from 'react';
 import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Tooltip, Badge } from 'antd';
-import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined, MailOutlined } from '@ant-design/icons';
+import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined, MailOutlined, ThunderboltOutlined, RobotOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
@@ -8,6 +8,7 @@ import { usePinnedProducts } from '../contexts/PinnedProductContext';
 import { useUnreadMessages } from '../hooks/useUnreadMessages';
 import CustomBreadcrumb from './Breadcrumb';
 import LanguageSwitcher from './LanguageSwitcher';
+import AIFloatingAssistant from './AIFloatingAssistant';
 import './Layout.css';
 
 const { Header, Content } = AntLayout;
@@ -36,6 +37,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       key: '/products',
       icon: <AppstoreOutlined />,
       label: t('nav.products'),
+    },
+    {
+      key: '/scenarios',
+      icon: <ThunderboltOutlined />,
+      label: t('nav.scenarios'),
+    },
+    {
+      key: '/ai',
+      icon: <RobotOutlined />,
+      label: t('nav.aiAssistant'),
     },
   ];
 
@@ -119,6 +130,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         label: t('nav.admin'),
         onClick: () => navigate('/admin/scheduled-tasks'),
       },
+      {
+        key: 'admin-ai',
+        icon: <RobotOutlined />,
+        label: t('nav.adminAI'),
+        onClick: () => navigate('/admin/ai'),
+      },
     ] : []),
     {
       type: 'divider' as const,
@@ -172,7 +189,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         <div className="header-left">
           <div className="logo">
             <img
-              src="/logo.png"
+              src="/favicon.svg"
               alt={t('layout.logoAlt')}
               style={{ height: '40px', width: 'auto', cursor: 'pointer' }}
               onClick={() => navigate('/dashboard')}
@@ -217,6 +234,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         <CustomBreadcrumb />
         {children}
       </Content>
+      <AIFloatingAssistant />
     </AntLayout>
   );
 };
