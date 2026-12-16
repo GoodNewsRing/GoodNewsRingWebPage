@@ -2305,6 +2305,8 @@
     "noMemory": "No memories yet. Tell the assistant your preferences and it will remember.",
     "memoryCount": "{{count}} long-term preferences remembered",
     "memoriesUsed": "Used {{count}} memories in this reply",
-    "emptyHint": "Try \"set up a star celebration for this product\" or \"make the announcements livelier\""
+    "emptyHint": "Try \"set up a star celebration for this product\" or \"make the announcements livelier\"",
+    "rememberThis": "Remember this",
+    "remembered": "Added to long-term memory"
   }
 }

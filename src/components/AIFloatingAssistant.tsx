@@ -292,6 +292,26 @@ const AIFloatingAssistant: React.FC = () => {
                 {m.warnings && m.warnings.length > 0 && (
                   <div className="ai-warn">{m.warnings.join('；')}</div>
                 )}
+                {m.role === 'assistant' && m.content && (
+                  <button
+                    type="button"
+                    className="ai-remember"
+                    onClick={async () => {
+                      try {
+                        await api.post('/ai/memories', {
+                          content: m.content.slice(0, 200),
+                          kind: 'fact',
+                          product_id: productId || 0,
+                        });
+                        message.success(t('aiFloating.remembered'));
+                        const r = await api.get('/ai/memories', { params: { product_id: productId } });
+                        setMemories(r.data.memories || []);
+                      } catch { message.error(t('aiFloating.deleteFailed')); }
+                    }}
+                  >
+                    {t('aiFloating.rememberThis')}
+                  </button>
+                )}
                 {m.actions.length > 0 && !m.executed && (
                   <div className="ai-actions">
                     <Text type="secondary">{t('aiAssistant.actionsTitle')}</Text>

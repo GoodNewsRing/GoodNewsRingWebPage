@@ -2305,6 +2305,8 @@
     "noMemory": "还没有记忆。告诉助手你的偏好，它会记住。",
     "memoryCount": "已记住 {{count}} 条长期偏好",
     "memoriesUsed": "这次对话用上了 {{count}} 条长期记忆",
-    "emptyHint": "问我「给这个产品做一套星标庆祝」或「播报文案改成活泼点」"
+    "emptyHint": "问我「给这个产品做一套星标庆祝」或「播报文案改成活泼点」",
+    "rememberThis": "记住这条",
+    "remembered": "已加入长期记忆"
   }
 }

@@ -221,3 +221,15 @@
     max-height: none;
   }
 }
+
+.ai-remember {
+  margin-top: 4px;
+  border: 1px dashed #e8d9bd;
+  background: transparent;
+  color: #8f6417;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.ai-remember:hover { background: #fff7e6; }
