@@ -1,6 +1,6 @@
 import React from 'react';
 import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Tooltip, Badge } from 'antd';
-import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined, MailOutlined, ThunderboltOutlined, RobotOutlined } from '@ant-design/icons';
+import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined, MailOutlined, RobotOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
@@ -26,7 +26,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const { unreadCount } = useUnreadMessages();
   const { t } = useTranslation();
 
-  // 基础菜单项
+  // 基础菜单项。
+  // 「场景引导」刻意不放进导航：它是「产品列表 → 一键接入」这个动作的目标页，
+  // 只从 Products（顶部按钮 / 空状态按钮）和产品详情页进入。菜单里常驻一个
+  // 只能「建东西」的入口，会让不打算接入的用户误以为必须点进来。
   const baseMenuItems = [
     {
       key: '/dashboard',
@@ -37,11 +40,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       key: '/products',
       icon: <AppstoreOutlined />,
       label: t('nav.products'),
-    },
-    {
-      key: '/scenarios',
-      icon: <ThunderboltOutlined />,
-      label: t('nav.scenarios'),
     },
     {
       key: '/ai',

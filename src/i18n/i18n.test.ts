@@ -250,6 +250,20 @@ describe('i18n Translation Tests', () => {
       // 这三个命名空间是页面/组件直接在用的，之前漏登记在允许列表里，
       // 导致下面两条属性测试把它们报成非法。
       'setup', 'eventList', 'themeScheduler',
+      // 场景引导 / AI 助手 / AI 模型配置
+      'scenarioGuide', 'aiAssistant', 'aiSetting',
+      // 新增推送渠道
+      'barkConfig', 'pushPlusConfig', 'pushDeerConfig',
+      'ntfyConfig', 'pushoverConfig', 'gotifyConfig', 'wxPusherConfig',
+      'workWechatAppConfig', 'googleChatConfig', 'msTeamsConfig',
+      'mattermostConfig', 'rocketChatConfig', 'channelCommon',
+      'pushbulletConfig', 'simplepushConfig',
+      'zulipConfig', 'matrixConfig', 'mastodonConfig', 'twilioSmsConfig',
+      'qmsgConfig', 'pushMeConfig', 'webexConfig', 'pagerDutyConfig',
+      'opsGenieConfig', 'slackBotConfig',
+      'pushsaferConfig', 'feishuAppConfig', 'dingTalkAppConfig', 'discordBotConfig',
+      // AI 浮窗（右下角常驻助手）
+      'aiFloating',
     ];
     
     test('all keys should follow namespace.key pattern', () => {
