@@ -252,6 +252,8 @@ describe('i18n Translation Tests', () => {
       'setup', 'eventList', 'themeScheduler',
       // 场景引导 / AI 助手 / AI 模型配置
       'scenarioGuide', 'aiAssistant', 'aiSetting',
+      // 试响抽屉（指标页 / 场景结果页）
+      'dryRun',
       // 新增推送渠道
       'barkConfig', 'pushPlusConfig', 'pushDeerConfig',
       'ntfyConfig', 'pushoverConfig', 'gotifyConfig', 'wxPusherConfig',
