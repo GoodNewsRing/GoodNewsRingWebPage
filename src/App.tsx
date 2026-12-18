@@ -32,11 +32,14 @@ import ApiTokens from './pages/ApiTokens';
 import GitHubApiTokens from './pages/GitHubApiTokens';
 import PinnedProductsManagement from './pages/PinnedProductsManagement';
 import ProductNotifications from './pages/ProductNotifications';
+import ScenarioGuide from './pages/ScenarioGuide';
+import AIAssistant from './pages/AIAssistant';
 import UserManagement from './pages/admin/UserManagement';
 import ScheduledTaskManagement from './pages/admin/ScheduledTaskManagement';
 import ScheduledTaskDetail from './pages/admin/ScheduledTaskDetail';
 import GitHubTaskHistory from './pages/admin/GitHubTaskHistory';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import AISetting from './pages/admin/AISetting';
 import './i18n';
 import './App.css';
 import { API_URL } from './config/api';
@@ -137,12 +140,17 @@ const AppRoutes: React.FC = () => {
       <Route path="/products/:id/metrics/:metricId/alerts" element={<ProtectedRoute><MetricAlerts /></ProtectedRoute>} />
       <Route path="/products/:id/metrics/:metricId/alerts/create" element={<ProtectedRoute><AlertCreate /></ProtectedRoute>} />
       <Route path="/products/:id/metrics/:metricId/alerts/:alertId/edit" element={<ProtectedRoute><AlertEdit /></ProtectedRoute>} />
+      <Route path="/scenarios" element={<ProtectedRoute><ScenarioGuide /></ProtectedRoute>} />
+      <Route path="/products/:id/scenarios" element={<ProtectedRoute><ScenarioGuide /></ProtectedRoute>} />
+      <Route path="/ai" element={<ProtectedRoute><AIAssistant /></ProtectedRoute>} />
+      <Route path="/products/:id/ai" element={<ProtectedRoute><AIAssistant /></ProtectedRoute>} />
       <Route path="/api-docs" element={<ProtectedRoute><ApiDocs /></ProtectedRoute>} />
       <Route path="/pinned-products" element={<ProtectedRoute><PinnedProductsManagement /></ProtectedRoute>} />
       <Route path="/api-tokens" element={<ProtectedRoute><ApiTokens /></ProtectedRoute>} />
       <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
       <Route path="/github-api-tokens" element={<ProtectedRoute><GitHubApiTokens /></ProtectedRoute>} />
       <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+      <Route path="/admin/ai" element={<AdminRoute><AISetting /></AdminRoute>} />
       <Route path="/admin/users" element={<AdminRoute><UserManagement /></AdminRoute>} />
       <Route path="/admin/scheduled-tasks" element={<AdminRoute><ScheduledTaskManagement /></AdminRoute>} />
       <Route path="/admin/scheduled-tasks/github/history" element={<AdminRoute><GitHubTaskHistory /></AdminRoute>} />
@@ -180,6 +188,10 @@ const PageTitleManager: React.FC = () => {
       { pattern: '/products/:id/metrics/:metricId/alerts', title: t('metricAlerts.pageTitle', 'Alert Configuration') },
       { pattern: '/products/:id/metrics/:metricId/alerts/create', title: t('alertCreate.pageTitle', 'Create Alert') },
       { pattern: '/products/:id/metrics/:metricId/alerts/:alertId/edit', title: t('alertEdit.pageTitle', 'Edit Alert') },
+      { pattern: '/scenarios', title: t('scenarioGuide.pageTitle', 'Scenarios') },
+      { pattern: '/products/:id/scenarios', title: t('scenarioGuide.pageTitle', 'Scenarios') },
+      { pattern: '/ai', title: t('aiAssistant.pageTitle', 'AI Assistant') },
+      { pattern: '/products/:id/ai', title: t('aiAssistant.pageTitle', 'AI Assistant') },
       { pattern: '/api-docs', title: t('apiDocs.title', 'API Documentation') },
       { pattern: '/pinned-products', title: t('pinnedProducts.pageTitle', 'Pinned Products') },
       { pattern: '/api-tokens', title: t('apiTokens.pageTitle', 'API Tokens') },
@@ -187,6 +199,7 @@ const PageTitleManager: React.FC = () => {
       { pattern: '/github-api-tokens', title: t('githubApiTokens.pageTitle', 'GitHub API Tokens') },
       { pattern: '/admin', title: t('adminDashboard.title', 'Admin Dashboard') },
       { pattern: '/admin/users', title: t('userManagement.title', 'User Management') },
+      { pattern: '/admin/ai', title: t('aiSetting.pageTitle', 'AI Model Settings') },
       { pattern: '/admin/scheduled-tasks', title: t('scheduledTasks.management.title', 'Scheduled Tasks') },
       { pattern: '/admin/scheduled-tasks/github/history', title: t('githubTaskHistory.title', 'Task History') },
       { pattern: '/admin/scheduled-tasks/:taskId', title: t('scheduledTasks.detail.title', 'Task Detail') },

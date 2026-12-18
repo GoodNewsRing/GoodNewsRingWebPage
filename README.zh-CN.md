@@ -45,14 +45,15 @@ npm install
 cp .env.example .env
 ```
 
-`.env` 里有两个变量：
+`.env` 里只有一个变量：
 
 | 变量 | 作用 |
 |---|---|
 | `VITE_API_BASE_URL` | API 服务的基地址，默认 `http://localhost:58306`。 |
-| `VITE_GITHUB_CLIENT_ID` | GitHub OAuth 应用的 Client ID。 |
 
-在 GitHub 上登记的 OAuth 回调地址是 `http://localhost:58307/login`。
+登录方式（GitHub 与租户自带的 OIDC provider）运行时从 `GET /api/auth/providers` 拉取，
+构建期不再写死 OAuth client_id，同一镜像可用于任意部署。GitHub OAuth 回调地址是
+`<API_BASE_URL>/api/auth/github/callback`。
 
 然后启动开发服务器：
 

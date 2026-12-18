@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { API_URL } from '../config/api';
+import { refFromFormValue, type AudioRef } from '../utils/audioPlayback';
+import { playBuiltinSound } from '../utils/soundSynth';
 import {
   Card,
   Form,
@@ -29,9 +31,16 @@ import {
   AppstoreOutlined,
   BarChartOutlined,
   BellOutlined,
-  CopyOutlined
+  CopyOutlined,
+  PlusOutlined,
+  BulbOutlined,
+  NotificationOutlined,
+  MessageOutlined
 } from '@ant-design/icons';
 import './AlertEdit.css';
+
+// 预览用的示例单位；与样例数值一起展示，避免在 JSX/逻辑里硬编码文案
+const SAMPLE_UNIT = '\u4e2f';
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -87,6 +96,7 @@ interface MetricAlert {
 interface TriggerCondition {
   type: string;
   threshold: number;
+  compare?: 'lt' | 'gt';
   time_window: number;
   description: string;
 }
@@ -144,7 +154,8 @@ const AlertEdit: React.FC = () => {
   // const [, setSpeechTemplates] = useState<SpeechTemplate[]>([]);
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
-  const [, setAlertType] = useState<string>('speech');
+  const [uploadingAudio, setUploadingAudio] = useState(false);
+  const [alertType, setAlertType] = useState<string>('speech');
   const [, setAudioType] = useState<string>('builtin');
   const [selectedTemplate, setSelectedTemplate] = useState<number | null>(null);
 
@@ -324,11 +335,16 @@ const AlertEdit: React.FC = () => {
         enabled: alertData.enabled,
         trigger_type: triggerCondition.type,
         threshold: triggerCondition.threshold,
+        compare: triggerCondition.compare || 'lt',
         time_window: triggerCondition.time_window,
         alert_type: alertData.alert_type,
         speech_text: alertData.speech_text,
+        notice_text: alertData.alert_type === 'browser_ping' || alertData.alert_type === 'toast'
+          ? alertData.speech_text
+          : undefined,
         audio_file: alertData.audio_file,
-        audio_type: alertData.audio_type || 'builtin',
+        audio_type: alertData.alert_type === 'visual' ? undefined : (alertData.audio_type || 'builtin'),
+        visual_intensity: alertData.alert_type === 'visual' ? (alertData.audio_type || 'notice') : undefined,
         voice_type: alertData.voice_type || 'zh-CN-XiaoxiaoNeural',
       });
 
@@ -406,10 +422,16 @@ const AlertEdit: React.FC = () => {
   }, [metricId, alertId]);
 
   // Get trigger description
-  const getTriggerDescription = (type: string, threshold?: number) => {
+  const getTriggerDescription = (type: string, threshold?: number, compare?: string) => {
     switch (type) {
       case 'any':
         return t('alertEdit.triggerAny');
+      case 'decrease':
+        return t('alertEdit.triggerAnyDec');
+      case 'compare':
+        return compare === 'gt'
+          ? t('alertEdit.compareDescGt', { threshold: threshold || 0 })
+          : t('alertEdit.compareDescLt', { threshold: threshold || 0 });
       case 'absolute':
         return t('alerts.triggerAbsolute', { threshold: threshold || 0 });
       case 'relative':
@@ -433,8 +455,9 @@ const AlertEdit: React.FC = () => {
       const triggerCondition: TriggerCondition = {
         type: values.trigger_type,
         threshold: values.threshold || 0,
+        compare: values.trigger_type === 'compare' ? (values.compare || 'lt') : undefined,
         time_window: values.time_window || 60,
-        description: getTriggerDescription(values.trigger_type, values.threshold),
+        description: getTriggerDescription(values.trigger_type, values.threshold, values.compare),
       };
 
       const alertData = {
@@ -442,9 +465,13 @@ const AlertEdit: React.FC = () => {
         alert_type: values.alert_type,
         enabled: values.enabled !== false,
         trigger_condition: JSON.stringify(triggerCondition),
-        speech_text: values.speech_text || '',
+        speech_text: values.alert_type === 'browser_ping' || values.alert_type === 'toast'
+          ? (values.notice_text || '')
+          : (values.speech_text || ''),
         audio_file: values.audio_file || '',
-        audio_type: values.audio_type || 'builtin',
+        audio_type: values.alert_type === 'visual'
+          ? (values.visual_intensity || 'notice')
+          : (values.audio_type || 'builtin'),
         voice_type: values.voice_type || 'zh-CN-XiaoxiaoNeural',
       };
 
@@ -526,6 +553,7 @@ const AlertEdit: React.FC = () => {
       .replace(/\$\{product_name\}/g, metric?.product?.name || t('alerts.sampleProduct'))
       .replace(/\$\{current_value\}/g, '100')
       .replace(/\$\{change_value\}/g, '5')
+      .replace(/\$\{unit\}/g, SAMPLE_UNIT)
       .replace(/\$\{repo_name\}/g, t('alerts.sampleRepo'))
       .replace(/\$\{timestamp\}/g, '2025-08-13 15:30:00');
 
@@ -559,8 +587,52 @@ const AlertEdit: React.FC = () => {
 
   // Preview audio
   const previewAudio = (audioFile: string) => {
-    const audio = new Audio(audioFile);
+    const ref: AudioRef | null = refFromFormValue(audioFile);
+    if (!ref) return;
+    if (ref.kind === 'builtin' && ref.id) {
+      playBuiltinSound(ref.id);
+      return;
+    }
+    const base = API_URL.replace(/\/api$/, '');
+    const url = audioFile.startsWith('http') ? audioFile : `${base}${audioFile}`;
+    const audio = new Audio(url);
     audio.play().catch(console.error);
+  };
+
+  // 自定义音频上传：与创建页保持一致，缺失上传入口会让编辑页只能手填路径
+  const handleAudioUpload = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.mp3,.wav,.ogg,.m4a,.aac';
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        message.error(t('alertEdit.fileSizeLimit'));
+        return;
+      }
+      setUploadingAudio(true);
+      try {
+        const formData = new FormData();
+        formData.append('audio', file);
+        const token = localStorage.getItem('token');
+        const query = productId ? `?product_id=${productId}` : '';
+        const response = await fetch(`${API_URL}/upload-audio${query}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData,
+        });
+        if (!response.ok) throw new Error('upload failed');
+        const data = await response.json();
+        form.setFieldsValue({ audio_file: data.url || data.file_path });
+        message.success(t('alertEdit.uploadSuccess'));
+      } catch {
+        message.error(t('alertEdit.uploadFailed'));
+      } finally {
+        setUploadingAudio(false);
+      }
+    };
+    input.click();
   };
 
   // Go back to previous page
@@ -668,20 +740,46 @@ const AlertEdit: React.FC = () => {
           >
             <Radio.Group>
               <Radio value="any">{t('alertEdit.triggerAny')}</Radio>
+              <Radio value="decrease">{t('alertEdit.triggerAnyDec')}</Radio>
               <Radio value="absolute">{t('alertEdit.triggerAbsolute')}</Radio>
               <Radio value="relative">{t('alertEdit.triggerRelative')}</Radio>
+              <Radio value="compare">{t('alertEdit.triggerCompare')}</Radio>
             </Radio.Group>
           </Form.Item>
 
           <Form.Item
             noStyle
             shouldUpdate={(prevValues, currentValues) =>
-              prevValues.trigger_type !== currentValues.trigger_type
+              prevValues.trigger_type !== currentValues.trigger_type ||
+              prevValues.compare !== currentValues.compare
             }
           >
             {({ getFieldValue }) => {
               const triggerType = getFieldValue('trigger_type');
-              if (triggerType === 'absolute') {
+              if (triggerType === 'compare') {
+                return (
+                  <>
+                    <Form.Item
+                      name="compare"
+                      label={t('alertEdit.compareDirection')}
+                      rules={[{ required: true, message: t('alertEdit.compareRequired') }]}
+                      initialValue="lt"
+                    >
+                      <Radio.Group>
+                        <Radio value="lt">{t('alertEdit.compareLt')}</Radio>
+                        <Radio value="gt">{t('alertEdit.compareGt')}</Radio>
+                      </Radio.Group>
+                    </Form.Item>
+                    <Form.Item
+                      name="threshold"
+                      label={t('alertEdit.valueThreshold')}
+                      rules={[{ required: true, message: t('alertEdit.valueThresholdRequired') }]}
+                    >
+                      <InputNumber placeholder="100" style={{ width: '100%' }} />
+                    </Form.Item>
+                  </>
+                );
+              } else if (triggerType === 'absolute') {
                 return (
                   <Form.Item
                     name="threshold"
@@ -732,8 +830,38 @@ const AlertEdit: React.FC = () => {
               <Radio value="audio">
                 <AudioOutlined /> {t('alertEdit.audioPlayback')}
               </Radio>
+              <Radio value="visual">
+                <BulbOutlined /> {t('alertEdit.visualEffect')}
+              </Radio>
+              <Radio value="browser_ping">
+                <NotificationOutlined /> {t('alertEdit.browserNotify')}
+              </Radio>
+              <Radio value="toast">
+                <MessageOutlined /> {t('alertEdit.toastNotice')}
+              </Radio>
             </Radio.Group>
           </Form.Item>
+
+          {/* 非声音类提醒的配置由组件状态驱动，不再为该字段单独挂 shouldUpdate 监听 */}
+          {alertType === 'visual' && (
+            <Form.Item name="visual_intensity" label={t('alertEdit.visualIntensity')} initialValue="notice">
+              <Radio.Group>
+                <Radio value="subtle">{t('alertEdit.visualSubtle')}</Radio>
+                <Radio value="notice">{t('alertEdit.visualNotice')}</Radio>
+                <Radio value="celebrate">{t('alertEdit.visualCelebrate')}</Radio>
+              </Radio.Group>
+            </Form.Item>
+          )}
+
+          {(alertType === 'browser_ping' || alertType === 'toast') && (
+            <Form.Item
+              name="notice_text"
+              label={t('alertEdit.noticeBody')}
+              extra={t('alertEdit.noticeBodyHint')}
+            >
+              <Input placeholder={t('alertEdit.noticeBodyPlaceholder')} />
+            </Form.Item>
+          )}
 
           {/* 语音播报配置 */}
           <Form.Item
@@ -908,6 +1036,16 @@ const AlertEdit: React.FC = () => {
                             >
                               <Input
                                 placeholder={t('alertEdit.audioFilePlaceholder')}
+                                addonAfter={
+                                  <Button
+                                    icon={<PlusOutlined />}
+                                    size="small"
+                                    loading={uploadingAudio}
+                                    onClick={handleAudioUpload}
+                                  >
+                                    {t('alertEdit.upload')}
+                                  </Button>
+                                }
                               />
                             </Form.Item>
                           );

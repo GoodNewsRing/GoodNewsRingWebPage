@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Typography, Space, message } from 'antd';
-import { GithubOutlined, UserOutlined } from '@ant-design/icons';
+import { GithubOutlined, UserOutlined, KeyOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
@@ -9,11 +9,20 @@ import LanguageSwitcher from '../components/LanguageSwitcher';
 
 const { Title, Text } = Typography;
 
+interface LoginProvider {
+  id: string;
+  kind: 'github' | 'oidc' | string;
+  display_name: string;
+  login_url: string;
+}
+
 const Login: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [guestModeEnabled, setGuestModeEnabled] = useState(false);
+  const [providers, setProviders] = useState<LoginProvider[]>([]);
+  const [providersLoading, setProvidersLoading] = useState(true);
   const [guestLoginLoading, setGuestLoginLoading] = useState(false);
   const [checkingGuestMode, setCheckingGuestMode] = useState(true);
   const { t } = useTranslation();
@@ -24,8 +33,13 @@ const Login: React.FC = () => {
       login(token).then(() => {
         navigate('/dashboard');
       });
+      return;
     }
-  }, [searchParams, login, navigate]);
+    const error = searchParams.get('error');
+    if (error) {
+      message.error(t(`login.errors.${error}`, t('login.errors.default', '登录失败，请重试')));
+    }
+  }, [searchParams, login, navigate, t]);
 
   useEffect(() => {
     const checkGuestMode = async () => {
@@ -44,11 +58,35 @@ const Login: React.FC = () => {
     checkGuestMode();
   }, []);
 
-  const handleGitHubLogin = () => {
-    const clientId = import.meta.env.VITE_GITHUB_CLIENT_ID || 'your-github-client-id';
-    const redirectUri = encodeURIComponent(`${API_BASE_URL}/api/auth/github/callback`);
-    const scope = 'user:email';
-    window.location.href = `https://github.com/login/oauth/authorize?client_id=${clientId}&redirect_uri=${redirectUri}&scope=${scope}`;
+  // 登录方式由后端 /auth/providers 下发（GitHub + 租户自带的 OIDC），
+  // 前端不再在构建期写死 client_id。
+  useEffect(() => {
+    const loadProviders = async () => {
+      try {
+        const response = await fetch(`${API_URL}/auth/providers`);
+        if (response.ok) {
+          const data = await response.json();
+          setProviders(Array.isArray(data.providers) ? data.providers : []);
+        }
+      } catch (error) {
+        console.error('获取登录方式失败:', error);
+      } finally {
+        setProvidersLoading(false);
+      }
+    };
+    loadProviders();
+  }, []);
+
+  // GitHub 也是走 provider 列表；这里统一按后端下发的 login_url 跳转。
+  const handleProviderLogin = (provider: LoginProvider) => {
+    if (provider.kind === 'github') {
+      // GitHub 由后端生成 state 并 302 到授权页，不前端拼参数。
+      window.location.href = `${API_BASE_URL}/api/auth/github/login`;
+      return;
+    }
+    window.location.href = provider.login_url.startsWith('http')
+      ? provider.login_url
+      : `${API_BASE_URL}${provider.login_url}`;
   };
 
   const handleGuestLogin = async () => {
@@ -135,21 +173,31 @@ const Login: React.FC = () => {
           <Text type="secondary">{t('login.selectMethod')}</Text>
 
           <Space direction="vertical" size={12} style={{ width: '100%', marginTop: 32 }}>
-            <Button
-              type="primary"
-              size="large"
-              icon={<GithubOutlined />}
-              onClick={handleGitHubLogin}
-              block
-              style={{
-                height: 48,
-                background: '#24292e',
-                border: 'none',
-                borderRadius: 6,
-              }}
-            >
-              {t('login.githubLogin')}
-            </Button>
+            {providersLoading && (
+              <Button type="primary" size="large" loading block style={{ height: 48, borderRadius: 6 }} />
+            )}
+            {providers.map((provider) => (
+              <Button
+                key={provider.id}
+                type="primary"
+                size="large"
+                icon={provider.kind === 'github' ? <GithubOutlined /> : <KeyOutlined />}
+                onClick={() => handleProviderLogin(provider)}
+                block
+                style={{
+                  height: 48,
+                  ...(provider.kind === 'github'
+                    ? { background: '#24292e', border: 'none', borderRadius: 6 }
+                    : { borderRadius: 6 }),
+                }}
+              >
+                {provider.kind === 'github' ? t('login.githubLogin') : provider.display_name}
+              </Button>
+            ))}
+
+            {!providersLoading && providers.length === 0 && !guestModeEnabled && (
+              <Text type="secondary">{t('login.noProviders')}</Text>
+            )}
 
             {!checkingGuestMode && guestModeEnabled && (
               <Button

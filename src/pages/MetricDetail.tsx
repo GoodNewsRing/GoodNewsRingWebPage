@@ -31,7 +31,8 @@ import {
   HistoryOutlined,
   ReloadOutlined,
   CopyOutlined,
-  SendOutlined
+  SendOutlined,
+  RobotOutlined
 } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
 import './MetricDetail.css';
@@ -683,6 +684,14 @@ const MetricDetail: React.FC = () => {
             onClick={() => navigate(`/products/${productId}/metrics/${metricId}/alerts`)}
           >
             {l('提醒配置', 'Alert Configuration')}
+          </Button>
+          {/* 从指标页进入助手时带上 metric_id：后端会据此锁定当前指标并在上下文里
+              附上它的提醒，模型不必反问「你说的是哪个指标」。 */}
+          <Button
+            icon={<RobotOutlined />}
+            onClick={() => navigate(`/products/${productId}/ai?metric_id=${metricId}`)}
+          >
+            {l('问 AI', 'Ask AI')}
           </Button>
           <Button
             danger

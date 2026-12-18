@@ -163,6 +163,42 @@ const ApiDocs: React.FC = () => {
       description: t('apiDocs.getMetricDetailDesc', '获取指标详情'),
       auth: 'JWT Token',
     },
+    {
+      method: 'GET',
+      path: '/api/scenarios',
+      description: t('apiDocs.getScenariosDesc', '获取预设接入场景'),
+      auth: 'JWT Token',
+    },
+    {
+      method: 'POST',
+      path: '/api/scenarios/{key}/apply',
+      description: t('apiDocs.applyScenarioDesc', '应用场景（建产品/指标/提醒/通知）'),
+      auth: 'JWT Token',
+    },
+    {
+      method: 'POST',
+      path: '/api/ai/plan',
+      description: t('apiDocs.aiPlanDesc', 'AI 规划：返回待授权动作，不写数据'),
+      auth: 'JWT Token',
+    },
+    {
+      method: 'POST',
+      path: '/api/ai/execute',
+      description: t('apiDocs.aiExecuteDesc', 'AI 执行：用户授权后逐条校验并执行'),
+      auth: 'JWT Token',
+    },
+    {
+      method: 'GET',
+      path: '/api/ai/status',
+      description: t('apiDocs.aiStatusDesc', 'AI 助手是否启用（公开）'),
+      auth: t('apiDocs.public', '公开'),
+    },
+    {
+      method: 'POST',
+      path: '/api/notifications/{id}/test',
+      description: t('apiDocs.testNotificationDesc', '发送一条测试通知（校验渠道是否真的可达）'),
+      auth: 'JWT Token',
+    },
   ];
 
   const columns = [

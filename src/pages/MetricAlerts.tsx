@@ -3,6 +3,12 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { API_URL } from '../config/api';
 import {
+  runActions,
+  speakWithBrowser,
+  type ClientAction,
+} from '../utils/audioPlayback';
+import { playBuiltinSound } from '../utils/soundSynth';
+import {
   Card,
   Table,
   Button,
@@ -246,6 +252,26 @@ const MetricAlerts: React.FC = () => {
       }
 
       const data = await response.json();
+
+      // 预览与真实触发共用一套动作模型：后端返回 actions，按动作类型执行。
+      // 旧字段（type/text/audio_file）保留给还没升级的后端。
+      const actions = (data.actions ?? []) as ClientAction[];
+      if (actions.length > 0) {
+        void runActions(actions, {
+          speak: (text, voice) => speakWithBrowser(text, voice),
+          playBuiltin: (id) => playBuiltinSound(id),
+          playSound: (url) => new Promise<void>((resolve, reject) => {
+            const audio = new Audio(url);
+            audio.onended = () => resolve();
+            audio.onerror = () => reject(new Error('audio failed'));
+            void audio.play();
+          }),
+          visual: () => undefined,
+          notify: () => undefined,
+          toast: (title, body) => message.info(body || title),
+        }).then(() => message.success(t('metricAlerts.testSuccess')));
+        return;
+      }
 
       if (data.type === 'speech') {
         // 使用Web Speech API播放语音

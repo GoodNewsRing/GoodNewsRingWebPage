@@ -45,14 +45,16 @@ npm install
 cp .env.example .env
 ```
 
-`.env` takes two variables:
+`.env` takes one variable:
 
 | Variable | Purpose |
 |---|---|
 | `VITE_API_BASE_URL` | Base URL of the API server. Defaults to `http://localhost:58306`. |
-| `VITE_GITHUB_CLIENT_ID` | Client ID of your GitHub OAuth App. |
 
-The OAuth callback URL to register on GitHub is `http://localhost:58307/login`.
+Sign-in providers (GitHub and any tenant OIDC provider) are fetched at runtime from
+`GET /api/auth/providers`, so no OAuth client ID is baked in at build time — one image
+works for any deployment. The GitHub OAuth callback URL to register on the API server's
+GitHub App is `<API_BASE_URL>/api/auth/github/callback`.
 
 Then start the dev server:
 

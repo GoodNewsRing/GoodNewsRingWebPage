@@ -1,0 +1,18 @@
+.ai-setting-page {
+  padding: 24px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.ai-setting-header {
+  margin-bottom: 24px;
+}
+
+.ai-setting-card {
+  margin-bottom: 16px;
+}
+
+.ai-setting-note {
+  background: #fffbe6;
+  border-color: #ffe58f;
+}

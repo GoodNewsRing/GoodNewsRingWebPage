@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { API_URL } from '../config/api';
+import { refFromFormValue, type AudioRef } from '../utils/audioPlayback';
+import { playBuiltinSound } from '../utils/soundSynth';
 import {
   Card,
   Form,
@@ -25,9 +27,15 @@ import {
   PlusOutlined,
   ArrowLeftOutlined,
   CheckCircleOutlined,
-  CopyOutlined
+  CopyOutlined,
+  BulbOutlined,
+  NotificationOutlined,
+  MessageOutlined
 } from '@ant-design/icons';
 import './AlertCreate.css';
+
+// 预览用的示例单位；与样例数值一起展示，避免在 JSX/逻辑里硬编码文案
+const SAMPLE_UNIT = '\u4e2f';
 
 const { Option } = Select;
 const { TextArea } = Input;
@@ -68,6 +76,7 @@ interface Metric {
 interface TriggerCondition {
   type: string;
   threshold: number;
+  compare?: 'lt' | 'gt';
   time_window: number;
   description: string;
 }
@@ -82,7 +91,7 @@ const AlertCreate: React.FC = () => {
   const [voiceTypes, setVoiceTypes] = useState<VoiceType[]>([]);
   const [speechTemplates, setSpeechTemplates] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
-  const [, setAlertType] = useState<string>('speech');
+  const [alertType, setAlertType] = useState<string>('speech');
   const [, setAudioType] = useState<string>('builtin');
   const [uploading, setUploading] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string>('');
@@ -211,10 +220,16 @@ const AlertCreate: React.FC = () => {
   }, [metricId]);
 
   // Get trigger description
-  const getTriggerDescription = (type: string, threshold?: number) => {
+  const getTriggerDescription = (type: string, threshold?: number, compare?: string) => {
     switch (type) {
       case 'any':
         return t('alertCreate.triggerAny');
+      case 'decrease':
+        return t('alertCreate.triggerAnyDec');
+      case 'compare':
+        return compare === 'gt'
+          ? t('alertCreate.compareDescGt', { threshold: threshold || 0 })
+          : t('alertCreate.compareDescLt', { threshold: threshold || 0 });
       case 'absolute':
         return t('alerts.triggerAbsolute', { threshold: threshold || 0 });
       case 'relative':
@@ -238,8 +253,9 @@ const AlertCreate: React.FC = () => {
       const triggerCondition: TriggerCondition = {
         type: values.trigger_type,
         threshold: values.threshold || 0,
+        compare: values.trigger_type === 'compare' ? (values.compare || 'lt') : undefined,
         time_window: values.time_window || 60,
-        description: getTriggerDescription(values.trigger_type, values.threshold),
+        description: getTriggerDescription(values.trigger_type, values.threshold, values.compare),
       };
 
       const alertData = {
@@ -247,9 +263,13 @@ const AlertCreate: React.FC = () => {
         alert_type: values.alert_type,
         enabled: values.enabled !== false,
         trigger_condition: JSON.stringify(triggerCondition),
-        speech_text: values.speech_text || '',
+        speech_text: values.alert_type === 'browser_ping' || values.alert_type === 'toast'
+          ? (values.notice_text || '')
+          : (values.speech_text || ''),
         audio_file: values.audio_file || '',
-        audio_type: values.audio_type || 'builtin',
+        audio_type: values.alert_type === 'visual'
+          ? (values.visual_intensity || 'notice')
+          : (values.audio_type || 'builtin'),
         voice_type: values.voice_type || 'zh-CN-XiaoxiaoNeural',
       };
 
@@ -301,6 +321,7 @@ const AlertCreate: React.FC = () => {
       .replace(/\$\{product_name\}/g, metric?.product?.name || t('alertCreate.sampleProduct'))
       .replace(/\$\{current_value\}/g, '100')
       .replace(/\$\{change_value\}/g, '5')
+      .replace(/\$\{unit\}/g, SAMPLE_UNIT)
       .replace(/\$\{repo_name\}/g, t('alertCreate.sampleRepo'))
       .replace(/\$\{timestamp\}/g, '2025-08-13 15:30:00');
   };
@@ -425,6 +446,7 @@ const AlertCreate: React.FC = () => {
       .replace(/\$\{product_name\}/g, metric?.product?.name || t('alertCreate.sampleProduct'))
       .replace(/\$\{current_value\}/g, '100')
       .replace(/\$\{change_value\}/g, '5')
+      .replace(/\$\{unit\}/g, SAMPLE_UNIT)
       .replace(/\$\{repo_name\}/g, t('alertCreate.sampleRepo'))
       .replace(/\$\{timestamp\}/g, '2025-08-13 15:30:00');
 
@@ -464,7 +486,15 @@ const AlertCreate: React.FC = () => {
 
   // Preview audio
   const previewAudio = (audioFile: string) => {
-    const audio = new Audio(audioFile);
+    const ref: AudioRef | null = refFromFormValue(audioFile);
+    if (!ref) return;
+    if (ref.kind === 'builtin' && ref.id) {
+      playBuiltinSound(ref.id);
+      return;
+    }
+    const base = API_URL.replace(/\/api$/, '');
+    const url = audioFile.startsWith('http') ? audioFile : `${base}${audioFile}`;
+    const audio = new Audio(url);
     audio.play().catch(console.error);
   };
 
@@ -489,7 +519,8 @@ const AlertCreate: React.FC = () => {
         formData.append('audio', file);
 
         const token = localStorage.getItem('token');
-        const response = await fetch(`${API_URL}/upload-audio`, {
+        const query = productId ? `?product_id=${productId}` : '';
+        const response = await fetch(`${API_URL}/upload-audio${query}`, {
           method: 'POST',
           headers: {
             'Authorization': `Bearer ${token}`,
@@ -503,9 +534,9 @@ const AlertCreate: React.FC = () => {
 
         const data = await response.json();
 
-        // Update form field
+        // Update form field：优先用后端给的带源 URL（自定义音频在后端域上）
         form.setFieldsValue({
-          audio_file: data.file_path
+          audio_file: data.url || data.file_path
         });
 
         message.success(t('alertCreate.uploadSuccess'));
@@ -597,20 +628,46 @@ const AlertCreate: React.FC = () => {
           >
             <Radio.Group>
               <Radio value="any">{t('alertCreate.triggerAny')}</Radio>
+              <Radio value="decrease">{t('alertCreate.triggerAnyDec')}</Radio>
               <Radio value="absolute">{t('alertCreate.triggerAbsolute')}</Radio>
               <Radio value="relative">{t('alertCreate.triggerRelative')}</Radio>
+              <Radio value="compare">{t('alertCreate.triggerCompare')}</Radio>
             </Radio.Group>
           </Form.Item>
 
           <Form.Item
             noStyle
             shouldUpdate={(prevValues, currentValues) =>
-              prevValues.trigger_type !== currentValues.trigger_type
+              prevValues.trigger_type !== currentValues.trigger_type ||
+              prevValues.compare !== currentValues.compare
             }
           >
             {({ getFieldValue }) => {
               const triggerType = getFieldValue('trigger_type');
-              if (triggerType === 'absolute') {
+              if (triggerType === 'compare') {
+                return (
+                  <>
+                    <Form.Item
+                      name="compare"
+                      label={t('alertCreate.compareDirection')}
+                      rules={[{ required: true, message: t('alertCreate.compareRequired') }]}
+                      initialValue="lt"
+                    >
+                      <Radio.Group>
+                        <Radio value="lt">{t('alertCreate.compareLt')}</Radio>
+                        <Radio value="gt">{t('alertCreate.compareGt')}</Radio>
+                      </Radio.Group>
+                    </Form.Item>
+                    <Form.Item
+                      name="threshold"
+                      label={t('alertCreate.valueThreshold')}
+                      rules={[{ required: true, message: t('alertCreate.valueThresholdRequired') }]}
+                    >
+                      <InputNumber placeholder="100" style={{ width: '100%' }} />
+                    </Form.Item>
+                  </>
+                );
+              } else if (triggerType === 'absolute') {
                 return (
                   <Form.Item
                     name="threshold"
@@ -661,8 +718,38 @@ const AlertCreate: React.FC = () => {
               <Radio value="audio">
                 <AudioOutlined /> {t('alertCreate.audioPlayback')}
               </Radio>
+              <Radio value="visual">
+                <BulbOutlined /> {t('alertCreate.visualEffect')}
+              </Radio>
+              <Radio value="browser_ping">
+                <NotificationOutlined /> {t('alertCreate.browserNotify')}
+              </Radio>
+              <Radio value="toast">
+                <MessageOutlined /> {t('alertCreate.toastNotice')}
+              </Radio>
             </Radio.Group>
           </Form.Item>
+
+          {/* 非声音类提醒的配置由组件状态驱动，不再为该字段单独挂 shouldUpdate 监听 */}
+          {alertType === 'visual' && (
+            <Form.Item name="visual_intensity" label={t('alertCreate.visualIntensity')} initialValue="notice">
+              <Radio.Group>
+                <Radio value="subtle">{t('alertCreate.visualSubtle')}</Radio>
+                <Radio value="notice">{t('alertCreate.visualNotice')}</Radio>
+                <Radio value="celebrate">{t('alertCreate.visualCelebrate')}</Radio>
+              </Radio.Group>
+            </Form.Item>
+          )}
+
+          {(alertType === 'browser_ping' || alertType === 'toast') && (
+            <Form.Item
+              name="notice_text"
+              label={t('alertCreate.noticeBody')}
+              extra={t('alertCreate.noticeBodyHint')}
+            >
+              <Input placeholder={t('alertCreate.noticeBodyPlaceholder')} />
+            </Form.Item>
+          )}
 
           {/* 语音播报配置 */}
           <Form.Item

@@ -22,6 +22,7 @@ import {
   ArrowLeftOutlined,
   BellOutlined,
   CheckCircleOutlined,
+  CloudDownloadOutlined,
   DownloadOutlined,
   RocketOutlined,
   SendOutlined,
@@ -72,6 +73,9 @@ const scenarioIcon = (icon: string) => {
   if (icon === 'wechat') return <SendOutlined />;
   if (icon === 'bell') return <BellOutlined />;
   if (icon === 'pull') return <DownloadOutlined />;
+  if (icon === 'download') return <CloudDownloadOutlined />;
+  // 「星标推送提醒」用微信图标；其余未知图标给一个通用 API 图标，
+  // 后端新增场景时不会因为图标名没登记而渲染成空白。
   return <ApiOutlined />;
 };
 
@@ -175,8 +179,12 @@ const ScenarioGuide: React.FC = () => {
   }
 
   if (result) {
+    // 后端配了 PUBLIC_BASE_URL 时会返回绝对地址（生产是 gnr-api.*）；
+    // 只有相对路径（本地开发）才用当前页面 origin 补齐。
+    const absoluteWebhook = (path: string) =>
+      /^https?:\/\//.test(path) ? path : window.location.origin.replace(/[/]$/, '') + path;
     const curlExample = result.auth_token
-      ? `curl -X POST "${window.location.origin.replace(/[/]$/, '')}${result.webhook_url}" \\\n  -H "Authorization: Bearer ${result.auth_token}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"value": 100}'`
+      ? `curl -X POST "${absoluteWebhook(result.webhook_url)}" \\\n  -H "Authorization: Bearer ${result.auth_token}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"value": 100}'`
       : '';
     return (
       <div className="scenario-guide">
@@ -226,7 +234,7 @@ const ScenarioGuide: React.FC = () => {
                     {result.webhook_url && (
                       <Space>
                         <Text code>{result.webhook_url}</Text>
-                        <Button size="small" onClick={() => copyText(window.location.origin.replace(/[/]$/, '') + result.webhook_url)}>
+                        <Button size="small" onClick={() => copyText(absoluteWebhook(result.webhook_url))}>
                           {t('scenarioGuide.copy')}
                         </Button>
                       </Space>

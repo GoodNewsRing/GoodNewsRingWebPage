@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { API_URL } from '../config/api';
+import { refFromFormValue, type AudioRef } from '../utils/audioPlayback';
+import { playBuiltinSound } from '../utils/soundSynth';
 import {
   Modal,
   Form,
@@ -13,7 +16,8 @@ import {
   Alert,
   Typography,
   Tag,
-  Switch
+  Switch,
+  message,
 } from 'antd';
 import {
   SoundOutlined,
@@ -50,6 +54,7 @@ interface VoiceType {
 
 interface AlertFormProps {
   visible: boolean;
+  productId?: number;
   title: string;
   initialValues?: any;
   builtinAudios: BuiltinAudio[];
@@ -62,6 +67,7 @@ interface AlertFormProps {
 
 const AlertForm: React.FC<AlertFormProps> = ({
   visible,
+  productId,
   title,
   initialValues,
   builtinAudios,
@@ -163,10 +169,56 @@ const AlertForm: React.FC<AlertFormProps> = ({
     }
   };
 
-  // 预览音频
+  // 预览音频：内置音效由前端合成，自定义/历史路径走后端的绝对值 URL
   const previewAudio = (audioFile: string) => {
-    const audio = new Audio(audioFile);
+    const ref: AudioRef | null = refFromFormValue(audioFile);
+    if (!ref) return;
+    if (ref.kind === 'builtin' && ref.id) {
+      playBuiltinSound(ref.id);
+      return;
+    }
+    const base = API_URL.replace(/\/api$/, '');
+    const url = audioFile.startsWith('http') ? audioFile : `${base}${audioFile}`;
+    const audio = new Audio(url);
     audio.play().catch(console.error);
+  };
+
+  // 自定义音频：上传后直接写回表单
+  const [uploadingAudio, setUploadingAudio] = useState(false);
+  const handleAudioUpload = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.mp3,.wav,.ogg,.m4a,.aac';
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        message.error(l('文件不能超过 10MB', 'File must be smaller than 10MB'));
+        return;
+      }
+      setUploadingAudio(true);
+      try {
+        const formData = new FormData();
+        formData.append('audio', file);
+        const token = localStorage.getItem('token');
+        const query = productId ? `?product_id=${productId}` : '';
+        const response = await fetch(`${API_URL}/upload-audio${query}`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData,
+        });
+        if (!response.ok) throw new Error('upload failed');
+        const data = await response.json();
+        const path = data.url || data.file_path;
+        form.setFieldsValue({ audio_file: path });
+        message.success(l('上传成功', 'Uploaded'));
+      } catch {
+        message.error(l('上传失败', 'Upload failed'));
+      } finally {
+        setUploadingAudio(false);
+      }
+    };
+    input.click();
   };
 
   // 支持的变量列表
@@ -227,20 +279,49 @@ const AlertForm: React.FC<AlertFormProps> = ({
         >
           <Radio.Group>
             <Radio value="any">{l('任何增长', 'Any Increase')}</Radio>
+            <Radio value="decrease">{l('任何下降', 'Any Decrease')}</Radio>
             <Radio value="absolute">{l('绝对增长', 'Absolute Increase')}</Radio>
             <Radio value="relative">{l('相对增长', 'Relative Increase')}</Radio>
+            <Radio value="compare">{l('数值阈值', 'Value Threshold')}</Radio>
           </Radio.Group>
         </Form.Item>
 
         <Form.Item
           noStyle
           shouldUpdate={(prevValues, currentValues) =>
-            prevValues.trigger_type !== currentValues.trigger_type
+            prevValues.trigger_type !== currentValues.trigger_type ||
+            prevValues.compare !== currentValues.compare
           }
         >
           {({ getFieldValue }) => {
             const triggerType = getFieldValue('trigger_type');
-            if (triggerType === 'absolute') {
+            if (triggerType === 'compare') {
+              return (
+                <>
+                  <Form.Item
+                    name="compare"
+                    label={l('比较方向', 'Comparison')}
+                    rules={[{ required: true, message: l('请选择比较方向', 'Please choose a comparison') }]}
+                    initialValue="lt"
+                  >
+                    <Radio.Group>
+                      <Radio value="lt">{l('当前值低于阈值时触发', 'Fire when the value is below')}</Radio>
+                      <Radio value="gt">{l('当前值高于阈值时触发', 'Fire when the value is above')}</Radio>
+                    </Radio.Group>
+                  </Form.Item>
+                  <Form.Item
+                    name="threshold"
+                    label={l('数值阈值', 'Value Threshold')}
+                    rules={[{ required: true, message: l('请输入数值阈值', 'Please enter a threshold') }]}
+                  >
+                    <InputNumber
+                      placeholder={l('例如：100', 'e.g. 100')}
+                      style={{ width: '100%' }}
+                    />
+                  </Form.Item>
+                </>
+              );
+            } else if (triggerType === 'absolute') {
               return (
                 <Form.Item
                   name="threshold"
@@ -454,7 +535,12 @@ const AlertForm: React.FC<AlertFormProps> = ({
                             <Input
                               placeholder={l('音频文件URL或路径', 'Audio file URL or path')}
                               addonAfter={
-                                <Button icon={<PlusOutlined />} size="small">
+                                <Button
+                                  icon={<PlusOutlined />}
+                                  size="small"
+                                  loading={uploadingAudio}
+                                  onClick={handleAudioUpload}
+                                >
                                   {l('上传', 'Upload')}
                                 </Button>
                               }

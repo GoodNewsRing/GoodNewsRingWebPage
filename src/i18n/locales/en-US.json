@@ -241,7 +241,8 @@
     "statusFallback": "Default fallback",
     "statusConfigError": "Config read failed",
     "firedBy": "Fired",
-    "suppressedBy": "Suppressed"
+    "suppressedBy": "Suppressed",
+    "explainWithAI": "Ask AI why"
   },
   "products": {
     "title": "Products",
@@ -2018,7 +2019,15 @@
     "test": "Test connection",
     "testOk": "Connection OK",
     "testFail": "Connection failed",
-    "securityNote": "Security: the API key is stored encrypted and never appears in pages, logs or responses. Every AI write action runs only after the user authorizes it in the UI."
+    "securityNote": "Security: the API key is stored encrypted and never appears in pages, logs or responses. Every AI write action runs only after the user authorizes it in the UI.",
+    "usageTitle": "Calls in the last 7 days",
+    "usageCalls": "Calls",
+    "usageFailed": "Failed",
+    "usageTokens": "Est. tokens",
+    "usageLatency": "Avg latency",
+    "usageRetries": "{{count}} calls were retried (provider jitter shows up here first)",
+    "usageKind": "Kind",
+    "usageDays": "d"
   },
   "barkConfig": {
     "title": "Bark Push (iOS)",

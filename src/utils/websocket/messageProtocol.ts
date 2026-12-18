@@ -16,7 +16,10 @@ export type MessageType =
   | 'system_notification' // Server -> Client: 系统通知
   | 'message_ack'         // Client -> Server: 消息确认
   | 'error'               // Server -> Client: 错误
-  | 'token_expired';      // Server -> Client: Token过期
+  | 'token_expired'       // Server -> Client: Token过期
+  // 后端还会以 message_ack 之外的类型主动下发，例如新版本协议里的 keepalive；
+  // 非枚举类型按原样传递，不让前端丢消息。
+  | (string & {});
 
 // 订阅类型
 export type SubscriptionType = 'product' | 'metric' | 'screen_event';
@@ -51,19 +54,42 @@ export interface MetricUpdatePayload {
 }
 
 // 大屏事件消息载荷
+//
+// 后端实际在 screen_event 的 payload 里直接放拍平后的动作列表（audio_plans[].actions），
+// audio_config 只保留给旧版前端。这里把两种形态都声明出来，避免调用方各自断言。
+export interface ScreenEventAction {
+  kind: 'sound' | 'speech' | 'visual' | 'browser_ping' | 'toast' | string;
+  audio?: { kind?: string; id?: string; url?: string };
+  text?: string;
+  voice?: string;
+  intensity?: string;
+  title?: string;
+  body?: string;
+}
+
 export interface ScreenEventPayload {
   event_id: number;
   event_type: string;
   title: string;
   content: string;
+  message?: string;
+  metric_id?: number;
+  old_value?: number;
+  new_value?: number;
+  change?: number;
+  audio_plans?: Array<{ id?: number; source?: string; actions?: ScreenEventAction[] }>;
   audio_config?: {
-    type: 'speech' | 'audio_file';
+    type?: 'speech' | 'audio_file';
+    kind?: 'sound' | 'speech';
     text?: string;
+    voice?: string;
     voice_type?: string;
     file_url?: string;
+    audio?: { kind?: string; id?: string; url?: string };
   };
-  priority: 'normal' | 'important' | 'critical';
-  created_at: string;
+  priority?: 'normal' | 'important' | 'critical' | string;
+  created_at?: string;
+  timestamp?: string;
 }
 
 // 订阅消息载荷

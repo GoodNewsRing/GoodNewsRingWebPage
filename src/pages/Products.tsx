@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Card, Button, Typography, Space, Empty, message, Spin, Table, Tag, Tooltip, Radio } from 'antd';
-import { PlusOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, GithubOutlined, UnorderedListOutlined, BarChartOutlined } from '@ant-design/icons';
+import { PlusOutlined, AppstoreOutlined, DashboardOutlined, EditOutlined, GithubOutlined, UnorderedListOutlined, BarChartOutlined, ThunderboltOutlined, BellOutlined, SoundOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import GitHubStarIcon from '../components/GitHubStarIcon';
 import './Products.css';
-import { API_URL } from '../config/api';
+import { API_URL, API_BASE_URL } from '../config/api';
 
 const { Title } = Typography;
 
@@ -19,12 +19,34 @@ interface Product {
   owner_id: number;
 }
 
+// 产品密度：指标 / 提醒 / 通知数量，来自 /workbench/overview。
+interface ProductDensity {
+  metric_count: number;
+  alert_count: number;
+  notification_count: number;
+  last_report_at: string | null;
+}
+
 type ViewType = 'card' | 'list';
+
+// formatRelative 把时间戳转成「3 分钟前」这类相对文本，产品卡片用。
+function formatRelative(iso: string): string {
+  const t = new Date(iso).getTime();
+  if (Number.isNaN(t)) return '';
+  const diff = Date.now() - t;
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 1) return '刚刚';
+  if (minutes < 60) return `${minutes} 分钟前`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} 小时前`;
+  return `${Math.floor(hours / 24)} 天前`;
+}
 
 const Products: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [products, setProducts] = useState<Product[]>([]);
+  const [density, setDensity] = useState<Record<number, ProductDensity>>({});
   const [loading, setLoading] = useState(false);
 
   // 从LocalStorage读取用户偏好设置
@@ -61,6 +83,25 @@ const Products: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         setProducts(data.products || []);
+        // 密度是增强信息：单独请求，失败时卡片照常显示。
+        fetch(`${API_BASE_URL}/api/workbench/overview`, {
+          headers: { 'Authorization': `Bearer ${token}` },
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (!d?.overview?.products) return;
+            const map: Record<number, ProductDensity> = {};
+            for (const wp of d.overview.products) {
+              map[wp.id] = {
+                metric_count: wp.metric_count,
+                alert_count: wp.alert_count,
+                notification_count: wp.notification_count,
+                last_report_at: wp.last_report_at,
+              };
+            }
+            setDensity(map);
+          })
+          .catch(() => {});
       } else {
         message.error(t('products.fetchFailed'));
       }
@@ -226,13 +267,21 @@ const Products: React.FC = () => {
             </Radio.Group>
             {/* 只有当产品列表不为空时才显示创建按钮，避免与空状态的创建按钮重复 */}
             {products.length > 0 && (
-              <Button
-                type="primary"
-                icon={<PlusOutlined />}
-                onClick={handleCreateProduct}
-              >
-                {t('products.create')}
-              </Button>
+              <>
+                <Button
+                  icon={<ThunderboltOutlined />}
+                  onClick={() => navigate('/scenarios')}
+                >
+                  {t('products.setupScenario')}
+                </Button>
+                <Button
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  onClick={handleCreateProduct}
+                >
+                  {t('products.create')}
+                </Button>
+              </>
             )}
           </Space>
         </div>
@@ -247,12 +296,21 @@ const Products: React.FC = () => {
                 description={
                   <Space direction="vertical">
                     <span>{t('products.noProducts')}</span>
-                    <Button
-                      type="primary"
-                      onClick={handleCreateProduct}
-                    >
-                      {t('products.createFirst')}
-                    </Button>
+                    <Space>
+                      {/* 空列表时把「一键接入」放在最显眼的位置：新用户最容易卡在第一步。 */}
+                      <Button
+                        icon={<ThunderboltOutlined />}
+                        onClick={() => navigate('/scenarios')}
+                      >
+                        {t('products.setupScenario')}
+                      </Button>
+                      <Button
+                        type="primary"
+                        onClick={handleCreateProduct}
+                      >
+                        {t('products.createFirst')}
+                      </Button>
+                    </Space>
                   </Space>
                 }
               />
@@ -342,7 +400,30 @@ const Products: React.FC = () => {
                               <GitHubStarIcon count={product.github_stars || 0} size="small" />
                             </div>
                           )}
-
+                          {density[product.id] && (
+                            <div className="product-density">
+                              <span className="density-chip">
+                                <BarChartOutlined /> {density[product.id].metric_count}
+                                <em>{t('dashboard.densityMetrics')}</em>
+                              </span>
+                              <span className="density-chip">
+                                <BellOutlined /> {density[product.id].alert_count}
+                                <em>{t('dashboard.densityAlerts')}</em>
+                              </span>
+                              <span className="density-chip">
+                                <SoundOutlined /> {density[product.id].notification_count}
+                                <em>{t('dashboard.densityNotifications')}</em>
+                              </span>
+                            </div>
+                          )}
+                          {density[product.id]?.last_report_at && (
+                            <div className="product-last-report">
+                              {t('dashboard.lastReport')} · {formatRelative(density[product.id].last_report_at!)}
+                            </div>
+                          )}
+                          {density[product.id] && !density[product.id].last_report_at && (
+                            <div className="product-last-report muted">{t('dashboard.noReportYet')}</div>
+                          )}
                         </div>
                       </div>
                     }

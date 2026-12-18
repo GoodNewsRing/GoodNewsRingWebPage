@@ -1,0 +1,59 @@
+.scenario-guide {
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.scenario-guide-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+
+.scenario-guide-header {
+  margin-bottom: 24px;
+}
+
+.scenario-card {
+  height: 100%;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.scenario-card.active {
+  border-color: #1677ff;
+  box-shadow: 0 0 0 2px rgba(22, 119, 255, 0.12);
+}
+
+.scenario-steps {
+  margin-top: 12px;
+}
+
+.scenario-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+
+.scenario-step-index {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #f0f5ff;
+  color: #1677ff;
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scenario-form-card {
+  margin-top: 24px;
+}
+
+.scenario-result-card {
+  max-width: 860px;
+}

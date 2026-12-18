@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../config/api';
+import { sendBrowserNotification } from '../utils/audioPlayback';
 import {
   Card,
   Button,
@@ -43,6 +44,34 @@ import {
 } from '@ant-design/icons';
 import Breadcrumb from '../components/Breadcrumb';
 import {
+  BarkConfig,
+  PushPlusConfig,
+  PushDeerConfig,
+  NtfyConfig,
+  PushoverConfig,
+  GotifyConfig,
+  WxPusherConfig,
+  WorkWechatAppConfig,
+  GoogleChatConfig,
+  MSTeamsConfig,
+  MattermostConfig,
+  RocketChatConfig,
+  PushbulletConfig,
+  SimplepushConfig,
+  ZulipConfig,
+  MatrixConfig,
+  MastodonConfig,
+  TwilioSmsConfig,
+  QmsgConfig,
+  PushMeConfig,
+  WebexConfig,
+  PagerDutyConfig,
+  OpsGenieConfig,
+  SlackBotConfig,
+  PushsaferConfig,
+  FeishuAppConfig,
+  DingTalkAppConfig,
+  DiscordBotConfig,
   WebHookConfig,
   EmailConfig,
   TelegramConfig,
@@ -50,23 +79,60 @@ import {
   DiscordConfig,
   BrowserPushConfig,
 } from '../components/notifications';
+import { channelConfigToWire, notificationConfigFromWire, notificationConfigToWire } from '../utils/notificationForm';
 import './ProductNotifications.css';
 
 const { Title, Text, Paragraph } = Typography;
+
+/** 解析后端返回的渠道配置；空串或非法 JSON 一律按空对象处理，避免保存流程被打断。 */
+function parseConfigObject(raw?: string): Record<string, unknown> {
+  if (!raw) return {};
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+  } catch {
+    return {};
+  }
+}
 const { TextArea } = Input;
 const { Panel } = Collapse;
+
+type Availability = 'verified' | 'ok' | 'degraded' | 'broken' | 'unknown';
+
+interface AvailabilitySummary {
+  availability?: Availability;
+  last_manual_at?: string | null;
+  last_manual_success?: boolean | null;
+  last_success_at?: string | null;
+  last_failure_at?: string | null;
+  last_error?: string;
+}
+const AVAILABILITY: Record<Availability, { color: string; zh: string; en: string }> = {
+  verified: { color: 'green', zh: '已验证可用', en: 'Verified' },
+  ok: { color: 'green', zh: '最近可达', en: 'OK' },
+  degraded: { color: 'orange', zh: '时好时坏', en: 'Degraded' },
+  broken: { color: 'red', zh: '发送失败', en: 'Broken' },
+  unknown: { color: 'default', zh: '未验证', en: 'Unverified' },
+};
 
 interface ProductNotification {
   id: number;
   product_id: number;
   name: string;
-  type: 'work_wechat' | 'dingtalk' | 'feishu' | 'serverchan' | 'webhook' | 'email' | 'telegram' | 'slack' | 'discord' | 'browser_push';
+  type: 'work_wechat' | 'dingtalk' | 'feishu' | 'serverchan' | 'bark' | 'pushplus' | 'pushdeer'
+    | 'ntfy' | 'pushover' | 'gotify' | 'wxpusher' | 'work_wechat_app'
+    | 'google_chat' | 'msteams' | 'mattermost' | 'rocketchat'
+    | 'pushbullet' | 'simplepush' | 'zulip' | 'matrix' | 'mastodon' | 'twilio_sms'
+    | 'qmsg' | 'pushme' | 'webex' | 'pagerduty' | 'opsgenie' | 'slack_bot'
+    | 'pushsafer' | 'feishu_app' | 'dingtalk_app' | 'discord_bot'
+    | 'webhook' | 'email' | 'telegram' | 'slack' | 'discord' | 'browser_push';
   enabled: boolean;
   config: string;
   description: string;
   trigger_type: string;
   trigger_threshold: number;
   cooldown_minutes: number;
+  metric_id?: number | null;
   title_template: string;
   content_template: string;
   max_retries: number;
@@ -118,6 +184,7 @@ const ProductNotifications: React.FC = () => {
   const navigate = useNavigate();
   const [product, setProduct] = useState<Product | null>(null);
   const [notifications, setNotifications] = useState<ProductNotification[]>([]);
+  const [availability, setAvailability] = useState<Record<number, AvailabilitySummary>>({});
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
   const [editingNotification, setEditingNotification] = useState<ProductNotification | null>(null);
@@ -136,12 +203,42 @@ const ProductNotifications: React.FC = () => {
   // 模板预览相关状态
   const [templatePreview, setTemplatePreview] = useState<{ title: string; content: string } | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
+  // 可选指标列表：通知可以只对某个指标生效（例如只推 Star）。
+  const [metrics, setMetrics] = useState<Array<{ id: number; name: string; type: string }>>([]);
 
   const notificationTypes = [
     { value: 'work_wechat', label: t('productNotifications.types.workWechat'), color: 'green' },
     { value: 'dingtalk', label: t('productNotifications.types.dingtalk'), color: 'blue' },
     { value: 'feishu', label: t('productNotifications.types.feishu'), color: 'purple' },
     { value: 'serverchan', label: t('productNotifications.types.serverchan'), color: 'orange' },
+    { value: 'bark', label: t('productNotifications.types.bark'), color: 'geekblue' },
+    { value: 'pushplus', label: t('productNotifications.types.pushplus'), color: 'green' },
+    { value: 'pushdeer', label: t('productNotifications.types.pushdeer'), color: 'cyan' },
+    { value: 'ntfy', label: t('productNotifications.types.ntfy'), color: 'green' },
+    { value: 'pushover', label: t('productNotifications.types.pushover'), color: 'blue' },
+    { value: 'gotify', label: t('productNotifications.types.gotify'), color: 'purple' },
+    { value: 'wxpusher', label: t('productNotifications.types.wxpusher'), color: 'lime' },
+    { value: 'work_wechat_app', label: t('productNotifications.types.workWechatApp'), color: 'green' },
+    { value: 'google_chat', label: t('productNotifications.types.googleChat'), color: 'yellow' },
+    { value: 'msteams', label: t('productNotifications.types.msTeams'), color: 'blue' },
+    { value: 'mattermost', label: t('productNotifications.types.mattermost'), color: 'geekblue' },
+    { value: 'rocketchat', label: t('productNotifications.types.rocketChat'), color: 'red' },
+    { value: 'pushbullet', label: t('productNotifications.types.pushbullet'), color: 'orange' },
+    { value: 'simplepush', label: t('productNotifications.types.simplepush'), color: 'volcano' },
+    { value: 'zulip', label: t('productNotifications.types.zulip'), color: 'cyan' },
+    { value: 'matrix', label: t('productNotifications.types.matrix'), color: 'purple' },
+    { value: 'mastodon', label: t('productNotifications.types.mastodon'), color: 'magenta' },
+    { value: 'twilio_sms', label: t('productNotifications.types.twilioSms'), color: 'orange' },
+    { value: 'qmsg', label: t('productNotifications.types.qmsg'), color: 'blue' },
+    { value: 'pushme', label: t('productNotifications.types.pushme'), color: 'green' },
+    { value: 'webex', label: t('productNotifications.types.webex'), color: 'cyan' },
+    { value: 'pagerduty', label: t('productNotifications.types.pagerduty'), color: 'red' },
+    { value: 'opsgenie', label: t('productNotifications.types.opsgenie'), color: 'volcano' },
+    { value: 'slack_bot', label: t('productNotifications.types.slackBot'), color: 'lime' },
+    { value: 'pushsafer', label: t('productNotifications.types.pushsafer'), color: 'gold' },
+    { value: 'feishu_app', label: t('productNotifications.types.feishuApp'), color: 'purple' },
+    { value: 'dingtalk_app', label: t('productNotifications.types.dingTalkApp'), color: 'blue' },
+    { value: 'discord_bot', label: t('productNotifications.types.discordBot'), color: 'volcano' },
     { value: 'webhook', label: t('productNotifications.types.webhook'), color: 'cyan' },
     { value: 'email', label: t('productNotifications.types.email'), color: 'magenta' },
     { value: 'telegram', label: t('productNotifications.types.telegram'), color: 'geekblue' },
@@ -221,6 +318,7 @@ const ProductNotifications: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         setNotifications(data.notifications || []);
+        setAvailability(data.availability || {});
       } else {
         message.error(t('productNotifications.fetchFailed'));
       }
@@ -318,10 +416,28 @@ const ProductNotifications: React.FC = () => {
     }
   };
 
+  const fetchMetrics = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      if (!token || !id) return;
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+      const response = await fetch(`${apiBaseUrl}/api/products/${id}/metrics`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setMetrics(data.metrics || []);
+      }
+    } catch (error) {
+      console.error('fetch metrics failed:', error);
+    }
+  };
+
   useEffect(() => {
     if (id) {
       fetchProduct();
       fetchNotifications();
+      fetchMetrics();
     }
   }, [id]);
 
@@ -335,12 +451,13 @@ const ProductNotifications: React.FC = () => {
     setEditingNotification(notification || null);
     setTemplatePreview(null);
     if (notification) {
-      const config = JSON.parse(notification.config);
+      const config = notificationConfigFromWire(notification.type, parseConfigObject(notification.config));
       form.setFieldsValue({
         name: notification.name,
         type: notification.type,
         enabled: notification.enabled,
         description: notification.description,
+        metric_id: notification.metric_id ?? undefined,
         trigger_type: notification.trigger_type || 'any_change',
         trigger_threshold: notification.trigger_threshold || 0,
         cooldown_minutes: notification.cooldown_minutes || 0,
@@ -354,6 +471,7 @@ const ProductNotifications: React.FC = () => {
       form.resetFields();
       form.setFieldsValue({
         enabled: true,
+        metric_id: undefined,
         trigger_type: 'any_change',
         trigger_threshold: 0,
         cooldown_minutes: 0,
@@ -369,7 +487,10 @@ const ProductNotifications: React.FC = () => {
     setModalVisible(false);
     setEditingNotification(null);
     setTemplatePreview(null);
-    form.resetFields();
+    // 不能在这里 resetFields：Modal 的 destroyOnClose 会卸载表单字段，而表单实例
+    // 仍是同一个 ref。先重置再设置，setFieldsValue 到尚未挂载的字段上不会生效，
+    // 再次打开编辑框会带出上一份配置；先设置再重置，值会被立刻清空。
+    // 因此这里只关闭弹窗，字段值由 handleOpenModal 显式设置。
   };
 
   // 打开记录模态框
@@ -400,12 +521,20 @@ const ProductNotifications: React.FC = () => {
 
       const {
         name, type, enabled, description,
+        metric_id,
         trigger_type, trigger_threshold, cooldown_minutes,
         title_template, content_template,
         max_retries, retry_interval,
         ...configFields
       } = values;
-      const config = JSON.stringify(configFields);
+      // 渠道组件用 camelCase 受控，后端结构体是 snake_case，提交前统一折算，
+      // 否则存进去的 webhook_url / bot_token 等字段全是空的。
+      //
+      // 编辑已有配置时，表单里可能只有被改动过的字段；缺失的键沿用后端已存的
+      // snake_case 值，避免保存把没碰过的字段（如 secret）抹成空。
+      const wire = notificationConfigToWire(type, configFields);
+      const previous = parseConfigObject(editingNotification?.config);
+      const config = Object.keys(wire).length > 0 ? { ...previous, ...wire } : previous;
 
       const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
       const url = editingNotification
@@ -421,18 +550,21 @@ const ProductNotifications: React.FC = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          name,
-          type,
-          enabled,
-          config: JSON.parse(config),
-          description,
-          trigger_type,
-          trigger_threshold: trigger_threshold || 0,
+          // 注意：显式写 key，不能展开 values。展开会把表单内部字段
+          // （如渠道配置对象）和 undefined 一并送出，后端解析不到 config 会直接报错。
+          name: name ?? '',
+          type: type ?? '',
+          enabled: Boolean(enabled),
+          config,
+          description: description ?? '',
+          trigger_type: trigger_type ?? 'any_change',
+          trigger_threshold: typeof trigger_threshold === 'number' ? trigger_threshold : 0,
           cooldown_minutes: cooldown_minutes || 0,
+          metric_id: typeof metric_id === 'number' && metric_id > 0 ? metric_id : undefined,
           title_template: title_template || '',
           content_template: content_template || '',
-          max_retries: max_retries || 3,
-          retry_interval: retry_interval || 30,
+          max_retries: max_retries && max_retries > 0 ? max_retries : 3,
+          retry_interval: retry_interval && retry_interval > 0 ? retry_interval : 30,
         }),
       });
 
@@ -480,8 +612,20 @@ const ProductNotifications: React.FC = () => {
     }
   };
 
-  // 测试通知
+  // 测试通知。
+  // 浏览器推送由前端本地弹窗，服务端无法送达：已保存的配置也要在本地测，
+  // 否则点「测试」只会拿到后端错误提示或（修复前）假的成功。
   const handleTest = async (notificationId: number) => {
+    const record = notifications.find((n) => n.id === notificationId);
+    if (record?.type === 'browser_push') {
+      const cfg = parseConfigObject(record.config);
+      sendBrowserNotification(
+        (cfg.title_template as string) || l('捷音坊测试通知', 'GoodNewsRing test notification'),
+        (cfg.body_template as string) || l('这是一条测试通知：指标变化时会在这里出现。', 'This is a test notification.'),
+      );
+      message.success(l('已发送本地测试通知（需已授权浏览器通知）', 'Local test notification sent (notification permission required)'));
+      return;
+    }
     try {
       const token = localStorage.getItem('token');
       if (!token) {
@@ -497,38 +641,335 @@ const ProductNotifications: React.FC = () => {
         },
       });
 
+      const data = await response.json();
       if (response.ok) {
         message.success(t('productNotifications.testSuccess'));
       } else {
-        const errorData = await response.json();
-        message.error(errorData.error || l('测试通知发送失败', 'Test notification failed'));
+        message.error(data.error || l('测试通知发送失败', 'Test notification failed'));
       }
+      // 测试结果已落库，刷新列表以更新可用性标签。
+      fetchNotifications();
+      return data;
     } catch (error) {
       console.error('test notification failed:', error);
       message.error(t('productNotifications.testFailed'));
     }
   };
 
-  // 在弹窗内测试通知（无需保存）
+  // 批量测试全部渠道：后端并发发送并汇总，用于快速确认「哪些渠道现在可用」。
+  const [testingAll, setTestingAll] = useState(false);
+  const handleTestAll = async () => {
+    try {
+      setTestingAll(true);
+      const token = localStorage.getItem('token');
+      if (!token) {
+        message.error(t('productNotifications.loginRequired'));
+        return;
+      }
+      const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+      const response = await fetch(`${apiBaseUrl}/api/products/${id}/notifications/test-all`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await response.json();
+      if (!response.ok) {
+        message.error(data.error || l('批量测试失败', 'Batch test failed'));
+        return;
+      }
+      const summary = data.summary || {};
+      if (summary.failed > 0) {
+        message.warning(l(
+          `测试完成：成功 ${summary.success}，失败 ${summary.failed}，跳过 ${summary.skipped}`,
+          `Done: ${summary.success} ok, ${summary.failed} failed, ${summary.skipped} skipped`,
+        ));
+      } else {
+        message.success(l(
+          `全部可用：成功 ${summary.success}，跳过 ${summary.skipped}`,
+          `All available: ${summary.success} ok, ${summary.skipped} skipped`,
+        ));
+      }
+      fetchNotifications();
+    } catch (error) {
+      console.error('test all failed:', error);
+      message.error(t('productNotifications.testFailed'));
+    } finally {
+      setTestingAll(false);
+    }
+  };
+
+  // 在弹窗内测试通知（无需保存）。
+  // 每条渠道都要能在「配置时」真的发一条测试消息：这里只校验「类型 + 该渠道的
+  // 必填项」，校验通过后交给后端 test-config 真实发送。
+  // 浏览器推送是例外：它由前端本地弹窗，服务端无法送达，直接走本地测试。
   const handleTestInModal = async () => {
     try {
-      await form.validateFields(['type', 'webhook_url']);
-      
       const formValues = form.getFieldsValue();
-      const { type, webhook_url, secret, send_key } = formValues;
+      const type: string = formValues.type;
+      if (!type) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
 
+      // 各渠道的必填校验。以前这里只校验了 type + webhook_url，
+      // 邮件/Telegram/Slack 等渠道填一半就点测试时，后端拿到空配置才报错。
+      const requiredByType: Record<string, Array<[string, string]>> = {
+        work_wechat: [['webhook_url', l('请输入企业微信 Webhook 地址', 'Please enter the WeCom webhook URL')]],
+        dingtalk: [['webhook_url', l('请输入钉钉 Webhook 地址', 'Please enter the DingTalk webhook URL')]],
+        feishu: [['webhook_url', l('请输入飞书 Webhook 地址', 'Please enter the Feishu webhook URL')]],
+        serverchan: [['send_key', l('请输入 Server 酱 SendKey', 'Please enter the ServerChan SendKey')]],
+        bark: [['bark_config', l('请输入 Bark Device Key', 'Please enter the Bark Device Key')]],
+        pushplus: [['pushplus_config', l('请输入 PushPlus Token', 'Please enter the PushPlus Token')]],
+        pushdeer: [['pushdeer_config', l('请输入 PushDeer PushKey', 'Please enter the PushDeer PushKey')]],
+        webhook: [['webhook_config', l('请填写 WebHook 地址', 'Please fill in the WebHook URL')]],
+        email: [['email_config', l('请填写邮件收件人', 'Please fill in email recipients')]],
+        telegram: [['telegram_config', l('请填写 Telegram Bot Token 与 Chat ID', 'Please fill in the Telegram Bot Token and Chat ID')]],
+        slack: [['slack_config', l('请填写 Slack Webhook 地址', 'Please fill in the Slack webhook URL')]],
+        discord: [['discord_config', l('请填写 Discord Webhook 地址', 'Please fill in the Discord webhook URL')]],
+        ntfy: [['ntfy_config', l('请填写 ntfy Topic', 'Please fill in the ntfy topic')]],
+        pushover: [['pushover_config', l('请填写 Pushover Token 与 User Key', 'Please fill in the Pushover token and user key')]],
+        gotify: [['gotify_config', l('请填写 Gotify 服务地址与 Token', 'Please fill in the Gotify server and token')]],
+        wxpusher: [['wxpusher_config', l('请填写 WxPusher AppToken 与 UID', 'Please fill in the WxPusher AppToken and UID')]],
+        work_wechat_app: [['work_wechat_app_config', l('请填写 CorpID、Secret 与 AgentID', 'Please fill in CorpID, Secret and AgentID')]],
+        google_chat: [['google_chat_config', l('请填写 Google Chat Webhook URL', 'Please enter the Google Chat webhook URL')]],
+        msteams: [['msteams_config', l('请填写 Teams Webhook URL', 'Please enter the Teams webhook URL')]],
+        mattermost: [['mattermost_config', l('请填写 Mattermost Webhook URL', 'Please enter the Mattermost webhook URL')]],
+        rocketchat: [['rocketchat_config', l('请填写 Rocket.Chat Webhook URL', 'Please enter the Rocket.Chat webhook URL')]],
+        pushbullet: [['pushbullet_config', l('请填写 Pushbullet Access Token', 'Please enter the Pushbullet Access Token')]],
+        simplepush: [['simplepush_config', l('请填写 Simplepush Key', 'Please enter the Simplepush Key')]],
+        zulip: [['zulip_config', l('请填写 Zulip 服务地址、邮箱、API Key 与频道', 'Please fill in the Zulip server, email, API key and stream')]],
+        matrix: [['matrix_config', l('请填写 Matrix Homeserver、Access Token 与 Room ID', 'Please fill in the Matrix homeserver, access token and room ID')]],
+        mastodon: [['mastodon_config', l('请填写 Mastodon 实例地址与访问令牌', 'Please fill in the Mastodon instance and access token')]],
+        twilio_sms: [['twilio_sms_config', l('请填写 Twilio SID、Token、发送与接收号码', 'Please fill in Twilio SID, token, from and to numbers')]],
+        qmsg: [['qmsg_config', l('请填写 Qmsg Key', 'Please enter the Qmsg key')]],
+        pushme: [['pushme_config', l('请填写 PushMe PushKey', 'Please enter the PushMe PushKey')]],
+        webex: [['webex_config', l('请填写 Webex Access Token 与 Room ID', 'Please fill in the Webex access token and room ID')]],
+        pagerduty: [['pagerduty_config', l('请填写 PagerDuty Routing Key', 'Please enter the PagerDuty routing key')]],
+        opsgenie: [['opsgenie_config', l('请填写 Opsgenie API Key', 'Please enter the Opsgenie API key')]],
+        slack_bot: [['slack_bot_config', l('请填写 Slack Bot Token 与频道', 'Please fill in the Slack Bot token and channel')]],
+        pushsafer: [['pushsafer_config', l('请填写 Pushsafer 私钥', 'Please enter the Pushsafer private key')]],
+        feishu_app: [['feishu_app_config', l('请填写飞书 AppID、AppSecret 与接收者', 'Please fill in the Feishu AppID, AppSecret and receiver')]],
+        dingtalk_app: [['dingtalk_app_config', l('请填写钉钉 AppKey、AppSecret、AgentID 与成员', 'Please fill in the DingTalk AppKey, AppSecret, AgentID and users')]],
+        discord_bot: [['discord_bot_config', l('请填写 Discord Bot Token 与频道 ID', 'Please fill in the Discord Bot token and channel ID')]],
+      };
+      const fields = requiredByType[type] || [];
+      if (fields.length > 0) {
+        try {
+          await form.validateFields(fields.map(([name]) => name));
+        } catch {
+          message.error(t('productNotifications.fillRequiredFields'));
+          return;
+        }
+      }
+      // 嵌套渠道还要确认对象里真的有值（Form.Item 只保证对象存在）。
+      const nested = (key: string) => formValues[key] || {};
+      const missing = (v: unknown) => !v || (typeof v === 'string' && !v.trim());
+      if (type === 'webhook' && missing(nested('webhook_config').url)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'email' && (!Array.isArray(nested('email_config').recipients) || nested('email_config').recipients.length === 0)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'telegram' && (missing(nested('telegram_config').botToken) || missing(nested('telegram_config').chatId))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'slack' && missing(nested('slack_config').webhookUrl)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'discord' && missing(nested('discord_config').webhookUrl)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'bark' && missing(nested('bark_config').deviceKey)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'pushplus' && missing(nested('pushplus_config').token)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'pushdeer' && missing(nested('pushdeer_config').pushKey)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'ntfy' && missing(nested('ntfy_config').topic)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'pushover' && (missing(nested('pushover_config').token) || missing(nested('pushover_config').user))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'gotify' && (missing(nested('gotify_config').server) || missing(nested('gotify_config').token))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'wxpusher' && missing(nested('wxpusher_config').appToken)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'work_wechat_app' && (missing(nested('work_wechat_app_config').corpId) || missing(nested('work_wechat_app_config').secret) || missing(nested('work_wechat_app_config').agentId))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'pushbullet' && missing(nested('pushbullet_config').accessToken)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'zulip' && (missing(nested('zulip_config').server) || missing(nested('zulip_config').email) || missing(nested('zulip_config').apiKey) || missing(nested('zulip_config').stream))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'matrix' && (missing(nested('matrix_config').homeserver) || missing(nested('matrix_config').accessToken) || missing(nested('matrix_config').roomId))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'mastodon' && (missing(nested('mastodon_config').instance) || missing(nested('mastodon_config').accessToken))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'twilio_sms' && (missing(nested('twilio_sms_config').accountSid) || missing(nested('twilio_sms_config').authToken) || missing(nested('twilio_sms_config').from) || missing(nested('twilio_sms_config').to))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'qmsg' && missing(nested('qmsg_config').key)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'pushme' && missing(nested('pushme_config').pushKey)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'webex' && (missing(nested('webex_config').accessToken) || missing(nested('webex_config').roomId))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'pagerduty' && missing(nested('pagerduty_config').routingKey)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'opsgenie' && missing(nested('opsgenie_config').apiKey)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'slack_bot' && (missing(nested('slack_bot_config').botToken) || missing(nested('slack_bot_config').channel))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'pushsafer' && missing(nested('pushsafer_config').privateKey)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'feishu_app' && (missing(nested('feishu_app_config').appId) || missing(nested('feishu_app_config').appSecret) || missing(nested('feishu_app_config').receiveId))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'dingtalk_app' && (missing(nested('dingtalk_app_config').appKey) || missing(nested('dingtalk_app_config').appSecret) || missing(nested('dingtalk_app_config').agentId) || missing(nested('dingtalk_app_config').userIds))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'discord_bot' && (missing(nested('discord_bot_config').botToken) || missing(nested('discord_bot_config').channelId))) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      if (type === 'simplepush' && missing(nested('simplepush_config').key)) {
+        message.error(t('productNotifications.fillRequiredFields'));
+        return;
+      }
+      for (const k of ['google_chat', 'msteams', 'mattermost', 'rocketchat']) {
+        if (type === k && missing(nested(`${k}_config`).webhookUrl)) {
+          message.error(t('productNotifications.fillRequiredFields'));
+          return;
+        }
+      }
+
+      // 浏览器推送：本地新开一条系统通知，不发后端。
+      if (type === 'browser_push') {
+        const cfg = nested('browser_push_config');
+        const title = cfg.titleTemplate || l('捷音坊测试通知', 'GoodNewsRing test notification');
+        const body = cfg.bodyTemplate || l('这是一条测试通知：指标变化时会在这里出现。', 'This is a test notification.');
+        sendBrowserNotification(title, body);
+        message.success(l('已发送本地测试通知（需已授权浏览器通知）', 'Local test notification sent (notification permission required)'));
+        return;
+      }
+
+      const { type: _t, ...rest } = formValues;
       const config: any = {};
       if (type === 'work_wechat') {
-        config.webhook_url = webhook_url;
+        config.webhook_url = rest.webhook_url;
       } else if (type === 'dingtalk') {
-        config.webhook_url = webhook_url;
-        if (secret) config.secret = secret;
+        config.webhook_url = rest.webhook_url;
+        if (rest.secret) config.secret = rest.secret;
       } else if (type === 'feishu') {
-        config.webhook_url = webhook_url;
-        if (secret) config.secret = secret;
+        config.webhook_url = rest.webhook_url;
+        if (rest.secret) config.secret = rest.secret;
       } else if (type === 'serverchan') {
-        config.send_key = send_key;
+        config.send_key = rest.send_key;
+      } else if (type === 'webhook') {
+        Object.assign(config, rest.webhook_config || {});
+      } else if (type === 'email') {
+        Object.assign(config, rest.email_config || {});
+      } else if (type === 'telegram') {
+        Object.assign(config, rest.telegram_config || {});
+      } else if (type === 'slack') {
+        Object.assign(config, rest.slack_config || {});
+      } else if (type === 'discord') {
+        Object.assign(config, rest.discord_config || {});
+      } else if (type === 'bark') {
+        Object.assign(config, rest.bark_config || {});
+      } else if (type === 'pushplus') {
+        Object.assign(config, rest.pushplus_config || {});
+      } else if (type === 'pushdeer') {
+        Object.assign(config, rest.pushdeer_config || {});
+      } else if (type === 'ntfy') {
+        Object.assign(config, channelConfigToWire(rest.ntfy_config || {}));
+      } else if (type === 'pushover') {
+        Object.assign(config, channelConfigToWire(rest.pushover_config || {}));
+      } else if (type === 'gotify') {
+        Object.assign(config, channelConfigToWire(rest.gotify_config || {}));
+      } else if (type === 'wxpusher') {
+        const wx = { ...channelConfigToWire(rest.wxpusher_config || {}) };
+        if (typeof wx.uids === 'string') wx.uids = wx.uids.split(',').map((s: string) => s.trim()).filter(Boolean);
+        if (typeof wx.topic_ids === 'string') wx.topic_ids = wx.topic_ids.split(',').map((s: string) => parseInt(s, 10)).filter((n: number) => !Number.isNaN(n));
+        Object.assign(config, wx);
+      } else if (type === 'work_wechat_app') {
+        const wapp = { ...channelConfigToWire(rest.work_wechat_app_config || {}) };
+        if (typeof wapp.agentid === 'string') wapp.agentid = parseInt(wapp.agentid, 10) || 0;
+        Object.assign(config, wapp);
+      } else if (type === 'pushbullet') {
+        Object.assign(config, channelConfigToWire(rest.pushbullet_config || {}));
+      } else if (type === 'simplepush') {
+        Object.assign(config, channelConfigToWire(rest.simplepush_config || {}));
+      } else if (type === 'zulip' || type === 'matrix' || type === 'mastodon') {
+        Object.assign(config, channelConfigToWire(rest[`${type}_config`] || {}));
+      } else if (type === 'pushsafer') {
+        Object.assign(config, channelConfigToWire(rest.pushsafer_config || {}));
+      } else if (type === 'feishu_app') {
+        Object.assign(config, channelConfigToWire(rest.feishu_app_config || {}));
+      } else if (type === 'dingtalk_app') {
+        const dapp = { ...channelConfigToWire(rest.dingtalk_app_config || {}) };
+        if (typeof dapp.user_ids === 'string') dapp.user_ids = dapp.user_ids.split(',').map((s: string) => s.trim()).filter(Boolean);
+        if (typeof dapp.agent_id === 'string') dapp.agent_id = parseInt(dapp.agent_id, 10) || 0;
+        Object.assign(config, dapp);
+      } else if (type === 'discord_bot') {
+        Object.assign(config, channelConfigToWire(rest.discord_bot_config || {}));
+      } else if (type === 'qmsg' || type === 'pushme' || type === 'webex' || type === 'pagerduty' || type === 'opsgenie' || type === 'slack_bot') {
+        Object.assign(config, channelConfigToWire(rest[`${type}_config`] || {}));
+      } else if (type === 'twilio_sms') {
+        const sms = { ...channelConfigToWire(rest.twilio_sms_config || {}) };
+        if (typeof sms.to === 'string') sms.to = sms.to.split(',').map((s: string) => s.trim()).filter(Boolean);
+        Object.assign(config, sms);
+      } else if (['google_chat', 'msteams', 'mattermost', 'rocketchat'].includes(type)) {
+        Object.assign(config, channelConfigToWire(rest[`${type}_config`] || {}));
       }
+
+      // 渠道组件用 camelCase（webhookUrl / botToken …）在表单里受控，
+      // 后端配置结构体是 snake_case（webhook_url / bot_token …）；
+      // 保存前在这里统一折算，避免测试发送拿到空地址被判失败。
+      const wireConfig = notificationConfigToWire(type, config);
 
       setTestingNotification(true);
 
@@ -545,7 +986,7 @@ const ProductNotifications: React.FC = () => {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ type, config }),
+        body: JSON.stringify({ type, config: wireConfig }),
       });
 
       if (response.ok) {
@@ -614,9 +1055,184 @@ const ProductNotifications: React.FC = () => {
           <Form.Item
             name="send_key"
             label="SendKey"
-            rules={[{ required: true, message: l('请输入Server酱SendKey', 'Please enter ServerChan SendKey') }]}
+            extra={l(
+              '旧版 SendKey 以 SCT 开头，Server酱³ 以 sctp 开头；两种都会自动选到对应端点。',
+              'Legacy keys start with SCT; ServerChan³ keys start with sctp. The endpoint is chosen automatically.',
+            )}
+            rules={[
+              { required: true, message: l('请输入Server酱SendKey', 'Please enter ServerChan SendKey') },
+              { min: 8, message: l('SendKey 长度不足，请检查是否复制完整', 'SendKey looks incomplete, please copy the full key') },
+            ]}
           >
-            <Input placeholder="SCT..." />
+            <Input placeholder="SCT... / sctp..." />
+          </Form.Item>
+        );
+      case 'bark':
+        return (
+          <Form.Item name="bark_config" label={l('Bark 配置', 'Bark Configuration')}>
+            <BarkConfig />
+          </Form.Item>
+        );
+      case 'ntfy':
+        return (
+          <Form.Item name="ntfy_config" label={l('ntfy 配置', 'ntfy Configuration')}>
+            <NtfyConfig />
+          </Form.Item>
+        );
+      case 'pushover':
+        return (
+          <Form.Item name="pushover_config" label={l('Pushover 配置', 'Pushover Configuration')}>
+            <PushoverConfig />
+          </Form.Item>
+        );
+      case 'gotify':
+        return (
+          <Form.Item name="gotify_config" label={l('Gotify 配置', 'Gotify Configuration')}>
+            <GotifyConfig />
+          </Form.Item>
+        );
+      case 'wxpusher':
+        return (
+          <Form.Item name="wxpusher_config" label={l('WxPusher 配置', 'WxPusher Configuration')}>
+            <WxPusherConfig />
+          </Form.Item>
+        );
+      case 'work_wechat_app':
+        return (
+          <Form.Item name="work_wechat_app_config" label={l('企业微信应用消息配置', 'WeCom App Message')}>
+            <WorkWechatAppConfig />
+          </Form.Item>
+        );
+      case 'google_chat':
+        return (
+          <Form.Item name="google_chat_config" label={l('Google Chat 配置', 'Google Chat Configuration')}>
+            <GoogleChatConfig />
+          </Form.Item>
+        );
+      case 'msteams':
+        return (
+          <Form.Item name="msteams_config" label={l('Teams 配置', 'Teams Configuration')}>
+            <MSTeamsConfig />
+          </Form.Item>
+        );
+      case 'mattermost':
+        return (
+          <Form.Item name="mattermost_config" label={l('Mattermost 配置', 'Mattermost Configuration')}>
+            <MattermostConfig />
+          </Form.Item>
+        );
+      case 'rocketchat':
+        return (
+          <Form.Item name="rocketchat_config" label={l('Rocket.Chat 配置', 'Rocket.Chat Configuration')}>
+            <RocketChatConfig />
+          </Form.Item>
+        );
+      case 'pushbullet':
+        return (
+          <Form.Item name="pushbullet_config" label={l('Pushbullet 配置', 'Pushbullet Configuration')}>
+            <PushbulletConfig />
+          </Form.Item>
+        );
+      case 'simplepush':
+        return (
+          <Form.Item name="simplepush_config" label={l('Simplepush 配置', 'Simplepush Configuration')}>
+            <SimplepushConfig />
+          </Form.Item>
+        );
+      case 'zulip':
+        return (
+          <Form.Item name="zulip_config" label={l('Zulip 配置', 'Zulip Configuration')}>
+            <ZulipConfig />
+          </Form.Item>
+        );
+      case 'matrix':
+        return (
+          <Form.Item name="matrix_config" label={l('Matrix 配置', 'Matrix Configuration')}>
+            <MatrixConfig />
+          </Form.Item>
+        );
+      case 'mastodon':
+        return (
+          <Form.Item name="mastodon_config" label={l('Mastodon 配置', 'Mastodon Configuration')}>
+            <MastodonConfig />
+          </Form.Item>
+        );
+      case 'twilio_sms':
+        return (
+          <Form.Item name="twilio_sms_config" label={l('Twilio 短信配置', 'Twilio SMS Configuration')}>
+            <TwilioSmsConfig />
+          </Form.Item>
+        );
+      case 'qmsg':
+        return (
+          <Form.Item name="qmsg_config" label={l('Qmsg 配置', 'Qmsg Configuration')}>
+            <QmsgConfig />
+          </Form.Item>
+        );
+      case 'pushme':
+        return (
+          <Form.Item name="pushme_config" label={l('PushMe 配置', 'PushMe Configuration')}>
+            <PushMeConfig />
+          </Form.Item>
+        );
+      case 'webex':
+        return (
+          <Form.Item name="webex_config" label={l('Webex 配置', 'Webex Configuration')}>
+            <WebexConfig />
+          </Form.Item>
+        );
+      case 'pagerduty':
+        return (
+          <Form.Item name="pagerduty_config" label={l('PagerDuty 配置', 'PagerDuty Configuration')}>
+            <PagerDutyConfig />
+          </Form.Item>
+        );
+      case 'opsgenie':
+        return (
+          <Form.Item name="opsgenie_config" label={l('Opsgenie 配置', 'Opsgenie Configuration')}>
+            <OpsGenieConfig />
+          </Form.Item>
+        );
+      case 'slack_bot':
+        return (
+          <Form.Item name="slack_bot_config" label={l('Slack Bot 配置', 'Slack Bot Configuration')}>
+            <SlackBotConfig />
+          </Form.Item>
+        );
+      case 'pushsafer':
+        return (
+          <Form.Item name="pushsafer_config" label={l('Pushsafer 配置', 'Pushsafer Configuration')}>
+            <PushsaferConfig />
+          </Form.Item>
+        );
+      case 'feishu_app':
+        return (
+          <Form.Item name="feishu_app_config" label={l('飞书应用消息配置', 'Feishu App Message')}>
+            <FeishuAppConfig />
+          </Form.Item>
+        );
+      case 'dingtalk_app':
+        return (
+          <Form.Item name="dingtalk_app_config" label={l('钉钉应用消息配置', 'DingTalk App Message')}>
+            <DingTalkAppConfig />
+          </Form.Item>
+        );
+      case 'discord_bot':
+        return (
+          <Form.Item name="discord_bot_config" label={l('Discord Bot 配置', 'Discord Bot Configuration')}>
+            <DiscordBotConfig />
+          </Form.Item>
+        );
+      case 'pushplus':
+        return (
+          <Form.Item name="pushplus_config" label={l('PushPlus 配置', 'PushPlus Configuration')}>
+            <PushPlusConfig />
+          </Form.Item>
+        );
+      case 'pushdeer':
+        return (
+          <Form.Item name="pushdeer_config" label={l('PushDeer 配置', 'PushDeer Configuration')}>
+            <PushDeerConfig />
           </Form.Item>
         );
       case 'webhook':
@@ -664,6 +1280,20 @@ const ProductNotifications: React.FC = () => {
   const renderTriggerFields = () => (
     <Collapse ghost>
       <Panel header={<><SettingOutlined /> {l('触发条件配置', 'Trigger Configuration')}</>} key="trigger">
+        <Form.Item
+          name="metric_id"
+          label={l('生效指标', 'Scope')}
+          tooltip={l('选择只对某个指标生效（例如只推 Star）；留空表示产品全部指标', 'Limit to one metric (e.g. Star only); leave empty for all metrics')}
+        >
+          <Select allowClear placeholder={l('全部指标', 'All metrics')}>
+            {metrics.map(m => (
+              <Select.Option key={m.id} value={m.id}>
+                {m.name}（{m.type}）
+              </Select.Option>
+            ))}
+          </Select>
+        </Form.Item>
+
         <Form.Item
           name="trigger_type"
           label={l('触发类型', 'Trigger Type')}
@@ -788,6 +1418,13 @@ const ProductNotifications: React.FC = () => {
       render: (text: string, record: ProductNotification) => (
         <div>
           <Text strong>{text}</Text>
+          {record.metric_id ? (
+            <Tag color="blue" style={{ marginLeft: 6 }}>
+              {metrics.find(m => m.id === record.metric_id)?.name || `#${record.metric_id}`}
+            </Tag>
+          ) : (
+            <Tag style={{ marginLeft: 6 }}>{l('全部指标', 'All metrics')}</Tag>
+          )}
           {record.description && (
             <div>
               <Text type="secondary" style={{ fontSize: '12px' }}>
@@ -833,17 +1470,24 @@ const ProductNotifications: React.FC = () => {
       ),
     },
     {
-      title: l('健康状态', 'Health'),
-      key: 'health',
+      title: l('可用性', 'Availability'),
+      key: 'availability',
       render: (_: any, record: ProductNotification) => {
-        if (record.total_sent === 0) {
-          return <Tag>{l('暂无数据', 'No data')}</Tag>;
-        }
+        const summary = availability[record.id];
+        const level: Availability = summary?.availability || 'unknown';
+        const meta = AVAILABILITY[level];
+        const since = summary?.last_manual_at || summary?.last_failure_at || summary?.last_success_at;
+        const tip = [
+          summary?.last_manual_at ? `${l('最近测试', 'Last tested')}: ${new Date(summary.last_manual_at).toLocaleString()}` : null,
+          summary?.last_error ? `${l('最近错误', 'Last error')}: ${summary.last_error}` : null,
+          !summary?.last_manual_at && record.total_sent > 0 ? `${l('成功率', 'Success rate')}: ${record.success_rate.toFixed(1)}%` : null,
+        ].filter(Boolean).join('\n');
         return (
-          <Tooltip title={`${l('成功率', 'Success rate')}: ${record.success_rate.toFixed(1)}%`}>
-            <Tag color={record.is_healthy ? 'green' : 'red'} icon={record.is_healthy ? <CheckCircleOutlined /> : <CloseCircleOutlined />}>
-              {record.is_healthy ? l('健康', 'Healthy') : l('异常', 'Unhealthy')}
+          <Tooltip title={tip || l('尚未测试', 'Not tested yet')}>
+            <Tag color={meta.color} icon={level === 'broken' ? <CloseCircleOutlined /> : level === 'unknown' ? undefined : <CheckCircleOutlined />}>
+              {l(meta.zh, meta.en)}
             </Tag>
+            {since && <div><Text type="secondary" style={{ fontSize: 11 }}>{new Date(since).toLocaleString()}</Text></div>}
           </Tooltip>
         );
       },
@@ -973,9 +1617,14 @@ const ProductNotifications: React.FC = () => {
           </div>
         </div>
         <div className="header-actions">
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => handleOpenModal()} size="large">
-            {t('productNotifications.addNotification')}
-          </Button>
+          <Space>
+            <Button icon={<ExperimentOutlined />} onClick={handleTestAll} loading={testingAll}>
+              {l('全部测试', 'Test all')}
+            </Button>
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => handleOpenModal()} size="large">
+              {t('productNotifications.addNotification')}
+            </Button>
+          </Space>
         </div>
       </div>
 
@@ -1023,6 +1672,9 @@ const ProductNotifications: React.FC = () => {
                         <Select
                           placeholder={l('选择通知类型', 'Select notification type')}
                           size="large"
+                          // 12 个渠道选项不需要虚列表：默认虚拟滚动只渲染前 10 项，
+                          // 后面的 Slack/Discord/浏览器推送要么看不到、要么要用键盘找。
+                          virtual={false}
                           onChange={() => {
                             const configFields = ['webhook_url', 'secret', 'send_key'];
                             const currentValues = form.getFieldsValue();

@@ -54,6 +54,11 @@ const MetricChart: React.FC<MetricChartProps> = ({
   };
 
   // 智能生成X轴标签
+  //
+  // 粒度按首尾两点的跨度选择，但「同一天内」必须给到分钟：
+  // 精确到小时会在每个小时里显示同一个标签（5 分钟一次的拉取指标每次都在整点
+  // 显示同一串 HH:00），看起来像「同一时刻上报了多次」。后端已改为返回带时间的
+  // RFC3339，这里只需按分钟展示。
   const generateSmartXAxisLabels = (data: MetricDataPoint[]): string[] => {
     if (data.length === 0) return [];
 
@@ -66,22 +71,20 @@ const MetricChart: React.FC<MetricChartProps> = ({
     const oneMinute = 60 * 1000;
     const oneHour = 60 * oneMinute;
     const oneDay = 24 * oneHour;
-    const oneWeek = 7 * oneDay;
+
+    const hhmm = (date: Date) =>
+      `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
 
     return dates.map(date => {
       if (timeDiff <= 30 * oneMinute) {
         // 30分钟内：显示时:分
-        return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+        return hhmm(date);
       } else if (timeDiff <= 2 * oneHour) {
-        // 2小时内：显示时:分（每10分钟）
-        const minutes = Math.floor(date.getMinutes() / 10) * 10;
-        return `${date.getHours().toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+        // 2小时内：显示时:分（不再按 10 分钟归并，避免相邻点标签重复）
+        return hhmm(date);
       } else if (timeDiff <= oneDay) {
-        // 1天内：显示小时
-        return `${date.getHours().toString().padStart(2, '0')}:00`;
-      } else if (timeDiff <= oneWeek) {
-        // 1周内：显示月日
-        return `${date.getMonth() + 1}/${date.getDate()}`;
+        // 1天内：显示时:分
+        return hhmm(date);
       } else if (timeDiff <= 30 * oneDay) {
         // 30天内：显示月日
         return `${date.getMonth() + 1}/${date.getDate()}`;
@@ -151,9 +154,16 @@ const MetricChart: React.FC<MetricChartProps> = ({
       axisLabel: {
         color: themeTextSecondary,
         fontSize: 12,
+        // 单位要跟着量级走：下载量这类 8 亿级的指标，只按 k 换算会显示成
+        // 「834046.0k」这种一眼读不出来的数字。这里按 万 / 亿 逐级收敛，
+        // 与中文用户的读数习惯一致（1 亿以下的整数原样显示）。
         formatter: (value: number) => {
-          if (value >= 1000) {
-            return `${(value / 1000).toFixed(1)}k`;
+          const abs = Math.abs(value);
+          if (abs >= 1_0000_0000) {
+            return `${(value / 1_0000_0000).toFixed(2)}亿`;
+          }
+          if (abs >= 1_0000) {
+            return `${(value / 1_0000).toFixed(1)}万`;
           }
           return value.toString();
         }

@@ -31,6 +31,8 @@ import {
   CopyOutlined,
   LinkOutlined,
   NotificationOutlined,
+  ThunderboltOutlined,
+  RobotOutlined,
 } from '@ant-design/icons';
 import { usePinnedProducts } from '../contexts/PinnedProductContext';
 import './ProductDetail.css';
@@ -337,6 +339,20 @@ const ProductDetail: React.FC = () => {
             </Button>
 
             <Button
+              icon={<ThunderboltOutlined />}
+              onClick={() => navigate(`/products/${id}/scenarios`)}
+            >
+              {t('products.setupScenario')}
+            </Button>
+
+            <Button
+              icon={<RobotOutlined />}
+              onClick={() => navigate(`/products/${id}/ai`)}
+            >
+              {t('products.aiAssistant')}
+            </Button>
+
+            <Button
               icon={<EditOutlined />}
               onClick={handleEdit}
             >
@@ -404,6 +420,21 @@ const ProductDetail: React.FC = () => {
                     >
                       {product.github_repo}
                     </a>
+                    {/* 绑了仓库但没有 GitHub 指标时，最直接的动作是「一键补齐」而不是去指标页找。 */}
+                    {!product.metrics?.some((m) => m.name?.startsWith('GitHub')) && (
+                      <div className="github-repo-hint">
+                        <Text type="secondary" style={{ marginRight: 8 }}>
+                          {t('products.githubMetricSyncHint')}
+                        </Text>
+                        <Button
+                          size="small"
+                          type="link"
+                          onClick={() => navigate(`/products/${id}/scenarios`)}
+                        >
+                          {t('products.setupScenario')}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </Descriptions.Item>
               )}

@@ -23,6 +23,9 @@
   display: flex;
   align-items: center;
   gap: 32px;
+  /* 同 .top-nav-menu：左侧必须可收缩，否则菜单的横向滚动不会生效。 */
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* Logo区域 */
@@ -53,6 +56,17 @@
   flex-wrap: nowrap;
   overflow-x: auto;
   overflow-y: hidden;
+  /* 置顶产品一多，横向菜单会顶到右侧语言/用户区，连头像一起挤出屏幕
+     （线上实测 4 个置顶产品时用户名与头像被压到下一行、被视口截断）。
+     这里让菜单自身收缩并横向滚动，而不是把整行撑破：
+     flex: 1 1 auto + min-width: 0 是「子项可滚动、父级不被撑宽」的关键。 */
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* 横向滚动时不显示滚动条，避免 64px 的导航条里多出一条灰线。 */
+.top-nav-menu::-webkit-scrollbar {
+  height: 0;
 }
 
 .top-nav-menu .ant-menu-item {
@@ -120,6 +134,9 @@
 .header-right {
   display: flex;
   align-items: center;
+  /* 右侧语言/头像区永不压缩：空间不够时让左侧菜单收缩并横向滚动。 */
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 
 /* 确保 Space 组件内的元素垂直居中 */

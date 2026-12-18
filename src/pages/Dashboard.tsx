@@ -26,6 +26,37 @@ interface DashboardStats {
   recent_activity: RecentActivityItem[];
 }
 
+interface MetricTrend {
+  metric_id: number;
+  metric_name: string;
+  product_id: number;
+  product_name: string;
+  unit: string;
+  current_value: number;
+  change: number;
+  last_report_at: string;
+  spark: number[];
+}
+
+interface WorkbenchOverview {
+  products: Array<{
+    id: number;
+    name: string;
+    description: string;
+    github_repo: string;
+    metric_count: number;
+    alert_count: number;
+    notification_count: number;
+    last_report_at: string | null;
+  }>;
+  metric_trends: MetricTrend[];
+  today_events: { total: number; increase: number; decrease: number; unread: number };
+  notification_health: {
+    total: number; verified: number; ok: number;
+    degraded: number; broken: number; unknown: number;
+  };
+}
+
 interface RecentActivityItem {
   id: number;
   type: string;
@@ -38,6 +69,7 @@ interface RecentActivityItem {
 const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [overview, setOverview] = useState<WorkbenchOverview | null>(null);
   const [loading, setLoading] = useState(true);
   const { t } = useTranslation();
 
@@ -49,21 +81,49 @@ const Dashboard: React.FC = () => {
         navigate('/login');
         return;
       }
-      const response = await fetch(`${API_BASE_URL}/api/dashboard/stats`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-      if (!response.ok) throw new Error(t('common.error'));
-      const data = await response.json();
-      setStats(data.stats);
+      const headers = {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      };
+      // 两个请求并发：基础统计与桌面聚合。
+      const [statsRes, overviewRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/api/dashboard/stats`, { headers }),
+        fetch(`${API_BASE_URL}/api/workbench/overview`, { headers }),
+      ]);
+      if (!statsRes.ok) throw new Error(t('common.error'));
+      const statsData = await statsRes.json();
+      setStats(statsData.stats);
+      // 聚合数据是增强项：失败时页面仍可用，不整体报错。
+      if (overviewRes.ok) {
+        const overviewData = await overviewRes.json();
+        setOverview(overviewData.overview || null);
+      }
     } catch (error) {
       console.error('获取仪表板数据失败:', error);
       message.error(t('common.error'));
     } finally {
       setLoading(false);
     }
+  };
+
+  // 迷你趋势：用原生 SVG 画，避免为一张小卡片引入图表库。
+  const renderSpark = (spark: number[]) => {
+    if (!spark || spark.length < 2) return null;
+    const w = 96, h = 32;
+    const min = Math.min(...spark), max = Math.max(...spark);
+    const span = max - min || 1;
+    const points = spark.map((v, i) => {
+      const x = spark.length === 1 ? 0 : (i / (spark.length - 1)) * w;
+      const y = h - ((v - min) / span) * h;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+    const rising = spark[spark.length - 1] >= spark[0];
+    return (
+      <svg className="spark-line" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+        <polyline points={points} fill="none"
+          stroke={rising ? '#c0202a' : '#8c8c8c'} strokeWidth="1.6" />
+      </svg>
+    );
   };
 
   useEffect(() => { fetchDashboardStats(); }, []);
@@ -178,6 +238,100 @@ const Dashboard: React.FC = () => {
           ))}
         </Row>
       </div>
+
+      {/* 指标趋势 + 今日事件 + 通知健康度 */}
+      {overview && (
+        <div className="dashboard-widget-section">
+          <Row gutter={[16, 16]}>
+            <Col xs={24} lg={16}>
+              <Card
+                className="dashboard-trend-card"
+                title={
+                  <span className="widget-title">
+                    {t('dashboard.metricTrends')}
+                    <Text className="widget-subtitle">{t('dashboard.metricTrendsDesc')}</Text>
+                  </span>
+                }
+              >
+                {!overview.metric_trends || overview.metric_trends.length === 0 ? (
+                  <Empty description={t('dashboard.noMetricData')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                ) : (
+                  <div className="trend-grid">
+                    {overview.metric_trends.map((m) => (
+                      <div
+                        key={m.metric_id}
+                        className="trend-tile"
+                        onClick={() => navigate(`/products/${m.product_id}/metrics/${m.metric_id}`)}
+                      >
+                        <div className="trend-tile-head">
+                          <span className="trend-name">{m.metric_name}</span>
+                          <span className="trend-product">{m.product_name}</span>
+                        </div>
+                        <div className="trend-tile-body">
+                          <div className="trend-value">
+                            {m.current_value}
+                            <span className="trend-unit">{m.unit}</span>
+                            <span className={`trend-change ${m.change >= 0 ? 'up' : 'down'}`}>
+                              {m.change >= 0 ? '+' : ''}{m.change}
+                            </span>
+                          </div>
+                          {renderSpark(m.spark)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            </Col>
+            <Col xs={24} lg={8} className="dashboard-side-col">
+              <Card className="dashboard-today-card" title={t('dashboard.todayEvents')}>
+                <div className="today-row">
+                  <span>{t('dashboard.todayIncrease')}</span>
+                  <strong className="today-num up">{overview.today_events.increase}</strong>
+                </div>
+                <div className="today-row">
+                  <span>{t('dashboard.todayDecrease')}</span>
+                  <strong className="today-num down">{overview.today_events.decrease}</strong>
+                </div>
+                <div className="today-row">
+                  <span>{t('dashboard.todayUnread')}</span>
+                  <strong className="today-num">{overview.today_events.unread}</strong>
+                </div>
+              </Card>
+
+              <Card
+                className="dashboard-notify-card"
+                title={
+                  <span className="widget-title">
+                    {t('dashboard.notificationHealth')}
+                    <Text className="widget-subtitle">{t('dashboard.notificationHealthDesc')}</Text>
+                  </span>
+                }
+              >
+                {overview.notification_health.total === 0 ? (
+                  <Empty description={t('dashboard.noNotifications')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                ) : (
+                  <div className="health-rows">
+                    {[
+                      ['notifyVerified', overview.notification_health.verified, 'good'],
+                      ['notifyOK', overview.notification_health.ok, 'good'],
+                      ['notifyDegraded', overview.notification_health.degraded, 'warn'],
+                      ['notifyBroken', overview.notification_health.broken, 'bad'],
+                      ['notifyUnknown', overview.notification_health.unknown, 'muted'],
+                    ].map(([labelKey, count, tone]) => (
+                      <div className="health-row" key={String(labelKey)}>
+                        <span className={`health-dot ${tone}`} />
+                        <span className="health-label">{t(`dashboard.${labelKey}`)}</span>
+                        <strong className="health-count">{count as number}</strong>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Card>
+            </Col>
+          </Row>
+        </div>
+      )}
 
       {/* 内容区域 */}
       <div className="dashboard-content-section">

@@ -456,3 +456,37 @@
     background: var(--primary-bg-hover);
   }
 }
+
+/* ===== 产品卡密度信息 ===== */
+.product-density {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.density-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  font-size: 12px;
+  color: #595959;
+  font-variant-numeric: tabular-nums;
+}
+
+.density-chip em {
+  font-style: normal;
+  color: #8c8c8c;
+}
+
+.product-last-report {
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.product-last-report.muted {
+  color: #bfbfbf;
+}

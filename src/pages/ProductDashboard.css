@@ -718,8 +718,12 @@
   border-bottom: 1px solid var(--theme-border-primary, rgba(255, 255, 255, 0.2));
 }
 
+/* 事件列表卡片始终是浅色底（--theme-bg-card 未由主题定义，回落 #ffffff），
+   标题与右上角按钮不能再用 --theme-text-primary：深色主题下它是白色，
+   会变成「白底白字」。这里固定用深色文字，与卡片外其余区域（浅色）一致。
+   线上实测「最近事件 / 全部已读 / 刷新」在 极光绿、科技蓝等主题下完全看不见。 */
 .events-section .event-list-header h4 {
-  color: var(--theme-text-primary, #fff) !important;
+  color: #1f2937 !important;
   font-weight: bold;
 }
 
@@ -738,13 +742,27 @@
 
 /* 事件列表头部按钮样式 */
 .events-section .header-right .ant-btn {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
-  color: var(--theme-text-primary, #fff);
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.15);
+  color: #1f2937;
 }
 
 .events-section .header-right .ant-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.06);
   border-color: var(--theme-primary, #1890ff);
   color: var(--theme-primary, #1890ff);
+}
+
+/* 事件标题 / 描述 / 元信息都在浅色卡片上，固定用深色文字。
+   EventList.css 里用了 var(--theme-text-primary/#f8fafc)，深色主题下是白色。 */
+.events-section .event-list-container .event-title .ant-typography,
+.events-section .event-list-container .event-title,
+.events-section .event-list-container .event-description .ant-typography,
+.events-section .event-list-container .event-time.ant-typography,
+.events-section .event-list-container .ant-empty-description {
+  color: #1f2937 !important;
+}
+
+.events-section .event-list-container .event-description .ant-typography {
+  color: #4b5563 !important;
 }

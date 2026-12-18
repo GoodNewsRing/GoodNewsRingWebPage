@@ -112,6 +112,12 @@
   justify-content: space-between;
 }
 
+/* 触发判定摘要：说明这次事件为什么响 / 为什么被静默期抑制 */
+.event-trigger-detail {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
 .event-time {
   font-size: 12px;
 }

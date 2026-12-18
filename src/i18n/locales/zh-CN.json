@@ -241,7 +241,8 @@
     "statusFallback": "默认兜底",
     "statusConfigError": "读取配置失败",
     "firedBy": "命中",
-    "suppressedBy": "抑制"
+    "suppressedBy": "抑制",
+    "explainWithAI": "问问 AI 为什么"
   },
   "products": {
     "title": "产品列表",
@@ -2018,7 +2019,15 @@
     "test": "测试连接",
     "testOk": "连接成功",
     "testFail": "连接失败",
-    "securityNote": "安全说明：API Key 以密文存储，不会出现在任何页面、日志或响应中；AI 写操作一律需要用户在前端逐条授权后才会执行。"
+    "securityNote": "安全说明：API Key 以密文存储，不会出现在任何页面、日志或响应中；AI 写操作一律需要用户在前端逐条授权后才会执行。",
+    "usageTitle": "近 7 天调用用量",
+    "usageCalls": "调用次数",
+    "usageFailed": "失败次数",
+    "usageTokens": "估算 token",
+    "usageLatency": "平均延迟",
+    "usageRetries": "其中 {{count}} 次调用经过重试（供应商抖动会让这个数字先涨）",
+    "usageKind": "用途",
+    "usageDays": "天"
   },
   "barkConfig": {
     "title": "Bark 推送（iOS）",

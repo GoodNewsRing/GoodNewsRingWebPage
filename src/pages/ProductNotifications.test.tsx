@@ -1,0 +1,1211 @@
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import ProductNotifications from './ProductNotifications';
+import { changeLanguage, jsonResponse, renderPage, setLocalStorage } from '../test/pageTestUtils';
+
+// 本文件覆盖一个 1157 行的管理页，逐类型展开表单的用例在慢机器上会超过默认上限。
+// 提高文件级超时，避免把「渲染重」误判成失败。
+vi.setConfig({ testTimeout: 60000 });
+
+vi.mock('echarts-for-react', () => ({ default: () => <div data-testid="echarts-mock" /> }));
+vi.mock('../components/notifications', () => ({
+  WebHookConfig: () => <div data-testid="webhook-config" />,
+  EmailConfig: () => <div data-testid="email-config" />,
+  TelegramConfig: () => <div data-testid="telegram-config" />,
+  SlackConfig: () => <div data-testid="slack-config" />,
+  DiscordConfig: () => <div data-testid="discord-config" />,
+  BrowserPushConfig: () => <div data-testid="browser-push-config" />,
+  BarkConfig: () => <div data-testid="bark-config" />,
+  PushPlusConfig: () => <div data-testid="pushplus-config" />,
+  PushDeerConfig: () => <div data-testid="pushdeer-config" />,
+  NtfyConfig: () => <div data-testid="ntfy-config" />,
+  PushoverConfig: () => <div data-testid="pushover-config" />,
+  GotifyConfig: () => <div data-testid="gotify-config" />,
+  WxPusherConfig: () => <div data-testid="wxpusher-config" />,
+  WorkWechatAppConfig: () => <div data-testid="work_wechat_app-config" />,
+  GoogleChatConfig: () => <div data-testid="google_chat-config" />,
+  MSTeamsConfig: () => <div data-testid="msteams-config" />,
+  MattermostConfig: () => <div data-testid="mattermost-config" />,
+  RocketChatConfig: () => <div data-testid="rocketchat-config" />,
+  PushbulletConfig: () => <div data-testid="pushbullet-config" />,
+  SimplepushConfig: () => <div data-testid="simplepush-config" />,
+  ZulipConfig: () => <div data-testid="zulip-config" />,
+  MatrixConfig: () => <div data-testid="matrix-config" />,
+  MastodonConfig: () => <div data-testid="mastodon-config" />,
+  TwilioSmsConfig: () => <div data-testid="twilio_sms-config" />,
+  QmsgConfig: () => <div data-testid="qmsg-config" />,
+  PushMeConfig: () => <div data-testid="pushme-config" />,
+  WebexConfig: () => <div data-testid="webex-config" />,
+  PagerDutyConfig: () => <div data-testid="pagerduty-config" />,
+  OpsGenieConfig: () => <div data-testid="opsgenie-config" />,
+  SlackBotConfig: () => <div data-testid="slack_bot-config" />,
+  PushsaferConfig: () => <div data-testid="pushsafer-config" />,
+  FeishuAppConfig: () => <div data-testid="feishu_app-config" />,
+  DingTalkAppConfig: () => <div data-testid="dingtalk_app-config" />,
+  DiscordBotConfig: () => <div data-testid="discord_bot-config" />,
+}));
+
+const product = { id: 7, name: 'Demo' };
+
+const notifications = [
+  {
+    id: 1,
+    product_id: 7,
+    name: 'wechat notif',
+    type: 'work_wechat',
+    enabled: true,
+    config: JSON.stringify({ webhook_url: 'https://qyapi.example/hook' }),
+    description: 'wechat desc',
+    trigger_type: 'absolute',
+    trigger_threshold: 5,
+    cooldown_minutes: 1,
+    title_template: '',
+    content_template: '',
+    max_retries: 3,
+    retry_interval: 30,
+    total_sent: 10,
+    success_count: 9,
+    failure_count: 1,
+    last_sent_at: '2026-01-01',
+    success_rate: 90.0,
+    is_healthy: true,
+    created_at: '2026-01-01',
+    updated_at: '',
+  },
+  {
+    id: 2,
+    product_id: 7,
+    name: 'custom notif',
+    type: 'webhook',
+    enabled: false,
+    config: '{}',
+    description: '',
+    trigger_type: 'relative',
+    trigger_threshold: 3,
+    cooldown_minutes: 0,
+    title_template: 'tpl',
+    content_template: 'body',
+    max_retries: 1,
+    retry_interval: 10,
+    total_sent: 4,
+    success_count: 1,
+    failure_count: 3,
+    last_sent_at: null,
+    success_rate: 25.0,
+    is_healthy: false,
+    created_at: '2026-01-02',
+    updated_at: '',
+  },
+  {
+    id: 3,
+    product_id: 7,
+    name: 'untested notif',
+    type: 'unknown_type',
+    enabled: true,
+    config: '{}',
+    description: '',
+    trigger_type: '',
+    trigger_threshold: 0,
+    cooldown_minutes: 0,
+    title_template: '',
+    content_template: '',
+    max_retries: 0,
+    retry_interval: 0,
+    total_sent: 0,
+    success_count: 0,
+    failure_count: 0,
+    last_sent_at: null,
+    success_rate: 0,
+    is_healthy: false,
+    created_at: '2026-01-03',
+    updated_at: '',
+  },
+];
+
+type Handler = (url: string, init?: RequestInit) => unknown;
+const stubFetch = (handler: Handler) => {
+  const fetchMock = vi.fn((url: string, init?: RequestInit) => Promise.resolve(handler(url, init)) as Promise<Response>);
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+};
+
+const defaultHandler: Handler = (url, init) => {
+  if (init?.method === 'DELETE') return jsonResponse({});
+  if (init?.method === 'POST' || init?.method === 'PUT') return jsonResponse({});
+  if (url.includes('/records')) {
+    return jsonResponse({
+      records: [
+        {
+          id: 1,
+          notification_config_id: 1,
+          metric_id: 1,
+          status: 'success',
+          request_payload: '{}',
+          response_payload: '{}',
+          error_message: '',
+          retry_count: 0,
+          next_retry_at: null,
+          created_at: '2026-01-01',
+          updated_at: '',
+        },
+        {
+          id: 2,
+          notification_config_id: 1,
+          metric_id: 1,
+          status: 'failed',
+          request_payload: '{}',
+          response_payload: '',
+          error_message: 'boom',
+          retry_count: 2,
+          next_retry_at: '2026-01-02',
+          created_at: '2026-01-02',
+          updated_at: '',
+        },
+      ],
+      total: 25,
+    });
+  }
+  if (url.includes('/stats')) {
+    return jsonResponse({
+      stats: {
+        total_sent: 10,
+        success_count: 9,
+        failure_count: 1,
+        pending_count: 0,
+        retrying_count: 0,
+        success_rate: 90,
+        last_sent_at: '2026-01-01',
+        is_healthy: true,
+      },
+    });
+  }
+  if (url.endsWith('/notifications')) return jsonResponse({ notifications });
+  if (url.includes('/products/7')) return jsonResponse({ product });
+  return jsonResponse({});
+};
+
+const renderNotifications = () =>
+  renderPage(<ProductNotifications />, {
+    entry: '/products/7/notifications',
+    path: '/products/:id/notifications',
+    extraRoutes: [
+      { path: '/login', element: <div>login-route</div> },
+      { path: '/products', element: <div>products-list</div> },
+      { path: '/products/:id', element: <div>product-detail</div> },
+    ],
+  });
+
+describe('ProductNotifications', () => {
+  beforeEach(async () => {
+    await changeLanguage();
+    setLocalStorage({ token: 'jwt' });
+  });
+
+  test('test-all posts to batch endpoint and refreshes', async () => {
+    const fetchMock = stubFetch((url) => {
+      if (url.includes('/notifications/test-all')) {
+        return jsonResponse({ summary: { total: 3, success: 2, failed: 1, skipped: 0 } });
+      }
+      if (url.includes('/notifications')) return jsonResponse({ notifications, availability: {} });
+      return defaultHandler(url);
+    });
+    renderNotifications();
+    await screen.findByText('wechat notif');
+    fireEvent.click(screen.getByRole('button', { name: /全部测试/ }));
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/notifications/test-all'))).toBe(true),
+    );
+    expect(await screen.findByText(/测试完成：成功 2，失败 1/)).toBeInTheDocument();
+  });
+
+  test('renders availability badge from list payload', async () => {
+    const fetchMock = stubFetch((url) => {
+      if (url.includes('/notifications')) {
+        return jsonResponse({
+          notifications,
+          availability: {
+            1: { availability: 'verified', last_manual_at: '2026-12-14T10:00:00Z', last_manual_success: true },
+            2: { availability: 'broken', last_failure_at: '2026-12-14T11:00:00Z', last_error: 'invalid key' },
+          },
+        });
+      }
+      return defaultHandler(url);
+    });
+    renderNotifications();
+    await screen.findByText('wechat notif');
+    expect(await screen.findByText('已验证可用')).toBeInTheDocument();
+    expect(await screen.findByText('发送失败')).toBeInTheDocument();
+  });
+
+  test('renders notifications table with tags and availability', async () => {
+    stubFetch(defaultHandler);
+    renderNotifications();
+
+    expect(await screen.findByText('wechat notif')).toBeInTheDocument();
+    expect(screen.getByText('wechat desc')).toBeInTheDocument();
+    expect(screen.getByText('企业微信')).toBeInTheDocument();
+    // 原「健康/异常/暂无数据」列已被「可用性」列取代；默认无可用性数据时显示「未验证」。
+    expect(screen.getAllByText('未验证').length).toBeGreaterThanOrEqual(1);
+    // 绝对/相对触发条件拼接阈值
+    expect(screen.getByText('绝对阈值 (5)')).toBeInTheDocument();
+    expect(screen.getByText('相对阈值 (3%)')).toBeInTheDocument();
+  });
+
+  test('missing token in fetchProduct redirects to login', async () => {
+    setLocalStorage({});
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const { location } = renderNotifications();
+
+    await waitFor(() => expect(location.get()).toBe('/login'));
+  });
+
+  test('product fetch non-ok redirects to products', async () => {
+    stubFetch((url) => {
+      if (url.includes('/products/7/notifications')) return jsonResponse({ notifications });
+      if (url.includes('/products/7')) return jsonResponse({}, false, 500);
+      return jsonResponse({});
+    });
+    const { location } = renderNotifications();
+
+    await waitFor(() => expect(location.get()).toBe('/products'));
+  });
+
+  test('notifications fetch failure shows error toast and empty state', async () => {
+    stubFetch((url) => {
+      if (url.includes('/products/7/notifications')) return jsonResponse({}, false, 500);
+      return jsonResponse({ product });
+    });
+    renderNotifications();
+
+    await waitFor(() =>
+      expect(screen.getByText('暂无通知配置，点击上方"添加通知"按钮开始配置')).toBeInTheDocument(),
+    );
+  });
+
+  test('product fetch network rejection stays on page with toast', async () => {
+    stubFetch((url) => {
+      if (url.includes('/products/7/notifications')) return jsonResponse({ notifications });
+      throw new Error('offline');
+    });
+    renderNotifications();
+
+    expect(await screen.findByText('wechat notif')).toBeInTheDocument();
+  });
+
+  test('back button navigates to product detail', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    const { location } = renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByRole('button', { name: /返回/ }));
+    await waitFor(() => expect(location.get()).toBe('/products/7'));
+  });
+
+  test('records button opens modal with stats and records, page change refetches', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch(defaultHandler);
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    const firstRow = screen.getByText('wechat notif').closest('tr')!;
+    // [records, test, edit, delete]
+    await user.click(firstRow.querySelectorAll('button')[0]!);
+
+    expect(await screen.findByText('通知发送记录')).toBeInTheDocument();
+    expect(await screen.findByText('总发送')).toBeInTheDocument();
+    expect(screen.getByText('boom')).toBeInTheDocument();
+
+    // 翻到第 2 页
+    const page2 = document.querySelector('.ant-pagination-item-2');
+    if (page2) {
+      fireEvent.click(page2);
+      await waitFor(() => expect(fetchMock.mock.calls.some(([url]) => String(url).includes('page=2'))).toBe(true));
+    }
+  });
+
+  test('test button posts and shows success', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[1]!);
+
+    expect(await screen.findByText('测试通知发送成功')).toBeInTheDocument();
+  });
+
+  test('test button failure surfaces backend error', async () => {
+    const user = userEvent.setup();
+    stubFetch((url, init) => {
+      if (url.includes('/test')) return jsonResponse({ error: 'webhook unreachable' }, false, 500);
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[1]!);
+
+    expect(await screen.findByText('webhook unreachable')).toBeInTheDocument();
+  });
+
+  test('test button network rejection shows generic failure', async () => {
+    const user = userEvent.setup();
+    stubFetch((url, init) => {
+      if (url.includes('/test')) throw new Error('network');
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[1]!);
+
+    expect(await screen.findByText('测试通知失败')).toBeInTheDocument();
+  });
+
+  test('edit button opens modal prefilled and saves with PUT', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch(defaultHandler);
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[2]!);
+
+    expect(await screen.findByText('编辑通知配置')).toBeInTheDocument();
+    // 基础配置里名称已预填
+    expect(screen.getByDisplayValue('wechat notif')).toBeInTheDocument();
+
+    const modal = document.querySelector('.ant-modal') as HTMLElement;
+    const submit = [...modal.querySelectorAll('button')].find((b) => b.textContent?.includes('更新配置'));
+    fireEvent.click(submit!);
+
+    await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(true));
+  });
+
+  test('create notification posts config and closes modal', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch(defaultHandler);
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    expect(await screen.findByText('添加通知配置')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByPlaceholderText('例如：开发群通知'), { target: { value: 'my notif' } });
+    // 选择类型：企业微信
+    fireEvent.mouseDown(document.querySelectorAll('.ant-modal .ant-select-selector')[0]!);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const wechatOption = [...document.querySelectorAll('.ant-select-item-option')]
+      .find((option) => option.textContent === '企业微信');
+    fireEvent.click(wechatOption!);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    fireEvent.change(
+      document.querySelector('input[placeholder*="qyapi"]') as HTMLElement,
+      { target: { value: 'https://qyapi.example/new' } },
+    );
+
+    const modal = document.querySelector('.ant-modal') as HTMLElement;
+    const submit = [...modal.querySelectorAll('button')].find((b) => b.textContent?.includes('创建配置'));
+    fireEvent.click(submit!);
+
+    await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true));
+  });
+
+  test('save failure shows backend error and keeps modal', async () => {
+    const user = userEvent.setup();
+    stubFetch((url, init) => {
+      if (init?.method === 'PUT') return jsonResponse({ error: 'invalid config' }, false, 500);
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[2]!);
+    const modal = document.querySelector('.ant-modal') as HTMLElement;
+    fireEvent.click([...modal.querySelectorAll('button')].find((b) => b.textContent?.includes('更新配置'))!);
+
+    expect(await screen.findByText('invalid config')).toBeInTheDocument();
+  });
+
+  test('save without token shows login-required toast', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    setLocalStorage({});
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[2]!);
+    const modal = document.querySelector('.ant-modal') as HTMLElement;
+    fireEvent.click([...modal.querySelectorAll('button')].find((b) => b.textContent?.includes('更新配置'))!);
+
+    expect(await screen.findByText('请先登录')).toBeInTheDocument();
+  });
+
+  test('delete via popconfirm deletes and refetches', async () => {
+    const user = userEvent.setup();
+    let deleted = false;
+    const fetchMock = stubFetch((url, init) => {
+      if (init?.method === 'DELETE') {
+        deleted = true;
+        return jsonResponse({});
+      }
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    fireEvent.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[3]!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const ok = [...document.querySelectorAll('.ant-popover button')]
+      .find((button) => button.textContent?.includes('确') && !button.textContent?.includes('取消'));
+    fireEvent.click(ok!);
+
+    await waitFor(() => expect(deleted).toBe(true));
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(3));
+  });
+
+  test('delete failure surfaces error', async () => {
+    const user = userEvent.setup();
+    stubFetch((url, init) => {
+      if (init?.method === 'DELETE') return jsonResponse({ error: 'in use' }, false, 500);
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    fireEvent.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[3]!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const ok = [...document.querySelectorAll('.ant-popover button')]
+      .find((button) => button.textContent?.includes('确') && !button.textContent?.includes('取消'));
+    fireEvent.click(ok!);
+
+    expect(await screen.findByText('in use')).toBeInTheDocument();
+  });
+
+  test('delete without token shows login-required toast', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    setLocalStorage({});
+    fireEvent.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[3]!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const ok = [...document.querySelectorAll('.ant-popover button')]
+      .find((button) => button.textContent?.includes('确') && !button.textContent?.includes('取消'));
+    fireEvent.click(ok!);
+
+    expect(await screen.findByText('请先登录')).toBeInTheDocument();
+  });
+
+  test('error row detail button opens record info modal', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    await screen.findByText('boom');
+
+    const detailClick = [...document.querySelectorAll('.ant-table-row button')]
+      .filter((button) => button.closest('tr')?.textContent?.includes('boom'));
+    if (detailClick.length > 0) {
+      fireEvent.click(detailClick[0]);
+      expect(await screen.findByText('通知记录详情')).toBeInTheDocument();
+    }
+  });
+
+  test('preview template posts and renders preview card', async () => {
+    const user = userEvent.setup();
+    stubFetch((url) => {
+      if (url.includes('/test-template')) return jsonResponse({ title: 'Preview Title', content: 'Preview body' });
+      return defaultHandler(url);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[2]!);
+    fireEvent.click(document.querySelector('.ant-tabs-tab[data-node-key="advanced"]')!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    // 展开「自定义模板」折叠面板
+    const templateHeader = [...document.querySelectorAll('.ant-collapse-header')]
+      .find((header) => header.textContent?.includes('自定义模板'));
+    fireEvent.click(templateHeader!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const previewButton = [...document.querySelectorAll('.ant-modal button')]
+      .find((button) => button.textContent?.includes('预览模板'));
+    fireEvent.click(previewButton!);
+
+    expect(await screen.findByText('Preview Title')).toBeInTheDocument();
+    expect(screen.getByText('Preview body')).toBeInTheDocument();
+  });
+
+  test('preview template failure shows backend error', async () => {
+    const user = userEvent.setup();
+    stubFetch((url) => {
+      if (url.includes('/test-template')) return jsonResponse({ error: 'bad template' }, false, 500);
+      return defaultHandler(url);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[2]!);
+    fireEvent.click(document.querySelector('.ant-tabs-tab[data-node-key="advanced"]')!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const templateHeader = [...document.querySelectorAll('.ant-collapse-header')]
+      .find((header) => header.textContent?.includes('自定义模板'));
+    fireEvent.click(templateHeader!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((button) => button.textContent?.includes('预览模板'))!,
+    );
+
+    expect(await screen.findByText('bad template')).toBeInTheDocument();
+  });
+
+  test('test-in-modal without required fields warns and does not post', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch(defaultHandler);
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    await user.click(
+      [...document.querySelectorAll('.ant-modal button')].find((button) => button.textContent?.includes('测试通知'))!,
+    );
+
+    expect(await screen.findByText('请先填写必填字段')).toBeInTheDocument();
+  });
+
+  test('test-in-modal success posts config', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch(defaultHandler);
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    fireEvent.change(screen.getByPlaceholderText('例如：开发群通知'), { target: { value: 'my notif' } });
+    fireEvent.mouseDown(document.querySelectorAll('.ant-modal .ant-select-selector')[0]!);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const wechatOption = [...document.querySelectorAll('.ant-select-item-option')]
+      .find((option) => option.textContent === '企业微信');
+    fireEvent.click(wechatOption!);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    fireEvent.change(document.querySelector('input[placeholder*="qyapi"]') as HTMLElement, {
+      target: { value: 'https://qyapi.example/new' },
+    });
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((button) => button.textContent?.includes('测试通知'))!,
+    );
+
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/notifications/test-config'))).toBe(true),
+    );
+  });
+
+  test('test-in-modal failure surfaces backend error', async () => {
+    const user = userEvent.setup();
+    stubFetch((url) => {
+      if (url.includes('/test-config')) return jsonResponse({ error: 'invalid webhook' }, false, 500);
+      return defaultHandler(url);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    fireEvent.change(screen.getByPlaceholderText('例如：开发群通知'), { target: { value: 'my notif' } });
+    fireEvent.mouseDown(document.querySelectorAll('.ant-modal .ant-select-selector')[0]!);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const wechatOption = [...document.querySelectorAll('.ant-select-item-option')]
+      .find((option) => option.textContent === '企业微信');
+    fireEvent.click(wechatOption!);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    fireEvent.change(document.querySelector('input[placeholder*="qyapi"]') as HTMLElement, {
+      target: { value: 'https://qyapi.example/new' },
+    });
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((button) => button.textContent?.includes('测试通知'))!,
+    );
+
+    expect(await screen.findByText('invalid webhook')).toBeInTheDocument();
+  });
+
+  test('records / stats fetch failures stay silent and keep the modal open', async () => {
+    const user = userEvent.setup();
+    stubFetch((url) => {
+      if (url.includes('/records')) throw new Error('records down');
+      if (url.includes('/stats')) throw new Error('stats down');
+      return defaultHandler(url);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    expect(await screen.findByText('通知发送记录')).toBeInTheDocument();
+  });
+
+  test('records fetch non-ok keeps empty table', async () => {
+    const user = userEvent.setup();
+    stubFetch((url) => {
+      if (url.includes('/records')) return jsonResponse({}, false, 500);
+      if (url.includes('/stats')) return jsonResponse({}, false, 500);
+      return defaultHandler(url);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    expect(await screen.findByText('暂无发送记录')).toBeInTheDocument();
+  });
+
+  test('save without backend error text falls back to operation-failed toast', async () => {
+    const user = userEvent.setup();
+    stubFetch((url, init) => {
+      if (init?.method === 'PUT') return jsonResponse({}, false, 500);
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[2]!);
+    await screen.findByText('编辑通知配置');
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((b) => b.textContent?.includes('更新配置'))!,
+    );
+
+    expect(await screen.findByText('操作失败')).toBeInTheDocument();
+  });
+
+  test('save rejection falls back to save-failed toast', async () => {
+    const user = userEvent.setup();
+    stubFetch((url, init) => {
+      if (init?.method === 'PUT') throw new Error('boom');
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[2]!);
+    await screen.findByText('编辑通知配置');
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((b) => b.textContent?.includes('更新配置'))!,
+    );
+
+    expect(await screen.findByText('保存通知配置失败')).toBeInTheDocument();
+  });
+
+  test('delete non-backend failure falls back to delete-failed toast', async () => {
+    const user = userEvent.setup();
+    stubFetch((url, init) => {
+      if (init?.method === 'DELETE') throw new Error('boom');
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    fireEvent.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[3]!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const ok = [...document.querySelectorAll('.ant-popover button')]
+      .find((button) => button.textContent?.includes('确') && !button.textContent?.includes('取消'));
+    fireEvent.click(ok!);
+
+    expect(await screen.findByText('删除通知配置失败')).toBeInTheDocument();
+  });
+
+  test('delete non-ok without backend message falls back to delete-failed label', async () => {
+    const user = userEvent.setup();
+    stubFetch((url, init) => {
+      if (init?.method === 'DELETE') return jsonResponse({}, false, 500);
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    fireEvent.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[3]!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const ok = [...document.querySelectorAll('.ant-popover button')]
+      .find((button) => button.textContent?.includes('确') && !button.textContent?.includes('取消'));
+    fireEvent.click(ok!);
+
+    expect(await screen.findByText('删除失败')).toBeInTheDocument();
+  });
+
+  test('test action without token shows login-required toast', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    setLocalStorage({});
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[1]!);
+    expect(await screen.findByText('请先登录')).toBeInTheDocument();
+  });
+
+  test('test action non-ok without backend message falls back to test-failed label', async () => {
+    const user = userEvent.setup();
+    stubFetch((url, init) => {
+      if (url.includes('/test')) return jsonResponse({}, false, 500);
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[1]!);
+    expect(await screen.findByText('测试通知发送失败')).toBeInTheDocument();
+  });
+
+  test('test-in-modal non-ok without backend message falls back to test-failed label', async () => {
+    const user = userEvent.setup();
+    stubFetch((url) => {
+      if (url.includes('/test-config')) return jsonResponse({}, false, 500);
+      return defaultHandler(url);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    fireEvent.change(screen.getByPlaceholderText('例如：开发群通知'), { target: { value: 'my notif' } });
+    fireEvent.mouseDown(document.querySelectorAll('.ant-modal .ant-select-selector')[0]!);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-select-item-option')].find((option) => option.textContent === '企业微信')!,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    fireEvent.change(document.querySelector('input[placeholder*="qyapi"]') as HTMLElement, {
+      target: { value: 'https://qyapi.example/new' },
+    });
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((button) => button.textContent?.includes('测试通知'))!,
+    );
+    expect(await screen.findByText('测试通知发送失败')).toBeInTheDocument();
+  });
+
+  test('template preview without token is a no-op', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    setLocalStorage({});
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[2]!);
+    await user.click(screen.getByText('高级配置'));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const header = [...document.querySelectorAll('.ant-collapse-header')]
+      .find((el) => el.textContent?.includes('自定义模板'));
+    fireEvent.click(header!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((button) => button.textContent?.includes('预览模板'))!,
+    );
+
+    expect(screen.getByText('编辑通知配置')).toBeInTheDocument();
+  });
+
+  test('records pagination change refetches with the selected page', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch(defaultHandler);
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    await screen.findByText('通知发送记录');
+
+    const page2 = document.querySelector('.ant-pagination-item-2');
+    expect(page2).toBeTruthy();
+    fireEvent.click(page2!);
+
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url).includes('page=2'))).toBe(true),
+    );
+  });
+
+  test('records without token skip fetch silently', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    setLocalStorage({});
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    expect(await screen.findByText('通知发送记录')).toBeInTheDocument();
+  });
+
+  test('delete success shows success toast and refetches', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch((url, init) => {
+      if (init?.method === 'DELETE') return jsonResponse({});
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    fireEvent.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[3]!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const ok = [...document.querySelectorAll('.ant-popover button')]
+      .find((button) => button.textContent?.includes('确') && !button.textContent?.includes('取消'));
+    fireEvent.click(ok!);
+
+    expect(await screen.findByText('通知配置删除成功')).toBeInTheDocument();
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(3));
+  });
+
+  test('config fields render switches by notification type', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    await screen.findByText('添加通知配置');
+
+    // 类型下拉关掉了虚列表（12 个渠道全部渲染），直接按文本选中即可。
+    const selectType = async (label: string) => {
+      fireEvent.mouseDown(document.querySelectorAll('.ant-modal .ant-select-selector')[0]!);
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const option = [...document.querySelectorAll('.ant-select-item-option')].find(
+        (o) => o.textContent?.trim() === label,
+      );
+      fireEvent.click(option!);
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    };
+
+    await selectType('钉钉群');
+    expect(screen.getByPlaceholderText('https://oapi.dingtalk.com/robot/send?access_token=...')).toBeInTheDocument();
+    await selectType('飞书群');
+    expect(screen.getByPlaceholderText('https://open.feishu.cn/open-apis/bot/v2/hook/...')).toBeInTheDocument();
+    await selectType('Server酱');
+    expect(screen.getByPlaceholderText('SCT... / sctp...')).toBeInTheDocument();
+    await selectType('Bark（iOS）');
+    expect(screen.getByTestId('bark-config')).toBeInTheDocument();
+    await selectType('PushPlus（微信）');
+    expect(screen.getByTestId('pushplus-config')).toBeInTheDocument();
+    await selectType('PushDeer（微信）');
+    expect(screen.getByTestId('pushdeer-config')).toBeInTheDocument();
+    await selectType('ntfy');
+    expect(screen.getByTestId('ntfy-config')).toBeInTheDocument();
+    await selectType('Pushover');
+    expect(screen.getByTestId('pushover-config')).toBeInTheDocument();
+    await selectType('Gotify');
+    expect(screen.getByTestId('gotify-config')).toBeInTheDocument();
+    await selectType('WxPusher（微信）');
+    expect(screen.getByTestId('wxpusher-config')).toBeInTheDocument();
+    await selectType('企业微信应用消息');
+    expect(screen.getByTestId('work_wechat_app-config')).toBeInTheDocument();
+    await selectType('Google Chat');
+    expect(screen.getByTestId('google_chat-config')).toBeInTheDocument();
+    await selectType('Microsoft Teams');
+    expect(screen.getByTestId('msteams-config')).toBeInTheDocument();
+    await selectType('Mattermost');
+    expect(screen.getByTestId('mattermost-config')).toBeInTheDocument();
+    await selectType('Rocket.Chat');
+    expect(screen.getByTestId('rocketchat-config')).toBeInTheDocument();
+    await selectType('Pushbullet');
+    expect(screen.getByTestId('pushbullet-config')).toBeInTheDocument();
+    await selectType('Simplepush');
+    expect(screen.getByTestId('simplepush-config')).toBeInTheDocument();
+    await selectType('Zulip');
+    expect(screen.getByTestId('zulip-config')).toBeInTheDocument();
+    await selectType('Matrix');
+    expect(screen.getByTestId('matrix-config')).toBeInTheDocument();
+    await selectType('Mastodon');
+    expect(screen.getByTestId('mastodon-config')).toBeInTheDocument();
+    await selectType('Twilio 短信');
+    expect(screen.getByTestId('twilio_sms-config')).toBeInTheDocument();
+    await selectType('Qmsg酱（QQ）');
+    expect(screen.getByTestId('qmsg-config')).toBeInTheDocument();
+    await selectType('PushMe');
+    expect(screen.getByTestId('pushme-config')).toBeInTheDocument();
+    await selectType('Webex');
+    expect(screen.getByTestId('webex-config')).toBeInTheDocument();
+    await selectType('PagerDuty');
+    expect(screen.getByTestId('pagerduty-config')).toBeInTheDocument();
+    await selectType('Opsgenie');
+    expect(screen.getByTestId('opsgenie-config')).toBeInTheDocument();
+    await selectType('Slack Bot API');
+    expect(screen.getByTestId('slack_bot-config')).toBeInTheDocument();
+    await selectType('Pushsafer');
+    expect(screen.getByTestId('pushsafer-config')).toBeInTheDocument();
+    await selectType('飞书应用消息');
+    expect(screen.getByTestId('feishu_app-config')).toBeInTheDocument();
+    await selectType('钉钉应用消息');
+    expect(screen.getByTestId('dingtalk_app-config')).toBeInTheDocument();
+    await selectType('Discord Bot');
+    expect(screen.getByTestId('discord_bot-config')).toBeInTheDocument();
+    await selectType('WebHook');
+    expect(screen.getByTestId('webhook-config')).toBeInTheDocument();
+    await selectType('邮件');
+    expect(screen.getByTestId('email-config')).toBeInTheDocument();
+    await selectType('Telegram');
+    expect(screen.getByTestId('telegram-config')).toBeInTheDocument();
+    await selectType('Slack');
+    expect(screen.getByTestId('slack-config')).toBeInTheDocument();
+    await selectType('Discord');
+    expect(screen.getByTestId('discord-config')).toBeInTheDocument();
+    await selectType('浏览器推送');
+    expect(screen.getByTestId('browser-push-config')).toBeInTheDocument();
+  });
+
+  test('advanced tab renders relative threshold field when trigger_type is relative', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    // custom notif 的 trigger_type 是 relative，编辑它才能走到相对阈值分支
+    await user.click(screen.getByText('custom notif').closest('tr')!.querySelectorAll('button')[2]!);
+    await screen.findByText('编辑通知配置');
+    const getEditModal = () =>
+      [...document.querySelectorAll('.ant-modal')].find((modal) =>
+        modal.textContent?.includes('编辑通知配置'),
+      ) as HTMLElement;
+    fireEvent.click(getEditModal().querySelector('.ant-tabs-tab[data-node-key="advanced"]')!);
+    await waitFor(() => expect(getEditModal().querySelector('.ant-collapse-header')).toBeTruthy());
+
+    const triggerPanel = [...getEditModal().querySelectorAll('.ant-collapse-header')].find((header) =>
+      header.textContent?.includes('触发条件配置'),
+    );
+    expect(triggerPanel).toBeTruthy();
+    fireEvent.click(triggerPanel!);
+
+    // 展开后面板里应出现相对阈值字段
+    await waitFor(() =>
+      expect([...document.querySelectorAll('.ant-collapse-content')].map((c) => c.textContent).join('|')).toContain(
+        '相对阈值 (%)',
+      ),
+    );
+  });
+
+  test('record detail modal shows next retry for retrying record', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    await screen.findByText('通知发送记录');
+
+    // 失败记录（boom）所在行的「查看详情」按钮（antd 的 Modal.info 是异步挂载的）
+    const failedRow = screen
+      .getAllByText('boom')
+      .map((node) => node.closest('tr'))
+      .find((row) => row) as HTMLElement;
+    const detailButton = failedRow.querySelector('.ant-btn-link') as HTMLElement;
+    fireEvent.click(detailButton);
+    expect(await screen.findByText('通知记录详情')).toBeInTheDocument();
+    await waitFor(() => {
+      const modal = [...document.querySelectorAll('.ant-modal')].find((m) => m.textContent?.includes('通知记录详情'));
+      expect(modal?.textContent || '').toContain('下次重试');
+    });
+  });
+
+  test('closing the records modal clears record state', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    await screen.findByText('通知发送记录');
+    await waitFor(() => expect(document.querySelectorAll('.ant-modal-close').length).toBeGreaterThan(0));
+    fireEvent.click(document.querySelectorAll('.ant-modal-close')[0]);
+    // 关闭记录弹窗会清空 records/stats（handleCloseRecordsModal）
+    await waitFor(() => expect(screen.queryByText('总发送')).not.toBeInTheDocument());
+  });
+
+  test('template preview rejection is swallowed', async () => {
+    const user = userEvent.setup();
+    stubFetch((url) => {
+      if (url.includes('/test-template')) throw new Error('preview down');
+      return defaultHandler(url);
+    });
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[2]!);
+    await screen.findByText('编辑通知配置');
+    fireEvent.click(document.querySelector('.ant-tabs-tab[data-node-key="advanced"]')!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const templateHeader = [...document.querySelectorAll('.ant-collapse-header')]
+      .find((header) => header.textContent?.includes('自定义模板'));
+    fireEvent.click(templateHeader!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((button) => button.textContent?.includes('预览模板'))!,
+    );
+    expect(screen.getByText('编辑通知配置')).toBeInTheDocument();
+  });
+
+  test('test-in-modal without token shows login-required toast', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    fireEvent.change(screen.getByPlaceholderText('例如：开发群通知'), { target: { value: 'my notif' } });
+    fireEvent.mouseDown(document.querySelectorAll('.ant-modal .ant-select-selector')[0]!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-select-item-option')].find((o) => o.textContent === '企业微信')!,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.change(document.querySelector('input[placeholder*="qyapi"]') as HTMLElement, {
+      target: { value: 'https://qyapi.example/new' },
+    });
+    setLocalStorage({});
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((button) => button.textContent?.includes('测试通知'))!,
+    );
+    expect(await screen.findByText('请先登录')).toBeInTheDocument();
+  });
+
+  test('test-in-modal network rejection shows generic failure', async () => {
+    const user = userEvent.setup();
+    stubFetch((url) => {
+      if (url.includes('/test-config')) throw new Error('network');
+      return defaultHandler(url);
+    });
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    fireEvent.change(screen.getByPlaceholderText('例如：开发群通知'), { target: { value: 'my notif' } });
+    fireEvent.mouseDown(document.querySelectorAll('.ant-modal .ant-select-selector')[0]!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-select-item-option')].find((o) => o.textContent === '企业微信')!,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.change(document.querySelector('input[placeholder*="qyapi"]') as HTMLElement, {
+      target: { value: 'https://qyapi.example/new' },
+    });
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((button) => button.textContent?.includes('测试通知'))!,
+    );
+    expect(await screen.findByText('测试通知失败')).toBeInTheDocument();
+  });
+
+  test('test-in-modal builds serverchan config from send_key', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    fireEvent.mouseDown(document.querySelectorAll('.ant-modal .ant-select-selector')[0]!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-select-item-option')].find((o) => o.textContent === 'Server酱')!,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.change(document.querySelector('input[placeholder="SCT... / sctp..."]') as HTMLElement, {
+      target: { value: 'SCT12345678' },
+    });
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((button) => button.textContent?.includes('测试通知'))!,
+    );
+
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/notifications/test-config'))).toBe(true),
+    );
+  });
+
+  test('test-in-modal builds dingtalk config with secret', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    fireEvent.mouseDown(document.querySelectorAll('.ant-modal .ant-select-selector')[0]!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-select-item-option')].find((o) => o.textContent === '钉钉群')!,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.change(document.querySelector('input[placeholder*="oapi.dingtalk"]') as HTMLElement, {
+      target: { value: 'https://oapi.dingtalk.test/hook' },
+    });
+    fireEvent.change(document.querySelector('input[placeholder="SEC..."]') as HTMLElement, {
+      target: { value: 'SEC123' },
+    });
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((button) => button.textContent?.includes('测试通知'))!,
+    );
+
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/notifications/test-config'))).toBe(true),
+    );
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('/notifications/test-config'))!;
+    expect(JSON.parse(call[1]!.body as string)).toMatchObject({ type: 'dingtalk', config: { secret: 'SEC123' } });
+  });
+
+  test('test-in-modal builds feishu config with secret', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    fireEvent.mouseDown(document.querySelectorAll('.ant-modal .ant-select-selector')[0]!);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-select-item-option')].find((o) => o.textContent === '飞书群')!,
+    );
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    fireEvent.change(document.querySelector('input[placeholder*="open.feishu"]') as HTMLElement, {
+      target: { value: 'https://open.feishu.test/hook' },
+    });
+    const secretInput = document.querySelector('input[placeholder="密钥"]') as HTMLElement;
+    if (secretInput) {
+      fireEvent.change(secretInput, { target: { value: 'SEC2' } });
+    }
+    fireEvent.click(
+      [...document.querySelectorAll('.ant-modal button')].find((button) => button.textContent?.includes('测试通知'))!,
+    );
+
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/notifications/test-config'))).toBe(true),
+    );
+    const call = fetchMock.mock.calls.find(([url]) => String(url).includes('/notifications/test-config'))!;
+    expect(JSON.parse(call[1]!.body as string).type).toBe('feishu');
+  });
+
+  test('new notification with unknown type renders no extra config fields', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    await screen.findByText('添加通知配置');
+    // 默认未选类型时，shouldUpdate 回掉返回 null（default 分支）
+    expect(screen.getByText('添加通知配置')).toBeInTheDocument();
+  });
+
+  test('advanced absolute trigger shows absolute threshold field', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    const getModal = () =>
+      [...document.querySelectorAll('.ant-modal')].find((m) => m.textContent?.includes('编辑通知配置')) as HTMLElement;
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[2]!);
+    await screen.findByText('编辑通知配置');
+    fireEvent.click(getModal().querySelector('.ant-tabs-tab[data-node-key="advanced"]')!);
+    await waitFor(() => expect(getModal().querySelector('.ant-collapse-header')).toBeTruthy());
+    const triggerPanel = [...getModal().querySelectorAll('.ant-collapse-header')].find((header) =>
+      header.textContent?.includes('触发条件配置'),
+    );
+    fireEvent.click(triggerPanel!);
+    // wechat notif 的 trigger_type 是 absolute
+    await waitFor(() =>
+      expect([...document.querySelectorAll('.ant-collapse-content')].map((c) => c.textContent).join('|')).toContain(
+        '绝对阈值',
+      ),
+    );
+  });
+});

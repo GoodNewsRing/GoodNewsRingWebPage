@@ -313,3 +313,190 @@
     padding: 16px !important;
   }
 }
+
+/* ===== 桌面聚合区：指标趋势 / 今日事件 / 通知健康度 ===== */
+.dashboard-widget-section {
+  margin-bottom: 32px;
+}
+
+.widget-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.widget-subtitle {
+  font-size: 12px;
+  font-weight: 400;
+  color: #8c8c8c;
+}
+
+.dashboard-trend-card,
+.dashboard-today-card,
+.dashboard-notify-card {
+  background: #ffffff !important;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  height: 100%;
+}
+
+/* 两张并排卡片不应该被同行较高者撑出一片空白：让趋势卡自己按内容高度走。 */
+.dashboard-trend-card,
+.dashboard-today-card,
+.dashboard-notify-card {
+  height: auto;
+}
+
+.dashboard-notify-card .ant-card-body {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.dashboard-notify-card .ant-empty {
+  margin: 8px 0;
+}
+
+.dashboard-notify-card .ant-empty-image {
+  height: 32px;
+  margin-bottom: 4px;
+}
+
+.trend-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.trend-tile {
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  padding: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.trend-tile:hover {
+  border-color: #d8272b;
+  box-shadow: 0 2px 10px rgba(216, 39, 43, 0.12);
+}
+
+.trend-tile-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.trend-name {
+  font-weight: 600;
+  color: #262626;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trend-product {
+  font-size: 12px;
+  color: #8c8c8c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 50%;
+}
+
+.trend-tile-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.trend-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #262626;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.trend-unit {
+  font-size: 12px;
+  font-weight: 400;
+  color: #8c8c8c;
+  margin-left: 2px;
+}
+
+.trend-change {
+  font-size: 12px;
+  margin-left: 6px;
+  font-weight: 600;
+}
+
+.trend-change.up { color: #c0202a; }
+.trend-change.down { color: #8c8c8c; }
+
+.spark-line {
+  flex: 0 0 auto;
+}
+
+/* 今日事件 */
+.today-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px dashed #f0f0f0;
+  color: #595959;
+}
+
+.today-row:last-child { border-bottom: none; }
+
+.today-num {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  color: #262626;
+}
+
+.today-num.up { color: #c0202a; }
+.today-num.down { color: #8c8c8c; }
+
+/* 通知健康度 */
+.health-rows { display: flex; flex-direction: column; gap: 2px; }
+
+.health-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  color: #595959;
+}
+
+.health-row .health-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: #262626;
+}
+
+.health-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.health-dot.good { background: #2f6b4f; }
+.health-dot.warn { background: #a35a00; }
+.health-dot.bad { background: #c0202a; }
+.health-dot.muted { background: #bfbfbf; }
+
+@media (max-width: 768px) {
+  .trend-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.dashboard-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

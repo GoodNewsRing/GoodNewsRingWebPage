@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Row, Col, Typography, Button, message, Spin, Tooltip } from 'antd';
-import { SoundOutlined, MutedOutlined, SettingOutlined, ArrowLeftOutlined, BgColorsOutlined } from '@ant-design/icons';
+import { SoundOutlined, MutedOutlined, SettingOutlined, ArrowLeftOutlined, BgColorsOutlined, BellOutlined } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
 import { MetricCard } from '../components/metrics';
 import EventList from '../components/EventList';
@@ -24,6 +24,17 @@ import {
   ScreenEventPayload,
 } from '../utils/websocket/messageProtocol';
 import { getLocalizedThemeName } from '../utils/themeI18n';
+import {
+  normalizeActions,
+  runActions,
+  speakWithBrowser,
+  resolveAudioUrl,
+  sendBrowserNotification,
+  type ActionExecutorDeps,
+  type AudioConfigPayload,
+  type ClientAction,
+} from '../utils/audioPlayback';
+import { playBuiltinSound } from '../utils/soundSynth';
 import './ProductDashboard.css';
 import '../styles/themes/neon-tech.css';
 
@@ -88,9 +99,21 @@ const getDeterministicAutoStyle = (productId: number): DeterministicAutoStyle =>
   return { themeId, backgroundUrl, opacity };
 };
 
+// 动作执行是「页内单声道」：同一次指标变化可能同时带来多条提醒，若各自
+// 并发播放就会互相盖住。这里把同一页面实例上的声音类执行串成一条链。
+// 队列挂在组件实例上（useRef），组件卸载即丢弃，不跨页面/不跨测试累积。
+function createActionQueue() {
+  let chain: Promise<void> = Promise.resolve();
+  return (actions: ClientAction[], deps: ActionExecutorDeps): void => {
+    chain = chain
+      .catch(() => undefined)
+      .then(() => runActions(actions, deps))
+      .catch(() => undefined);
+  };
+}
+
 const ProductDashboardContent: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { currentTheme, isPreviewMode, previewTheme, confirmPreview, cancelPreview, effectSettings, switchTheme } = useTheme();
@@ -111,6 +134,10 @@ const ProductDashboardContent: React.FC = () => {
   const productRef = useRef<Product | null>(null);
   const metricsRef = useRef<Metric[]>([]);
   const isVoiceEnabledRef = useRef<boolean>(true);
+  const queueActionsRef = useRef(createActionQueue());
+  const [notifyPermission, setNotifyPermission] = useState<NotificationPermission | 'unsupported'>(
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported',
+  );
 
   // 更新 refs 以便在回调中使用最新值
   useEffect(() => {
@@ -306,113 +333,13 @@ const ProductDashboardContent: React.FC = () => {
     }
   };
 
-  // 语音播报功能
+  // 语音播报功能（音色选择走统一实现，按语言 + 音色名近似匹配）
   const speakMessage = (text: string) => {
     if (!isVoiceEnabled || !speechSynthesisRef.current) {
       return;
     }
-
-    // 停止当前播放的语音
     speechSynthesisRef.current.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    // 设置语音参数
-    utterance.lang = 'zh-CN'; // 中文
-    utterance.rate = 1; // 语速
-    utterance.pitch = 1; // 音调
-    utterance.volume = 1; // 音量
-
-    // 尝试选择中文语音
-    const voices = speechSynthesisRef.current.getVoices();
-    const chineseVoice = voices.find(voice =>
-      voice.lang.includes('zh') || voice.name.includes('Chinese')
-    );
-    if (chineseVoice) {
-      utterance.voice = chineseVoice;
-    }
-
-    speechSynthesisRef.current.speak(utterance);
-  };
-
-  // 使用指定语音类型播报消息
-  const speakMessageWithVoice = (text: string, voiceType?: string) => {
-    console.log(t('productDashboard.startVoice'), { text, voiceType, isVoiceEnabled });
-
-    if (!isVoiceEnabled || !speechSynthesisRef.current) {
-      console.log(t('productDashboard.voiceSkipped'), { isVoiceEnabled, hasSpeechSynthesis: !!speechSynthesisRef.current });
-      return;
-    }
-
-    // 停止当前播放的语音
-    speechSynthesisRef.current.cancel();
-
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    // 设置语音参数
-    utterance.lang = 'zh-CN'; // 中文
-    utterance.rate = 1; // 语速
-    utterance.pitch = 1; // 音调
-    utterance.volume = 1; // 音量
-
-    // 尝试选择指定的语音类型
-    const voices = speechSynthesisRef.current.getVoices();
-    console.log(t('productDashboard.availableVoices'), voices.map(v => ({ name: v.name, lang: v.lang })));
-
-    let selectedVoice = null;
-
-    if (voiceType) {
-      console.log(t('productDashboard.tryMatchVoice'), voiceType);
-      // 首先尝试精确匹配语音类型ID
-      selectedVoice = voices.find(voice => voice.name === voiceType);
-      console.log(t('productDashboard.exactMatch'), selectedVoice?.name || t('productDashboard.notFound'));
-
-      if (!selectedVoice) {
-        // 如果没有找到，尝试模糊匹配
-        if (voiceType.includes('Xiaoxiao') || voiceType.includes('Xiaoxiao')) {
-          selectedVoice = voices.find(voice =>
-            voice.lang.includes('zh') && voice.name.toLowerCase().includes('female')
-          );
-          console.log(t('productDashboard.femaleMatch'), selectedVoice?.name || t('productDashboard.notFound'));
-        } else if (voiceType.includes('Yunxi') || voiceType.includes('Yunxi')) {
-          selectedVoice = voices.find(voice =>
-            voice.lang.includes('zh') && voice.name.toLowerCase().includes('male')
-          );
-          console.log(t('productDashboard.maleMatch'), selectedVoice?.name || t('productDashboard.notFound'));
-        }
-      }
-    }
-
-    // 如果没有找到指定语音，使用默认中文语音
-    if (!selectedVoice) {
-      selectedVoice = voices.find(voice =>
-        voice.lang.includes('zh') || voice.name.includes('Chinese')
-      );
-      console.log(t('productDashboard.defaultChineseVoice'), selectedVoice?.name || t('productDashboard.notFound'));
-    }
-
-    if (selectedVoice) {
-      utterance.voice = selectedVoice;
-      console.log(t('productDashboard.usingVoice'), selectedVoice.name);
-    } else {
-      console.log(t('productDashboard.noSuitableVoice'));
-    }
-
-    // 添加事件监听器来调试语音播报
-    utterance.onstart = () => {
-      console.log(t('productDashboard.voiceStarted'));
-    };
-
-    utterance.onend = () => {
-      console.log(t('productDashboard.voiceEnded'));
-    };
-
-    utterance.onerror = (event) => {
-      console.error(t('productDashboard.voiceError'), event);
-    };
-
-    console.log(t('productDashboard.startVoice'));
-    speechSynthesisRef.current.speak(utterance);
+    void speakWithBrowser(text, undefined, speechSynthesisRef.current);
   };
 
   // 更新指标历史数据（用于折线图实时更新）
@@ -446,35 +373,50 @@ const ProductDashboardContent: React.FC = () => {
     });
   }, []);
 
-  // 触发视觉特效
-  const triggerVisualEffect = useCallback((metricIndex: number, changeType: 'increase' | 'decrease') => {
-    // 添加页面闪烁效果
+  // 按强度触发视觉特效。动作里的 visual 与事件的默认反馈都落在这一处。
+  const triggerVisualByIntensity = useCallback((intensity: string, direction: 'increase' | 'decrease' = 'increase') => {
     const dashboard = document.querySelector('.product-dashboard');
-    if (dashboard) {
-      dashboard.classList.add(`flash-${changeType}`);
-      setTimeout(() => {
-        dashboard.classList.remove(`flash-${changeType}`);
-      }, 1000);
-    }
-
-    // 添加指标卡片特效
     const metricCards = document.querySelectorAll('.metric-card');
-    if (metricCards[metricIndex]) {
-      metricCards[metricIndex].classList.add(`pulse-${changeType}`);
-      setTimeout(() => {
-        metricCards[metricIndex].classList.remove(`pulse-${changeType}`);
-      }, 2000);
+    const firstCard = metricCards[0] as HTMLElement | undefined;
+
+    if (intensity === 'subtle') {
+      if (firstCard) {
+        firstCard.classList.add(`pulse-${direction}`);
+        setTimeout(() => firstCard.classList.remove(`pulse-${direction}`), 1500);
+      }
+      return;
     }
 
-    // 添加全屏特效（如果是重要指标增长）
-    if (changeType === 'increase') {
-      const body = document.body;
-      body.classList.add('celebration-effect');
-      setTimeout(() => {
-        body.classList.remove('celebration-effect');
-      }, 3000);
+    // 下降到「庆祝」强度时不做全屏庆祝，只闪红，避免坏消息也放烟花。
+    if (intensity === 'celebrate' && direction === 'increase') {
+      document.body.classList.add('celebration-effect');
+      setTimeout(() => document.body.classList.remove('celebration-effect'), 3000);
+    }
+
+    if (dashboard) {
+      const cls =
+        direction === 'decrease' ? 'flash-decrease'
+          : intensity === 'celebrate' ? 'flash-critical'
+            : 'flash-increase';
+      dashboard.classList.add(cls);
+      setTimeout(() => dashboard.classList.remove(cls), intensity === 'celebrate' ? 2000 : 1200);
     }
   }, []);
+
+  // 播放一个音频文件（自定义上传或历史路径）
+  const playAudioFile = useCallback(async (url: string) => {
+    try {
+      const resolved = resolveAudioUrl({ kind: 'legacy', url });
+      const audio = new Audio(resolved);
+      await audio.play();
+      await new Promise<void>((resolve) => {
+        audio.onended = () => resolve();
+        audio.onerror = () => resolve();
+      });
+    } catch (error) {
+      console.error(t('productDashboard.audioPlayFailed'), error);
+    }
+  }, [t]);
 
   // 处理大屏事件
   const handleScreenEvent = useCallback((payload: ScreenEventPayload) => {
@@ -500,30 +442,69 @@ const ProductDashboardContent: React.FC = () => {
       }
     }
 
-    // 检查是否有音频配置
-    if (payload.audio_config && isVoiceEnabledRef.current) {
-      console.log(t('productDashboard.audioConfig'), payload.audio_config);
+    // 事件 → 动作：后端下发 audio_plans[].actions（声音/语音/视觉/通知）。
+    // audio_config 只有旧版前端才读，这里当兜底。
+    const rawPlans = (payload as { audio_plans?: unknown }).audio_plans as
+      | Array<{ actions?: ClientAction[] }>
+      | undefined;
+    const actions = normalizeActions(
+      payload.audio_config as unknown as AudioConfigPayload,
+      rawPlans,
+    );
 
-      if (payload.audio_config.type === 'speech' && payload.audio_config.text) {
-        // 自定义语音播报
-        console.log(t('productDashboard.customVoiceBroadcast'), payload.audio_config.text, t('productDashboard.voiceType'), payload.audio_config.voice_type);
-        speakMessageWithVoice(payload.audio_config.text, payload.audio_config.voice_type);
-      } else if (payload.audio_config.type === 'audio_file' && payload.audio_config.file_url) {
-        // 音频文件播放
-        console.log(t('productDashboard.playAudioFile'), payload.audio_config.file_url);
-        const audio = new Audio(payload.audio_config.file_url);
-        audio.play().catch(err => console.error(t('productDashboard.audioPlayFailed'), err));
-      }
-    } else {
+    // 动作列表为空不代表「没有视觉反馈」：配了提醒但本次被静默期抑制、
+    // 或提醒里只有声音而语音开关关闭时，actions 都是空的。此时仍要补一次
+    // 事件级视觉反馈（下降时按闪红处理），否则大屏对坏消息毫无动静。
+    if (actions.length === 0) {
       console.log(t('productDashboard.skipVoiceBroadcast'), {
-        hasAudioConfig: !!payload.audio_config,
-        isVoiceEnabled: isVoiceEnabledRef.current,
-        reason: !payload.audio_config ? t('productDashboard.noAudioConfig') : t('productDashboard.voiceDisabledReason')
+        hasAudioConfig: false,
+        isVoiceEnabled: true,
+        reason: t('productDashboard.noAudioConfig'),
       });
+      const direction: 'increase' | 'decrease' = (payload.change ?? 0) < 0 ? 'decrease' : 'increase';
+      const intensity =
+        payload.priority === 'critical' ? 'celebrate'
+          : payload.priority === 'important' ? 'notice'
+            : 'subtle';
+      if (payload.change) triggerVisualByIntensity(intensity, direction);
+      return;
     }
-  }, [speakMessageWithVoice]);
+
+    // 视觉与通知不属于「音频」，即使语音开关关闭也照常执行。
+    // runActions 只知道动作本身、不知道变化方向；visual 动作用事件方向作为默认值，
+    // 否则下降告警会被当成增长做全屏庆祝（坏消息放烟花）。
+    const eventDirection: 'increase' | 'decrease' =
+      (payload.change ?? 0) < 0 ? 'decrease' : 'increase';
+    queueActionsRef.current(actions, {
+      speak: isVoiceEnabledRef.current
+        ? (text, voice) => speakWithBrowser(text, voice, speechSynthesisRef.current)
+        : undefined,
+      playSound: isVoiceEnabledRef.current ? (url) => playAudioFile(url) : undefined,
+      playBuiltin: isVoiceEnabledRef.current ? (id) => playBuiltinSound(id) : undefined,
+      visual: (intensity) => triggerVisualByIntensity(intensity, eventDirection),
+      notify: (title, body) => sendBrowserNotification(title, body),
+      toast: (title, body) => { if (body || title) message.info(body || title); },
+    });
+
+    // 事件级的默认视觉反馈：动作里没有显式 visual 时，按变化方向与优先级补一次，
+    // 让「任何增长都有动静」，同时保留后端按幅度给出的 critical/important 强度。
+    // 若配置里已有 visual 动作，上面已经执行过，这里不再叠加。
+    const hasVisualAction = actions.some((a) => a.kind === 'visual');
+    if (!hasVisualAction && payload.change) {
+      const direction = payload.change > 0 ? 'increase' : 'decrease';
+      const intensity =
+        payload.priority === 'critical' ? 'celebrate'
+          : payload.priority === 'important' ? 'notice'
+            : 'subtle';
+      triggerVisualByIntensity(intensity, direction);
+    }
+  }, [t, playAudioFile, triggerVisualByIntensity]);
 
   // 处理指标更新
+  //
+  // metric_update 只负责刷新数字、折线图与指标卡脉冲。声音、语音、浏览器通知
+  // 这些「动作」一律由 screen_event 驱动：后端每次变化同时下发两类消息，
+  // 若这里也播报一次，同一次变化会响两遍。因此本函数不再直接调用 speakMessage。
   const handleMetricUpdate = useCallback((payload: MetricUpdatePayload) => {
     const { metric_name, new_value, change, metric_id } = payload;
 
@@ -561,45 +542,13 @@ const ProductDashboardContent: React.FC = () => {
 
         // 同时更新折线图历史数据
         updateMetricHistory(metricIdToUpdate, new_value);
-
-        // 触发视觉特效
-        triggerVisualEffect(metricIndex, change > 0 ? 'increase' : 'decrease');
       } else {
         console.log(t('productDashboard.metricNotFound'), displayName, t('productDashboard.availableMetrics'), prevMetrics.map(m => m.name));
       }
 
       return updatedMetrics;
     });
-
-    // 语音播报
-    const currentProduct = productRef.current;
-    if (isVoiceEnabledRef.current && currentProduct) {
-      let voiceMessage = '';
-      if (metric_name === 'github_stars') {
-        if (change > 0) {
-          voiceMessage = l(
-            `Project ${currentProduct.name} gained ${change} stars. Great news!`,
-            `Project ${currentProduct.name} gained ${change} stars. Great news!`
-          );
-        } else if (change < 0) {
-          voiceMessage = l(
-            `Project ${currentProduct.name} lost ${Math.abs(change)} stars.`,
-            `Project ${currentProduct.name} lost ${Math.abs(change)} stars.`
-          );
-        }
-      } else {
-        if (change > 0) {
-          voiceMessage = l(`${displayName} increased by ${change}. Great job!`, `${displayName} increased by ${change}. Great job!`);
-        } else if (change < 0) {
-          voiceMessage = l(`${displayName} decreased by ${Math.abs(change)}.`, `${displayName} decreased by ${Math.abs(change)}.`);
-        }
-      }
-
-      if (voiceMessage) {
-        speakMessage(voiceMessage);
-      }
-    }
-  }, [updateMetricHistory, triggerVisualEffect, speakMessage]);
+  }, [updateMetricHistory]);
 
   // 处理 WebSocket 消息
   const handleWebSocketMessage = useCallback((wsMessage: WebSocketMessage) => {
@@ -679,6 +628,25 @@ const ProductDashboardContent: React.FC = () => {
       }
     };
   }, [id]);
+
+  // 申请浏览器通知权限（browser_ping 动作需要它才会弹出）
+  const requestNotifyPermission = async () => {
+    if (!('Notification' in window)) {
+      message.warning(t('productDashboard.notifyUnsupported', 'This browser does not support notifications'));
+      return;
+    }
+    try {
+      const result = await Notification.requestPermission();
+      setNotifyPermission(result);
+      if (result === 'granted') {
+        message.success(t('productDashboard.notifyGranted', 'Browser notifications enabled'));
+      } else {
+        message.info(t('productDashboard.notifyDenied', 'Notifications were not allowed'));
+      }
+    } catch {
+      message.error(t('productDashboard.notifyFailed', 'Could not request notification permission'));
+    }
+  };
 
   // 切换语音开关
   const toggleVoice = async () => {
@@ -823,6 +791,21 @@ const ProductDashboardContent: React.FC = () => {
                   </Button>
                 </Tooltip>
 
+                {/* 浏览器通知授权 */}
+                {notifyPermission !== 'granted' && notifyPermission !== 'unsupported' && (
+                  <Tooltip title={t('productDashboard.notifyTooltip', 'Allow browser notifications for metric events')}>
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<BellOutlined />}
+                      onClick={requestNotifyPermission}
+                      className="toolbar-text-btn"
+                    >
+                      {t('productDashboard.notifyEnable', 'Notifications')}
+                    </Button>
+                  </Tooltip>
+                )}
+
                 {/* 主题入口按钮 */}
                 <Tooltip title={t('productDashboard.themeEntryTooltip')}>
                   <Button
@@ -910,6 +893,8 @@ const ProductDashboardContent: React.FC = () => {
           limit={20}
           showTitle={true}
           height={400}
+          // 已登录时提供「问 AI 为什么没响」入口；匿名大屏保持纯展示。
+          onExplainEvent={localStorage.getItem('token') ? (eventId) => navigate(`/products/${id}/ai?event_id=${eventId}`) : undefined}
         />
       </div>
 
