@@ -737,7 +737,9 @@
       "dataCollectionPlaceholder": "选择数据采集方式",
       "dataCollectionRequired": "请选择数据采集方式",
       "unit": "单位",
-      "unitPlaceholder": "例如：个、次、人"
+      "unitPlaceholder": "例如：个、次、人",
+      "targetValue": "目标值（可选）",
+      "targetValueExtra": "填 0 表示不设目标。设了之后大屏会显示完成度与差值。"
     },
     "options": {
       "htmlScraper": "HTML 页面采集",

@@ -50,8 +50,7 @@ interface Metric {
 }
 
 const MetricEdit: React.FC = () => {
-  const { t, i18n } = useTranslation();
-  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { id, metricId } = useParams<{ id: string; metricId: string }>();
   const [form] = Form.useForm();
@@ -347,8 +346,8 @@ const MetricEdit: React.FC = () => {
               0 表示不设目标；「跨过目标时提醒」用已有的 compare(gt) 条件即可。 */}
           <Form.Item
             name="target_value"
-            label={l('目标值（可选）', 'Target value (optional)')}
-            extra={l('填 0 表示不设目标。设了之后大屏会显示完成度与差值。', 'Leave 0 for no target. The dashboard then shows progress and remaining.')}
+            label={t('metricEdit.form.targetValue')}
+            extra={t('metricEdit.form.targetValueExtra')}
           >
             <InputNumber min={0} style={{ width: '100%' }} placeholder="2000" />
           </Form.Item>

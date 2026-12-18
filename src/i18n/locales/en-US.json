@@ -737,7 +737,9 @@
       "dataCollectionPlaceholder": "Select data collection method",
       "dataCollectionRequired": "Please select data collection method",
       "unit": "Unit",
-      "unitPlaceholder": "e.g., count, times, users"
+      "unitPlaceholder": "e.g., count, times, users",
+      "targetValue": "Target value (optional)",
+      "targetValueExtra": "Leave 0 for no target. The dashboard then shows progress and remaining."
     },
     "options": {
       "htmlScraper": "HTML Page Scraping",
