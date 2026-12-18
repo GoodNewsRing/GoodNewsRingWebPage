@@ -231,7 +231,8 @@
     "healthCheckDesc": "哪些配了但不会响",
     "healthCheckClean": "所有产品配置正常，增长时都会响",
     "healthFix": "修复",
-    "healthMore": "还有 {{count}} 条问题"
+    "healthMore": "还有 {{count}} 条问题",
+    "emptyStartScenario": "一键接入第一个指标"
   },
   "eventList": {
     "recentEvents": "最近事件",

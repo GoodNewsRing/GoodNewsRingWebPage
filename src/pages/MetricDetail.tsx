@@ -33,7 +33,8 @@ import {
   CopyOutlined,
   SendOutlined,
   RobotOutlined,
-  PlayCircleOutlined
+  PlayCircleOutlined,
+  DownloadOutlined
 } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
 import DryRunDrawer from '../components/DryRunDrawer';
@@ -687,6 +688,32 @@ const MetricDetail: React.FC = () => {
             onClick={() => navigate(`/products/${productId}/metrics/${metricId}/alerts`)}
           >
             {l('提醒配置', 'Alert Configuration')}
+          </Button>
+          {/* 导出 CSV：用户要拿数据去汇报/贴周报。带 token 请求由后端返回附件，
+              因此用 fetch + blob，而不是直接开新窗口（新窗口带不了 Authorization 头）。 */}
+          <Button
+            icon={<DownloadOutlined />}
+            onClick={async () => {
+              try {
+                const token = localStorage.getItem('token');
+                const res = await fetch(
+                  `${API_URL}/metrics/${metricId}/history.csv?days=30`,
+                  { headers: { Authorization: `Bearer ${token}` } },
+                );
+                if (!res.ok) throw new Error('export failed');
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `metric-${metricId}-history.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+              } catch {
+                message.error(l('导出失败', 'Export failed'));
+              }
+            }}
+          >
+            {l('导出 CSV', 'Export CSV')}
           </Button>
           {/* 试响：配完提醒后立刻验证「增长时会不会响」，不用等真实增长。 */}
           <Button

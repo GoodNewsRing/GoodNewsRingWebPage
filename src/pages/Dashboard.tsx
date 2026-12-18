@@ -275,7 +275,13 @@ const Dashboard: React.FC = () => {
                 }
               >
                 {!overview.metric_trends || overview.metric_trends.length === 0 ? (
-                  <Empty description={t('dashboard.noMetricData')} image={Empty.PRESENTED_IMAGE_SIMPLE} />
+                  // 空态必须给出下一步：新用户最容易卡在「不知道要去哪」。
+                  // 一键接入是最短路径，因此把它作为主按钮，而不是只放一句「暂无数据」。
+                  <Empty description={t('dashboard.noMetricData')} image={Empty.PRESENTED_IMAGE_SIMPLE}>
+                    <Button type="primary" onClick={() => navigate('/scenarios')}>
+                      {t('dashboard.emptyStartScenario')}
+                    </Button>
+                  </Empty>
                 ) : (
                   <div className="trend-grid">
                     {overview.metric_trends.map((m) => (
