@@ -137,6 +137,8 @@ interface ProductNotification {
   content_template: string;
   max_retries: number;
   retry_interval: number;
+  digest_enabled?: boolean;
+  digest_time?: string;
   total_sent: number;
   success_count: number;
   failure_count: number;
@@ -461,6 +463,8 @@ const ProductNotifications: React.FC = () => {
         trigger_type: notification.trigger_type || 'any_change',
         trigger_threshold: notification.trigger_threshold || 0,
         cooldown_minutes: notification.cooldown_minutes || 0,
+        digest_enabled: notification.digest_enabled ?? false,
+        digest_time: notification.digest_time || '09:00',
         title_template: notification.title_template || '',
         content_template: notification.content_template || '',
         max_retries: notification.max_retries || 3,
@@ -475,6 +479,8 @@ const ProductNotifications: React.FC = () => {
         trigger_type: 'any_change',
         trigger_threshold: 0,
         cooldown_minutes: 0,
+        digest_enabled: false,
+        digest_time: '09:00',
         max_retries: 3,
         retry_interval: 30,
       });
@@ -525,6 +531,8 @@ const ProductNotifications: React.FC = () => {
         trigger_type, trigger_threshold, cooldown_minutes,
         title_template, content_template,
         max_retries, retry_interval,
+        // 每日摘要不是渠道配置，必须作为顶层字段提交，不能混进 config。
+        digest_enabled, digest_time,
         ...configFields
       } = values;
       // 渠道组件用 camelCase 受控，后端结构体是 snake_case，提交前统一折算，
@@ -565,6 +573,8 @@ const ProductNotifications: React.FC = () => {
           content_template: content_template || '',
           max_retries: max_retries && max_retries > 0 ? max_retries : 3,
           retry_interval: retry_interval && retry_interval > 0 ? retry_interval : 30,
+          digest_enabled: Boolean(digest_enabled),
+          digest_time: digest_time || '09:00',
         }),
       });
 
@@ -1722,6 +1732,44 @@ const ProductNotifications: React.FC = () => {
               children: (
                 <div className="form-section advanced-section">
                   {renderTriggerFields()}
+                  <Divider style={{ margin: '16px 0' }} />
+                  {/* 每日摘要：复用这个渠道，每天固定时间推一条昨日汇总。
+                      这是「配完还会回来」的锚点，所以放在高级配置里而不是藏起来。 */}
+                  <Row gutter={24} align="middle">
+                    <Col span={10}>
+                      <Form.Item name="digest_enabled" label={l('每日摘要', 'Daily digest')} valuePropName="checked"
+                        extra={l('每天固定时间推一条昨日汇总（指标变化、触发次数、坏渠道）', 'Send a daily summary: metric deltas, trigger count, broken channels')}>
+                        <Switch checkedChildren={l('开启', 'On')} unCheckedChildren={l('关闭', 'Off')} />
+                      </Form.Item>
+                    </Col>
+                    <Col span={8}>
+                      <Form.Item name="digest_time" label={l('摘要发送时间', 'Digest time')} extra={l('服务器本地时间 HH:MM', 'Server local time, HH:MM')}>
+                        <Input placeholder="09:00" />
+                      </Form.Item>
+                    </Col>
+                    <Col span={6}>
+                      <Button
+                        onClick={async () => {
+                          try {
+                            const token = localStorage.getItem('token');
+                            const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+                            const r = await fetch(`${apiBaseUrl}/api/products/${id}/digest/preview`, {
+                              headers: { Authorization: `Bearer ${token}` },
+                            });
+                            const d = await r.json();
+                            if (!r.ok) { message.error(d.error || l('预览失败', 'Preview failed')); return; }
+                            Modal.info({
+                              title: d.digest.title,
+                              width: 520,
+                              content: <pre style={{ whiteSpace: 'pre-wrap', fontFamily: 'inherit' }}>{d.digest.content}</pre>,
+                            });
+                          } catch { message.error(l('预览失败', 'Preview failed')); }
+                        }}
+                      >
+                        {l('预览摘要', 'Preview digest')}
+                      </Button>
+                    </Col>
+                  </Row>
                   <Divider style={{ margin: '16px 0' }} />
                   {renderTemplateFields()}
                   <Divider style={{ margin: '16px 0' }} />
