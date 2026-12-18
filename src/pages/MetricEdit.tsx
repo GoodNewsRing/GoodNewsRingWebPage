@@ -5,6 +5,7 @@ import { API_URL } from '../config/api';
 import {
   Form,
   Input,
+  InputNumber,
   Button,
   Card,
   Typography,
@@ -44,10 +45,13 @@ interface Metric {
   config: string;
   enabled: boolean;
   product_id: number;
+  target_value?: number;
+  target_date?: string | null;
 }
 
 const MetricEdit: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const navigate = useNavigate();
   const { id, metricId } = useParams<{ id: string; metricId: string }>();
   const [form] = Form.useForm();
@@ -133,6 +137,7 @@ const MetricEdit: React.FC = () => {
             description: metricData.description,
             type: metricData.type,
             unit: metricData.unit,
+            target_value: metricData.target_value ?? 0,
             config: configData
           });
         } else {
@@ -336,6 +341,16 @@ const MetricEdit: React.FC = () => {
               placeholder={t('metricEdit.form.unitPlaceholder')}
               size="large"
             />
+          </Form.Item>
+
+          {/* 目标值：设了之后大屏会显示「x / 目标 y，还差 z」。
+              0 表示不设目标；「跨过目标时提醒」用已有的 compare(gt) 条件即可。 */}
+          <Form.Item
+            name="target_value"
+            label={l('目标值（可选）', 'Target value (optional)')}
+            extra={l('填 0 表示不设目标。设了之后大屏会显示完成度与差值。', 'Leave 0 for no target. The dashboard then shows progress and remaining.')}
+          >
+            <InputNumber min={0} style={{ width: '100%' }} placeholder="2000" />
           </Form.Item>
 
           {/* Dynamic configuration component */}

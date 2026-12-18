@@ -88,6 +88,49 @@
   border-color: color-mix(in srgb, var(--theme-status-decrease, #dc2626) 35%, transparent);
 }
 
+.metric-target {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--theme-text-secondary, rgba(226, 232, 240, 0.8));
+  font-size: 12px;
+}
+
+.metric-target-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.metric-target-line > span:first-child {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--theme-text-primary, #f8fafc);
+}
+
+.metric-target-goal {
+  opacity: 0.75;
+}
+
+.metric-target-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+}
+
+.metric-target-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--theme-status-increase, #16a34a);
+  transition: width 0.4s ease;
+}
+
+.metric-target-remaining {
+  opacity: 0.8;
+}
+
 @media (max-width: 768px) {
   .metric-card {
     height: 132px;

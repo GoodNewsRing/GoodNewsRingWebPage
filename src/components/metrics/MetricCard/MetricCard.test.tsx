@@ -36,3 +36,32 @@ describe('MetricCard', () => {
     expect(container.querySelector('.change-indicator')).toBeNull();
   });
 });
+
+// 目标值只在设了目标才展示；已达成时不显示「还差负数」。
+describe('MetricCard target progress', () => {
+  test('shows progress and remaining when a target is set', () => {
+    const { container } = render(
+      <MetricCard id={1} name="Stars" value={120} unit="个" change={5} changeType="increase"
+        targetValue={200} progressPercent={60} remaining={80} />,
+    );
+    expect(container.querySelector('.metric-target')).toBeTruthy();
+    expect(container.textContent).toContain('60%');
+    expect(container.textContent).toContain('还差 80个');
+  });
+
+  test('says achieved instead of a negative remaining', () => {
+    const { container } = render(
+      <MetricCard id={1} name="Stars" value={220} unit="个" change={5} changeType="increase"
+        targetValue={200} progressPercent={100} remaining={-20} />,
+    );
+    expect(container.textContent).toContain('已达成目标');
+    expect(container.textContent).not.toContain('还差');
+  });
+
+  test('renders no target block when target is zero', () => {
+    const { container } = render(
+      <MetricCard id={1} name="Stars" value={3} unit="个" change={1} changeType="increase" targetValue={0} />,
+    );
+    expect(container.querySelector('.metric-target')).toBeNull();
+  });
+});

@@ -47,6 +47,10 @@ interface Metric {
   unit: string;
   change: number;
   changeType: 'increase' | 'decrease';
+  target_value?: number;
+  target_date?: string | null;
+  progress_percent?: number;
+  remaining?: number;
 }
 
 interface Product {
@@ -532,11 +536,21 @@ const ProductDashboardContent: React.FC = () => {
       if (metricIndex >= 0) {
         const metricIdToUpdate = updatedMetrics[metricIndex].id;
 
+        const prev = updatedMetrics[metricIndex];
+        // 目标进度必须随新值重算：此前直接展开旧对象，progress_percent/remaining
+        // 停留在上一次的值，大屏上的进度条会「不动」。
+        const target = prev.target_value ?? 0;
         updatedMetrics[metricIndex] = {
-          ...updatedMetrics[metricIndex],
+          ...prev,
           value: new_value,
           change: change,
-          changeType: change > 0 ? 'increase' : 'decrease'
+          changeType: change > 0 ? 'increase' : 'decrease',
+          ...(target > 0
+            ? {
+                progress_percent: Math.min(100, Math.max(0, (new_value / target) * 100)),
+                remaining: target - new_value,
+              }
+            : {}),
         };
         console.log(t('productDashboard.metricUpdated'), updatedMetrics[metricIndex]);
 
@@ -855,6 +869,9 @@ const ProductDashboardContent: React.FC = () => {
               unit={metric.unit}
               change={metric.change}
               changeType={metric.changeType}
+              targetValue={metric.target_value}
+              progressPercent={metric.progress_percent}
+              remaining={metric.remaining}
             />
           </Col>
         ))}
