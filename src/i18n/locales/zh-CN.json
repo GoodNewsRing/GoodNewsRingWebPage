@@ -225,7 +225,12 @@
     "viewMetric": "查看",
     "densityMetrics": "指标",
     "densityAlerts": "提醒",
-    "densityNotifications": "通知"
+    "densityNotifications": "通知",
+    "healthCheck": "配置体检",
+    "healthCheckDesc": "哪些配了但不会响",
+    "healthCheckClean": "所有产品配置正常，增长时都会响",
+    "healthFix": "修复",
+    "healthMore": "还有 {{count}} 条问题"
   },
   "eventList": {
     "recentEvents": "最近事件",

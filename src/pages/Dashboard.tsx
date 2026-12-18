@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Row, Col, Typography, Button, Spin, message, List, Avatar, Empty, Card } from 'antd';
+import { Row, Col, Typography, Button, Spin, message, List, Avatar, Empty, Card, Tag, Space } from 'antd';
 import { 
   PlusOutlined, 
   TrophyOutlined, 
@@ -57,6 +57,15 @@ interface WorkbenchOverview {
   };
 }
 
+type HealthIssue = {
+  code: string;
+  level: 'warn' | 'info';
+  message: string;
+  product_name?: string;
+  metric_name?: string;
+  fix_path?: string;
+};
+
 interface RecentActivityItem {
   id: number;
   type: string;
@@ -71,6 +80,10 @@ const Dashboard: React.FC = () => {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [overview, setOverview] = useState<WorkbenchOverview | null>(null);
   const [loading, setLoading] = useState(true);
+  // 配置体检是增强项：单独请求、单独失败，不影响首页主数据。
+  const [healthIssues, setHealthIssues] = useState<HealthIssue[]>([]);
+  const [healthScore, setHealthScore] = useState(100);
+  const [healthLoading, setHealthLoading] = useState(true);
   const { t } = useTranslation();
 
   const fetchDashboardStats = async () => {
@@ -86,9 +99,10 @@ const Dashboard: React.FC = () => {
         'Content-Type': 'application/json',
       };
       // 两个请求并发：基础统计与桌面聚合。
-      const [statsRes, overviewRes] = await Promise.all([
+      const [statsRes, overviewRes, healthRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/dashboard/stats`, { headers }),
         fetch(`${API_BASE_URL}/api/workbench/overview`, { headers }),
+        fetch(`${API_BASE_URL}/api/health-check`, { headers }),
       ]);
       if (!statsRes.ok) throw new Error(t('common.error'));
       const statsData = await statsRes.json();
@@ -98,11 +112,18 @@ const Dashboard: React.FC = () => {
         const overviewData = await overviewRes.json();
         setOverview(overviewData.overview || null);
       }
+      // 体检失败时保持空清单 + 满分，不把首页拖进错误态。
+      if (healthRes.ok) {
+        const healthData = await healthRes.json();
+        setHealthIssues(healthData.report?.issues || []);
+        setHealthScore(healthData.report?.score ?? 100);
+      }
     } catch (error) {
       console.error('获取仪表板数据失败:', error);
       message.error(t('common.error'));
     } finally {
       setLoading(false);
+      setHealthLoading(false);
     }
   };
 
@@ -297,6 +318,58 @@ const Dashboard: React.FC = () => {
                   <span>{t('dashboard.todayUnread')}</span>
                   <strong className="today-num">{overview.today_events.unread}</strong>
                 </div>
+              </Card>
+
+              <Card
+                className="dashboard-health-card"
+                loading={healthLoading}
+                title={
+                  <span className="widget-title">
+                    {t('dashboard.healthCheck')}
+                    <Text className="widget-subtitle">{t('dashboard.healthCheckDesc')}</Text>
+                  </span>
+                }
+                extra={<Tag color={healthScore >= 80 ? 'green' : healthScore >= 50 ? 'orange' : 'red'}>{healthScore}分</Tag>}
+              >
+                {healthIssues.length === 0 ? (
+                  <Empty
+                    description={t('dashboard.healthCheckClean')}
+                    image={Empty.PRESENTED_IMAGE_SIMPLE}
+                  />
+                ) : (
+                  <List
+                    size="small"
+                    dataSource={healthIssues.slice(0, 6)}
+                    renderItem={(issue) => (
+                      <List.Item
+                        actions={issue.fix_path ? [
+                          <Button
+                            key="fix"
+                            type="link"
+                            size="small"
+                            onClick={() => navigate(issue.fix_path!)}
+                          >
+                            {t('dashboard.healthFix')}
+                          </Button>,
+                        ] : undefined}
+                      >
+                        <List.Item.Meta
+                          title={
+                            <Space size={6}>
+                              <Tag color={issue.level === 'warn' ? 'orange' : 'default'}>
+                                {issue.level === 'warn' ? '⚠' : 'i'}
+                                </Tag>
+                              <Text>{issue.message}</Text>
+                            </Space>
+                          }
+                        />
+                      </List.Item>
+                    )}
+                  />
+                )}
+                {healthIssues.length > 6 && (
+                  <Text type="secondary">{t('dashboard.healthMore', { count: healthIssues.length - 6 })}</Text>
+                )}
               </Card>
 
               <Card

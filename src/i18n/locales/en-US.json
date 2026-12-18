@@ -225,7 +225,12 @@
     "viewMetric": "View",
     "densityMetrics": "metrics",
     "densityAlerts": "alerts",
-    "densityNotifications": "notifications"
+    "densityNotifications": "notifications",
+    "healthCheck": "Config health",
+    "healthCheckDesc": "what is configured but silent",
+    "healthCheckClean": "All products are configured to fire",
+    "healthFix": "Fix",
+    "healthMore": "{{count}} more issues"
   },
   "eventList": {
     "recentEvents": "Recent Events",
