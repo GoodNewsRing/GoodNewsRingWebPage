@@ -55,7 +55,8 @@
     "logout": "退出登录",
     "scenarios": "场景引导",
     "aiAssistant": "AI 助手",
-    "adminAI": "AI 模型配置"
+    "adminAI": "AI 模型配置",
+    "inbox": "收件箱"
   },
   "layout": {
     "logoAlt": "捷音坊",

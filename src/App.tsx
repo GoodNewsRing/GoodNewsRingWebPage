@@ -21,6 +21,7 @@ import ProductDashboard from './pages/ProductDashboard';
 import ProductMetrics from './pages/ProductMetrics';
 import TeamManagement from './pages/TeamManagement';
 import Messages from './pages/Messages';
+import Inbox from './pages/Inbox';
 import MetricDetail from './pages/MetricDetail';
 import MetricAlerts from './pages/MetricAlerts';
 import AlertCreate from './pages/AlertCreate';
@@ -148,6 +149,7 @@ const AppRoutes: React.FC = () => {
       <Route path="/pinned-products" element={<ProtectedRoute><PinnedProductsManagement /></ProtectedRoute>} />
       <Route path="/api-tokens" element={<ProtectedRoute><ApiTokens /></ProtectedRoute>} />
       <Route path="/messages" element={<ProtectedRoute><Messages /></ProtectedRoute>} />
+      <Route path="/inbox" element={<ProtectedRoute><Inbox /></ProtectedRoute>} />
       <Route path="/github-api-tokens" element={<ProtectedRoute><GitHubApiTokens /></ProtectedRoute>} />
       <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
       <Route path="/admin/ai" element={<AdminRoute><AISetting /></AdminRoute>} />
@@ -196,6 +198,7 @@ const PageTitleManager: React.FC = () => {
       { pattern: '/pinned-products', title: t('pinnedProducts.pageTitle', 'Pinned Products') },
       { pattern: '/api-tokens', title: t('apiTokens.pageTitle', 'API Tokens') },
       { pattern: '/messages', title: t('messages.title', 'Messages') },
+      { pattern: '/inbox', title: t('nav.inbox', 'Inbox') },
       { pattern: '/github-api-tokens', title: t('githubApiTokens.pageTitle', 'GitHub API Tokens') },
       { pattern: '/admin', title: t('adminDashboard.title', 'Admin Dashboard') },
       { pattern: '/admin/users', title: t('userManagement.title', 'User Management') },

@@ -1,0 +1,13 @@
+.inbox-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.inbox-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Tooltip, Badge } from 'antd';
-import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined, MailOutlined, RobotOutlined } from '@ant-design/icons';
+import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined, MailOutlined, RobotOutlined, InboxOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
@@ -45,6 +45,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       key: '/ai',
       icon: <RobotOutlined />,
       label: t('nav.aiAssistant'),
+    },
+    // 收件箱：跨产品的未读事件。带未读徽标，让用户一进系统就知道「有事情发生了」。
+    {
+      key: '/inbox',
+      icon: <InboxOutlined />,
+      label: t('nav.inbox'),
     },
   ];
 

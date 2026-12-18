@@ -55,7 +55,8 @@
     "logout": "Logout",
     "scenarios": "Scenarios",
     "aiAssistant": "AI Assistant",
-    "adminAI": "AI Settings"
+    "adminAI": "AI Settings",
+    "inbox": "Inbox"
   },
   "layout": {
     "logoAlt": "GoodNewsRing",
