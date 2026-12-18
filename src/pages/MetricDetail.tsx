@@ -32,9 +32,11 @@ import {
   ReloadOutlined,
   CopyOutlined,
   SendOutlined,
-  RobotOutlined
+  RobotOutlined,
+  PlayCircleOutlined
 } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
+import DryRunDrawer from '../components/DryRunDrawer';
 import './MetricDetail.css';
 
 const { Title, Text } = Typography;
@@ -70,6 +72,7 @@ const MetricDetail: React.FC = () => {
   const { t, i18n } = useTranslation();
   const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const [metric, setMetric] = useState<Metric | null>(null);
+  const [dryRunOpen, setDryRunOpen] = useState(false);
   const [reports, setReports] = useState<MetricReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [triggeringPull, setTriggeringPull] = useState(false);
@@ -685,6 +688,13 @@ const MetricDetail: React.FC = () => {
           >
             {l('提醒配置', 'Alert Configuration')}
           </Button>
+          {/* 试响：配完提醒后立刻验证「增长时会不会响」，不用等真实增长。 */}
+          <Button
+            icon={<PlayCircleOutlined />}
+            onClick={() => setDryRunOpen(true)}
+          >
+            {l('试响', 'Dry run')}
+          </Button>
           {/* 从指标页进入助手时带上 metric_id：后端会据此锁定当前指标并在上下文里
               附上它的提醒，模型不必反问「你说的是哪个指标」。 */}
           <Button
@@ -844,6 +854,11 @@ const MetricDetail: React.FC = () => {
       </Tabs>
 
 
+      <DryRunDrawer
+        metricId={parseInt(metricId || '0', 10) || undefined}
+        open={dryRunOpen}
+        onClose={() => setDryRunOpen(false)}
+      />
     </div>
   );
 };

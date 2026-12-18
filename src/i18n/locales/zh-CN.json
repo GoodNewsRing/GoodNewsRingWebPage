@@ -1962,7 +1962,8 @@
     "testWechat": "发送一条测试微信",
     "testSent": "测试消息已发送，请检查微信",
     "testFailed": "测试消息发送失败",
-    "wechatSendKeyHint": "旧版 SendKey 以 SCT 开头，Server酱³ 以 sctp 开头，平台会自动选用正确端点。"
+    "wechatSendKeyHint": "旧版 SendKey 以 SCT 开头，Server酱³ 以 sctp 开头，平台会自动选用正确端点。",
+    "dryRun": "试响：现在涨一次看看"
   },
   "aiAssistant": {
     "pageTitle": "AI 助手",
@@ -2317,5 +2318,30 @@
     "emptyHint": "问我「给这个产品做一套星标庆祝」或「播报文案改成活泼点」",
     "rememberThis": "记住这条",
     "remembered": "已加入长期记忆"
+  },
+  "dryRun": {
+    "title": "试响：现在增长一次会发生什么",
+    "desc": "这次试响不会写入上报历史，也不会占用提醒的静默期。外部通知默认只显示内容、不真正发送。",
+    "run": "模拟一次增长",
+    "sendOn": "将真发通知（点此改为仅预览）",
+    "sendOff": "仅预览（点此改为真发通知）",
+    "summary": "{{name}} 从 {{old}} 涨到 {{new}}：{{alerts}} 条提醒会响，{{notifications}} 个通知渠道会发",
+    "alerts": "指标提醒",
+    "notifications": "外部通知渠道",
+    "name": "名称",
+    "type": "类型",
+    "channel": "渠道",
+    "result": "结果",
+    "detail": "动作",
+    "willPlay": "会响",
+    "willSend": "会发送",
+    "reasonDisabled": "已停用",
+    "reasonNotMatched": "条件未命中",
+    "reasonCondition": "条件未命中",
+    "reasonCooldown": "静默期",
+    "reasonScope": "绑定的是别的指标",
+    "reasonConfig": "配置读取失败",
+    "noMetric": "请先在指标页打开试响",
+    "failed": "试响失败"
   }
 }

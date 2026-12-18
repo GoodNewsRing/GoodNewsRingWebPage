@@ -17,6 +17,7 @@ import {
   Typography,
   message,
 } from 'antd';
+import DryRunDrawer from '../components/DryRunDrawer';
 import {
   ApiOutlined,
   ArrowLeftOutlined,
@@ -25,6 +26,7 @@ import {
   CloudDownloadOutlined,
   DownloadOutlined,
   RocketOutlined,
+  PlayCircleOutlined,
   SendOutlined,
   StarOutlined,
   ThunderboltOutlined,
@@ -58,6 +60,7 @@ type Scenario = {
 type ApplyResult = {
   product_id: number;
   product_name: string;
+  metric_ids?: number[];
   metric_names: string[];
   alert_names: string[];
   webhook_url: string;
@@ -89,6 +92,7 @@ const ScenarioGuide: React.FC = () => {
   const [applying, setApplying] = useState(false);
   const [result, setResult] = useState<ApplyResult | null>(null);
   const [testingNotify, setTestingNotify] = useState<number | null>(null);
+  const [dryRunOpen, setDryRunOpen] = useState(false);
   const [form] = Form.useForm();
 
   useEffect(() => {
@@ -262,8 +266,19 @@ const ScenarioGuide: React.FC = () => {
             ]}
           />
 
-          <Space style={{ marginTop: 24 }}>
-            <Button type="primary" onClick={() => navigate(result.dashboard_url)}>
+          <Space style={{ marginTop: 24 }} wrap>
+            {/* 配完立刻验证完整链路：上报 → 命中提醒 → 大屏响 → 通知发出。
+                与上面「测通知」的区别是它测的是「这条增长会不会触发」。 */}
+            {result.metric_ids && result.metric_ids.length > 0 && (
+              <Button
+                type="primary"
+                icon={<PlayCircleOutlined />}
+                onClick={() => setDryRunOpen(true)}
+              >
+                {t('scenarioGuide.dryRun', '试响：现在涨一次看看')}
+              </Button>
+            )}
+            <Button onClick={() => navigate(result.dashboard_url)}>
               {t('scenarioGuide.openDashboard')}
             </Button>
             <Button onClick={() => navigate(`/products/${result.product_id}/metrics`)}>
@@ -274,6 +289,11 @@ const ScenarioGuide: React.FC = () => {
             </Button>
           </Space>
         </Card>
+        <DryRunDrawer
+          metricId={result.metric_ids?.[0]}
+          open={dryRunOpen}
+          onClose={() => setDryRunOpen(false)}
+        />
       </div>
     );
   }

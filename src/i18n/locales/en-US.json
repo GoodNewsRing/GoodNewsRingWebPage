@@ -1962,7 +1962,8 @@
     "testWechat": "Send a test WeChat message",
     "testSent": "Test message sent, check WeChat",
     "testFailed": "Test message failed",
-    "wechatSendKeyHint": "Legacy keys start with SCT; ServerChan³ keys start with sctp. The correct endpoint is chosen automatically."
+    "wechatSendKeyHint": "Legacy keys start with SCT; ServerChan³ keys start with sctp. The correct endpoint is chosen automatically.",
+    "dryRun": "Dry run now"
   },
   "aiAssistant": {
     "pageTitle": "AI Assistant",
@@ -2317,5 +2318,30 @@
     "emptyHint": "Try \"set up a star celebration for this product\" or \"make the announcements livelier\"",
     "rememberThis": "Remember this",
     "remembered": "Added to long-term memory"
+  },
+  "dryRun": {
+    "title": "Dry run: what happens if it grows now",
+    "desc": "A dry run does not write report history and does not consume the alert cooldown. External notifications are rendered only, not sent.",
+    "run": "Simulate a growth",
+    "sendOn": "Will send notifications (click to preview only)",
+    "sendOff": "Preview only (click to actually send)",
+    "summary": "{{name}} {{old}} → {{new}}: {{alerts}} alerts would fire, {{notifications}} channels would send",
+    "alerts": "Metric alerts",
+    "notifications": "Notification channels",
+    "name": "Name",
+    "type": "Type",
+    "channel": "Channel",
+    "result": "Result",
+    "detail": "Actions",
+    "willPlay": "Would fire",
+    "willSend": "Would send",
+    "reasonDisabled": "Disabled",
+    "reasonNotMatched": "Condition not met",
+    "reasonCondition": "Condition not met",
+    "reasonCooldown": "Cooldown",
+    "reasonScope": "Bound to another metric",
+    "reasonConfig": "Config read failed",
+    "noMetric": "Open dry run from a metric page first",
+    "failed": "Dry run failed"
   }
 }
