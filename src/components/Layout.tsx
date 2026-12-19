@@ -1,6 +1,6 @@
 import React from 'react';
 import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Tooltip, Badge } from 'antd';
-import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined, MailOutlined, RobotOutlined, InboxOutlined } from '@ant-design/icons';
+import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined, MailOutlined, RobotOutlined, InboxOutlined, EllipsisOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
@@ -58,18 +58,26 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const pinnedProductMap = new Map<string, number>();
   
   // 动态生成pin的产品菜单项
-  // 使用pinnedProduct.id作为唯一key，避免重复key警告
-  const pinnedMenuItems = pinnedProducts.map(pinnedProduct => {
+  // 使用pinnedProduct.id作为唯一key，避免重复key警告。
+  // 第一个置顶项额外带分隔线类，与基础菜单视觉上分开。
+  const pinnedMenuItems = pinnedProducts.map((pinnedProduct, index) => {
     const key = `pinned-product-${pinnedProduct.id}`;
     // 存储key到productId的映射
     pinnedProductMap.set(key, pinnedProduct.product.id);
-    
+
     return {
       key,
       icon: <ProductOutlined />,
-      label: pinnedProduct.product.name,
+      // 名称在顶栏里会被截断（每项限宽 ~108px），悬停/折叠菜单里都能看到全名。
+      label: (
+        <Tooltip title={pinnedProduct.product.name} mouseEnterDelay={0.4} placement="bottom">
+          <span className="pinned-product-name">{pinnedProduct.product.name}</span>
+        </Tooltip>
+      ),
       title: pinnedProduct.product.description || pinnedProduct.product.name,
-      className: 'pinned-product-menu-item',
+      className: index === 0
+        ? 'pinned-product-menu-item pinned-product-menu-first'
+        : 'pinned-product-menu-item',
     };
   });
 
@@ -205,7 +213,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             items={menuItems}
             onClick={handleMenuClick}
             className="top-nav-menu"
-            disabledOverflow={true}
+            overflowedIndicator={<EllipsisOutlined />}
+            overflowedIndicatorPopupClassName="top-nav-overflow-popup"
           />
         </div>
         <div className="header-right">

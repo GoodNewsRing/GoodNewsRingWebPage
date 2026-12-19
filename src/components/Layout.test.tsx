@@ -126,6 +126,23 @@ describe('Layout', () => {
     expect(screen.queryByText('Widget')).toBeInTheDocument();
   });
 
+  test('many pinned products all stay reachable (inline or folded into the overflow menu)', () => {
+    // 顶栏放不下时，尾部置顶产品应被折进「…」下拉而不是只靠横向滚动藏起来，
+    // 所以无论固定多少个，每一项都必须在渲染结果里出现、且能点。
+    const names = ['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot'];
+    pinnedProducts = names.map((name, i) => ({
+      id: i + 1,
+      product: { id: 20 + i, name },
+    }));
+    const { container } = renderAt('/products');
+    expect(container.querySelectorAll('.pinned-product-menu-item').length).toBe(names.length);
+    for (const name of names) {
+      expect(screen.getAllByText(name).length).toBeGreaterThan(0);
+    }
+    // 折叠入口存在（rc-overflow 的 rest 子菜单），保证放不下的产品有入口。
+    expect(container.querySelector('.ant-menu-overflow-item-rest')).toBeInTheDocument();
+  });
+
   test('selecting a base menu item navigates using the key', () => {
     renderAt('/dashboard');
     fireEvent.click(screen.getByText('产品列表'));

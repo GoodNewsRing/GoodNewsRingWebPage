@@ -54,34 +54,31 @@
   display: flex;
   align-items: center;
   flex-wrap: nowrap;
-  overflow-x: auto;
-  overflow-y: hidden;
-  /* 置顶产品一多，横向菜单会顶到右侧语言/用户区，连头像一起挤出屏幕
-     （线上实测 4 个置顶产品时用户名与头像被压到下一行、被视口截断）。
-     这里让菜单自身收缩并横向滚动，而不是把整行撑破：
-     flex: 1 1 auto + min-width: 0 是「子项可滚动、父级不被撑宽」的关键。 */
+  /* 展开的菜单项不得被压缩；放不下时由 antd Menu 的响应式溢出把尾部
+     （置顶产品）折进「…」下拉，而不是把整行撑破或藏进横向滚动。
+     置顶产品一多时右侧语言/头像区也不能被挤走，所以菜单自身可收缩。 */
   flex: 1 1 auto;
   min-width: 0;
 }
 
-/* 横向滚动时不显示滚动条，避免 64px 的导航条里多出一条灰线。 */
-.top-nav-menu::-webkit-scrollbar {
-  height: 0;
-}
-
+/* 注意：所有菜单项一律不设 margin。
+   antd 的溢出折叠用每项的实测宽度累加判断，外边距不计入测量值，
+   边距累计多了会让「…」折叠位置偏移、最后几项互相重叠或压到右侧语言区。
+   视觉间距改用内边距/边框来撑，它们都算进元素宽度。 */
 .top-nav-menu .ant-menu-item {
-  margin: 0 8px;
-  padding: 0 16px;
-  height: 40px;
+  margin: 0;
+  padding: 0 12px;
+  height: 36px;
   border-radius: 6px;
   transition: all 0.3s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   font-weight: 500;
   flex-shrink: 0; /* 防止菜单项被压缩 */
   white-space: nowrap; /* 防止文字换行 */
+  line-height: 36px;
 }
 
 .top-nav-menu .ant-menu-item:hover {
@@ -103,32 +100,99 @@
   font-size: 16px;
 }
 
-/* Pin产品菜单项 - 与普通菜单项使用相同样式 */
+/* 溢出折叠后的「…」项（rc-overflow 的 rest 项是子菜单，外观要跟菜单项一致） */
+.top-nav-menu .ant-menu-overflow-item-rest {
+  min-width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.top-nav-menu .ant-menu-overflow-item-rest:hover {
+  background-color: var(--primary-bg);
+  color: var(--primary-color);
+}
+
+/* 置顶产品：紧凑胶囊。
+   旧样式把产品全名当普通菜单项渲染，单项 164–242px，顶栏只放得下 2–3 个；
+   这里去掉产品图标（所有胶囊图标都一样，去掉后把宽度让给名称），
+   每项约 108px，1440px 宽度下能放下 5 个，放不下的折进「…」。
+   间距全靠内边距与边框撑（见文件顶部 margin 说明）。 */
 .top-nav-menu .pinned-product-menu-item {
-  /* 未选中时与普通菜单项相同 */
+  max-width: 108px;
+  padding: 0 8px;
+  margin: 0;
+  gap: 4px;
+  background: #f5f5f5;
+  border: 1px solid #f0f0f0;
+  /* 相邻胶囊之间的视觉间隙用白色左边框撑（边框计入宽度，不破坏溢出测量）。 */
+  border-left: 3px solid #fff;
 }
 
-/* Pin产品菜单项选中时也使用与普通菜单项相同的样式 */
+.top-nav-menu .pinned-product-menu-item .ant-menu-item-icon {
+  display: none;
+}
+
+.top-nav-menu .pinned-product-menu-item:hover {
+  background: var(--primary-bg);
+  border-color: var(--primary-border);
+}
+
 .top-nav-menu .pinned-product-menu-item.ant-menu-item-selected {
-  /* 继承普通菜单项的选中样式，不需要特殊覆盖 */
+  background: var(--primary-bg-hover);
+  border-color: var(--primary-color);
 }
 
-/* Pin产品菜单项与基础菜单项之间的分隔 */
-.top-nav-menu .ant-menu-item:nth-child(3) {
-  margin-left: 24px;
+.top-nav-menu .pinned-product-menu-item .ant-menu-title-content {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top-nav-menu .pinned-product-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 基础菜单与置顶产品之间的分隔线。
+   第一项多给左侧内边距当间隔（不用 margin，避免溢出折叠测量偏差）。 */
+.top-nav-menu .pinned-product-menu-first {
   position: relative;
+  padding-left: 20px;
+  border-left-width: 1px;
 }
 
-.top-nav-menu .ant-menu-item:nth-child(3):before {
+.top-nav-menu .pinned-product-menu-first::before {
   content: '';
   position: absolute;
-  left: -12px;
+  left: 8px;
   top: 50%;
   transform: translateY(-50%);
   width: 1px;
-  height: 24px;
+  height: 20px;
   background: linear-gradient(to bottom, transparent, #d9d9d9, transparent);
 }
+
+/* 溢出的置顶产品在「…」下拉里用带省略号的全名，方便辨认 */
+.top-nav-overflow-popup .pinned-product-menu-item {
+  max-width: none;
+  background: transparent;
+  border: none;
+}
+
+.top-nav-overflow-popup .pinned-product-menu-first {
+  padding-left: 12px;
+}
+
+.top-nav-overflow-popup .pinned-product-menu-first::before {
+  display: none;
+}
+
 
 /* 头部右侧区域 */
 .header-right {
@@ -373,11 +437,7 @@
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
-/* 禁用菜单溢出折叠 */
-.top-nav-menu .ant-menu-overflow {
-  overflow: visible !important;
-}
-
+/* 菜单项（含 rc-overflow 包裹层）垂直居中 */
 .top-nav-menu .ant-menu-overflow-item {
   display: flex !important;
   align-items: center;
