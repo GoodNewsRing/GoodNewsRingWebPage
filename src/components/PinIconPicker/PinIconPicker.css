@@ -1,0 +1,39 @@
+.pin-icon-picker {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+}
+
+.pin-icon-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background: #fff;
+  color: #595959;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pin-icon-option:hover {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.pin-icon-option.selected {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+  background: var(--primary-bg);
+  box-shadow: 0 0 0 2px var(--primary-bg-hover);
+}
+
+@media (max-width: 768px) {
+  .pin-icon-picker {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}

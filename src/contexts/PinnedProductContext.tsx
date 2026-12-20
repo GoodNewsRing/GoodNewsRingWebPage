@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode, useRef } from 'react';
-import { pinnedProductService, PinnedProduct } from '../services/pinnedProductService';
+import { pinnedProductService, PinnedProduct, PinnedProductDisplay } from '../services/pinnedProductService';
 import { useAuth } from './AuthContext';
 
 interface PinnedProductContextType {
@@ -10,6 +10,7 @@ interface PinnedProductContextType {
   unpinProduct: (productId: number) => Promise<void>;
   checkPinStatus: (productId: number) => Promise<boolean>;
   updatePinnedProductsOrder: (productOrders: { product_id: number; order: number }[]) => Promise<void>;
+  updatePinnedProductDisplay: (productId: number, display: PinnedProductDisplay) => Promise<void>;
 }
 
 const PinnedProductContext = createContext<PinnedProductContextType | undefined>(undefined);
@@ -86,6 +87,17 @@ export const PinnedProductProvider: React.FC<PinnedProductProviderProps> = ({ ch
     }
   };
 
+  // 更新 pin 的展示设置（简称 / 图标 / 颜色）
+  const updatePinnedProductDisplay = async (productId: number, display: PinnedProductDisplay) => {
+    try {
+      await pinnedProductService.updatePinnedProductDisplay(productId, display);
+      await refreshPinnedProducts();
+    } catch (error) {
+      console.error('Failed to update pinned product display:', error);
+      throw error;
+    }
+  };
+
   // 防抖刷新函数
   const debouncedRefresh = () => {
     if (refreshTimeoutRef.current) {
@@ -120,6 +132,7 @@ export const PinnedProductProvider: React.FC<PinnedProductProviderProps> = ({ ch
     unpinProduct,
     checkPinStatus,
     updatePinnedProductsOrder,
+    updatePinnedProductDisplay,
   };
 
   return (

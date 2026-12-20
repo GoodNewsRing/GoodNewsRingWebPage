@@ -147,6 +147,66 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 列表行标题：图标 + 简称 + 原产品名（同名不重复展示） */
+.product-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.product-pin-icon {
+  display: inline-flex;
+  align-items: center;
+  font-size: 16px;
+  color: var(--primary-color, #1890ff);
+  line-height: 1;
+}
+
+.product-alias-source {
+  font-size: 12px;
+}
+
+/* 编辑弹窗 */
+.display-modal-product {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.display-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #fafafa;
+  border-radius: 6px;
+}
+
+.display-preview-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 160px;
+  padding: 4px 10px;
+  background: #fff;
+  border: 1px solid #f0f0f0;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.display-preview-icon {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.display-preview-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 
 .product-meta {
   display: flex;

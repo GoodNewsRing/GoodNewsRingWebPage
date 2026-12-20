@@ -109,6 +109,26 @@ describe('Layout', () => {
     expect(container.querySelector('.pinned-product-menu-item')).toBeInTheDocument();
   });
 
+  test('uses the per-user alias and icon for pinned items, falling back to defaults', () => {
+    pinnedProducts = [
+      { id: 1, alias: '短名', icon: 'rocket', color: '#ff4d4f', product: { id: 10, name: 'Widget' } },
+      { id: 2, product: { id: 11, name: 'Plain' } },
+    ];
+    const { container } = renderAt('/products');
+    // 有简称时顶栏只显示简称，悬停提示里带产品全名。
+    expect(screen.getByText('短名')).toBeInTheDocument();
+    // 没设置简称时回落产品名。
+    expect(screen.getByText('Plain')).toBeInTheDocument();
+    // 自定义图标显示出来，默认图标隐藏（不占宽度）。
+    const icons = container.querySelectorAll('.pinned-product-icon');
+    expect(icons[0].className).toContain('pinned-product-icon-custom');
+    // jsdom 会把 hex 归一化成 rgb()，这里两种写法都接受
+    expect((icons[0] as HTMLElement).style.color).toMatch(/#ff4d4f|rgb\(255, 77, 79\)/);
+
+    fireEvent.click(screen.getByText('短名'));
+    expect(locations.at(-1)).toBe('/products/10');
+  });
+
   test('selects the pinned key when on a product detail page', () => {
     pinnedProducts = [{ id: 1, product: { id: 10, name: 'Widget' } }];
     const { container } = renderAt('/products/10');

@@ -117,11 +117,13 @@
 
 /* 置顶产品：紧凑胶囊。
    旧样式把产品全名当普通菜单项渲染，单项 164–242px，顶栏只放得下 2–3 个；
-   这里去掉产品图标（所有胶囊图标都一样，去掉后把宽度让给名称），
-   每项约 108px，1440px 宽度下能放下 5 个，放不下的折进「…」。
-   间距全靠内边距与边框撑（见文件顶部 margin 说明）。 */
+   这里改成「小图标 + 简短名称」，每项约 132px，1440px 宽度下能放下 4–5 个，
+   放不下的折进「…」。间距全靠内边距与边框撑（见文件顶部 margin 说明）。
+   有自定义图标时显示图标（可带色）；没设置时回到纯名称胶囊，不占图标位。
+   宽度上限按「图标 14 + 间距 4 + 内边距 16 + 边框 4 + 4 个汉字约 56」估算：
+   112px 会在第 5 个汉字就开始省略号，短简称反而显示不全，所以放到 132px。 */
 .top-nav-menu .pinned-product-menu-item {
-  max-width: 108px;
+  max-width: 132px;
   padding: 0 8px;
   margin: 0;
   gap: 4px;
@@ -131,8 +133,15 @@
   border-left: 3px solid #fff;
 }
 
-.top-nav-menu .pinned-product-menu-item .ant-menu-item-icon {
+/* 自定义图标才显示；默认产品图标与其它基础菜单重复，隐藏它把宽度让给名称。 */
+.top-nav-menu .pinned-product-icon-default {
   display: none;
+}
+
+.top-nav-menu .pinned-product-icon-custom {
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
 }
 
 .top-nav-menu .pinned-product-menu-item:hover {
@@ -485,4 +494,9 @@
   .username {
     color: #fff;
   }
+}
+
+/* 置顶胶囊没有自定义颜色时，图标跟随当前文本色（选中态会变成主色） */
+.top-nav-menu .pinned-product-icon {
+  line-height: 1;
 }

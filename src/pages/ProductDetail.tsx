@@ -15,7 +15,8 @@ import {
   Statistic,
 
   Empty,
-  Modal
+  Modal,
+  Tooltip
 } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -35,6 +36,8 @@ import {
   RobotOutlined,
 } from '@ant-design/icons';
 import { usePinnedProducts } from '../contexts/PinnedProductContext';
+import PinDisplayModal from '../components/PinDisplayModal';
+import type { PinnedProduct } from '../services/pinnedProductService';
 import './ProductDetail.css';
 
 const { Title, Text, Paragraph } = Typography;
@@ -80,7 +83,27 @@ const ProductDetail: React.FC = () => {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [webhookUrl, setWebhookUrl] = useState<string>('');
   const [webhookLoading, setWebhookLoading] = useState(false);
-  const { pinProduct, unpinProduct, checkPinStatus } = usePinnedProducts();
+  const { pinnedProducts, pinProduct, unpinProduct, checkPinStatus, updatePinnedProductDisplay } = usePinnedProducts();
+
+  // 当前产品对应的 pin 记录：用来在详情页直接改顶栏简称/图标
+  const currentPin: PinnedProduct | null =
+    pinnedProducts.find((p) => p.product_id === parseInt(id || '0', 10)) || null;
+  const [displayModalOpen, setDisplayModalOpen] = useState(false);
+  const [savingDisplay, setSavingDisplay] = useState(false);
+
+  const handleSavePinDisplay = async (display: { alias: string; icon: string; color: string }) => {
+    if (!currentPin) return;
+    setSavingDisplay(true);
+    try {
+      await updatePinnedProductDisplay(currentPin.product_id, display);
+      message.success(t('pinnedProducts.displaySaveSuccess'));
+      setDisplayModalOpen(false);
+    } catch (error: any) {
+      message.error(error.message || t('pinnedProducts.displaySaveFailed'));
+    } finally {
+      setSavingDisplay(false);
+    }
+  };
 
   // 获取产品详情
   const fetchProductDetail = async () => {
@@ -376,14 +399,27 @@ const ProductDetail: React.FC = () => {
             title={t('products.basicInfo')}
             className="info-card"
             extra={
-              <Button
-                type="default"
-                icon={isPinned ? <PushpinFilled /> : <PushpinOutlined />}
-                onClick={handlePinToggle}
-                loading={pinLoading}
-                size="small"
-                className={`pin-button ${isPinned ? 'pinned' : 'unpinned'}`}
-              />
+              <Space size="small">
+                {isPinned && (
+                  <Tooltip title={t('pinnedProducts.editDisplay')}>
+                    <Button
+                      type="text"
+                      size="small"
+                      icon={<EditOutlined />}
+                      aria-label={t('pinnedProducts.editDisplay')}
+                      onClick={() => setDisplayModalOpen(true)}
+                    />
+                  </Tooltip>
+                )}
+                <Button
+                  type="default"
+                  icon={isPinned ? <PushpinFilled /> : <PushpinOutlined />}
+                  onClick={handlePinToggle}
+                  loading={pinLoading}
+                  size="small"
+                  className={`pin-button ${isPinned ? 'pinned' : 'unpinned'}`}
+                />
+              </Space>
             }
           >
             <Descriptions column={1} size="middle">
@@ -553,6 +589,13 @@ const ProductDetail: React.FC = () => {
 
         </Col>
       </Row>
+      <PinDisplayModal
+        pin={currentPin}
+        open={displayModalOpen}
+        saving={savingDisplay}
+        onCancel={() => setDisplayModalOpen(false)}
+        onSubmit={handleSavePinDisplay}
+      />
     </div>
   );
 };

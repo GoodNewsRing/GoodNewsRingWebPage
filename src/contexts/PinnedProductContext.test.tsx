@@ -10,6 +10,7 @@ const service = vi.hoisted(() => ({
   unpinProduct: vi.fn(),
   checkPinStatus: vi.fn(),
   updatePinnedProductsOrder: vi.fn(),
+  updatePinnedProductDisplay: vi.fn(),
 }));
 
 vi.mock('./AuthContext', async () => {
@@ -58,6 +59,7 @@ beforeEach(() => {
   service.unpinProduct.mockReset();
   service.checkPinStatus.mockReset();
   service.updatePinnedProductsOrder.mockReset();
+  service.updatePinnedProductDisplay.mockReset();
 });
 
 afterEach(() => {
@@ -227,6 +229,32 @@ describe('PinnedProductProvider', () => {
 
     await expect(result.current.updatePinnedProductsOrder([])).rejects.toThrow('nope');
     expect(consoleError).toHaveBeenCalledWith('Failed to update pinned products order:', expect.any(Error));
+    consoleError.mockRestore();
+  });
+
+  test('updatePinnedProductDisplay persists then refreshes the list', async () => {
+    authState.user = { id: 1, username: 'u', email: 'e' };
+    service.updatePinnedProductDisplay.mockResolvedValue(undefined);
+    service.getPinnedProducts.mockResolvedValue([pinned(1)]);
+    const { result } = renderHook(() => usePinnedProducts(), { wrapper });
+
+    await act(async () => { vi.advanceTimersByTime(400); });
+    await act(async () => {
+      await result.current.updatePinnedProductDisplay(1, { alias: '短名', icon: 'rocket', color: '#ff4d4f' });
+    });
+
+    expect(service.updatePinnedProductDisplay).toHaveBeenCalledWith(1, { alias: '短名', icon: 'rocket', color: '#ff4d4f' });
+    expect(service.getPinnedProducts).toHaveBeenCalledTimes(2);
+  });
+
+  test('updatePinnedProductDisplay surfaces the failure', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    authState.user = { id: 1, username: 'u', email: 'e' };
+    service.updatePinnedProductDisplay.mockRejectedValue(new Error('denied'));
+    const { result } = renderHook(() => usePinnedProducts(), { wrapper });
+
+    await expect(result.current.updatePinnedProductDisplay(1, { alias: '', icon: '', color: '' })).rejects.toThrow('denied');
+    expect(consoleError).toHaveBeenCalledWith('Failed to update pinned product display:', expect.any(Error));
     consoleError.mockRestore();
   });
 

@@ -608,7 +608,19 @@
     "orderUpdateSuccess": "Order updated successfully",
     "orderUpdateFailed": "Failed to update order",
     "unpinSuccess": "Unpinned successfully",
-    "unpinFailed": "Failed to unpin"
+    "unpinFailed": "Failed to unpin",
+    "editDisplay": "Edit navbar display",
+    "aliasLabel": "Short name in navbar",
+    "aliasPlaceholder": "Leave empty to use the product name",
+    "aliasExtra": "Up to 32 characters; the navbar truncates long names",
+    "iconLabel": "Navbar icon",
+    "colorLabel": "Icon color",
+    "previewLabel": "Preview",
+    "saveDisplay": "Save",
+    "displaySaveSuccess": "Display settings saved",
+    "displaySaveFailed": "Failed to save display settings",
+    "noneColor": "Default color",
+    "resetDisplay": "Reset to default"
   },
   "alerts": {
     "loginRequired": "Please login first",

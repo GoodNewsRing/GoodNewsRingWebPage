@@ -7,9 +7,11 @@ import { changeLanguage, jsonResponse, mockClipboard, renderPage, setLocalStorag
 const pinProduct = vi.fn();
 const unpinProduct = vi.fn();
 const checkPinStatus = vi.fn();
+const updatePinnedProductDisplay = vi.fn();
+let pinnedProducts: Array<{ id: number; product_id: number; product: { id: number; name: string }; alias?: string; icon?: string; color?: string }> = [];
 
 vi.mock('../contexts/PinnedProductContext', () => ({
-  usePinnedProducts: () => ({ pinProduct, unpinProduct, checkPinStatus }),
+  usePinnedProducts: () => ({ pinnedProducts, pinProduct, unpinProduct, checkPinStatus, updatePinnedProductDisplay }),
 }));
 
 const product = {
@@ -57,6 +59,8 @@ describe('ProductDetail', () => {
     unpinProduct.mockReset();
     checkPinStatus.mockReset();
     checkPinStatus.mockResolvedValue(false);
+    updatePinnedProductDisplay.mockReset();
+    pinnedProducts = [];
     mockClipboard();
   });
 
@@ -225,6 +229,32 @@ describe('ProductDetail', () => {
     const pinButton = document.querySelector('.pin-button') as HTMLElement;
     await user.click(pinButton);
     await waitFor(() => expect(unpinProduct).toHaveBeenCalledWith(7));
+  });
+
+  test('pinned product shows edit-display entry and saves the alias', async () => {
+    const user = userEvent.setup();
+    stubFetch((url) => {
+      if (url.includes('/webhook-url')) return jsonResponse({ webhook_url: 'https://hook.example/xyz' });
+      if (url.includes('/products/7')) return jsonResponse({ product: { ...product, github_repo: undefined } });
+      return jsonResponse({});
+    });
+    checkPinStatus.mockResolvedValue(true);
+    // 这个用户自己的 pin 记录；团队其他人的 pin 不在这个列表里
+    pinnedProducts = [{ id: 1, product_id: 7, product: { id: 7, name: 'Demo Product' } }];
+    updatePinnedProductDisplay.mockResolvedValue(undefined);
+    renderDetail();
+
+    await screen.findByRole('heading', { name: 'Demo Product' });
+    expect(document.querySelector('.pin-button')).toBeTruthy();
+
+    await user.click(document.querySelector('button[aria-label="编辑导航栏展示"]') as HTMLElement);
+    const aliasInput = await screen.findByPlaceholderText('留空则使用产品名');
+    await user.type(aliasInput, '演示');
+    await user.click(screen.getByRole('button', { name: /保.*存/ }));
+
+    await waitFor(() =>
+      expect(updatePinnedProductDisplay).toHaveBeenCalledWith(7, expect.objectContaining({ alias: '演示' })),
+    );
   });
 
   test('pin failure shows an error message instead of crashing', async () => {

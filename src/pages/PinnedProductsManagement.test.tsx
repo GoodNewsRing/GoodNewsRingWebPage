@@ -12,6 +12,7 @@ const pinnedProducts = [
 const updatePinnedProductsOrder = vi.fn();
 const refreshPinnedProducts = vi.fn();
 const unpinProduct = vi.fn();
+const updatePinnedProductDisplay = vi.fn();
 let currentPinned = [...pinnedProducts];
 
 let currentLoading = false;
@@ -22,6 +23,7 @@ vi.mock('../contexts/PinnedProductContext', () => ({
     updatePinnedProductsOrder,
     refreshPinnedProducts,
     unpinProduct,
+    updatePinnedProductDisplay,
   }),
 }));
 
@@ -69,6 +71,7 @@ describe('PinnedProductsManagement', () => {
     updatePinnedProductsOrder.mockReset();
     refreshPinnedProducts.mockReset();
     unpinProduct.mockReset();
+    updatePinnedProductDisplay.mockReset();
   });
 
   test('renders pinned list and back navigates to products', async () => {
@@ -100,8 +103,8 @@ describe('PinnedProductsManagement', () => {
 
     await screen.findByText('Alpha');
     const firstItem = screen.getByText('Alpha').closest('.draggable-item') as HTMLElement;
-    // 行内按钮：[view, unpin]
-    await user.click(firstItem.querySelectorAll('button')[0]!);
+    // 行内按钮：[编辑, 详情, 取消固定]，按 aria-label 定位避免顺序变动再次错位
+    await user.click(firstItem.querySelector('button[aria-label="查看详情"]')!);
     await waitFor(() => expect(location.get()).toBe('/products/7'));
   });
 
@@ -113,7 +116,7 @@ describe('PinnedProductsManagement', () => {
 
     await screen.findByText('Alpha');
     const firstItem = screen.getByText('Alpha').closest('.draggable-item') as HTMLElement;
-    await user.click(firstItem.querySelectorAll('button')[1]!);
+    await user.click(firstItem.querySelector('button[aria-label="取消固定"]')!);
 
     await waitFor(() => expect(unpinProduct).toHaveBeenCalledWith(7));
     await waitFor(() => expect(refreshPinnedProducts).toHaveBeenCalled());
@@ -126,7 +129,7 @@ describe('PinnedProductsManagement', () => {
 
     await screen.findByText('Alpha');
     const firstItem = screen.getByText('Alpha').closest('.draggable-item') as HTMLElement;
-    await user.click(firstItem.querySelectorAll('button')[1]!);
+    await user.click(firstItem.querySelector('button[aria-label="取消固定"]')!);
 
     await waitFor(() => expect(unpinProduct).toHaveBeenCalled());
   });
@@ -194,7 +197,50 @@ describe('PinnedProductsManagement', () => {
     await screen.findByText('Alpha');
 
     const firstItem = screen.getByText('Alpha').closest('.draggable-item') as HTMLElement;
-    await user.click(firstItem.querySelectorAll('button')[1]!);
+    await user.click(firstItem.querySelector('button[aria-label="取消固定"]')!);
     expect(await screen.findByText('取消固定失败')).toBeInTheDocument();
+  });
+
+  test('edit display modal saves alias, icon and color for this user', async () => {
+    const user = userEvent.setup();
+    updatePinnedProductDisplay.mockResolvedValue(undefined);
+    renderPinned();
+    await screen.findByText('Alpha');
+
+    const firstItem = screen.getByText('Alpha').closest('.draggable-item') as HTMLElement;
+    await user.click(firstItem.querySelector('button[aria-label="编辑导航栏展示"]')!);
+
+    const aliasInput = await screen.findByPlaceholderText('留空则使用产品名');
+    await user.clear(aliasInput);
+    await user.type(aliasInput, '甲');
+
+    // 选一个自定义图标（title 是存库 key）
+    await user.click(document.querySelector('.pin-icon-option[title="rocket"]')!);
+
+    await user.click(screen.getByRole('button', { name: /保.*存/ }));
+
+    await waitFor(() =>
+      expect(updatePinnedProductDisplay).toHaveBeenCalledWith(7, expect.objectContaining({
+        alias: '甲',
+        icon: 'rocket',
+      })),
+    );
+  });
+
+  test('edit display failure surfaces the message', async () => {
+    const user = userEvent.setup();
+    updatePinnedProductDisplay.mockRejectedValue(new Error('save failed'));
+    renderPinned();
+    await screen.findByText('Alpha');
+
+    const firstItem = screen.getByText('Alpha').closest('.draggable-item') as HTMLElement;
+    await user.click(firstItem.querySelector('button[aria-label="编辑导航栏展示"]')!);
+
+    // antd 弹窗默认按钮文案是「确 定」，这里用的是自定义 okText「保存」，
+    // 两个字的按钮 antd 会插空格，所以按正则匹配。
+    const okButton = await screen.findByRole('button', { name: /保.*存/ });
+    await user.click(okButton);
+
+    expect(await screen.findByText('save failed')).toBeInTheDocument();
   });
 });

@@ -5,6 +5,12 @@ export interface PinnedProduct {
   user_id: number;
   product_id: number;
   order: number;
+  /** 顶栏显示用的简短名称，空则回落产品名 */
+  alias?: string;
+  /** 顶栏图标 key（见 components/PinIconPicker 的 PIN_ICON_OPTIONS），空则用默认产品图标 */
+  icon?: string;
+  /** 图标主题色，空则用主题主色 */
+  color?: string;
   created_at: string;
   updated_at: string;
   product: {
@@ -15,6 +21,13 @@ export interface PinnedProduct {
     created_at: string;
     owner_id: number;
   };
+}
+
+/** pin 展示设置：三项都是可选覆盖值，传空表示回落到默认 */
+export interface PinnedProductDisplay {
+  alias: string;
+  icon: string;
+  color: string;
 }
 
 export interface ProductOrderUpdate {
@@ -96,6 +109,20 @@ class PinnedProductService {
     if (!response.ok) {
       const error = await response.json();
       throw new Error(error.error || 'Failed to update order');
+    }
+  }
+
+  // 更新 pin 的展示设置（简称 / 图标 / 颜色）。只影响当前用户自己的 pin。
+  async updatePinnedProductDisplay(productId: number, display: PinnedProductDisplay): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/pinned-products/${productId}/display`, {
+      method: 'PUT',
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(display),
+    });
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({ error: '' }));
+      throw new Error(error.error || 'Failed to update pin display');
     }
   }
 }

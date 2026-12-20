@@ -608,7 +608,19 @@
     "orderUpdateSuccess": "顺序更新成功",
     "orderUpdateFailed": "顺序更新失败",
     "unpinSuccess": "取消固定成功",
-    "unpinFailed": "取消固定失败"
+    "unpinFailed": "取消固定失败",
+    "editDisplay": "编辑导航栏展示",
+    "aliasLabel": "导航栏简称",
+    "aliasPlaceholder": "留空则使用产品名",
+    "aliasExtra": "最多 32 个字符，顶栏空间有限会截断显示",
+    "iconLabel": "导航栏图标",
+    "colorLabel": "图标颜色",
+    "previewLabel": "预览",
+    "saveDisplay": "保存",
+    "displaySaveSuccess": "展示设置已保存",
+    "displaySaveFailed": "展示设置保存失败",
+    "noneColor": "默认颜色",
+    "resetDisplay": "恢复默认"
   },
   "alerts": {
     "loginRequired": "请先登录",

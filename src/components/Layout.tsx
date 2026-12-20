@@ -1,6 +1,6 @@
 import React from 'react';
 import { Layout as AntLayout, Menu, Avatar, Dropdown, Space, Tooltip, Badge } from 'antd';
-import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, ProductOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined, MailOutlined, RobotOutlined, InboxOutlined, EllipsisOutlined } from '@ant-design/icons';
+import { UserOutlined, DashboardOutlined, AppstoreOutlined, LogoutOutlined, GithubOutlined, PushpinOutlined, ApiOutlined, KeyOutlined, ClockCircleOutlined, MailOutlined, RobotOutlined, InboxOutlined, EllipsisOutlined } from '@ant-design/icons';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../contexts/AuthContext';
@@ -9,6 +9,7 @@ import { useUnreadMessages } from '../hooks/useUnreadMessages';
 import CustomBreadcrumb from './Breadcrumb';
 import LanguageSwitcher from './LanguageSwitcher';
 import AIFloatingAssistant from './AIFloatingAssistant';
+import { DEFAULT_PIN_ICON_KEY, renderPinIcon, resolvePinIconKey } from './PinIconPicker';
 import './Layout.css';
 
 const { Header, Content } = AntLayout;
@@ -60,18 +61,40 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   // 动态生成pin的产品菜单项
   // 使用pinnedProduct.id作为唯一key，避免重复key警告。
   // 第一个置顶项额外带分隔线类，与基础菜单视觉上分开。
+  //
+  // 展示规则：优先用用户给这个 pin 设置的简称（alias）与图标/颜色（icon/color），
+  // 未设置时回落到产品名与默认产品图标 —— alias 存在 pinned_products 上，
+  // 是当前用户自己的个性化设置，团队里别人看到的仍是产品原名。
   const pinnedMenuItems = pinnedProducts.map((pinnedProduct, index) => {
     const key = `pinned-product-${pinnedProduct.id}`;
     // 存储key到productId的映射
     pinnedProductMap.set(key, pinnedProduct.product.id);
 
+    const displayName = pinnedProduct.alias?.trim() || pinnedProduct.product.name;
+    const iconKey = resolvePinIconKey(pinnedProduct.icon);
+    const iconColor = pinnedProduct.color || undefined;
+
     return {
       key,
-      icon: <ProductOutlined />,
-      // 名称在顶栏里会被截断（每项限宽 ~108px），悬停/折叠菜单里都能看到全名。
+      icon: (
+        <span
+          className={`pinned-product-icon ${iconKey === DEFAULT_PIN_ICON_KEY ? 'pinned-product-icon-default' : 'pinned-product-icon-custom'}`}
+          style={iconColor ? { color: iconColor } : undefined}
+        >
+          {renderPinIcon(iconKey)}
+        </span>
+      ),
+      // 名称在顶栏里会被截断（每项限宽），悬停提示给出「简称 + 产品全名」，
+      // 免得用户看简称想不起对应哪个产品。
       label: (
-        <Tooltip title={pinnedProduct.product.name} mouseEnterDelay={0.4} placement="bottom">
-          <span className="pinned-product-name">{pinnedProduct.product.name}</span>
+        <Tooltip
+          title={displayName === pinnedProduct.product.name
+            ? pinnedProduct.product.name
+            : `${displayName}（${pinnedProduct.product.name}）`}
+          mouseEnterDelay={0.4}
+          placement="bottom"
+        >
+          <span className="pinned-product-name">{displayName}</span>
         </Tooltip>
       ),
       title: pinnedProduct.product.description || pinnedProduct.product.name,
