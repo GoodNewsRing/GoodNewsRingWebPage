@@ -18,6 +18,16 @@ import './Dashboard.css';
 
 const { Title, Text } = Typography;
 
+/**
+ * 指标变化量是浮点相减的结果，直接渲染会出现 0.0799999999999403 这种尾巴。
+ * 统一保留最多两位小数并去掉末尾的 0，整数不显示小数位。
+ */
+const formatNumber = (value: number): string => {
+  if (!Number.isFinite(value)) return String(value);
+  const rounded = Math.round(value * 100) / 100;
+  return rounded.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
+};
+
 interface DashboardStats {
   my_products: number;
   active_metrics: number;
@@ -296,10 +306,10 @@ const Dashboard: React.FC = () => {
                         </div>
                         <div className="trend-tile-body">
                           <div className="trend-value">
-                            {m.current_value}
+                            {formatNumber(m.current_value)}
                             <span className="trend-unit">{m.unit}</span>
                             <span className={`trend-change ${m.change >= 0 ? 'up' : 'down'}`}>
-                              {m.change >= 0 ? '+' : ''}{m.change}
+                              {m.change >= 0 ? '+' : ''}{formatNumber(m.change)}
                             </span>
                           </div>
                           {renderSpark(m.spark)}
