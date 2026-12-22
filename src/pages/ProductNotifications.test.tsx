@@ -512,7 +512,8 @@ describe('ProductNotifications', () => {
     const detailClick = [...document.querySelectorAll('.ant-table-row button')]
       .filter((button) => button.closest('tr')?.textContent?.includes('boom'));
     if (detailClick.length > 0) {
-      fireEvent.click(detailClick[0]);
+      // 失败行第一个按钮现在是「重发」，详情是最后一个链接按钮。
+      fireEvent.click(detailClick[detailClick.length - 1]);
       expect(await screen.findByText('通知记录详情')).toBeInTheDocument();
     }
   });
@@ -991,13 +992,38 @@ describe('ProductNotifications', () => {
       .getAllByText('boom')
       .map((node) => node.closest('tr'))
       .find((row) => row) as HTMLElement;
-    const detailButton = failedRow.querySelector('.ant-btn-link') as HTMLElement;
-    fireEvent.click(detailButton);
+    // 失败行现在有两个链接按钮：重发 + 查看。取最后一个（查看详情）。
+    const detailButtons = failedRow.querySelectorAll('.ant-btn-link');
+    fireEvent.click(detailButtons[detailButtons.length - 1] as HTMLElement);
     expect(await screen.findByText('通知记录详情')).toBeInTheDocument();
     await waitFor(() => {
       const modal = [...document.querySelectorAll('.ant-modal')].find((m) => m.textContent?.includes('通知记录详情'));
       expect(modal?.textContent || '').toContain('下次重试');
     });
+  });
+
+  test('failed record exposes a resend button that calls the retry API', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch((url, init) => {
+      if (url.includes('/notification-records/2/retry')) {
+        return jsonResponse({ record: { status: 'success' }, delivered: true });
+      }
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    await screen.findByText('通知发送记录');
+    const failedRow = screen
+      .getAllByText('boom')
+      .map((node) => node.closest('tr'))
+      .find((row) => row) as HTMLElement;
+    const resend = [...failedRow.querySelectorAll('button')].find((b) => b.textContent?.includes('重发'))!;
+    fireEvent.click(resend);
+    await waitFor(() =>
+      expect(fetchMock.mock.calls.some(([url]) => String(url).includes('/notification-records/2/retry'))).toBe(true),
+    );
   });
 
   test('closing the records modal clears record state', async () => {

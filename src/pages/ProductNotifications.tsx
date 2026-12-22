@@ -41,6 +41,7 @@ import {
   CloseCircleOutlined,
   SyncOutlined,
   EyeOutlined,
+  RedoOutlined,
 } from '@ant-design/icons';
 import Breadcrumb from '../components/Breadcrumb';
 import {
@@ -356,6 +357,36 @@ const ProductNotifications: React.FC = () => {
       console.error('fetch records failed:', error);
     } finally {
       setRecordsLoading(false);
+    }
+  };
+
+  // 手动重发一条失败通知：自动重试是「等外部恢复」，这里是「我已经修好了，
+  // 把丢掉的那一条补发出去」。重发失败时明确提示错误，不假装成功。
+  const handleRetryRecord = async (record: NotificationRecord) => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/notification-records/${record.id}/retry`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        message.error(data.error || l('重发失败', 'Retry failed'));
+        return;
+      }
+      if (data.delivered) {
+        message.success(l('已重新发送', 'Resent successfully'));
+      } else {
+        message.error(`${l('重发失败：渠道仍不可用', 'Resend failed: channel still unavailable')} ${data.error || ''}`);
+      }
+      if (selectedNotificationId) {
+        fetchRecords(selectedNotificationId, recordsPage);
+      }
+    } catch (error) {
+      console.error('retry record failed:', error);
+      message.error(l('重发失败', 'Retry failed'));
     }
   };
 
@@ -1366,8 +1397,8 @@ const ProductNotifications: React.FC = () => {
     <Collapse ghost>
       <Panel header={<><EditOutlined /> {l('自定义模板', 'Custom Templates')}</>} key="template">
         <Text type="secondary" style={{ display: 'block', marginBottom: 16 }}>
-          {l('支持变量', 'Supported variables')}: {'${product_name}'}, {'${metric_name}'}, {'${old_value}'}, {'${new_value}'}, 
-          {'${change_value}'}, {'${change_percent}'}, {'${unit}'}, {'${timestamp}'}
+          {l('支持变量', 'Supported variables')}: {'${product_name}'}, {'${metric_name}'}, {'${old_value}'}, {'${new_value}'},
+          {'${change_value}'}, {'${change_percent}'}, {'${unit}'}, {'${timestamp}'}, {'${dashboard_url}'}, {'${product_url}'}
         </Text>
         
         <Form.Item name="title_template" label={l('标题模板', 'Title Template')}>
@@ -1562,6 +1593,19 @@ const ProductNotifications: React.FC = () => {
       title: l('操作', 'Actions'),
       key: 'actions',
       render: (_: any, record: NotificationRecord) => (
+        <Space size="small">
+        {(record.status === 'failed' || record.status === 'retrying') && (
+          <Tooltip title={l('手动重发这一条', 'Resend this record')}>
+            <Button
+              type="link"
+              icon={<RedoOutlined />}
+              size="small"
+              onClick={() => handleRetryRecord(record)}
+            >
+              {l('重发', 'Resend')}
+            </Button>
+          </Tooltip>
+        )}
         <Tooltip title={t('productNotifications.viewDetail')}>
           <Button
             type="link"
@@ -1588,6 +1632,7 @@ const ProductNotifications: React.FC = () => {
             }}
           />
         </Tooltip>
+        </Space>
       ),
     },
   ];
