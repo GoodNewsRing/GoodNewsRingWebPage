@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Row, Col, Typography, Button, Spin, message, List, Avatar, Empty, Card, Tag, Space } from 'antd';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Row, Col, Typography, Button, Spin, message, List, Avatar, Empty, Card, Tag, Space, Modal } from 'antd';
 import { 
   PlusOutlined, 
   TrophyOutlined, 
@@ -14,19 +14,21 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../config/api';
+import DashboardBoard from '../components/DashboardBoard';
+import WidgetConfigDrawer from '../components/WidgetConfigDrawer';
+import type { WidgetMetricOption } from '../components/DashboardWidget';
+import {
+  dashboardWidgetService,
+  type DashboardWidgetModel,
+  type DashboardWidgetInput,
+} from '../services/dashboardWidgetService';
+import { formatMetricNumber } from '../utils/numberFormat';
 import './Dashboard.css';
 
 const { Title, Text } = Typography;
 
-/**
- * 指标变化量是浮点相减的结果，直接渲染会出现 0.0799999999999403 这种尾巴。
- * 统一保留最多两位小数并去掉末尾的 0，整数不显示小数位。
- */
-const formatNumber = (value: number): string => {
-  if (!Number.isFinite(value)) return String(value);
-  const rounded = Math.round(value * 100) / 100;
-  return rounded.toLocaleString('zh-CN', { maximumFractionDigits: 2 });
-};
+// 数值格式化统一走 utils/numberFormat，避免看板卡片与首页各写一套。
+const formatNumber = formatMetricNumber;
 
 interface DashboardStats {
   my_products: number;
@@ -95,6 +97,137 @@ const Dashboard: React.FC = () => {
   const [healthScore, setHealthScore] = useState(100);
   const [healthLoading, setHealthLoading] = useState(true);
   const { t } = useTranslation();
+
+  // ---------- 自定义看板 ----------
+  const [widgets, setWidgets] = useState<DashboardWidgetModel[]>([]);
+  const [widgetsLoading, setWidgetsLoading] = useState(true);
+  const [metricOptions, setMetricOptions] = useState<WidgetMetricOption[]>([]);
+  const [boardEvents, setBoardEvents] = useState<Array<{ id: number; product_id: number; title: string; event_type: string; created_at: string }>>([]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [editingWidget, setEditingWidget] = useState<DashboardWidgetModel | null>(null);
+  const [savingWidget, setSavingWidget] = useState(false);
+
+  // 指标全集：看板配置与图表都按 metric_id 取名称、单位与历史
+  const loadMetricOptions = useCallback(async () => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/products`, { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) return;
+      const data = await res.json();
+      const products: Array<{ id: number; name: string; metrics?: Array<{ id: number; name: string; unit: string; target_value: number }> }> =
+        data.products || [];
+      const options: WidgetMetricOption[] = [];
+      for (const p of products) {
+        // 产品列表不一定带指标，缺了就单独拉一次
+        let metrics = p.metrics;
+        if (!metrics || metrics.length === 0) {
+          try {
+            const mr = await fetch(`${API_BASE_URL}/api/products/${p.id}/metrics`, { headers: { Authorization: `Bearer ${token}` } });
+            if (mr.ok) metrics = (await mr.json()).metrics || [];
+          } catch { /* 单个产品失败不影响其它 */ }
+        }
+        (metrics || []).forEach((m) => {
+          options.push({
+            id: m.id, name: m.name, unit: m.unit || '', product_id: p.id,
+            product_name: p.name, target_value: m.target_value,
+          });
+        });
+      }
+      setMetricOptions(options);
+    } catch (error) {
+      console.error('加载指标失败:', error);
+    }
+  }, []);
+
+  const loadWidgets = useCallback(async () => {
+    setWidgetsLoading(true);
+    try {
+      const list = await dashboardWidgetService.list();
+      setWidgets(list);
+    } catch (error) {
+      console.error('加载看板失败:', error);
+    } finally {
+      setWidgetsLoading(false);
+    }
+  }, []);
+
+  // 事件流卡片用：取各产品最近事件，合并排序后前若干条
+  const loadBoardEvents = useCallback(async (products: Array<{ id: number }>) => {
+    const token = localStorage.getItem('token');
+    if (!token || products.length === 0) return;
+    const merged: Array<{ id: number; product_id: number; title: string; event_type: string; created_at: string }> = [];
+    await Promise.all(products.map(async (p) => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/screen-events/products/${p.id}/recent?limit=10`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!res.ok) return;
+        const data = await res.json();
+        (data.events || []).forEach((e: { id: number; title: string; event_type: string; created_at: string }) => {
+          merged.push({ id: e.id, product_id: p.id, title: e.title, event_type: e.event_type, created_at: e.created_at });
+        });
+      } catch { /* ignore */ }
+    }));
+    merged.sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
+    setBoardEvents(merged.slice(0, 24));
+  }, []);
+
+  useEffect(() => {
+    loadWidgets();
+    loadMetricOptions();
+  }, [loadWidgets, loadMetricOptions]);
+
+  // overview 出来后可以顺带拉事件流
+  useEffect(() => {
+    if (overview?.products?.length) loadBoardEvents(overview.products);
+  }, [overview, loadBoardEvents]);
+
+  const refreshBoard = () => {
+    loadWidgets();
+  };
+
+  const handleSubmitWidget = async (input: DashboardWidgetInput) => {
+    setSavingWidget(true);
+    try {
+      if (editingWidget) {
+        await dashboardWidgetService.update(editingWidget.id, input);
+        message.success(t('dashboard.widgetSaved', '卡片已更新'));
+      } else {
+        await dashboardWidgetService.create({ ...input, order: widgets.length });
+        message.success(t('dashboard.widgetSaved', '卡片已更新'));
+      }
+      setDrawerOpen(false);
+      setEditingWidget(null);
+      refreshBoard();
+    } catch (error: any) {
+      message.error(error?.message || t('dashboard.widgetSaveFailed', '保存卡片失败'));
+    } finally {
+      setSavingWidget(false);
+    }
+  };
+
+  const handleDeleteWidget = (w: DashboardWidgetModel) => {
+    Modal.confirm({
+      title: t('dashboard.deleteWidgetTitle', '删除这张卡片？'),
+      content: t('dashboard.deleteWidgetDesc', '只会移除看板上的这张卡片，不影响指标与历史数据。'),
+      okText: t('common.delete', '删除'),
+      okButtonProps: { danger: true },
+      cancelText: t('common.cancel'),
+      onOk: async () => {
+        try {
+          await dashboardWidgetService.remove(w.id);
+          message.success(t('dashboard.widgetDeleted', '卡片已删除'));
+          refreshBoard();
+        } catch (error: any) {
+          message.error(error?.message || t('dashboard.widgetDeleteFailed', '删除失败'));
+        }
+      },
+    });
+  };
+
+  const handleReorder = async (orders: Array<{ id: number; order: number }>) => {
+    await dashboardWidgetService.reorder(orders);
+    await loadWidgets();
+  };
 
   const fetchDashboardStats = async () => {
     try {
@@ -270,6 +403,19 @@ const Dashboard: React.FC = () => {
           ))}
         </Row>
       </div>
+
+      {/* 用户自定义看板：Grafana 式可配置卡片 */}
+      <DashboardBoard
+        widgets={widgets}
+        metricOptions={metricOptions}
+        events={boardEvents}
+        loading={widgetsLoading}
+        onAdd={() => { setEditingWidget(null); setDrawerOpen(true); }}
+        onEdit={(w) => { setEditingWidget(w); setDrawerOpen(true); }}
+        onDelete={handleDeleteWidget}
+        onReorder={handleReorder}
+        onStartScenario={() => navigate('/scenarios')}
+      />
 
       {/* 指标趋势 + 今日事件 + 通知健康度 */}
       {overview && (
@@ -517,6 +663,15 @@ const Dashboard: React.FC = () => {
           </Col>
         </Row>
       </div>
+
+      <WidgetConfigDrawer
+        open={drawerOpen}
+        editing={editingWidget}
+        metricOptions={metricOptions}
+        saving={savingWidget}
+        onCancel={() => { setDrawerOpen(false); setEditingWidget(null); }}
+        onSubmit={handleSubmitWidget}
+      />
     </div>
   );
 };

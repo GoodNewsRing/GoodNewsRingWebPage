@@ -1,0 +1,116 @@
+.dashboard-board-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.board-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.board-title {
+  display: block;
+  font-size: 15px;
+}
+
+.board-subtitle {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+/* 12 列网格：卡片按 span 占列，行高由内容决定（grid-auto-rows: auto） */
+.board-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  grid-auto-rows: auto;
+  min-height: 120px;
+  transition: background-color 0.2s ease;
+}
+
+.board-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 12px 8px;
+  /* 首页看板是浅色底（与统计卡一致）；图表文字色也按浅色底选深灰，
+     否则主题里残留的白色文字会让刻度数字看不见。 */
+  background: #fff;
+  color: #1f2937;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.board-tile:hover {
+  border-color: #d6e4ff;
+  box-shadow: 0 3px 10px rgba(22, 119, 255, 0.12);
+}
+
+.board-tile.dragging {
+  border-color: #1677ff;
+  box-shadow: 0 6px 18px rgba(22, 119, 255, 0.24);
+}
+
+.board-tile-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 6px;
+  cursor: grab;
+}
+
+.board-tile-head:active {
+  cursor: grabbing;
+}
+
+.board-tile-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1f2937;
+}
+
+.board-tile-menu {
+  flex: 0 0 auto;
+}
+
+.board-tile-chart {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 窄窗口（平板及以下）一律单列，避免 12 列网格把卡片压成一条缝 */
+@media (max-width: 992px) {
+  .board-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .board-tile {
+    grid-column: span 2 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .board-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .board-tile {
+    grid-column: span 1 !important;
+  }
+}
+
+/* 看板卡片内容区里 echarts 要能撑满 */
+.board-tile-chart > .dashboard-widget-body {
+  height: 100%;
+}
