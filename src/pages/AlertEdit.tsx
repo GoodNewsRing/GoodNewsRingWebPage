@@ -72,6 +72,7 @@ interface Metric {
   id: number;
   name: string;
   description: string;
+  target_value?: number;
   product: {
     id: number;
     name: string;
@@ -97,6 +98,7 @@ interface TriggerCondition {
   type: string;
   threshold: number;
   compare?: 'lt' | 'gt';
+  milestone?: number;
   time_window: number;
   description: string;
 }
@@ -336,6 +338,7 @@ const AlertEdit: React.FC = () => {
         trigger_type: triggerCondition.type,
         threshold: triggerCondition.threshold,
         compare: triggerCondition.compare || 'lt',
+        milestone: triggerCondition.milestone || 0,
         time_window: triggerCondition.time_window,
         alert_type: alertData.alert_type,
         speech_text: alertData.speech_text,
@@ -436,6 +439,10 @@ const AlertEdit: React.FC = () => {
         return t('alerts.triggerAbsolute', { threshold: threshold || 0 });
       case 'relative':
         return t('alerts.triggerRelative', { threshold: threshold || 0 });
+      case 'milestone':
+        return t('alertEdit.milestoneDesc');
+      case 'target':
+        return t('alertEdit.targetDesc');
       default:
         return t('alertEdit.triggerAny');
     }
@@ -456,6 +463,7 @@ const AlertEdit: React.FC = () => {
         type: values.trigger_type,
         threshold: values.threshold || 0,
         compare: values.trigger_type === 'compare' ? (values.compare || 'lt') : undefined,
+        milestone: values.trigger_type === 'milestone' ? (values.milestone || 0) : undefined,
         time_window: values.time_window || 60,
         description: getTriggerDescription(values.trigger_type, values.threshold, values.compare),
       };
@@ -646,6 +654,7 @@ const AlertEdit: React.FC = () => {
     { key: 'product_name', label: t('alertEdit.variables.productName') },
     { key: 'current_value', label: t('alertEdit.variables.currentValue') },
     { key: 'change_value', label: t('alertEdit.variables.changeValue') },
+    { key: 'milestone_value', label: t('alertEdit.variables.milestoneValue') },
     { key: 'repo_name', label: t('alertEdit.variables.repoName') },
     { key: 'timestamp', label: t('alertEdit.variables.timestamp') },
   ];
@@ -744,6 +753,8 @@ const AlertEdit: React.FC = () => {
               <Radio value="absolute">{t('alertEdit.triggerAbsolute')}</Radio>
               <Radio value="relative">{t('alertEdit.triggerRelative')}</Radio>
               <Radio value="compare">{t('alertEdit.triggerCompare')}</Radio>
+              <Radio value="milestone">{t('alertEdit.triggerMilestone')}</Radio>
+              <Radio value="target">{t('alertEdit.triggerTarget')}</Radio>
             </Radio.Group>
           </Form.Item>
 
@@ -809,6 +820,37 @@ const AlertEdit: React.FC = () => {
                       style={{ width: '100%' }}
                     />
                   </Form.Item>
+                );
+              } else if (triggerType === 'milestone') {
+                return (
+                  <>
+                    <Alert
+                      type="info"
+                      showIcon
+                      message={t('alertEdit.milestoneDesc')}
+                      style={{ marginBottom: 8 }}
+                    />
+                    <Form.Item
+                      name="milestone"
+                      label={t('alertEdit.milestoneStep')}
+                      extra={t('alertEdit.milestoneStepHint')}
+                    >
+                      <InputNumber
+                        min={0}
+                        placeholder={t('alertEdit.milestoneStepPlaceholder')}
+                        style={{ width: '100%' }}
+                      />
+                    </Form.Item>
+                  </>
+                );
+              } else if (triggerType === 'target') {
+                return (
+                  <Alert
+                    type="info"
+                    showIcon
+                    message={t('alertEdit.targetDesc')}
+                    description={metric?.target_value ? undefined : t('alertEdit.targetNotSet')}
+                  />
                 );
               }
               return null;

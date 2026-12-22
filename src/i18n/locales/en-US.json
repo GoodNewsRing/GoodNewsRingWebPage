@@ -880,7 +880,8 @@
       "currentValue": "Current Value",
       "changeValue": "Change Value",
       "repoName": "Repository Name",
-      "timestamp": "Timestamp"
+      "timestamp": "Timestamp",
+      "milestoneValue": "Milestone value (only for milestone/target alerts)"
     },
     "sampleMetric": "Sample Metric",
     "sampleProduct": "Sample Product",
@@ -904,7 +905,15 @@
     "valueThreshold": "Value threshold",
     "valueThresholdRequired": "Please enter a threshold",
     "compareDescLt": "Fire when crossing below {threshold}",
-    "compareDescGt": "Fire when crossing above {threshold}"
+    "compareDescGt": "Fire when crossing above {threshold}",
+    "triggerMilestone": "Milestone",
+    "triggerTarget": "Reach Target",
+    "milestoneStep": "Milestone step",
+    "milestoneStepHint": "Leave empty for every 100 (100, 200… 1000…); set 10000 to celebrate every 10,000",
+    "milestoneStepPlaceholder": "e.g. 10000 (empty = every 100)",
+    "milestoneDesc": "Fire when the metric crosses a round milestone like 100/1,000",
+    "targetDesc": "Fire when the metric reaches its configured target value",
+    "targetNotSet": "This metric has no target set; fill it on the metric edit page first"
   },
   "alertEdit": {
     "loginRequired": "Please login first",
@@ -973,7 +982,8 @@
       "currentValue": "Current Value",
       "changeValue": "Change Value",
       "repoName": "Repository Name",
-      "timestamp": "Timestamp"
+      "timestamp": "Timestamp",
+      "milestoneValue": "Milestone value (only for milestone/target alerts)"
     },
     "fileSizeLimit": "File size cannot exceed 10MB",
     "uploadSuccess": "File uploaded successfully",
@@ -997,7 +1007,15 @@
     "valueThreshold": "Value threshold",
     "valueThresholdRequired": "Please enter a threshold",
     "compareDescLt": "Fire when crossing below {threshold}",
-    "compareDescGt": "Fire when crossing above {threshold}"
+    "compareDescGt": "Fire when crossing above {threshold}",
+    "triggerMilestone": "Milestone",
+    "triggerTarget": "Reach Target",
+    "milestoneStep": "Milestone step",
+    "milestoneStepHint": "Leave empty for every 100 (100, 200… 1000…); set 10000 to celebrate every 10,000",
+    "milestoneStepPlaceholder": "e.g. 10000 (empty = every 100)",
+    "milestoneDesc": "Fire when the metric crosses a round milestone like 100/1,000",
+    "targetDesc": "Fire when the metric reaches its configured target value",
+    "targetNotSet": "This metric has no target set; fill it on the metric edit page first"
   },
   "productDashboard": {
     "browserNotSupported": "Your browser does not support speech synthesis",

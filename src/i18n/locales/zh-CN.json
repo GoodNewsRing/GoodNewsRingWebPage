@@ -880,7 +880,8 @@
       "currentValue": "当前数值",
       "changeValue": "变化数值",
       "repoName": "仓库名称",
-      "timestamp": "时间戳"
+      "timestamp": "时间戳",
+      "milestoneValue": "里程碑数值（仅里程碑/目标达成时可用）"
     },
     "sampleMetric": "示例指标",
     "sampleProduct": "示例产品",
@@ -904,7 +905,15 @@
     "valueThreshold": "数值阈值",
     "valueThresholdRequired": "请输入数值阈值",
     "compareDescLt": "当前值向下跨过 {threshold} 时触发",
-    "compareDescGt": "当前值向上跨过 {threshold} 时触发"
+    "compareDescGt": "当前值向上跨过 {threshold} 时触发",
+    "triggerMilestone": "里程碑",
+    "triggerTarget": "达成目标",
+    "milestoneStep": "里程碑步长",
+    "milestoneStepHint": "留空按整百计算（100、200…1000…）；填 10000 表示只在整万时提醒",
+    "milestoneStepPlaceholder": "例如：10000（留空=整百）",
+    "milestoneDesc": "指标跨过整百/整千等里程碑时提醒",
+    "targetDesc": "指标达到其设置的目标值时提醒",
+    "targetNotSet": "该指标还没设置目标值，请先在指标编辑页填写目标"
   },
   "alertEdit": {
     "loginRequired": "请先登录",
@@ -973,7 +982,8 @@
       "currentValue": "当前数值",
       "changeValue": "变化数值",
       "repoName": "仓库名称",
-      "timestamp": "时间戳"
+      "timestamp": "时间戳",
+      "milestoneValue": "里程碑数值（仅里程碑/目标达成时可用）"
     },
     "fileSizeLimit": "文件大小不能超过10MB",
     "uploadSuccess": "文件上传成功",
@@ -997,7 +1007,15 @@
     "valueThreshold": "数值阈值",
     "valueThresholdRequired": "请输入数值阈值",
     "compareDescLt": "当前值向下跨过 {threshold} 时触发",
-    "compareDescGt": "当前值向上跨过 {threshold} 时触发"
+    "compareDescGt": "当前值向上跨过 {threshold} 时触发",
+    "triggerMilestone": "里程碑",
+    "triggerTarget": "达成目标",
+    "milestoneStep": "里程碑步长",
+    "milestoneStepHint": "留空按整百计算（100、200…1000…）；填 10000 表示只在整万时提醒",
+    "milestoneStepPlaceholder": "例如：10000（留空=整百）",
+    "milestoneDesc": "指标跨过整百/整千等里程碑时提醒",
+    "targetDesc": "指标达到其设置的目标值时提醒",
+    "targetNotSet": "该指标还没设置目标值，请先在指标编辑页填写目标"
   },
   "productDashboard": {
     "browserNotSupported": "您的浏览器不支持语音合成功能",

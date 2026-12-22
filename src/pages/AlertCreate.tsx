@@ -67,6 +67,7 @@ interface Metric {
   id: number;
   name: string;
   description: string;
+  target_value?: number;
   product: {
     id: number;
     name: string;
@@ -77,6 +78,7 @@ interface TriggerCondition {
   type: string;
   threshold: number;
   compare?: 'lt' | 'gt';
+  milestone?: number;
   time_window: number;
   description: string;
 }
@@ -234,6 +236,10 @@ const AlertCreate: React.FC = () => {
         return t('alerts.triggerAbsolute', { threshold: threshold || 0 });
       case 'relative':
         return t('alerts.triggerRelative', { threshold: threshold || 0 });
+      case 'milestone':
+        return t('alertCreate.milestoneDesc');
+      case 'target':
+        return t('alertCreate.targetDesc');
       default:
         return t('alertCreate.triggerAny');
     }
@@ -254,6 +260,7 @@ const AlertCreate: React.FC = () => {
         type: values.trigger_type,
         threshold: values.threshold || 0,
         compare: values.trigger_type === 'compare' ? (values.compare || 'lt') : undefined,
+        milestone: values.trigger_type === 'milestone' ? (values.milestone || 0) : undefined,
         time_window: values.time_window || 60,
         description: getTriggerDescription(values.trigger_type, values.threshold, values.compare),
       };
@@ -561,6 +568,7 @@ const AlertCreate: React.FC = () => {
     { key: 'product_name', label: t('alertCreate.variables.productName') },
     { key: 'current_value', label: t('alertCreate.variables.currentValue') },
     { key: 'change_value', label: t('alertCreate.variables.changeValue') },
+    { key: 'milestone_value', label: t('alertCreate.variables.milestoneValue') },
     { key: 'repo_name', label: t('alertCreate.variables.repoName') },
     { key: 'timestamp', label: t('alertCreate.variables.timestamp') },
   ];
@@ -632,6 +640,8 @@ const AlertCreate: React.FC = () => {
               <Radio value="absolute">{t('alertCreate.triggerAbsolute')}</Radio>
               <Radio value="relative">{t('alertCreate.triggerRelative')}</Radio>
               <Radio value="compare">{t('alertCreate.triggerCompare')}</Radio>
+              <Radio value="milestone">{t('alertCreate.triggerMilestone')}</Radio>
+              <Radio value="target">{t('alertCreate.triggerTarget')}</Radio>
             </Radio.Group>
           </Form.Item>
 
@@ -697,6 +707,37 @@ const AlertCreate: React.FC = () => {
                       style={{ width: '100%' }}
                     />
                   </Form.Item>
+                );
+              } else if (triggerType === 'milestone') {
+                return (
+                  <>
+                    <Alert
+                      type="info"
+                      showIcon
+                      message={t('alertCreate.milestoneDesc')}
+                      style={{ marginBottom: 8 }}
+                    />
+                    <Form.Item
+                      name="milestone"
+                      label={t('alertCreate.milestoneStep')}
+                      extra={t('alertCreate.milestoneStepHint')}
+                    >
+                      <InputNumber
+                        min={0}
+                        placeholder={t('alertCreate.milestoneStepPlaceholder')}
+                        style={{ width: '100%' }}
+                      />
+                    </Form.Item>
+                  </>
+                );
+              } else if (triggerType === 'target') {
+                return (
+                  <Alert
+                    type="info"
+                    showIcon
+                    message={t('alertCreate.targetDesc')}
+                    description={metric?.target_value ? undefined : t('alertCreate.targetNotSet')}
+                  />
                 );
               }
               return null;
