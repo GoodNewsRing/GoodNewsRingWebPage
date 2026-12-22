@@ -12,10 +12,18 @@ html, body {
   overflow-x: hidden; /* 防止水平滚动条 */
 }
 
-/* 根容器不锁高度：以前写 height: 100vh，内容一多（例如仪表板有趋势卡与事件）
-   超出视口后就被裁掉，且因为 #root 本身不滚动、文档高度也只算到 100vh，
-   整页滚不动，下半部分永远看不到。用 min-height 让内容自然撑高页面，
-   滚动交给文档本身。 */
+/* html/body 不能定高。
+   antd/dist/reset.css 里有一条 `html,body{width:100%;height:100%}`：它把 html 和 body
+   都锁成视口高度（1000px 的屏幕上就是 1000px）。#root 里 2700px 的内容于是溢出到
+   一个不滚动的容器里——body 自己不滚、文档高度又只算到视口高，整页滚不动，
+   仪表板下半部分（最近活动、快捷操作）永远看不到。
+   这里显式把它们的高度交还给内容：height:auto + min-height 才有滚动。 */
+html, body {
+  height: auto;
+  min-height: 100%;
+}
+
+/* 根容器同理：只给下限，不锁上限，内容多时自然撑高文档。 */
 #root {
   min-height: 100vh;
   width: 100%; /* 改为100%而不是100vw，避免滚动条导致的宽度问题 */

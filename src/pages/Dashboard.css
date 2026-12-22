@@ -108,6 +108,20 @@
   position: relative;
 }
 
+/* 最近活动往往比右侧「快捷操作」长：右侧那一列用 flex 让内容撑满整行高度，
+   小贴士贴着底部，不再留出一大块悬空的空白。 */
+.dashboard-content-section .ant-row > .ant-col:last-child {
+  display: flex;
+  flex-direction: column;
+  /* antd Row 的 gutter 会额外撑出 16px 底边，这里收回来，卡片才能与左列对齐。 */
+  padding-bottom: 0;
+}
+
+.dashboard-content-section .ant-row > .ant-col:last-child > .dashboard-tip-card {
+  margin-top: auto;
+  margin-bottom: 0;
+}
+
 /* 活动列表卡片 */
 .dashboard-activity-card,
 .dashboard-actions-card,
@@ -364,7 +378,9 @@
 
 .trend-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  /* 固定四列：auto-fill 在「8 个指标 + 很宽的容器」时会切成 5 列再空掉一列，
+     右侧留下一条与卡片等高的空白。四列正好铺满这一行。 */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -411,6 +427,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 8px;
+  min-width: 0;
 }
 
 .trend-value {
@@ -438,7 +455,14 @@
 .trend-change.down { color: #8c8c8c; }
 
 .spark-line {
-  flex: 0 0 auto;
+  /* 宽度写死成 96px 的 SVG 在窄卡片（移动端两列）里会冲破格子：
+     让折线随剩余空间伸缩，viewBox 保持比例，不改变线条形状。 */
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  max-width: 96px;
+  height: auto;
+  aspect-ratio: 3 / 1;
 }
 
 /* 今日事件 */
@@ -491,12 +515,16 @@
 .health-dot.bad { background: #c0202a; }
 .health-dot.muted { background: #bfbfbf; }
 
-@media (max-width: 768px) {
-  .trend-grid { grid-template-columns: 1fr 1fr; }
+@media (max-width: 992px) {
+  .trend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-.dashboard-side-col {
+/* 三张小卡（今日事件 / 配置体检 / 通知健康度）并排：内容长度不同，
+   默认会高低不齐。用 flex 列 + 卡片撑满，让一行看起来是齐的。 */
+.dashboard-widget-row .ant-col {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+}
+
+.dashboard-widget-row .ant-col > .ant-card {
+  width: 100%;
 }

@@ -150,7 +150,8 @@ const Dashboard: React.FC = () => {
     }).join(' ');
     const rising = spark[spark.length - 1] >= spark[0];
     return (
-      <svg className="spark-line" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+      // width 交给 CSS 管（移动端窄卡里要能收缩）；viewBox 保持原始比例，线条形状不变。
+      <svg className="spark-line" width="100%" height={h} viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
         <polyline points={points} fill="none"
           stroke={rising ? '#c0202a' : '#8c8c8c'} strokeWidth="1.6" />
       </svg>
@@ -274,7 +275,9 @@ const Dashboard: React.FC = () => {
       {overview && (
         <div className="dashboard-widget-section">
           <Row gutter={[16, 16]}>
-            <Col xs={24} lg={16}>
+            {/* 趋势卡独占整行：它下面已经拆出了独立的三卡行，再与右列并排
+                只会在右侧留下一条与卡片等高的空白。 */}
+            <Col span={24}>
               <Card
                 className="dashboard-trend-card"
                 title={
@@ -320,7 +323,13 @@ const Dashboard: React.FC = () => {
                 )}
               </Card>
             </Col>
-            <Col xs={24} lg={8} className="dashboard-side-col">
+          </Row>
+          {/* 今日事件、配置体检、通知健康度：三张同性质的小卡并排一行。
+              以前它们和指标趋势挤在同一行的 24 栅格里——右侧纵向叠了三张卡，
+              把整行撑到近千像素，左侧趋势卡只有 300 多像素，底下空出一大块。
+              拆成两行后，每张卡都按自己的内容高度走，不再互相拉长。 */}
+          <Row gutter={[16, 16]} className="dashboard-widget-row">
+            <Col xs={24} md={12} lg={8}>
               <Card className="dashboard-today-card" title={t('dashboard.todayEvents')}>
                 <div className="today-row">
                   <span>{t('dashboard.todayIncrease')}</span>
@@ -335,7 +344,9 @@ const Dashboard: React.FC = () => {
                   <strong className="today-num">{overview.today_events.unread}</strong>
                 </div>
               </Card>
+            </Col>
 
+            <Col xs={24} md={12} lg={8}>
               <Card
                 className="dashboard-health-card"
                 loading={healthLoading}
@@ -387,7 +398,9 @@ const Dashboard: React.FC = () => {
                   <Text type="secondary">{t('dashboard.healthMore', { count: healthIssues.length - 6 })}</Text>
                 )}
               </Card>
+            </Col>
 
+            <Col xs={24} md={24} lg={8}>
               <Card
                 className="dashboard-notify-card"
                 title={
@@ -429,13 +442,21 @@ const Dashboard: React.FC = () => {
           <Col xs={24} lg={16}>
             <Card 
               className="dashboard-activity-card"
-              title={t('dashboard.recentActivity')} 
-              extra={<Button type="link">{t('common.viewAll')}</Button>}
+              title={t('dashboard.recentActivity')}
+              extra={
+                // 以前这个按钮没有 onClick，点上去毫无反应。接入最近活动的是产品页，
+                // 那里才是活动/指标的去处。
+                <Button type="link" onClick={() => navigate('/products')}>
+                  {t('common.viewAll')}
+                </Button>
+              }
             >
               {stats?.recent_activity && stats.recent_activity.length > 0 ? (
                 <List
                   itemLayout="horizontal"
-                  dataSource={stats.recent_activity}
+                  // 活动可能几十上百条：整张卡片跟着长会让页面无限高，
+                  // 只展示最近 6 条，其余交给「查看全部」。
+                  dataSource={stats.recent_activity.slice(0, 6)}
                   renderItem={(item) => (
                     <List.Item>
                       <List.Item.Meta
