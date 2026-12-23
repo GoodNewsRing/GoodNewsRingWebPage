@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { Drawer, Form, Input, Select, Slider, ColorPicker, Radio, Button, Space, Empty, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { InputNumber } from 'antd';
 import type { DashboardWidgetModel, DashboardWidgetInput, WidgetType } from '../services/dashboardWidgetService';
 import type { WidgetMetricOption } from './DashboardWidget';
 
@@ -71,6 +72,9 @@ const WidgetConfigDrawer: React.FC<WidgetConfigDrawerProps> = ({
         height: editing.height,
         time_range: editing.time_range,
         color: editing.color || undefined,
+        threshold_value: editing.threshold_value || undefined,
+        threshold_direction: editing.threshold_direction || '',
+        threshold_color: editing.threshold_color || undefined,
       });
     } else {
       form.setFieldsValue({
@@ -81,6 +85,9 @@ const WidgetConfigDrawer: React.FC<WidgetConfigDrawerProps> = ({
         height: 240,
         time_range: 30,
         color: undefined,
+        threshold_value: undefined,
+        threshold_direction: '',
+        threshold_color: undefined,
       });
     }
   }, [open, editing, form]);
@@ -96,6 +103,9 @@ const WidgetConfigDrawer: React.FC<WidgetConfigDrawerProps> = ({
       height: v.height ?? 240,
       time_range: v.time_range ?? 30,
       color: v.color ? (typeof v.color === 'string' ? v.color : v.color.toHexString()) : '',
+      threshold_value: v.threshold_value ?? 0,
+      threshold_direction: v.threshold_direction || '',
+      threshold_color: v.threshold_color ? (typeof v.threshold_color === 'string' ? v.threshold_color : v.threshold_color.toHexString()) : '',
     });
   };
 
@@ -204,6 +214,35 @@ const WidgetConfigDrawer: React.FC<WidgetConfigDrawerProps> = ({
               }]}
             />
           </Form.Item>
+
+          {(type === 'stat' || type === 'gauge') && (
+            <>
+              <Form.Item
+                label={t('dashboard.widgetThreshold', '阈值（可选）')}
+                extra={t('dashboard.widgetThresholdExtra', '值越过阈值时，卡片用警示色突出显示')}
+              >
+                <Space.Compact style={{ width: '100%' }}>
+                  <Form.Item name="threshold_direction" noStyle>
+                    <Select
+                      style={{ width: 110 }}
+                      options={[
+                        { label: t('dashboard.thresholdAbove', '高于'), value: 'above' },
+                        { label: t('dashboard.thresholdBelow', '低于'), value: 'below' },
+                      ]}
+                      placeholder={t('dashboard.thresholdNone', '不设')}
+                      allowClear
+                    />
+                  </Form.Item>
+                  <Form.Item name="threshold_value" noStyle>
+                    <InputNumber style={{ flex: 1 }} placeholder={t('dashboard.thresholdValue', '阈值')} />
+                  </Form.Item>
+                </Space.Compact>
+              </Form.Item>
+              <Form.Item label={t('dashboard.thresholdColor', '警示色')} name="threshold_color">
+                <ColorPicker allowClear showText format="hex" />
+              </Form.Item>
+            </>
+          )}
 
           <Text type="secondary" style={{ fontSize: 12 }}>
             {t('dashboard.widgetHint', '保存后可拖拽卡片标题栏调整顺序。')}

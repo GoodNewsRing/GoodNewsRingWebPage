@@ -268,7 +268,14 @@
     "noMetricsForWidget": "还没有指标，先去产品里接入一个",
     "cardTitle": "卡片标题",
     "cardTitlePlaceholder": "输入卡片标题",
-    "cardDesc": "描述"
+    "cardDesc": "描述",
+    "widgetThreshold": "阈值（可选）",
+    "widgetThresholdExtra": "值越过阈值时，卡片用警示色突出显示",
+    "thresholdAbove": "高于",
+    "thresholdBelow": "低于",
+    "thresholdNone": "不设",
+    "thresholdValue": "阈值",
+    "thresholdColor": "警示色"
   },
   "eventList": {
     "recentEvents": "最近事件",

@@ -268,7 +268,14 @@
     "noMetricsForWidget": "No metrics yet — connect one in a product first",
     "cardTitle": "Card title",
     "cardTitlePlaceholder": "Enter a card title",
-    "cardDesc": "Description"
+    "cardDesc": "Description",
+    "widgetThreshold": "Threshold (optional)",
+    "widgetThresholdExtra": "When the value crosses it, the card is highlighted in a warning color",
+    "thresholdAbove": "Above",
+    "thresholdBelow": "Below",
+    "thresholdNone": "None",
+    "thresholdValue": "Threshold",
+    "thresholdColor": "Warning color"
   },
   "eventList": {
     "recentEvents": "Recent Events",

@@ -15,6 +15,10 @@ export interface DashboardWidgetModel {
   height: number;
   time_range: number;
   color: string;
+  /** 阈值：值越过它时用 threshold_color（只在 stat / gauge 生效） */
+  threshold_value?: number;
+  threshold_direction?: 'above' | 'below' | '';
+  threshold_color?: string;
   created_at?: string;
   updated_at?: string;
 }
@@ -28,6 +32,9 @@ export interface DashboardWidgetInput {
   height: number;
   time_range: number;
   color: string;
+  threshold_value?: number;
+  threshold_direction?: 'above' | 'below' | '';
+  threshold_color?: string;
 }
 
 class DashboardWidgetService {

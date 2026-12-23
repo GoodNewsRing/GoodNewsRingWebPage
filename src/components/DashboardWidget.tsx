@@ -22,6 +22,10 @@ export interface DashboardWidgetModel {
   height: number;
   time_range: number;
   color: string;
+  /** 阈值：值越过它时用 threshold_color（只在 stat / gauge 生效） */
+  threshold_value?: number;
+  threshold_direction?: 'above' | 'below' | '';
+  threshold_color?: string;
 }
 
 export interface WidgetMetricOption {
@@ -113,7 +117,16 @@ const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, metricOptions
     () => metricIDs.map((id) => metricOptions.find((m) => m.id === id)).filter(Boolean) as WidgetMetricOption[],
     [metricIDs, metricOptions],
   );
-  const color = widget.color || TYPE_COLORS[widget.type] || '#1677ff';
+  const baseColor = widget.color || TYPE_COLORS[widget.type] || '#1677ff';
+
+  /** 阈值命中时返回警示色，否则用主题色。只在 stat / gauge 用。 */
+  const resolveColor = (value: number): string => {
+    const t = widget.threshold_value || 0;
+    const dir = widget.threshold_direction || '';
+    if (!t || !dir) return baseColor;
+    const hit = dir === 'above' ? value > t : value < t;
+    return hit ? (widget.threshold_color || '#cf1322') : baseColor;
+  };
 
   const [histories, setHistories] = useState<Record<number, ReportPoint[]>>({});
   const [loading, setLoading] = useState(false);
@@ -201,9 +214,9 @@ const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, metricOptions
         smooth: true,
         showSymbol: false,
         data: points.map((p) => p.value),
-        lineStyle: { color, width: 2 },
-        itemStyle: { color },
-        areaStyle: area ? { opacity: 0.18, color } : undefined,
+        lineStyle: { color: baseColor, width: 2 },
+        itemStyle: { color: baseColor },
+        areaStyle: area ? { opacity: 0.18, color: baseColor } : undefined,
       }],
     };
   };
@@ -222,9 +235,9 @@ const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, metricOptions
       barMaxWidth: 48,
       data: metrics.map((m, i) => ({
         value: latestOf(m.id),
-        itemStyle: { color: i === 0 ? color : undefined },
+        itemStyle: { color: i === 0 ? baseColor : undefined },
       })),
-      itemStyle: { color, borderRadius: [4, 4, 0, 0] },
+      itemStyle: { color: baseColor, borderRadius: [4, 4, 0, 0] },
       label: { show: metrics.length <= 4, position: 'top', color: themeVar('--theme-text-secondary', '#64748b'), fontSize: 11 },
     }],
   });
@@ -248,6 +261,7 @@ const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, metricOptions
     const m = metrics[0];
     const value = latestOf(m?.id ?? 0);
     const max = m?.target_value && m.target_value > 0 ? m.target_value * 1.2 : Math.max(value * 1.4, 1);
+    const gaugeColor = resolveColor(value);
     return {
       ...baseChartOption(),
       grid: undefined,
@@ -262,7 +276,7 @@ const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, metricOptions
         axisLabel: { color: themeVar('--theme-text-secondary', '#64748b'), fontSize: 10 },
         axisTick: { show: false },
         splitLine: { length: 6, lineStyle: { color: themeVar('--theme-border-primary', '#e5e7eb') } },
-        pointer: { width: 4, itemStyle: { color } },
+        pointer: { width: 4, itemStyle: { color: gaugeColor } },
         detail: {
           valueAnimation: true,
           formatter: (v: number) => `${formatMetricNumber(v)}${m?.unit || ''}`,
@@ -271,8 +285,8 @@ const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, metricOptions
           offsetCenter: [0, '72%'],
         },
         title: { show: false },
-        data: [{ value, itemStyle: { color } }],
-        progress: { show: true, width: 10, itemStyle: { color } },
+        data: [{ value, itemStyle: { color: gaugeColor } }],
+        progress: { show: true, width: 10, itemStyle: { color: gaugeColor } },
       }],
     };
   };
@@ -313,7 +327,7 @@ const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, metricOptions
         orient: 'horizontal',
         left: 'center',
         bottom: 0,
-        inRange: { color: ['#f5f5f5', color] },
+        inRange: { color: ['#f5f5f5', baseColor] },
         textStyle: { color: themeVar('--theme-text-secondary', '#64748b'), fontSize: 10 },
       },
       series: [{
@@ -351,9 +365,10 @@ const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, metricOptions
       const m = metrics[0];
       const value = latestOf(m.id);
       const change = changeOf(m.id);
+      const statColor = resolveColor(value);
       return (
         <div className="widget-stat">
-          <div className="widget-stat-value" style={{ color }}>
+          <div className="widget-stat-value" style={{ color: statColor }}>
             {formatMetricNumber(value)}
             <span className="widget-stat-unit">{m.unit}</span>
           </div>
