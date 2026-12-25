@@ -3,6 +3,8 @@ import { Card, Empty, Result, Spin, Statistic, Tag, Typography, Progress, Space,
 import { FireOutlined, RiseOutlined, FallOutlined, LinkOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
 import { API_URL } from '../config/api';
+import TrendLine from '../components/TrendLine';
+import type { SharePoint } from '../components/TrendLine';
 import './SharePage.css';
 
 const { Title, Text, Paragraph } = Typography;
@@ -17,6 +19,8 @@ interface ShareMetric {
   progress_percent?: number;
   remaining?: number;
   updated_at?: string;
+  /** 近 30 天按天聚合的走势点（升序）；后端没对此时为 undefined。 */
+  points?: SharePoint[];
 }
 
 interface ShareMilestone {
@@ -161,8 +165,22 @@ const SharePage: React.FC<ShareProductIdProps> = ({ productId }) => {
                 {pct !== undefined && pct !== null && (
                   <Text className={`share-metric-trend share-trend-${dir}`}>
                     {dir === 'up' ? <RiseOutlined /> : dir === 'down' ? <FallOutlined /> : null}
-                    {t('share.sevenDayChange', { percent: pct > 0 ? `+${pct.toFixed(1)}` : pct.toFixed(1) })}
+                    {/* 取整后 ±0.0% 不显示成「0%」：那会被读成「一点没涨」。 */}
+                    {Math.round(pct * 10) === 0
+                      ? t('share.sevenDayFlat')
+                      : t('share.sevenDayChange', { percent: pct > 0 ? `+${pct.toFixed(1)}` : pct.toFixed(1) })}
                   </Text>
+                )}
+                {/* 走势折线：分享页回答的是「这几天在涨还是跌」，一句 7 天变化不够，线能一眼说明。
+                    有点才渲染：0 点什么都不显示（卡片已经被 0 分占满），1 点时由 TrendLine
+                    给一句「数据还不够画走势」——一个点画成线会被误读成「持平」。 */}
+                {(m.points?.length ?? 0) >= 1 && (
+                  <TrendLine
+                    points={m.points || []}
+                    unit={m.unit}
+                    caption={t('share.trendCaption')}
+                    emptyText={t('share.trendEmpty')}
+                  />
                 )}
                 {m.target_value && m.target_value > 0 ? (
                   <div className="share-metric-target">

@@ -9,6 +9,11 @@ const snapshot = {
     {
       name: '成单量', unit: '单', value: 1200, change: 200,
       change_percent_7d: 25, target_value: 2000, progress_percent: 60, remaining: 800,
+      points: [
+        { date: '2026-12-20', value: 900 },
+        { date: '2026-12-22', value: 1000 },
+        { date: '2026-12-25', value: 1200 },
+      ],
     },
   ],
   today_milestones: [{ metric_name: '成单量', value: 1000, at: '2026-12-25T10:00:00+08:00' }],
@@ -56,5 +61,62 @@ describe('SharePage', () => {
     renderPage(<SharePage productId="7" />, { entry: '/share/7', path: '/share/:productId' });
     expect(await screen.findByText('这个分享页不存在')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByText('电商活动页')).not.toBeInTheDocument());
+  });
+
+  test('draws a trend line when the metric has history', async () => {
+    stubFetch(async () => ({ ok: true, status: 200, json: async () => ({ snapshot }) }));
+    renderPage(<SharePage productId="7" />, { entry: '/share/7', path: '/share/:productId' });
+
+    await screen.findByText('电商活动页');
+    // 原生 SVG 折线：有 path、有端点、有首尾日期，不引图表库。
+    const svg = document.querySelector('.share-trend-svg');
+    expect(svg).not.toBeNull();
+    expect(svg!.querySelector('.share-trend-line')).not.toBeNull();
+    expect(svg!.querySelector('.share-trend-dot')).not.toBeNull();
+    expect(screen.getByText('12-20')).toBeInTheDocument();
+    expect(screen.getByText('12-25')).toBeInTheDocument();
+  });
+
+  test('shows a placeholder instead of a line when history is too short', async () => {
+    const single = {
+      ...snapshot,
+      metrics: [{ ...snapshot.metrics[0], points: [{ date: '2026-12-25', value: 1200 }] }],
+    };
+    stubFetch(async () => ({ ok: true, status: 200, json: async () => ({ snapshot: single }) }));
+    renderPage(<SharePage productId="7" />, { entry: '/share/7', path: '/share/:productId' });
+
+    await screen.findByText('电商活动页');
+    // 一个点连不成趋势：不画线，只给一句说明。
+    expect(document.querySelector('.share-trend-svg')).toBeNull();
+    expect(screen.getByText('近 30 天还没有足够的数据画走势')).toBeInTheDocument();
+    // 卡片主体仍照常。
+    expect(screen.getByText('成单量')).toBeInTheDocument();
+  });
+
+  test('renders no trend block at all when the metric has no points', async () => {
+    const none = {
+      ...snapshot,
+      metrics: [{ ...snapshot.metrics[0], points: [] }],
+    };
+    stubFetch(async () => ({ ok: true, status: 200, json: async () => ({ snapshot: none }) }));
+    renderPage(<SharePage productId="7" />, { entry: '/share/7', path: '/share/:productId' });
+
+    await screen.findByText('电商活动页');
+    expect(document.querySelector('.share-trend-svg')).toBeNull();
+    expect(screen.queryByText('近 30 天还没有足够的数据画走势')).toBeNull();
+    expect(screen.getByText('成单量')).toBeInTheDocument();
+  });
+
+  test('renders "about flat" instead of 0% when the 7-day change rounds to zero', async () => {
+    const flat = {
+      ...snapshot,
+      metrics: [{ ...snapshot.metrics[0], change_percent_7d: 0.01 }],
+    };
+    stubFetch(async () => ({ ok: true, status: 200, json: async () => ({ snapshot: flat }) }));
+    renderPage(<SharePage productId="7" />, { entry: '/share/7', path: '/share/:productId' });
+
+    await screen.findByText('电商活动页');
+    expect(screen.getByText('近 7 天基本持平')).toBeInTheDocument();
+    expect(screen.queryByText('近 7 天 +0.0%')).toBeNull();
   });
 });

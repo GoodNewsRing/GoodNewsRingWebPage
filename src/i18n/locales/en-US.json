@@ -2514,6 +2514,9 @@
     "toTarget": "Goal {{target}}, {{remaining}} to go",
     "targetReached": "Goal {{target}} reached",
     "copyLink": "Copy share link",
-    "linkCopied": "Share link copied — anyone with it can view without logging in"
+    "linkCopied": "Share link copied — anyone with it can view without logging in",
+    "trendCaption": "Trend over the last 30 days",
+    "trendEmpty": "Not enough data in the last 30 days to draw a trend",
+    "sevenDayFlat": "about flat over 7 days"
   }
 }

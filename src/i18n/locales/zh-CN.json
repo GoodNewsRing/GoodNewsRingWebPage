@@ -2514,6 +2514,9 @@
     "toTarget": "目标 {{target}}，还差 {{remaining}}",
     "targetReached": "已达到目标 {{target}}",
     "copyLink": "复制分享链接",
-    "linkCopied": "分享链接已复制，收到链接的人无需登录即可查看"
+    "linkCopied": "分享链接已复制，收到链接的人无需登录即可查看",
+    "trendCaption": "近 30 天走势",
+    "trendEmpty": "近 30 天还没有足够的数据画走势",
+    "sevenDayFlat": "近 7 天基本持平"
   }
 }
