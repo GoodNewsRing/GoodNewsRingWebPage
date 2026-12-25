@@ -19,6 +19,8 @@ import DashboardStoryCard from '../components/DashboardStoryCard';
 import type { TodayStory } from '../components/DashboardStoryCard';
 import WeekCompareCard from '../components/WeekCompareCard';
 import type { WeekCompare } from '../components/WeekCompareCard';
+import OnboardingChecklist from '../components/OnboardingChecklist';
+import type { OnboardingChecklistData } from '../components/OnboardingChecklist';
 import WidgetConfigDrawer from '../components/WidgetConfigDrawer';
 import type { WidgetMetricOption } from '../components/DashboardWidget';
 import {
@@ -79,6 +81,9 @@ interface WorkbenchOverview {
   week_compare?: WeekCompare | null;
 }
 
+// 新手检查表：可空，老后端没有这条接口时首页照常渲染。
+type OnboardingChecklistState = OnboardingChecklistData | null;
+
 type HealthIssue = {
   code: string;
   level: 'warn' | 'info';
@@ -106,6 +111,9 @@ const Dashboard: React.FC = () => {
   const [healthIssues, setHealthIssues] = useState<HealthIssue[]>([]);
   const [healthScore, setHealthScore] = useState(100);
   const [healthLoading, setHealthLoading] = useState(true);
+  // 新手检查表：独立请求、单独失败，失败时整卡不渲染，不影响首页主数据。
+  const [onboarding, setOnboarding] = useState<OnboardingChecklistState>(null);
+  const [onboardingLoading, setOnboardingLoading] = useState(true);
   const { t } = useTranslation();
 
   // ---------- 自定义看板 ----------
@@ -251,11 +259,12 @@ const Dashboard: React.FC = () => {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       };
-      // 两个请求并发：基础统计与桌面聚合。
-      const [statsRes, overviewRes, healthRes] = await Promise.all([
+      // 四个请求并发：基础统计、桌面聚合、配置体检、新手检查表。
+      const [statsRes, overviewRes, healthRes, onboardingRes] = await Promise.all([
         fetch(`${API_BASE_URL}/api/dashboard/stats`, { headers }),
         fetch(`${API_BASE_URL}/api/workbench/overview`, { headers }),
         fetch(`${API_BASE_URL}/api/health-check`, { headers }),
+        fetch(`${API_BASE_URL}/api/onboarding/checklist`, { headers }),
       ]);
       if (!statsRes.ok) throw new Error(t('common.error'));
       const statsData = await statsRes.json();
@@ -271,12 +280,18 @@ const Dashboard: React.FC = () => {
         setHealthIssues(healthData.report?.issues || []);
         setHealthScore(healthData.report?.score ?? 100);
       }
+      // 检查表失败时整卡不渲染：首页已有空态引导，不必再叠一条错误提示。
+      if (onboardingRes.ok) {
+        const onboardingData = await onboardingRes.json();
+        setOnboarding(onboardingData.checklist || null);
+      }
     } catch (error) {
       console.error('获取仪表板数据失败:', error);
       message.error(t('common.error'));
     } finally {
       setLoading(false);
       setHealthLoading(false);
+      setOnboardingLoading(false);
     }
   };
 
@@ -414,6 +429,24 @@ const Dashboard: React.FC = () => {
         </Row>
       </div>
 
+      {/* 新手检查表：放最前面——对刚注册的用户来说「下一步做什么」比「今天发生了什么」
+          更重要。全部完成时不清空整卡，而是收敛成一行完成态：验收要求「全部完成时
+          显示完成态」，也让用户知道这套东西确实已经配齐了。 */}
+      {!onboardingLoading && onboarding && (
+        <div className="dashboard-story-section">
+          <Card
+            className="dashboard-story-card"
+            title={
+              <span className="widget-title">
+                {t('dashboard.onboardingTitle')}
+                <Text className="widget-subtitle">{t('dashboard.onboardingDesc')}</Text>
+              </span>
+            }
+          >
+            <OnboardingChecklist checklist={onboarding} onGo={(path) => navigate(path)} />
+          </Card>
+        </div>
+      )}
       {/* 今日战报：后端只给 code + params，句子在这里按 i18n 渲染。
           放在统计卡片之后、自定义看板之前——它是「今天发生了什么」的主叙述，
           比图表更该先被读到；没有数据时也保持一张可读的卡，而不是消失。 */}
