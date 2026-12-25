@@ -8,6 +8,8 @@ import { refFromFormValue, runActions, speakWithBrowser } from '../utils/audioPl
 import type { ClientAction } from '../utils/audioPlayback';
 import { playBuiltinSound } from '../utils/soundSynth';
 import { useTranslation } from 'react-i18next';
+import { renderExplanation, renderExplainItems } from '../utils/eventExplanation';
+import type { EventExplanation, ExplainItem } from '../utils/eventExplanation';
 import './EventList.css';
 
 const { Title, Text } = Typography;
@@ -49,6 +51,8 @@ interface ScreenEvent {
   actions_json?: string;
   trigger_name?: string;
   trigger_detail?: string;
+  explanation?: EventExplanation;
+  explanation_items?: ExplainItem[];
   created_at: string;
   updated_at: string;
 }
@@ -192,6 +196,8 @@ const EventList: React.FC<EventListProps> = ({
         actions_json: data.actions_json,
         trigger_name: data.trigger_name,
         trigger_detail: data.trigger_detail,
+        explanation: data.explanation,
+        explanation_items: data.explanation_items,
         created_at: data.timestamp || data.created_at,
         updated_at: data.timestamp || data.created_at,
       };
@@ -450,6 +456,30 @@ const EventList: React.FC<EventListProps> = ({
                                   </Button>
                                 )}
                               </Space>
+                              {(() => {
+                                // 人话解释：把「fired / cooldown」这类判定位翻成一句结论，
+                                // 用户不必点「问 AI」才知道为什么响 / 为什么没响。
+                                const explain = renderExplanation(event.explanation, t);
+                                if (!explain) return null;
+                                const whyNot = renderExplainItems(event.explanation_items, t);
+                                return (
+                                  <div style={{ marginTop: 4 }}>
+                                    <Text type="secondary">{explain}</Text>
+                                    {whyNot.length > 0 && (
+                                      <div style={{ marginTop: 2 }}>
+                                        <Text type="secondary" style={{ fontSize: 12 }}>
+                                          {t('eventList.whyNot')}
+                                        </Text>
+                                        {whyNot.map((line) => (
+                                          <div key={line}>
+                                            <Text type="secondary" style={{ fontSize: 12 }}>· {line}</Text>
+                                          </div>
+                                        ))}
+                                      </div>
+                                    )}
+                                  </div>
+                                );
+                              })()}
                             </div>
                           );
                         })()}

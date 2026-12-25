@@ -23,8 +23,11 @@ import {
   UserOutlined,
   TeamOutlined,
   CheckCircleOutlined,
-  ClockCircleOutlined
+  ClockCircleOutlined,
+  WarningOutlined,
+  ArrowRightOutlined
 } from '@ant-design/icons';
+import { Link } from 'react-router-dom';
 import { apiService } from '../services/api';
 import { Message } from '../types/team';
 import './Messages.css';
@@ -136,10 +139,37 @@ const Messages: React.FC = () => {
     }
   };
 
+  // 渠道告警/恢复消息落到哪个产品、哪个渠道。
+  // 这两类消息只说「发不出去了」是不够的——用户下一步动作一定是去改渠道配置，
+  // 必须给一条直达路径，而不是让他自己去产品列表里翻。
+  const getChannelAlertInfo = (msg: Message): { productId: number; resolved: boolean } | null => {
+    if (msg.related_type !== 'channel_failure' && msg.related_type !== 'channel_recovered') {
+      return null;
+    }
+    let productId = msg.related_id || 0;
+    let resolved = msg.related_type === 'channel_recovered';
+    try {
+      if (msg.extra_data) {
+        const extraData = JSON.parse(msg.extra_data);
+        if (extraData.product_id) productId = extraData.product_id;
+        if (extraData.resolved) resolved = true;
+      }
+    } catch (error) {
+      console.error('Failed to parse extra_data:', error);
+    }
+    if (!productId) return null;
+    return { productId, resolved };
+  };
+
   // 渲染消息内容
   const renderMessageContent = (msg: Message) => {
     const isUnread = msg.status === 'unread';
     const isInvitation = msg.type === 'product_invitation';
+    const channelAlert = getChannelAlertInfo(msg);
+    // 「是否已恢复」以 extra_data 里的 resolved 标记为准：旧告警被恢复消息处理时
+    // related_type 仍是 channel_failure，只有 resolved:true 能说明它已经闭环了。
+    const isChannelRecovered = channelAlert?.resolved === true;
+    const isChannelFailure = msg.related_type === 'channel_failure' && !isChannelRecovered;
 
     return (
       <List.Item
@@ -175,10 +205,14 @@ const Messages: React.FC = () => {
       >
         <List.Item.Meta
           avatar={
-            <Avatar 
+            <Avatar
               size="large"
-              src={msg.sender?.avatar} 
-              icon={msg.sender ? <UserOutlined /> : <TeamOutlined />}
+              src={msg.sender?.avatar}
+              icon={
+                isChannelFailure ? <WarningOutlined style={{ color: '#fa8c16' }} />
+                  : isChannelRecovered ? <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                  : msg.sender ? <UserOutlined /> : <TeamOutlined />
+              }
             />
           }
           title={
@@ -186,7 +220,9 @@ const Messages: React.FC = () => {
               <Text strong={isUnread}>{msg.title}</Text>
               {isUnread && <Tag color="red">{t('messages.unread')}</Tag>}
               {msg.type === 'product_invitation' && <Tag color="blue">{t('messages.productInvitation')}</Tag>}
-              {msg.type === 'system' && <Tag color="orange">{t('messages.systemMessage')}</Tag>}
+              {msg.type === 'system' && !isChannelRecovered && <Tag color="orange">{t('messages.systemMessage')}</Tag>}
+              {isChannelFailure && <Tag color="red">{t('messages.channelFailureTag')}</Tag>}
+              {isChannelRecovered && <Tag color="green">{t('messages.channelRecoveredTag')}</Tag>}
             </Space>
           }
           description={
@@ -245,6 +281,31 @@ const Messages: React.FC = () => {
             </div>
           ) : null;
         })()}
+
+        {/* 渠道告警/恢复：直达该产品的通知配置页 */}
+        {channelAlert && (
+          <div className="channel-alert-actions">
+            <Divider />
+            <Space wrap>
+              <Link to={`/products/${channelAlert.productId}/notifications`}>
+                <Button
+                  type={isChannelFailure ? 'primary' : 'default'}
+                  icon={<ArrowRightOutlined />}
+                  size="small"
+                >
+                  {isChannelFailure
+                    ? t('messages.goFixChannel')
+                    : t('messages.goCheckChannel')}
+                </Button>
+              </Link>
+              {isChannelRecovered && (
+                <Text type="secondary" style={{ fontSize: '12px' }}>
+                  {t('messages.channelRecoveredHint')}
+                </Text>
+              )}
+            </Space>
+          </div>
+        )}
       </List.Item>
     );
   };

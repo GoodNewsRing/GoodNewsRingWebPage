@@ -15,6 +15,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../config/api';
 import DashboardBoard from '../components/DashboardBoard';
+import DashboardStoryCard from '../components/DashboardStoryCard';
+import type { TodayStory } from '../components/DashboardStoryCard';
 import WidgetConfigDrawer from '../components/WidgetConfigDrawer';
 import type { WidgetMetricOption } from '../components/DashboardWidget';
 import {
@@ -67,6 +69,9 @@ interface WorkbenchOverview {
     total: number; verified: number; ok: number;
     degraded: number; broken: number; unknown: number;
   };
+  // 今日战报：后端只给 code + params，句子的本地化在前端完成。
+  // 字段可空：老后端还没上战报时首页照常渲染。
+  today_story?: TodayStory | null;
 }
 
 type HealthIssue = {
@@ -403,6 +408,29 @@ const Dashboard: React.FC = () => {
           ))}
         </Row>
       </div>
+
+      {/* 今日战报：后端只给 code + params，句子在这里按 i18n 渲染。
+          放在统计卡片之后、自定义看板之前——它是「今天发生了什么」的主叙述，
+          比图表更该先被读到；没有数据时也保持一张可读的卡，而不是消失。 */}
+      {overview?.today_story && (
+        <div className="dashboard-story-section">
+          <Card
+            className="dashboard-story-card"
+            title={
+              <span className="widget-title">
+                {t('dashboard.storyTitle')}
+                <Text className="widget-subtitle">{t('dashboard.storyDesc')}</Text>
+              </span>
+            }
+          >
+            <DashboardStoryCard
+              story={overview.today_story}
+              onGoProducts={() => navigate('/products/create')}
+              onSeeBoard={() => navigate('/products')}
+            />
+          </Card>
+        </div>
+      )}
 
       {/* 用户自定义看板：Grafana 式可配置卡片 */}
       <DashboardBoard

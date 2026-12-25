@@ -55,6 +55,11 @@
   margin-bottom: 32px;
 }
 
+/* 今日战报的区间距：与看板、三卡行保持同一节奏。 */
+.dashboard-story-section {
+  margin-bottom: 24px;
+}
+
 /* 统计卡片 */
 .dashboard-stat-card {
   background: #ffffff !important;

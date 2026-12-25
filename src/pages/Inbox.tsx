@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Button, Card, Empty, List, Space, Spin, Tag, Typography, message } from 'antd';
-import { CheckOutlined, InboxOutlined, RobotOutlined } from '@ant-design/icons';
+import { Button, Card, Empty, List, Space, Spin, Tag, Tooltip, Typography, message } from 'antd';
+import { CheckOutlined, InboxOutlined, QuestionCircleOutlined, RobotOutlined } from '@ant-design/icons';
 import { API_URL } from '../config/api';
+import { renderExplanation, renderExplainItems } from '../utils/eventExplanation';
+import type { EventExplanation, ExplainItem } from '../utils/eventExplanation';
 import './Inbox.css';
 
 const { Title, Text, Paragraph } = Typography;
@@ -20,10 +22,12 @@ type InboxEvent = {
   change: number;
   trigger_name?: string;
   trigger_detail?: string;
+  explanation?: EventExplanation;
+  explanation_items?: ExplainItem[];
   created_at: string;
 };
 
-// triggerSummary 从事件判定摘要里取「响没响」的结论。
+// triggerSummary 从事件判定摘要里取「响没响」的结论标签。
 // 与事件列表同一口径：fired 才是真响了，cooldown/not_matched 是「有变化但没响」。
 const triggerSummary = (raw?: string): { label: string; color: string } | null => {
   if (!raw) return null;
@@ -34,6 +38,7 @@ const triggerSummary = (raw?: string): { label: string; color: string } | null =
       case 'cooldown': return { label: 'cooldown', color: 'orange' };
       case 'not_matched': return { label: 'not_matched', color: 'default' };
       case 'config_error': return { label: 'config_error', color: 'red' };
+      case 'fallback': return { label: 'fallback', color: 'blue' };
       default: return null;
     }
   } catch {
@@ -42,8 +47,7 @@ const triggerSummary = (raw?: string): { label: string; color: string } | null =
 };
 
 const Inbox: React.FC = () => {
-  const { i18n } = useTranslation();
-  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [events, setEvents] = useState<InboxEvent[]>([]);
@@ -59,7 +63,7 @@ const Inbox: React.FC = () => {
       const data = await response.json();
       setEvents(data.events || []);
     } catch {
-      message.error(l('加载收件箱失败', 'Failed to load inbox'));
+      message.error(t('inbox.loadFailed'));
     } finally {
       setLoading(false);
     }
@@ -80,9 +84,9 @@ const Inbox: React.FC = () => {
       });
       if (!response.ok) throw new Error('mark failed');
       setEvents([]);
-      message.success(l('已全部标记为已读', 'All marked as read'));
+      message.success(t('inbox.allMarkedRead'));
     } catch {
-      message.error(l('操作失败', 'Operation failed'));
+      message.error(t('inbox.operationFailed'));
     } finally {
       setMarking(false);
     }
@@ -93,13 +97,10 @@ const Inbox: React.FC = () => {
       <div className="inbox-header">
         <Space direction="vertical" size={4}>
           <Title level={2} style={{ margin: 0 }}>
-            <InboxOutlined /> {l('收件箱', 'Inbox')}
+            <InboxOutlined /> {t('inbox.title')}
           </Title>
           <Paragraph type="secondary" style={{ margin: 0 }}>
-            {l(
-              '所有产品的未读事件。一进来就知道今天发生了什么，不用逐个产品点。',
-              'Unread events across all products — see what happened today without clicking each product.',
-            )}
+            {t('inbox.subtitle')}
           </Paragraph>
         </Space>
         <Button
@@ -108,7 +109,7 @@ const Inbox: React.FC = () => {
           disabled={events.length === 0}
           onClick={markAllRead}
         >
-          {l('全部已读', 'Mark all read')}
+          {t('inbox.markAllRead')}
         </Button>
       </div>
 
@@ -116,12 +117,16 @@ const Inbox: React.FC = () => {
         {loading ? (
           <Spin />
         ) : events.length === 0 ? (
-          <Empty description={l('没有未读事件', 'No unread events')} />
+          <Empty description={t('inbox.empty')} />
         ) : (
           <List
             dataSource={events}
             renderItem={(event) => {
               const summary = triggerSummary(event.trigger_detail);
+              // 人话解释：为什么响 / 为什么没响。后端按已有判定字段派生，这里直接显示，
+              // 用户不必再点「问 AI」才知道结论；AI 保留为深挖。
+              const explain = renderExplanation(event.explanation, t);
+              const whyNot = renderExplainItems(event.explanation_items, t);
               return (
                 <List.Item
                   actions={[
@@ -130,7 +135,7 @@ const Inbox: React.FC = () => {
                       type="link"
                       onClick={() => navigate(`/products/${event.product_id}/dashboard`)}
                     >
-                      {l('打开大屏', 'Open dashboard')}
+                      {t('inbox.openDashboard')}
                     </Button>,
                     <Button
                       key="ask"
@@ -138,7 +143,7 @@ const Inbox: React.FC = () => {
                       icon={<RobotOutlined />}
                       onClick={() => navigate(`/products/${event.product_id}/ai?event_id=${event.id}`)}
                     >
-                      {l('问 AI', 'Ask AI')}
+                      {t('inbox.askAi')}
                     </Button>,
                   ]}
                 >
@@ -151,10 +156,34 @@ const Inbox: React.FC = () => {
                       </Space>
                     }
                     description={
-                      <Space size={12} wrap>
-                        <Text type="secondary">{new Date(event.created_at).toLocaleString()}</Text>
-                        {event.trigger_name && (
-                          <Text type="secondary">{l('命中', 'Fired')}: {event.trigger_name}</Text>
+                      <Space direction="vertical" size={2} style={{ width: '100%' }}>
+                        <Space size={12} wrap>
+                          <Text type="secondary">{new Date(event.created_at).toLocaleString()}</Text>
+                          {event.trigger_name && (
+                            <Text type="secondary">{t('inbox.firedBy')}: {event.trigger_name}</Text>
+                          )}
+                        </Space>
+                        {explain && (
+                          <Text
+                            className="inbox-explanation"
+                            style={{ display: 'flex', alignItems: 'center', gap: 6 }}
+                          >
+                            <Text type="secondary">{explain}</Text>
+                            {whyNot.length > 0 && (
+                              <Tooltip
+                                title={
+                                  <div>
+                                    <div style={{ marginBottom: 4 }}>{t('eventList.whyNot')}</div>
+                                    {whyNot.map((line) => (
+                                      <div key={line}>· {line}</div>
+                                    ))}
+                                  </div>
+                                }
+                              >
+                                <QuestionCircleOutlined style={{ cursor: 'help' }} />
+                              </Tooltip>
+                            )}
+                          </Text>
                         )}
                       </Space>
                     }

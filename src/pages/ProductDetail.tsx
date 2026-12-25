@@ -34,6 +34,7 @@ import {
   NotificationOutlined,
   ThunderboltOutlined,
   RobotOutlined,
+  ShareAltOutlined,
 } from '@ant-design/icons';
 import { usePinnedProducts } from '../contexts/PinnedProductContext';
 import PinDisplayModal from '../components/PinDisplayModal';
@@ -228,6 +229,24 @@ const ProductDetail: React.FC = () => {
     }
   };
 
+  // 复制对外分享链接。
+  // 用当前站点的 origin 拼 /share/:id：分享页是前端路由，跟着部署地址走，
+  // 不能写死某个环境的后端地址——否则局域网演示生成的链接在线上打不开。
+  const handleCopyShareLink = async () => {
+    if (!id) return;
+    const url = `${window.location.origin}/share/${id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      message.success(t('share.linkCopied'));
+    } catch {
+      // 非 https / 未授权剪贴板时降级：把链接显示出来让用户手抄。
+      Modal.info({
+        title: t('share.copyLink'),
+        content: url,
+      });
+    }
+  };
+
   // 编辑产品
   const handleEdit = () => {
     navigate(`/products/${id}/edit`);
@@ -373,6 +392,13 @@ const ProductDetail: React.FC = () => {
               onClick={() => navigate(`/products/${id}/ai`)}
             >
               {t('products.aiAssistant')}
+            </Button>
+
+            <Button
+              icon={<ShareAltOutlined />}
+              onClick={handleCopyShareLink}
+            >
+              {t('share.copyLink')}
             </Button>
 
             <Button

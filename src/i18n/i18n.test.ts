@@ -266,6 +266,10 @@ describe('i18n Translation Tests', () => {
       'pushsaferConfig', 'feishuAppConfig', 'dingTalkAppConfig', 'discordBotConfig',
       // AI 浮窗（右下角常驻助手）
       'aiFloating',
+      // 收件箱（跨产品未读事件）
+      'inbox',
+      // 免登录对外分享页
+      'share',
     ];
     
     test('all keys should follow namespace.key pattern', () => {

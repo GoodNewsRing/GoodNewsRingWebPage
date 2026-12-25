@@ -1,0 +1,107 @@
+/* 今日战报卡片：一句话是主体，明细是佐证。
+   配色沿用首页的中性灰 + 品牌红（#c0202a），不做彩色渐变——
+   战报要读起来像一条消息，而不是一张广告。 */
+
+.dashboard-story-card {
+  background: #ffffff !important;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  height: auto;
+}
+
+.dashboard-story-card .ant-card-head {
+  border-bottom: 1px solid #f5f5f5;
+  min-height: 52px;
+}
+
+.story-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.story-sentence {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: #262626;
+  letter-spacing: 0.2px;
+}
+
+.story-empty .story-sentence {
+  color: #595959;
+}
+
+.story-link {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #c0202a;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.story-link:hover,
+.story-link:focus-visible {
+  text-decoration: underline;
+}
+
+.story-lines {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px dashed #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.story-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: #595959;
+  min-width: 0;
+}
+
+.story-line-product {
+  flex: 0 0 auto;
+  max-width: 30%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8c8c8c;
+}
+
+.story-line-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.story-line-flag {
+  flex: 0 0 auto;
+  font-size: 12px;
+  padding: 0 6px;
+  border-radius: 4px;
+  line-height: 18px;
+}
+
+/* 「已通知」是事实陈述，不用绿色：绿色在这个页面代表「正向变化」，
+   两者混淆会让用户以为没通知=坏消息。 */
+.story-line-flag.sent {
+  color: #2f6b4f;
+  background: #f2f8f4;
+}
+
+.story-line-flag.unsent {
+  color: #a35a00;
+  background: #fdf6ec;
+}
+
+@media (max-width: 576px) {
+  .story-sentence { font-size: 15px; }
+  .story-line-product { max-width: 40%; }
+}

@@ -22,6 +22,7 @@ import ProductMetrics from './pages/ProductMetrics';
 import TeamManagement from './pages/TeamManagement';
 import Messages from './pages/Messages';
 import Inbox from './pages/Inbox';
+import SharePage from './pages/SharePage';
 import MetricDetail from './pages/MetricDetail';
 import MetricAlerts from './pages/MetricAlerts';
 import AlertCreate from './pages/AlertCreate';
@@ -81,6 +82,14 @@ const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return <Layout>{children}</Layout>;
 };
 
+// 分享页路由：只从 URL 取产品 ID，不读登录态、不渲染侧边栏。
+const ShareRoute: React.FC = () => {
+  const location = useLocation();
+  const match = matchPath({ path: '/share/:productId', end: true }, location.pathname);
+  const productId = match?.params.productId || '';
+  return <SharePage productId={productId} />;
+};
+
 const AppRoutes: React.FC = () => {
   const { user } = useAuth();
   const [setupChecked, setSetupChecked] = useState(false);
@@ -126,6 +135,9 @@ const AppRoutes: React.FC = () => {
       <Route path="/login" element={user ? <Navigate to="/dashboard" replace /> : <Login />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/privacy" element={<Privacy />} />
+      {/* 对外分享页：免登录、只读。放在 ProtectedRoute 之外是关键——链接给
+          客户/老板时不要求他们先注册登录。 */}
+      <Route path="/share/:productId" element={<ShareRoute />} />
       <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
       <Route path="/products" element={<ProtectedRoute><Products /></ProtectedRoute>} />
       <Route path="/products/create" element={<ProtectedRoute><ProductCreate /></ProtectedRoute>} />
@@ -174,6 +186,7 @@ const PageTitleManager: React.FC = () => {
       { pattern: '/setup', title: t('setup.pageTitle', 'Setup Wizard') },
       { pattern: '/login', title: t('login.welcome', 'Login') },
       { pattern: '/terms', title: t('terms.title', 'Terms of Service') },
+      { pattern: '/share/:productId', title: t('share.pageTitle', 'Share') },
       { pattern: '/privacy', title: t('privacy.title', 'Privacy Policy') },
       { pattern: '/dashboard', title: t('dashboard.title', 'Dashboard') },
       { pattern: '/products', title: t('products.title', 'Products') },
