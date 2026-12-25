@@ -105,3 +105,109 @@
   .story-sentence { font-size: 15px; }
   .story-line-product { max-width: 40%; }
 }
+
+/* ── 与上周同日对比 ───────────────────────────────────────────────
+   与战报卡同族：中性灰底、品牌红只用于「去看看」这类动作，不放绿涨红跌的
+   交通灯色块——这里的数字旁边已经有 +/− 号，「涨=绿」会与「已通知」的绿混淆。
+   up/down 只用一个克制的字重差与三角符号区分。 */
+
+.week-compare-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.week-compare-rows {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px dashed #f0f0f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.week-compare-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 13px;
+  color: #595959;
+  min-width: 0;
+}
+
+.week-row-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.week-row-metric {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #262626;
+  font-weight: 500;
+}
+
+.week-row-product {
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #8c8c8c;
+  font-size: 12px;
+}
+
+.week-row-values {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.week-row-last { color: #8c8c8c; }
+.week-row-arrow { color: #bfbfbf; }
+.week-row-now { color: #262626; font-weight: 500; }
+
+.week-row-delta {
+  flex: 0 0 auto;
+  min-width: 56px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.week-row-delta.up { color: #c0202a; }
+.week-row-delta.down { color: #595959; }
+.week-row-delta.flat { color: #8c8c8c; font-weight: 400; }
+
+/* 「上周同日还没有数据」是信息说明，不是错误，用中性灰而非警示黄。 */
+.week-row-delta.unknown {
+  color: #8c8c8c;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.week-compare-idle {
+  margin: 0;
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.week-compare-empty .story-sentence {
+  color: #595959;
+}
+
+@media (max-width: 576px) {
+  .week-compare-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .week-row-name { flex: 1 0 100%; }
+  .week-row-values { flex: 1 1 auto; }
+}

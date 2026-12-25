@@ -17,6 +17,8 @@ import { API_BASE_URL } from '../config/api';
 import DashboardBoard from '../components/DashboardBoard';
 import DashboardStoryCard from '../components/DashboardStoryCard';
 import type { TodayStory } from '../components/DashboardStoryCard';
+import WeekCompareCard from '../components/WeekCompareCard';
+import type { WeekCompare } from '../components/WeekCompareCard';
 import WidgetConfigDrawer from '../components/WidgetConfigDrawer';
 import type { WidgetMetricOption } from '../components/DashboardWidget';
 import {
@@ -72,6 +74,9 @@ interface WorkbenchOverview {
   // 今日战报：后端只给 code + params，句子的本地化在前端完成。
   // 字段可空：老后端还没上战报时首页照常渲染。
   today_story?: TodayStory | null;
+  // 与上周同日对比：战报告诉「发生了什么」，这张卡回答「这算好还是不好」。
+  // 可空：老后端没有这个字段时首页照常渲染。
+  week_compare?: WeekCompare | null;
 }
 
 type HealthIssue = {
@@ -425,6 +430,28 @@ const Dashboard: React.FC = () => {
           >
             <DashboardStoryCard
               story={overview.today_story}
+              onGoProducts={() => navigate('/products/create')}
+              onSeeBoard={() => navigate('/products')}
+            />
+          </Card>
+        </div>
+      )}
+
+      {/* 与上周同日对比：紧跟在战报之后。战报是一句话叙述，这张卡给参照系——
+          没有它，「今天 3,100 单」是好是坏读者无从判断。 */}
+      {overview?.week_compare && overview.week_compare.metrics && overview.week_compare.metrics.length > 0 && (
+        <div className="dashboard-story-section">
+          <Card
+            className="dashboard-story-card"
+            title={
+              <span className="widget-title">
+                {t('dashboard.weekTitle')}
+                <Text className="widget-subtitle">{t('dashboard.weekDesc')}</Text>
+              </span>
+            }
+          >
+            <WeekCompareCard
+              compare={overview.week_compare}
               onGoProducts={() => navigate('/products/create')}
               onSeeBoard={() => navigate('/products')}
             />

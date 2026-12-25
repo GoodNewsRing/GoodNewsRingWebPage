@@ -295,7 +295,17 @@
     "storyExpand": "展开 {{count}} 条记录",
     "storyCollapse": "收起",
     "storyGoProducts": "去接入产品",
-    "storySeeBoard": "看看趋势"
+    "storySeeBoard": "看看趋势",
+    "weekTitle": "与上周同日对比",
+    "weekDesc": "今天的数字，比上周同一天高还是低",
+    "weekSentence": "{{count}} 个指标比上周同日有变化",
+    "weekNoBaselineSentence": "今天有数据，但上周同日还没有可比的数据",
+    "weekNoBaselineTag": "无对照",
+    "weekIdleHint": "另有 {{count}} 个指标还没有上报数据",
+    "weekNoData": "还没有可对比的数据。等指标开始上报，这里会显示与上周同日的差距。",
+    "weekGoProducts": "去接入产品",
+    "weekSeeBoard": "看全部指标",
+    "weekFlatTag": "基本持平"
   },
   "eventList": {
     "recentEvents": "最近事件",

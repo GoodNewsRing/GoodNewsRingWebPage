@@ -295,7 +295,17 @@
     "storyExpand": "Show {{count}} records",
     "storyCollapse": "Collapse",
     "storyGoProducts": "Connect a product",
-    "storySeeBoard": "See trends"
+    "storySeeBoard": "See trends",
+    "weekTitle": "Compare with last week",
+    "weekDesc": "How today's numbers stack up against the same day last week",
+    "weekSentence": "{{count}} metrics changed since the same day last week",
+    "weekNoBaselineSentence": "There is data today, but nothing from the same day last week to compare against",
+    "weekNoBaselineTag": "no baseline",
+    "weekIdleHint": "{{count}} more metrics have not reported any data yet",
+    "weekNoData": "Nothing to compare yet. Once metrics start reporting, the gap against the same day last week will show up here.",
+    "weekGoProducts": "Connect a product",
+    "weekSeeBoard": "See all metrics",
+    "weekFlatTag": "about flat"
   },
   "eventList": {
     "recentEvents": "Recent Events",
