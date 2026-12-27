@@ -278,6 +278,7 @@ const AlertCreate: React.FC = () => {
           ? (values.visual_intensity || 'notice')
           : (values.audio_type || 'builtin'),
         voice_type: values.voice_type || 'zh-CN-XiaoxiaoNeural',
+        cooldown_minutes: values.cooldown_minutes || 0,
       };
 
       const response = await fetch(`${API_URL}/metrics/${metricId}/alerts`, {
@@ -742,6 +743,16 @@ const AlertCreate: React.FC = () => {
               }
               return null;
             }}
+          </Form.Item>
+
+          {/* 静默期：0 = 不静默；没有它，高频同步下「每次增长」型提醒会一直响 */}
+          <Form.Item
+            name="cooldown_minutes"
+            label={t('alertCreate.cooldownMinutes')}
+            extra={t('alertCreate.cooldownHint')}
+            initialValue={30}
+          >
+            <InputNumber min={0} max={10080} precision={0} style={{ width: '100%' }} />
           </Form.Item>
 
           {/* 提醒方式 */}

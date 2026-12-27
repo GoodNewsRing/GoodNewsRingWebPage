@@ -365,7 +365,35 @@
     "adviceStepAlert": "配一条提醒",
     "adviceStepChannel": "配一个通知渠道",
     "adviceStepRing": "让锣响一次",
-    "adviceStepGeneric": "完成剩下的上手步骤"
+    "adviceStepGeneric": "完成剩下的上手步骤",
+    "adviceDigestOff": "「{{product}}」还没开启每日摘要——点一下，每天 {{time}} 自动把昨天的结论发到这 {{channels}} 个渠道",
+    "adviceDigestEnable": "一键开启",
+    "adviceDigestEnabling": "开启中…",
+    "adviceDigestEnabled": "「{{product}}」已开启每日摘要——每天 {{time}} 发给 {{channels}} 个渠道",
+    "digestEnabledToast": "已开启每日摘要：每天 {{time}} 发给 {{channels}} 个渠道",
+    "adviceZeroCooldown": "「{{metric}}」的提醒「{{alert}}」没有静默期，高频同步下会反复响——给它加一个静默期，别让它把人吵到直接关掉",
+    "adviceMilestoneTier": "「{{metric}}」的提醒只看「涨了」，不分大小——设一个里程碑档位，只在大数上响",
+    "adviceTargetValue": "「{{metric}}」还没设目标值——设一个，就能随时知道「还差多少」",
+    "adviceCompareWidget": "掌握几个指标还靠一个个点开——加一张多指标对比卡，一屏看全盘",
+    "adviceAllConfigured": "检查了 {{products}} 个产品，基础的都配好了，进阶的四件事也做完了——今天没有要动手的，安心看数据",
+    "digestPreviewEntry": "看看昨天的摘要长什么样",
+    "digestPreviewTitle": "「{{product}}」昨日摘要预览",
+    "digestPreviewNote": "这只是预览，今天还不会发送——开启每日摘要后，每天按时自动送达。",
+    "digestPreviewEmpty": "昨天没有可摘要的数据。",
+    "digestPreviewClose": "知道了",
+    "monthTrendTitle": "本月 vs 上月",
+    "monthTrendDesc": "日、周尺度看不到月度结论——这张回答「这个月是不是比上个月强」",
+    "monthTrendUp": "这个月有 {{up}} 个指标比上月同期更高",
+    "monthTrendDown": "这个月有 {{down}} 个指标比上月同期更低，值得看看原因",
+    "monthTrendMixed": "这个月有升有降：{{up}} 个更高、{{down}} 个更低",
+    "monthTrendFlat": "这个月和上月同期基本持平",
+    "monthTrendLastMonth": "上月同期 {{value}}",
+    "monthTrendNoBaselineRow": "上月同期还没有数据",
+    "monthTrendNoBaseline": "上月同期没有数据",
+    "monthTrendNoBaselineHint": "另有 {{count}} 个指标上月同期没有数据，所以不给百分比",
+    "monthTrendFlatPercent": "基本持平",
+    "monthTrendPercent": "{{percent}}%",
+    "monthTrendSeeBoard": "看各产品月度明细"
   },
   "eventList": {
     "recentEvents": "最近事件",
@@ -1085,7 +1113,9 @@
     "milestoneStepPlaceholder": "例如：10000（留空=整百）",
     "milestoneDesc": "指标跨过整百/整千等里程碑时提醒",
     "targetDesc": "指标达到其设置的目标值时提醒",
-    "targetNotSet": "该指标还没设置目标值，请先在指标编辑页填写目标"
+    "targetNotSet": "该指标还没设置目标值，请先在指标编辑页填写目标",
+    "cooldownMinutes": "静默期（分钟）",
+    "cooldownHint": "两次提醒的最小间隔，避免高频同步下反复响；0 表示不静默"
   },
   "alertEdit": {
     "loginRequired": "请先登录",
@@ -1187,7 +1217,9 @@
     "milestoneStepPlaceholder": "例如：10000（留空=整百）",
     "milestoneDesc": "指标跨过整百/整千等里程碑时提醒",
     "targetDesc": "指标达到其设置的目标值时提醒",
-    "targetNotSet": "该指标还没设置目标值，请先在指标编辑页填写目标"
+    "targetNotSet": "该指标还没设置目标值，请先在指标编辑页填写目标",
+    "cooldownMinutes": "静默期（分钟）",
+    "cooldownHint": "两次提醒的最小间隔，避免高频同步下反复响；0 表示不静默"
   },
   "productDashboard": {
     "browserNotSupported": "您的浏览器不支持语音合成功能",
@@ -2581,6 +2613,14 @@
     "linkCopied": "分享链接已复制，收到链接的人无需登录即可查看",
     "trendCaption": "近 30 天走势",
     "trendEmpty": "近 30 天还没有足够的数据画走势",
-    "sevenDayFlat": "近 7 天基本持平"
+    "sevenDayFlat": "近 7 天基本持平",
+    "weekChange": "比上周同日 {{percent}}%",
+    "weekNoBaseline": "上周同日还没有数据",
+    "weekFlat": "和上周同日基本持平",
+    "summaryAllUp": "相比上周同期，{{count}} 个指标全部在涨",
+    "summaryAllDown": "相比上周同期，{{count}} 个指标全部在降",
+    "summaryMixed": "相比上周同期，{{count}} 个指标里 {{up}} 个在涨、{{down}} 个在降",
+    "summaryFlat": "相比上周同期，{{count}} 个指标基本持平",
+    "summaryNoBaseline": "上周同期还没有数据，暂时说不出「在变好」——过一周再看就有结论了"
   }
 }

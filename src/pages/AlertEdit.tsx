@@ -90,6 +90,7 @@ interface MetricAlert {
   audio_file: string;
   audio_type: string;
   voice_type?: string;
+  cooldown_minutes?: number;
   created_at: string;
   updated_at: string;
 }
@@ -349,6 +350,7 @@ const AlertEdit: React.FC = () => {
         audio_type: alertData.alert_type === 'visual' ? undefined : (alertData.audio_type || 'builtin'),
         visual_intensity: alertData.alert_type === 'visual' ? (alertData.audio_type || 'notice') : undefined,
         voice_type: alertData.voice_type || 'zh-CN-XiaoxiaoNeural',
+        cooldown_minutes: alertData.cooldown_minutes ?? 0,
       });
 
       setAlertType(alertData.alert_type);
@@ -395,7 +397,7 @@ const AlertEdit: React.FC = () => {
         return;
       }
 
-      const response = await fetch('${API_URL}/voice-types', {
+      const response = await fetch(`${API_URL}/voice-types`, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json',
@@ -481,6 +483,7 @@ const AlertEdit: React.FC = () => {
           ? (values.visual_intensity || 'notice')
           : (values.audio_type || 'builtin'),
         voice_type: values.voice_type || 'zh-CN-XiaoxiaoNeural',
+        cooldown_minutes: values.cooldown_minutes || 0,
       };
 
       const response = await fetch(`${API_URL}/alerts/${alertId}`, {
@@ -855,6 +858,16 @@ const AlertEdit: React.FC = () => {
               }
               return null;
             }}
+          </Form.Item>
+
+          {/* 静默期：0 = 不静默；没有它，高频同步下「每次增长」型提醒会一直响 */}
+          <Form.Item
+            name="cooldown_minutes"
+            label={t('alertEdit.cooldownMinutes')}
+            extra={t('alertEdit.cooldownHint')}
+            initialValue={0}
+          >
+            <InputNumber min={0} max={10080} precision={0} style={{ width: '100%' }} />
           </Form.Item>
 
           {/* 提醒方式 */}

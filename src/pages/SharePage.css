@@ -176,3 +176,19 @@
   font-size: 12px;
   color: #bfbfbf;
 }
+
+/* 整页结论：比副标题重一档，但不用色块——分享页要像一份简报，不像告警墙。 */
+.share-summary {
+  display: block;
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f1f1f;
+}
+
+/* 单个指标「比上周同日」：比卡片主数字轻，比 7 天口径那句更靠近数字。 */
+.share-metric-week {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}

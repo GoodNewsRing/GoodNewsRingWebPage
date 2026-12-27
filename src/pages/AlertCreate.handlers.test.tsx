@@ -108,6 +108,8 @@ describe('AlertCreate handlers', () => {
     const body = JSON.parse(postCall[1]!.body as string);
     expect(body.name).toBe('alert name');
     expect(body.alert_type).toBe('speech');
+    // 新建提醒默认带 30 分钟静默期：高频同步下「任何增长」型提醒不至于每 5 分钟响一次
+    expect(body.cooldown_minutes).toBe(30);
     // trigger_condition 是序列化后的 JSON
     expect(JSON.parse(body.trigger_condition).type).toBe('any');
   });
@@ -489,7 +491,8 @@ describe('AlertCreate handlers', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: /绝对增长/ }));
     await waitFor(() => expect(screen.getByText('增长阈值')).toBeInTheDocument());
-    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '5' } });
+    // 阈值输入是唯一带 placeholder 的数字框（静默期那个没有 placeholder），按 placeholder 定位
+    fireEvent.change(screen.getByPlaceholderText('例如：5'), { target: { value: '5' } });
     fireEvent.change(screen.getByPlaceholderText('例如：GitHub Stars增长提醒'), { target: { value: 'alert name' } });
     fireEvent.change(screen.getByPlaceholderText('例如：${product_name}的${metric_name}增加了${change_value}个'), {
       target: { value: 'speech' },
@@ -585,7 +588,8 @@ describe('AlertCreate handlers', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: /相对增长/ }));
     await waitFor(() => expect(screen.getByText('增长百分比')).toBeInTheDocument());
-    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: '5' } });
+    // 相对增长的阈值框 placeholder 是「例如：10」；按 placeholder 定位，避开新增的静默期输入
+    fireEvent.change(screen.getByPlaceholderText('例如：10'), { target: { value: '5' } });
     fireEvent.change(screen.getByPlaceholderText('例如：GitHub Stars增长提醒'), { target: { value: 'alert name' } });
     fireEvent.change(screen.getByPlaceholderText('例如：${product_name}的${metric_name}增加了${change_value}个'), {
       target: { value: 'speech' },

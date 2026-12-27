@@ -51,6 +51,66 @@ const stub = (options: { alert?: unknown; postOk?: boolean; postBody?: unknown; 
   return fetchMock;
 };
 
+// 回归：语音列表请求必须打到 /api/voice-types，而不是把 '${API_URL}/voice-types'
+// 当成字面量（那会请求前端自己的静态站点，拿回一页 HTML，再由 response.json() 报错）。
+describe('AlertEdit 语音列表请求（回归）', () => {
+  beforeEach(async () => {
+    await changeLanguage();
+    setLocalStorage({ token: 'jwt' });
+  });
+
+  test('voice-types 请求带真实 API 前缀，且响应被当 JSON 解析', async () => {
+    const stubFetch = stub();
+    renderEdit();
+
+    await waitFor(() => {
+      const calls = stubFetch.mock.calls.map((c) => String(c[0]));
+      expect(calls.some((u) => u.includes('/api/voice-types'))).toBe(true);
+    });
+    const calls = stubFetch.mock.calls.map((c) => String(c[0]));
+    // 不允许出现字面量 '${API_URL}'：它说明模板字符串写成了普通引号。
+    expect(calls.some((u) => u.includes('${API_URL}'))).toBe(false);
+  });
+});
+
+// 进阶清单第一步会把人直接送到提醒编辑页；那一页必须真的能设静默期，
+// 否则「给它加一个静默期」这句话在页面上没有落点。
+describe('AlertEdit 静默期字段', () => {
+  beforeEach(async () => {
+    await changeLanguage();
+    setLocalStorage({ token: 'jwt' });
+  });
+
+  test('prefills cooldown_minutes from alert and PUTs it back', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stub({ alert: { alert: { ...alert, cooldown_minutes: 30 } } });
+    renderEdit();
+
+    await screen.findByText('编辑提醒配置');
+    expect(screen.getByText('静默期（分钟）')).toBeInTheDocument();
+    const cooldownInput = screen.getByRole('spinbutton', { name: /静默期/ });
+    await waitFor(() => expect((cooldownInput as HTMLInputElement).value).toBe('30'));
+
+    await user.click(screen.getByRole('button', { name: /更新提醒/ }));
+    const putCall = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')!;
+    expect(JSON.parse(putCall[1]!.body as string).cooldown_minutes).toBe(30);
+  });
+
+  test('editing cooldown to 0 submits zero, not undefined', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stub({ alert: { alert: { ...alert, cooldown_minutes: 30 } } });
+    renderEdit();
+
+    await screen.findByText('编辑提醒配置');
+    const cooldownInput = screen.getByRole('spinbutton', { name: /静默期/ });
+    fireEvent.change(cooldownInput, { target: { value: '' } });
+
+    await user.click(screen.getByRole('button', { name: /更新提醒/ }));
+    const putCall = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')!;
+    expect(JSON.parse(putCall[1]!.body as string).cooldown_minutes).toBe(0);
+  });
+});
+
 describe('AlertEdit handlers', () => {
   beforeEach(async () => {
     await changeLanguage();

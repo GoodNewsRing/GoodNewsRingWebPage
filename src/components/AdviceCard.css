@@ -114,3 +114,33 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* 行内一次性动作（例如「一键开启日报」）：右侧给一个短标签，
+   读起来就知道「点这里会开」，而不是跳到某个设置页再手动打开。 */
+.advice-action-label {
+  flex: 0 0 auto;
+  padding: 2px 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 4px;
+  color: #595959;
+  font-size: 12px;
+  line-height: 18px;
+  background: #fff;
+}
+
+.advice-item-clickable .advice-row:hover .advice-action-label {
+  border-color: #c0202a;
+  color: #c0202a;
+}
+
+/* 点过并成功的行：原地换成结论，用与 all_clear 同族的安静绿勾。 */
+.advice-row-done {
+  background: #f6ffed;
+  border: 1px solid #d9f7be;
+}
+
+.advice-done-icon {
+  flex: 0 0 auto;
+  color: #52c41a;
+  font-size: 14px;
+}

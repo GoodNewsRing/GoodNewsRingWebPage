@@ -365,7 +365,35 @@
     "adviceStepAlert": "configure an alert",
     "adviceStepChannel": "configure a notification channel",
     "adviceStepRing": "make it ring once",
-    "adviceStepGeneric": "finish the remaining onboarding steps"
+    "adviceStepGeneric": "finish the remaining onboarding steps",
+    "adviceDigestOff": "\"{{product}}\" hasn't turned on the daily digest yet — one click and yesterday's conclusions go to its {{channels}} channel(s) every day at {{time}}",
+    "adviceDigestEnable": "Turn on",
+    "adviceDigestEnabling": "Turning on…",
+    "adviceDigestEnabled": "\"{{product}}\" now sends a daily digest at {{time}} to {{channels}} channel(s)",
+    "digestEnabledToast": "Daily digest on: sent to {{channels}} channel(s) every day at {{time}}",
+    "adviceZeroCooldown": "The alert \"{{alert}}\" on \"{{metric}}\" has no quiet period — with frequent syncs it will ring over and over. Add a quiet period before it gets muted for good.",
+    "adviceMilestoneTier": "Alerts on \"{{metric}}\" ring on every increase, big or small — set a milestone tier so it only rings on real milestones.",
+    "adviceTargetValue": "\"{{metric}}\" has no target value yet — set one to always know how far you are.",
+    "adviceCompareWidget": "You still open each metric one by one — add a multi-metric comparison card and see everything at a glance.",
+    "adviceAllConfigured": "Checked {{products}} product(s) — the basics are configured and all four next-level steps are done. Nothing to do today, just enjoy the data.",
+    "digestPreviewEntry": "See what yesterday's digest looks like",
+    "digestPreviewTitle": "\"{{product}}\" yesterday's digest preview",
+    "digestPreviewNote": "This is a preview only and won't be sent today — once the digest is on, it arrives automatically every day.",
+    "digestPreviewEmpty": "No data to summarize for yesterday.",
+    "digestPreviewClose": "Got it",
+    "monthTrendTitle": "This month vs last month",
+    "monthTrendDesc": "Day and week views never give the monthly answer — this card does",
+    "monthTrendUp": "{{up}} metric(s) are higher than the same time last month",
+    "monthTrendDown": "{{down}} metric(s) are lower than the same time last month — worth a look",
+    "monthTrendMixed": "Mixed this month: {{up}} up and {{down}} down versus last month",
+    "monthTrendFlat": "About the same as the same time last month",
+    "monthTrendLastMonth": "{{value}} at the same time last month",
+    "monthTrendNoBaselineRow": "No data for the same time last month",
+    "monthTrendNoBaseline": "No last-month baseline",
+    "monthTrendNoBaselineHint": "{{count}} more metric(s) have no baseline from last month, so no percentage is shown",
+    "monthTrendFlatPercent": "About flat",
+    "monthTrendPercent": "{{percent}}%",
+    "monthTrendSeeBoard": "See the monthly breakdown"
   },
   "eventList": {
     "recentEvents": "Recent Events",
@@ -1085,7 +1113,9 @@
     "milestoneStepPlaceholder": "e.g. 10000 (empty = every 100)",
     "milestoneDesc": "Fire when the metric crosses a round milestone like 100/1,000",
     "targetDesc": "Fire when the metric reaches its configured target value",
-    "targetNotSet": "This metric has no target set; fill it on the metric edit page first"
+    "targetNotSet": "This metric has no target set; fill it on the metric edit page first",
+    "cooldownMinutes": "Cooldown (minutes)",
+    "cooldownHint": "Minimum gap between two alerts so fast sync does not repeat them; 0 means no cooldown"
   },
   "alertEdit": {
     "loginRequired": "Please login first",
@@ -1187,7 +1217,9 @@
     "milestoneStepPlaceholder": "e.g. 10000 (empty = every 100)",
     "milestoneDesc": "Fire when the metric crosses a round milestone like 100/1,000",
     "targetDesc": "Fire when the metric reaches its configured target value",
-    "targetNotSet": "This metric has no target set; fill it on the metric edit page first"
+    "targetNotSet": "This metric has no target set; fill it on the metric edit page first",
+    "cooldownMinutes": "Cooldown (minutes)",
+    "cooldownHint": "Minimum gap between two alerts so fast sync does not repeat them; 0 means no cooldown"
   },
   "productDashboard": {
     "browserNotSupported": "Your browser does not support speech synthesis",
@@ -2581,6 +2613,14 @@
     "linkCopied": "Share link copied — anyone with it can view without logging in",
     "trendCaption": "Trend over the last 30 days",
     "trendEmpty": "Not enough data in the last 30 days to draw a trend",
-    "sevenDayFlat": "about flat over 7 days"
+    "sevenDayFlat": "about flat over 7 days",
+    "weekChange": "{{percent}}% vs same day last week",
+    "weekNoBaseline": "No data on the same day last week",
+    "weekFlat": "About flat versus the same day last week",
+    "summaryAllUp": "Compared with the same period last week, all {{count}} metric(s) are up",
+    "summaryAllDown": "Compared with the same period last week, all {{count}} metric(s) are down",
+    "summaryMixed": "Compared with the same period last week, {{up}} of {{count}} metric(s) are up and {{down}} are down",
+    "summaryFlat": "Compared with the same period last week, all {{count}} metric(s) are about flat",
+    "summaryNoBaseline": "There was no data this time last week, so we can't say it's improving yet — check back in a week"
   }
 }

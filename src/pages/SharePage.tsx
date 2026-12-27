@@ -9,12 +9,22 @@ import './SharePage.css';
 
 const { Title, Text, Paragraph } = Typography;
 
+interface ShareWeekCompare {
+  has_baseline: boolean;
+  last_week: number;
+  current: number;
+  /** 无基准或基准为 0 时为 null —— 此时前端不能显示百分比。 */
+  percent: number | null;
+}
+
 interface ShareMetric {
   name: string;
   unit: string;
   value: number;
   change: number;
   change_percent_7d?: number;
+  /** 和上周同日比：外人一眼要看的是这个。老后端没这个字段时为 undefined。 */
+  week_compare?: ShareWeekCompare | null;
   target_value?: number;
   progress_percent?: number;
   remaining?: number;
@@ -29,6 +39,12 @@ interface ShareMilestone {
   at?: string;
 }
 
+/** 整页顶部结论：后端只给机器码 + 计数，句子按 code 本地化（与首页同一套口径）。 */
+interface ShareSummary {
+  code: string;
+  params?: { metrics?: number; up?: number; down?: number };
+}
+
 interface ShareSnapshot {
   product: {
     id: number;
@@ -38,6 +54,7 @@ interface ShareSnapshot {
     homepage_url?: string;
   };
   metrics: ShareMetric[];
+  summary?: ShareSummary | null;
   today_milestones: ShareMilestone[];
   generated_at: string;
 }
@@ -50,6 +67,10 @@ const formatNumber = (value: number) => {
   if (Number.isInteger(value)) return value.toLocaleString();
   return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
 };
+
+/** 从 params 里取一个计数：后端给 JSON 数字，缺省回落 0。 */
+const toNum = (v: unknown): number =>
+  typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() !== '' ? Number(v) : 0;
 
 /**
  * 对外分享页：免登录、只读。
@@ -117,6 +138,45 @@ const SharePage: React.FC<ShareProductIdProps> = ({ productId }) => {
   const milestones = snapshot.today_milestones || [];
   const hasData = metrics.some((m) => m.value > 0);
 
+  /**
+   * 单个指标的「比上周同日」句子。三种情况必须区分：
+   *   - 无基准（上周同日没数据）→ 明说没有数据，绝不显示 0%；
+   *   - 基准为 0（percent=null 但 has_baseline=true）→ 同样不给百分比；
+   *   - 有百分比 → 带方向符号；取整为 0 时显示「基本持平」。
+   */
+  const weekCompareText = (wc?: ShareWeekCompare | null): string | null => {
+    if (!wc) return null;
+    if (!wc.has_baseline || wc.percent === null || wc.percent === undefined) {
+      return t('share.weekNoBaseline');
+    }
+    if (Math.round(wc.percent * 10) === 0) return t('share.weekFlat');
+    return t('share.weekChange', { percent: wc.percent > 0 ? `+${wc.percent.toFixed(1)}` : wc.percent.toFixed(1) });
+  };
+
+  /** 整页顶部一句话：后端给 code，句子在这里拼（数字由 params 决定，不在这里重新统计）。 */
+  const summaryText = (): string | null => {
+    const s = snapshot.summary;
+    if (!s || !s.code) return null;
+    const p = s.params || {};
+    switch (s.code) {
+      case 'all_up':
+        return t('share.summaryAllUp', { count: toNum(p.metrics) });
+      case 'all_down':
+        return t('share.summaryAllDown', { count: toNum(p.metrics) });
+      case 'mixed':
+        if (toNum(p.up) === 0 && toNum(p.down) === 0) {
+          return t('share.summaryFlat', { count: toNum(p.metrics) });
+        }
+        return t('share.summaryMixed', { count: toNum(p.metrics), up: toNum(p.up), down: toNum(p.down) });
+      case 'no_baseline':
+        return t('share.summaryNoBaseline');
+      default:
+        return null;
+    }
+  };
+
+  const summary = summaryText();
+
   return (
     <div className="share-page">
       <header className="share-header">
@@ -127,6 +187,11 @@ const SharePage: React.FC<ShareProductIdProps> = ({ productId }) => {
           <Title level={2} className="share-title">{snapshot.product.name}</Title>
           {snapshot.product.description && (
             <Paragraph className="share-subtitle">{snapshot.product.description}</Paragraph>
+          )}
+          {/* 整页结论：外人打开链接先看到这一句，再决定要不要看下面的卡片。
+              没有可下结论的数据（no_baseline）时也照样给一句，而不是留白。 */}
+          {summary && (
+            <Text className="share-summary">{summary}</Text>
           )}
         </Space>
       </header>
@@ -153,6 +218,11 @@ const SharePage: React.FC<ShareProductIdProps> = ({ productId }) => {
           {metrics.map((m) => {
             const dir = m.change > 0 ? 'up' : m.change < 0 ? 'down' : 'flat';
             const pct = m.change_percent_7d;
+            const week = m.week_compare;
+            const weekText = weekCompareText(week);
+            const weekDir = week && week.percent !== null && week.percent !== undefined
+              ? (week.percent > 0 ? 'up' : week.percent < 0 ? 'down' : 'flat')
+              : 'flat';
             return (
               <Card key={m.name} className="share-metric-card" variant="borderless">
                 <Text className="share-metric-name">{m.name}</Text>
@@ -162,6 +232,13 @@ const SharePage: React.FC<ShareProductIdProps> = ({ productId }) => {
                   valueStyle={{ color: '#1f1f1f', fontSize: 30, fontWeight: 600 }}
                   suffix={m.unit ? <span className="share-metric-unit">{m.unit}</span> : undefined}
                 />
+                {/* 和上周同日比：把上周的值也写出来，外人才能自己判断「+25% 是从多少到多少」。 */}
+                {weekText && (
+                  <Text className={`share-metric-week share-trend-${weekDir}`}>
+                    {weekDir === 'up' ? <RiseOutlined /> : weekDir === 'down' ? <FallOutlined /> : null}
+                    {weekText}
+                  </Text>
+                )}
                 {pct !== undefined && pct !== null && (
                   <Text className={`share-metric-trend share-trend-${dir}`}>
                     {dir === 'up' ? <RiseOutlined /> : dir === 'down' ? <FallOutlined /> : null}

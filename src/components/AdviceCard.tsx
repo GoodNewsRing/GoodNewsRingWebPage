@@ -30,6 +30,22 @@ export interface AdviceItem {
   product_name?: string;
   metric_id?: number;
   metric_name?: string;
+  /**
+   * 行内一次性动作（后端 Advice.Action）。目前只有 'enable_digest'：
+   * 点击不是「跳到某个设置页再手动打开」，而是直接调一键开启接口。
+   * 为空表示普通跳转建议。
+   */
+  action?: string;
+}
+
+/** 建议行可执行的行内动作（与后端 services.AdviceAction* 常量一一对应）。 */
+export const ADVICE_ACTION_ENABLE_DIGEST = 'enable_digest';
+
+export interface DigestEnableOutcome {
+  productId: number;
+  enabled: number;
+  already_on: number;
+  digest_time: string;
 }
 
 export interface AdviceToday {
@@ -44,6 +60,11 @@ interface Props {
   advice: AdviceToday;
   onOpen: (path: string) => void;
   onGoProducts: () => void;
+  /**
+   * 行内动作：给某产品的所有启用渠道一键开日报。成功由卡片自己展示结果，
+   * 失败原样抛出并让点击方提示——卡片不吞错，否则用户点了没反应。
+   */
+  onEnableDigest?: (productId: number) => Promise<DigestEnableOutcome>;
 }
 
 const toNum = (v: unknown, fallback = 0): number => {
@@ -70,8 +91,12 @@ const onboardingStepKey = (step: unknown): string => {
   }
 };
 
-const AdviceCard: React.FC<Props> = ({ advice, onOpen, onGoProducts }) => {
+const AdviceCard: React.FC<Props> = ({ advice, onOpen, onGoProducts, onEnableDigest }) => {
   const { t, i18n } = useTranslation();
+  // 行内动作的进行中/已完成状态。已完成时那一行直接原地换成结论，
+  // 而不是等整页刷新——用户点完必须立刻看到「开了」，否则会以为没生效。
+  const [pendingAction, setPendingAction] = React.useState<string | null>(null);
+  const [digestDone, setDigestDone] = React.useState<Record<string, DigestEnableOutcome>>({});
 
   /** 单位在中文里紧贴数字，英文里前面留空格（与其它卡一致的渲染口径）。 */
   const unitSuffix = (unit: unknown): string => {
@@ -135,6 +160,26 @@ const AdviceCard: React.FC<Props> = ({ advice, onOpen, onGoProducts }) => {
         });
       case 'all_clear':
         return t('dashboard.adviceAllClear', { products: toNum(p.products) });
+      case 'digest_off':
+        return t('dashboard.adviceDigestOff', {
+          product,
+          time: String(p.digest_time ?? '09:00'),
+          channels: toNum(p.channels),
+        });
+      case 'zero_cooldown':
+        // 体检的机器码原样复用：同一件事在体检页、建议卡、日报建议段叫同一个名字。
+        return t('dashboard.adviceZeroCooldown', {
+          metric,
+          alert: String(p.alert_name ?? metric),
+        });
+      case 'milestone_tier':
+        return t('dashboard.adviceMilestoneTier', { metric });
+      case 'target_value':
+        return t('dashboard.adviceTargetValue', { metric });
+      case 'compare_widget':
+        return t('dashboard.adviceCompareWidget');
+      case 'all_configured':
+        return t('dashboard.adviceAllConfigured', { products: toNum(p.products) });
       default:
         // 未知 code 一律降级成「有一件事要看」而不是抛错——建议是增强项。
         return t('dashboard.adviceGeneric', { metric });
@@ -156,8 +201,12 @@ const AdviceCard: React.FC<Props> = ({ advice, onOpen, onGoProducts }) => {
   }
 
   // all_clear：正面结论的图钉样式，不可点击。
+  // 正文可能是 all_clear（今天没有要修的问题）或更强的 all_configured（连进阶四步都做完了），
+  // 两者都是正面结论，只是后者的句子更值得让用户看见一次。
   if (advice.code === 'all_clear') {
-    const first = advice.advices.find((a) => a.title_code === 'all_clear');
+    const first = advice.advices.find(
+      (a) => a.title_code === 'all_clear' || a.title_code === 'all_configured' || a.code === 'all_configured',
+    );
     return (
       <div className="advice-body">
         <div className="advice-all-clear">
@@ -185,18 +234,62 @@ const AdviceCard: React.FC<Props> = ({ advice, onOpen, onGoProducts }) => {
     <div className="advice-body">
       <ol className="advice-list">
         {items.map((item, idx) => {
-          const clickable = Boolean(item.path);
+          const isInlineAction = item.action === ADVICE_ACTION_ENABLE_DIGEST && Boolean(onEnableDigest);
+          const clickable = isInlineAction || Boolean(item.path);
+          const key = `${item.code}-${idx}`;
+          const done = digestDone[key];
+
+          // 已经点过并成功：这一行原地变成正面结论，同时保留结论里的「每天几点发给几个渠道」。
+          if (isInlineAction && done) {
+            return (
+              <li key={key} className="advice-item">
+                <div className="advice-row advice-row-done">
+                  <CheckCircleOutlined className="advice-done-icon" />
+                  <span className="advice-title">
+                    {t('dashboard.adviceDigestEnabled', {
+                      product: String(item.params?.product_name ?? item.product_name ?? ''),
+                      time: done.digest_time,
+                      channels: done.enabled + done.already_on,
+                    })}
+                  </span>
+                </div>
+              </li>
+            );
+          }
+
           const content = (
             <>
               <span className="advice-priority">{idx + 1}</span>
               <span className="advice-title">{titleOf(item)}</span>
-              {clickable && <ArrowRightOutlined className="advice-arrow" />}
+              {isInlineAction && (
+                // 行内动作给一个明确的小标签：读起来就知道「点这里会开」，而不是跳转。
+                <span className="advice-action-label">
+                  {pendingAction === key ? t('dashboard.adviceDigestEnabling') : t('dashboard.adviceDigestEnable')}
+                </span>
+              )}
+              {clickable && !isInlineAction && <ArrowRightOutlined className="advice-arrow" />}
             </>
           );
+          const handleClick = async () => {
+            if (isInlineAction) {
+              if (pendingAction === key) return; // 防连点：同一行只允许一次进行中的请求
+              const productId = toNum(item.product_id ?? item.params?.product_id);
+              if (!productId) return;
+              setPendingAction(key);
+              try {
+                const outcome = await onEnableDigest!(productId);
+                setDigestDone((prev) => ({ ...prev, [key]: outcome }));
+              } finally {
+                setPendingAction(null);
+              }
+              return;
+            }
+            onOpen(item.path);
+          };
           return (
-            <li key={`${item.code}-${idx}`} className={`advice-item${clickable ? ' advice-item-clickable' : ''}`}>
+            <li key={key} className={`advice-item${clickable ? ' advice-item-clickable' : ''}`}>
               {clickable ? (
-                <button type="button" className="advice-row" onClick={() => onOpen(item.path)}>
+                <button type="button" className="advice-row" onClick={handleClick} disabled={pendingAction === key}>
                   {content}
                 </button>
               ) : (

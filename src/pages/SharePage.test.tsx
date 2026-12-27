@@ -120,3 +120,59 @@ describe('SharePage', () => {
     expect(screen.queryByText('近 7 天 +0.0%')).toBeNull();
   });
 });
+
+// 「和上周同日比」（T2）三态：
+//   有基准 → 「比上周同日 +X%」，并带方向箭头；
+//   无基准 → 明说「上周同日还没有数据」，绝不出现 0%；
+//   基准为 0（percent=null 但 has_baseline=true）→ 同样不给百分比。
+describe('SharePage 和上周同日比', () => {
+  beforeEach(() => {
+    changeLanguage();
+    vi.unstubAllGlobals();
+  });
+
+  const withWeek = (week: unknown, summaryCode = 'all_up', params: Record<string, number> = { metrics: 1, up: 1, down: 0 }) => ({
+    ...snapshot,
+    metrics: [{ ...snapshot.metrics[0], week_compare: week }],
+    summary: { code: summaryCode, params },
+  });
+
+  test('有基准时显示比上周同日的百分比与整页结论', async () => {
+    stubFetch(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ snapshot: withWeek({ has_baseline: true, last_week: 800, current: 1000, percent: 25 }) }),
+    }));
+    renderPage(<SharePage productId="7" />, { entry: '/share/7', path: '/share/:productId' });
+
+    expect(await screen.findByText('比上周同日 +25.0%')).toBeInTheDocument();
+    expect(screen.getByText('相比上周同期，1 个指标全部在涨')).toBeInTheDocument();
+  });
+
+  test('无基准时不显示百分比，改为明说上周同日没有数据', async () => {
+    stubFetch(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ snapshot: withWeek({ has_baseline: false, last_week: 0, current: 1000, percent: null }, 'no_baseline', {}) }),
+    }));
+    renderPage(<SharePage productId="7" />, { entry: '/share/7', path: '/share/:productId' });
+
+    expect(await screen.findByText('上周同日还没有数据')).toBeInTheDocument();
+    expect(screen.queryByText(/比上周同日 +/)).toBeNull();
+    // 没有基准的指标不能投「涨」：整页结论必须是「暂时说不出」。
+    expect(screen.getByText(/上周同期还没有数据，暂时说不出/)).toBeInTheDocument();
+  });
+
+  test('上周同日为 0（有基准但 percent 为 null）时同样不给百分比', async () => {
+    stubFetch(async () => ({
+      ok: true,
+      status: 200,
+      json: async () => ({ snapshot: withWeek({ has_baseline: true, last_week: 0, current: 30, percent: null }, 'no_baseline', {}) }),
+    }));
+    renderPage(<SharePage productId="7" />, { entry: '/share/7', path: '/share/:productId' });
+
+    expect(await screen.findByText('上周同日还没有数据')).toBeInTheDocument();
+    expect(screen.queryByText(/比上周同日 +/)).toBeNull();
+    expect(screen.queryByText(/比上周同日 0/)).toBeNull();
+  });
+});

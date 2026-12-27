@@ -533,3 +533,45 @@
 .dashboard-widget-row .ant-col > .ant-card {
   width: 100%;
 }
+
+/* 昨日摘要预览入口：建议卡下面一行轻量链接，不额外占一张卡。 */
+.dashboard-digest-preview-entry {
+  margin-top: 4px;
+  padding-left: 2px;
+}
+
+.dashboard-digest-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dashboard-digest-preview-title {
+  margin: 0 !important;
+}
+
+/* 摘要正文是后端拼好的多行文本：保留换行与空格，但不让它撑破弹窗。 */
+.dashboard-digest-preview-content {
+  margin: 0;
+  padding: 12px;
+  max-height: 420px;
+  overflow: auto;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.dashboard-digest-preview-note {
+  font-size: 12px;
+}
+
+.dashboard-digest-preview-loading {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}

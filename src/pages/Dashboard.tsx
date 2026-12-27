@@ -9,7 +9,8 @@ import {
   ProjectOutlined, 
   BarChartOutlined, 
   ArrowRightOutlined,
-  BulbOutlined
+  BulbOutlined,
+  EyeOutlined
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -20,7 +21,9 @@ import type { TodayStory } from '../components/DashboardStoryCard';
 import WeekCompareCard from '../components/WeekCompareCard';
 import type { WeekCompare } from '../components/WeekCompareCard';
 import MomentumCard from '../components/MomentumCard';
+import MonthTrendCard, { type MonthTrend } from '../components/MonthTrendCard';
 import AdviceCard, { AdviceToday } from '../components/AdviceCard';
+import { enableDigest, previewDigest, type DigestPreview } from '../services/digestService';
 import type { Momentum } from '../components/MomentumCard';
 import OnboardingChecklist from '../components/OnboardingChecklist';
 import type { OnboardingChecklistData } from '../components/OnboardingChecklist';
@@ -85,6 +88,9 @@ interface WorkbenchOverview {
   // 动量预测：周对比是「比上周好多少」，这张卡回答「这个速度在加速还是失速、
   // 多久到目标」。可空：老后端没有这个字段时首页照常渲染。
   momentum?: Momentum | null;
+  // 月度趋势：前几张卡都是日/周尺度，这张回答「这个月比上个月怎么样」。
+  // 全无基准时后端给 code=no_data，整卡不渲染（不编 0%）。
+  month_trend?: MonthTrend | null;
   // 每日可执行建议：把体检 / 检查表 / 动量合成「今天先做这几件事」。
   // 可空：老后端没有这个字段时首页照常渲染。
   advice_today?: AdviceToday | null;
@@ -327,6 +333,55 @@ const Dashboard: React.FC = () => {
 
   useEffect(() => { fetchDashboardStats(); }, []);
 
+  // ---------- 日报一键开启 / 昨日摘要预览 ----------
+  /**
+   * 建议卡里 digest_off 行的行内动作：开成功后先给一条带「每天几点发给几个渠道」的提示，
+   * 再刷新整页数据——刷新会让这张卡消失（建议已解决），所以提示必须先出。
+   * 失败原样提示后端原话（例如「产品不存在」「没有可用渠道」），不静默。
+   */
+  const handleEnableDigest = async (productId: number) => {
+    const res = await enableDigest(productId);
+    const total = res.enabled + res.already_on;
+    message.success(t('dashboard.digestEnabledToast', { time: res.digest_time, channels: total }));
+    // 刷新放到下一拍：让建议卡自己先把那一行换成「已开启」，避免刚点完就整块消失。
+    setTimeout(() => { void fetchDashboardStats(); }, 600);
+    return {
+      productId: res.product_id,
+      enabled: res.enabled,
+      already_on: res.already_on,
+      digest_time: res.digest_time,
+    };
+  };
+
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewData, setPreviewData] = useState<DigestPreview | null>(null);
+  const [previewProductName, setPreviewProductName] = useState('');
+
+  /**
+   * 预览如果多产品：优先给「建议里正被催开日报的那个产品」，否则取第一个。
+   * 不做产品选择器——首版只求「能看见长什么样」，选择器会在首页制造第二个下拉。
+   */
+  const openDigestPreview = async () => {
+    const products = overview?.products ?? [];
+    if (products.length === 0) return;
+    const digestOff = overview?.advice_today?.advices?.find((a) => a.action === 'enable_digest' && a.product_id);
+    const product = products.find((p) => p.id === digestOff?.product_id) ?? products[0];
+    setPreviewProductName(product.name);
+    setPreviewOpen(true);
+    setPreviewLoading(true);
+    setPreviewData(null);
+    try {
+      const data = await previewDigest(product.id);
+      setPreviewData(data);
+    } catch (error) {
+      message.error(error instanceof Error ? error.message : t('common.error'));
+      setPreviewOpen(false);
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
   const getActivityIcon = (type: string) => {
     switch (type) {
       case 'product_created': return <ProjectOutlined style={{ color: '#52c41a' }} />;
@@ -523,6 +578,27 @@ const Dashboard: React.FC = () => {
         </div>
       )}
 
+      {/* 月度趋势：放在动量之后、建议之前。它回答的是老板/客户的问题
+          「这个月比上个月强不强」，而日/周卡片看不到这个结论。 */}
+      {overview?.month_trend && overview.month_trend.code === 'has_data' && overview.month_trend.metrics.length > 0 && (
+        <div className="dashboard-story-section">
+          <Card
+            className="dashboard-story-card"
+            title={
+              <span className="widget-title">
+                {t('dashboard.monthTrendTitle')}
+                <Text className="widget-subtitle">{t('dashboard.monthTrendDesc')}</Text>
+              </span>
+            }
+          >
+            <MonthTrendCard
+              monthTrend={overview.month_trend}
+              onSeeBoard={() => navigate('/products')}
+            />
+          </Card>
+        </div>
+      )}
+
       {/* 每日可执行建议：紧跟在动量之后。前面三张卡分别回答「发生了什么」
           「比上周好不好」「速度在变快还是变慢」，这张回答「那我今天该做什么」——
           所有结论最后都要落到一个能动手的下一步，否则看完仍然什么都没变。 */}
@@ -541,7 +617,17 @@ const Dashboard: React.FC = () => {
               advice={overview.advice_today}
               onOpen={(path) => navigate(path)}
               onGoProducts={() => navigate('/products/create')}
+              onEnableDigest={handleEnableDigest}
             />
+            {/* 摘要预览：日报的价值要先看得见才有人愿意开。
+                入口只在首页有产品时出现；打开后展示「昨天的摘要长什么样」。 */}
+            {overview.products.length > 0 && (
+              <div className="dashboard-digest-preview-entry">
+                <Button type="link" icon={<EyeOutlined />} onClick={openDigestPreview}>
+                  {t('dashboard.digestPreviewEntry')}
+                </Button>
+              </div>
+            )}
           </Card>
         </div>
       )}
@@ -814,6 +900,33 @@ const Dashboard: React.FC = () => {
         onCancel={() => { setDrawerOpen(false); setEditingWidget(null); }}
         onSubmit={handleSubmitWidget}
       />
+
+      {/* 昨日摘要预览：只读，不发送。规则版摘要的文本由后端渲染，这里原样展示。 */}
+      <Modal
+        open={previewOpen}
+        title={t('dashboard.digestPreviewTitle', { product: previewProductName })}
+        footer={<Button onClick={() => setPreviewOpen(false)}>{t('dashboard.digestPreviewClose')}</Button>}
+        onCancel={() => setPreviewOpen(false)}
+        width={560}
+      >
+        {previewLoading ? (
+          <div className="dashboard-digest-preview-loading">
+            <Spin />
+          </div>
+        ) : previewData ? (
+          <div className="dashboard-digest-preview">
+            <Typography.Title level={5} className="dashboard-digest-preview-title">
+              {previewData.title}
+            </Typography.Title>
+            <pre className="dashboard-digest-preview-content">{previewData.content}</pre>
+            <Typography.Text type="secondary" className="dashboard-digest-preview-note">
+              {t('dashboard.digestPreviewNote')}
+            </Typography.Text>
+          </div>
+        ) : (
+          <Typography.Text type="secondary">{t('dashboard.digestPreviewEmpty')}</Typography.Text>
+        )}
+      </Modal>
     </div>
   );
 };
