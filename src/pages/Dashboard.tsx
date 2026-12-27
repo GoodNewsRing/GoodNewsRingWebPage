@@ -19,6 +19,9 @@ import DashboardStoryCard from '../components/DashboardStoryCard';
 import type { TodayStory } from '../components/DashboardStoryCard';
 import WeekCompareCard from '../components/WeekCompareCard';
 import type { WeekCompare } from '../components/WeekCompareCard';
+import MomentumCard from '../components/MomentumCard';
+import AdviceCard, { AdviceToday } from '../components/AdviceCard';
+import type { Momentum } from '../components/MomentumCard';
 import OnboardingChecklist from '../components/OnboardingChecklist';
 import type { OnboardingChecklistData } from '../components/OnboardingChecklist';
 import WidgetConfigDrawer from '../components/WidgetConfigDrawer';
@@ -79,6 +82,12 @@ interface WorkbenchOverview {
   // 与上周同日对比：战报告诉「发生了什么」，这张卡回答「这算好还是不好」。
   // 可空：老后端没有这个字段时首页照常渲染。
   week_compare?: WeekCompare | null;
+  // 动量预测：周对比是「比上周好多少」，这张卡回答「这个速度在加速还是失速、
+  // 多久到目标」。可空：老后端没有这个字段时首页照常渲染。
+  momentum?: Momentum | null;
+  // 每日可执行建议：把体检 / 检查表 / 动量合成「今天先做这几件事」。
+  // 可空：老后端没有这个字段时首页照常渲染。
+  advice_today?: AdviceToday | null;
 }
 
 // 新手检查表：可空，老后端没有这条接口时首页照常渲染。
@@ -487,6 +496,51 @@ const Dashboard: React.FC = () => {
               compare={overview.week_compare}
               onGoProducts={() => navigate('/products/create')}
               onSeeBoard={() => navigate('/products')}
+            />
+          </Card>
+        </div>
+      )}
+
+      {/* 动量预测：紧跟在周对比之后。前一张说「比上周同日好多少」，
+          这张说「这个速度在加速还是失速、照这样多久到目标」——一个是回看，一个是前瞻。 */}
+      {overview?.momentum && overview.momentum.metrics && overview.momentum.metrics.length > 0 && (
+        <div className="dashboard-story-section">
+          <Card
+            className="dashboard-story-card"
+            title={
+              <span className="widget-title">
+                {t('dashboard.momentumTitle')}
+                <Text className="widget-subtitle">{t('dashboard.momentumDesc')}</Text>
+              </span>
+            }
+          >
+            <MomentumCard
+              momentum={overview.momentum}
+              onGoProducts={() => navigate('/products/create')}
+              onSeeBoard={() => navigate('/products')}
+            />
+          </Card>
+        </div>
+      )}
+
+      {/* 每日可执行建议：紧跟在动量之后。前面三张卡分别回答「发生了什么」
+          「比上周好不好」「速度在变快还是变慢」，这张回答「那我今天该做什么」——
+          所有结论最后都要落到一个能动手的下一步，否则看完仍然什么都没变。 */}
+      {overview?.advice_today && (
+        <div className="dashboard-story-section">
+          <Card
+            className="dashboard-story-card"
+            title={
+              <span className="widget-title">
+                {t('dashboard.adviceTitle')}
+                <Text className="widget-subtitle">{t('dashboard.adviceDesc')}</Text>
+              </span>
+            }
+          >
+            <AdviceCard
+              advice={overview.advice_today}
+              onOpen={(path) => navigate(path)}
+              onGoProducts={() => navigate('/products/create')}
             />
           </Card>
         </div>

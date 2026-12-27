@@ -26,6 +26,17 @@ export interface EventExplanation {
   params?: EventExplanationParams;
 }
 
+export interface EventAnomaly {
+  code: string;
+  change: number;
+  baseline: number;
+  ratio?: number | null;
+  zscore?: number | null;
+  sample_size: number;
+  window_days: number;
+  direction: 'up' | 'down' | string;
+}
+
 export interface ExplainItem {
   alert_name: string;
   kind: string;
@@ -90,6 +101,43 @@ export function renderExplanation(
       return t('eventList.explanationNoAlerts');
     case 'config_error':
       return t('eventList.explanationConfigError');
+    default:
+      return '';
+  }
+}
+
+/**
+ * 渲染「这次变化算大还是算小」的异常结论。
+ *
+ * 只用后端给的倍率与历史典型值，不自行推断原因：基线只能说明「这次不寻常」，
+ * 说明白原因需要上下文（投放、渠道故障、数据源变更）。典型/不看结论的代码
+ * （typical 之外的 insufficient_history、not_applicable）也用短句说明「为什么没给结论」，
+ * 而不是静默——静默会被读成「没什么特别的」。
+ */
+export function renderAnomaly(
+  anomaly: EventAnomaly | undefined | null,
+  t: TFn,
+  formatNumber: (v: number) => string,
+): string {
+  if (!anomaly || !anomaly.code) return '';
+  const baseline = formatNumber(anomaly.baseline);
+  const change = formatNumber(anomaly.change);
+  const ratio = typeof anomaly.ratio === 'number' ? anomaly.ratio : null;
+  switch (anomaly.code) {
+    case 'spike':
+      return t('eventList.anomalySpike', {
+        change,
+        baseline,
+        ratio: ratio === null ? '' : ratio.toFixed(1),
+      });
+    case 'lower_than_expected':
+      return t('eventList.anomalyLower', { change, baseline });
+    case 'typical':
+      return t('eventList.anomalyTypical', { change, baseline });
+    case 'insufficient_history':
+      return t('eventList.anomalyInsufficient', { sample: anomaly.sample_size, days: anomaly.window_days });
+    case 'not_applicable':
+      return '';
     default:
       return '';
   }

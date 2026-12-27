@@ -116,4 +116,63 @@ describe('Inbox', () => {
       screen.getByText('1 条提醒本次都没命中，保持安静'),
     ).toBeTruthy());
   });
+  // 「这次变了多少算不算大」：异常结论默认显示，且措辞是「比平常异常得多」而不是断言原因。
+  test('shows how unusual this change is compared with history', async () => {
+    (fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        events: [
+          {
+            id: 22, product_id: 7, product_name: '演示产品', metric_id: 10,
+            event_type: 'metric_increase', title: '成单量增长了 50',
+            old_value: 100, new_value: 150, change: 50,
+            trigger_detail: '{"status":"fired","fired":["成单提醒"],"action_count":1}',
+            explanation: {
+              code: 'fired', status: 'fired',
+              params: { alert_name: '成单提醒', action_count: 1 },
+            },
+            explanation_items: [],
+            anomaly: {
+              code: 'spike', change: 50, baseline: 10, ratio: 5, sample_size: 12, window_days: 30, direction: 'up',
+            },
+            created_at: '2026-12-18T10:00:00Z',
+          },
+        ],
+        count: 1,
+      }),
+    });
+
+    renderPage(<Inbox />, { entry: '/inbox', path: '/inbox' });
+
+    await waitFor(() => expect(screen.getByText('成单量增长了 50')).toBeTruthy());
+    expect(screen.getByText(/平时一次大约 \+10，这次 \+50（约 5\.0 倍）/)).toBeTruthy();
+    // 不能把「不寻常」说成某个具体原因（投放/故障），那是统计冒充因果。
+    expect(screen.queryByText(/投放/)).toBeNull();
+  });
+
+  // 样本不足时要说「看不出」，不能静默——静默会被读成「没什么特别的」。
+  test('does not stay silent when history is too small', async () => {
+    (fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        events: [
+          {
+            id: 23, product_id: 7, product_name: '演示产品', metric_id: 11,
+            event_type: 'metric_increase', title: '成单量增长了 50',
+            old_value: 100, new_value: 150, change: 50,
+            trigger_detail: '{"status":"fired","fired":["成单提醒"],"action_count":1}',
+            explanation: { code: 'fired', status: 'fired', params: { alert_name: '成单提醒', action_count: 1 } },
+            explanation_items: [],
+            anomaly: { code: 'insufficient_history', change: 50, baseline: 10, sample_size: 3, window_days: 30, direction: 'up' },
+            created_at: '2026-12-18T10:00:00Z',
+          },
+        ],
+        count: 1,
+      }),
+    });
+
+    renderPage(<Inbox />, { entry: '/inbox', path: '/inbox' });
+
+    await waitFor(() => expect(screen.getByText(/近 30 天只有 3 次增长/)).toBeTruthy());
+  });
 });

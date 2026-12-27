@@ -1,0 +1,116 @@
+/* 「今天先做这几件事」卡片。
+   序号用中性灰、可点击的行悬停时才出现品牌红箭头——建议卡要读起来像一张待办，
+   而不是一堆告警；all_clear 用一个安静的绿勾，不铺色块。 */
+
+.advice-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.advice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  counter-reset: advice;
+}
+
+.advice-item {
+  border-radius: 8px;
+  transition: background-color 120ms ease;
+}
+
+.advice-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: #262626;
+  border-radius: 8px;
+  cursor: default;
+}
+
+.advice-item-clickable .advice-row {
+  cursor: pointer;
+}
+
+.advice-item-clickable .advice-row:hover,
+.advice-item-clickable .advice-row:focus-visible {
+  background: #fafafa;
+}
+
+.advice-item-clickable .advice-row:focus-visible {
+  outline: 2px solid #c0202a;
+  outline-offset: 1px;
+}
+
+.advice-priority {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #f5f5f5;
+  color: #8c8c8c;
+  font-size: 12px;
+  line-height: 22px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.advice-item-clickable .advice-priority {
+  background: #fafafa;
+  color: #595959;
+}
+
+.advice-title {
+  flex: 1 1 auto;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.advice-arrow {
+  flex: 0 0 auto;
+  color: #bfbfbf;
+  font-size: 12px;
+}
+
+.advice-item-clickable .advice-row:hover .advice-arrow,
+.advice-item-clickable .advice-row:focus-visible .advice-arrow {
+  color: #c0202a;
+}
+
+.advice-more {
+  font-size: 12px;
+  padding-left: 32px;
+}
+
+.advice-all-clear {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #f6ffed;
+  border: 1px solid #d9f7be;
+  border-radius: 8px;
+  color: #3f6600;
+}
+
+.advice-all-clear-icon {
+  color: #52c41a;
+  font-size: 16px;
+}
+
+.advice-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}

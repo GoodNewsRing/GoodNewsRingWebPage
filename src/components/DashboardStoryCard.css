@@ -211,3 +211,28 @@
   .week-row-name { flex: 1 0 100%; }
   .week-row-values { flex: 1 1 auto; }
 }
+
+/* ---- 动量卡 ----
+   与周对比卡共用行布局，但语义不同：右侧是「状态标签 + 预测」，不是一串涨跌百分比。
+   标签单独着色（加速红、失速灰），预测句保持中性 —— 预测是刻度说明，不是情绪。 */
+.momentum-delta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 380px;
+}
+.momentum-tag {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.momentum-tag.up { color: #c0202a; }
+.momentum-tag.down { color: #595959; }
+.momentum-tag.flat { color: #8c8c8c; font-weight: 400; }
+.week-row-eta {
+  color: #8c8c8c;
+  font-size: 12px;
+  font-weight: 400;
+  white-space: nowrap;
+}

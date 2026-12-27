@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { Button, Card, Empty, List, Space, Spin, Tag, Tooltip, Typography, message } from 'antd';
 import { CheckOutlined, InboxOutlined, QuestionCircleOutlined, RobotOutlined } from '@ant-design/icons';
 import { API_URL } from '../config/api';
-import { renderExplanation, renderExplainItems } from '../utils/eventExplanation';
-import type { EventExplanation, ExplainItem } from '../utils/eventExplanation';
+import { renderAnomaly, renderExplanation, renderExplainItems } from '../utils/eventExplanation';
+import type { EventAnomaly, EventExplanation, ExplainItem } from '../utils/eventExplanation';
+import { formatMetricNumber } from '../utils/numberFormat';
 import './Inbox.css';
 
 const { Title, Text, Paragraph } = Typography;
@@ -24,6 +25,7 @@ type InboxEvent = {
   trigger_detail?: string;
   explanation?: EventExplanation;
   explanation_items?: ExplainItem[];
+  anomaly?: EventAnomaly | null;
   created_at: string;
 };
 
@@ -127,6 +129,8 @@ const Inbox: React.FC = () => {
               // 用户不必再点「问 AI」才知道结论；AI 保留为深挖。
               const explain = renderExplanation(event.explanation, t);
               const whyNot = renderExplainItems(event.explanation_items, t);
+              // 「这次算大还是算小」：基线只能说明不寻常，原因留给 AI 深挖。
+              const anomalyLine = renderAnomaly(event.anomaly, t, formatMetricNumber);
               return (
                 <List.Item
                   actions={[
@@ -163,6 +167,11 @@ const Inbox: React.FC = () => {
                             <Text type="secondary">{t('inbox.firedBy')}: {event.trigger_name}</Text>
                           )}
                         </Space>
+                        {anomalyLine && (
+                          <Text type="secondary" className="inbox-anomaly" style={{ fontSize: 12 }}>
+                            {anomalyLine}
+                          </Text>
+                        )}
                         {explain && (
                           <Text
                             className="inbox-explanation"

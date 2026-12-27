@@ -3,13 +3,14 @@ import { List, Typography, Tag, Button, Space, message, Spin, Empty } from 'antd
 import { ClockCircleOutlined, CheckOutlined, ReloadOutlined, PlayCircleOutlined, RobotOutlined } from '@ant-design/icons';
 
 import { apiService } from '../services/api';
+import { formatMetricNumber } from '../utils/numberFormat';
 import { API_URL } from '../config/api';
 import { refFromFormValue, runActions, speakWithBrowser } from '../utils/audioPlayback';
 import type { ClientAction } from '../utils/audioPlayback';
 import { playBuiltinSound } from '../utils/soundSynth';
 import { useTranslation } from 'react-i18next';
-import { renderExplanation, renderExplainItems } from '../utils/eventExplanation';
-import type { EventExplanation, ExplainItem } from '../utils/eventExplanation';
+import { renderAnomaly, renderExplanation, renderExplainItems } from '../utils/eventExplanation';
+import type { EventAnomaly, EventExplanation, ExplainItem } from '../utils/eventExplanation';
 import './EventList.css';
 
 const { Title, Text } = Typography;
@@ -53,6 +54,7 @@ interface ScreenEvent {
   trigger_detail?: string;
   explanation?: EventExplanation;
   explanation_items?: ExplainItem[];
+  anomaly?: EventAnomaly | null;
   created_at: string;
   updated_at: string;
 }
@@ -198,6 +200,7 @@ const EventList: React.FC<EventListProps> = ({
         trigger_detail: data.trigger_detail,
         explanation: data.explanation,
         explanation_items: data.explanation_items,
+        anomaly: data.anomaly,
         created_at: data.timestamp || data.created_at,
         updated_at: data.timestamp || data.created_at,
       };
@@ -462,8 +465,14 @@ const EventList: React.FC<EventListProps> = ({
                                 const explain = renderExplanation(event.explanation, t);
                                 if (!explain) return null;
                                 const whyNot = renderExplainItems(event.explanation_items, t);
+                                const anomalyLine = renderAnomaly(event.anomaly, t, formatMetricNumber);
                                 return (
                                   <div style={{ marginTop: 4 }}>
+                                    {anomalyLine && (
+                                      <div>
+                                        <Text type="secondary" style={{ fontSize: 12 }}>{anomalyLine}</Text>
+                                      </div>
+                                    )}
                                     <Text type="secondary">{explain}</Text>
                                     {whyNot.length > 0 && (
                                       <div style={{ marginTop: 2 }}>

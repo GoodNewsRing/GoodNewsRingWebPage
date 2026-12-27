@@ -316,4 +316,22 @@ describe('EventList', () => {
     await waitFor(() => expect(screen.getByText('No events')).toBeInTheDocument());
     await setLanguage('zh-CN');
   });
+  test('shows how unusual the change is, in the product event list too', async () => {
+    getProductRecentEvents.mockResolvedValue({
+      events: [event({
+        id: 9,
+        title: '成单量增长了 50',
+        change: 50,
+        trigger_detail: '{"status":"fired","fired":["成单提醒"],"action_count":1}',
+        explanation: { code: 'fired', status: 'fired', params: { alert_name: '成单提醒', action_count: 1 } },
+        explanation_items: [],
+        anomaly: { code: 'lower_than_expected', change: 50, baseline: 200, sample_size: 20, window_days: 30, direction: 'up' },
+      })],
+    });
+    renderWithI18n(<EventList productId={1} />);
+    await waitFor(() => expect(
+      screen.getByText(/平时一次大约 \+200，这次只 \+50/),
+    ).toBeInTheDocument());
+  });
+
 });
