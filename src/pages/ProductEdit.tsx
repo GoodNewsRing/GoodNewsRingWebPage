@@ -10,7 +10,8 @@ import {
   Typography,
   message,
   Spin,
-  Space
+  Space,
+  Switch
 } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -28,6 +29,7 @@ interface Product {
   description: string;
   github_repo: string;
   owner_id: number;
+  public_dashboard?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -71,6 +73,8 @@ const ProductEdit: React.FC = () => {
           description: data.product.description,
           homepageUrl: initialHomepageUrl,
           githubRepo: data.product.github_repo || '',
+          // 老数据没有这个字段时按「公开」处理，与后端默认值一致。
+          publicDashboard: data.product.public_dashboard !== false,
         });
       } else if (response.status === 404) {
         message.error(t('products.notFound'));
@@ -111,6 +115,7 @@ const ProductEdit: React.FC = () => {
           description: values.description,
           homepage_url: values.homepageUrl || '',
           github_repo: values.githubRepo || '',
+          public_dashboard: values.publicDashboard !== false,
         }),
       });
 
@@ -255,6 +260,19 @@ const ProductEdit: React.FC = () => {
             <Input
               placeholder={t('products.githubRepoPlaceholder')}
               size="large"
+            />
+          </Form.Item>
+
+          <Form.Item
+            name="publicDashboard"
+            label={t('products.publicDashboard')}
+            extra={t('products.publicDashboardHint')}
+            valuePropName="checked"
+          >
+            <Switch
+              aria-label={t('products.publicDashboard')}
+              checkedChildren={t('products.publicDashboardOn')}
+              unCheckedChildren={t('products.publicDashboardOff')}
             />
           </Form.Item>
 

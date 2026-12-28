@@ -4,6 +4,10 @@ import userEvent from '@testing-library/user-event';
 import GitHubApiTokens from './GitHubApiTokens';
 import { changeLanguage, renderPage, setLocalStorage } from '../test/pageTestUtils';
 
+// 编辑弹窗用例要等 antd Modal + Form 三次重渲染，在本机（并发跑 30 个测试文件时）
+// 单条就超过 15s 的默认上限；与 ProductNotifications 同样按「渲染重」放宽到 120s。
+vi.setConfig({ testTimeout: 120000 });
+
 const get = vi.fn();
 const post = vi.fn();
 const put = vi.fn();

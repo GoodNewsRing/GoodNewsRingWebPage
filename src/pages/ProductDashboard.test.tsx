@@ -196,6 +196,19 @@ describe('ProductDashboard', () => {
     expect(document.querySelector('a[href="https://github.com/demo/repo"]')).toBeTruthy();
   });
 
+  test('dashboard-metrics 403 shows the closed card instead of bouncing to products', async () => {
+    stubFetch((url) => {
+      if (url.includes('/dashboard-metrics')) {
+        return jsonResponse({ error: 'Public dashboard is closed', code: 'DASHBOARD_NOT_PUBLIC' }, false, 403);
+      }
+      return jsonResponse({});
+    });
+    const { location } = renderDashboard();
+
+    expect(await screen.findByText('这块大屏目前不对外')).toBeInTheDocument();
+    expect(location.get()).toBe('/products/7/dashboard');
+  });
+
   test('dashboard-metrics non-ok shows error and navigates to products', async () => {
     stubFetch((url) => {
       if (url.includes('/dashboard-metrics')) return jsonResponse({}, false, 500);

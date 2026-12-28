@@ -393,7 +393,9 @@
     "monthTrendNoBaselineHint": "另有 {{count}} 个指标上月同期没有数据，所以不给百分比",
     "monthTrendFlatPercent": "基本持平",
     "monthTrendPercent": "{{percent}}%",
-    "monthTrendSeeBoard": "看各产品月度明细"
+    "monthTrendSeeBoard": "看各产品月度明细",
+    "emptyQuickstart": "90 秒接进来",
+    "emptyQuickstartHint": "只填一个数，当场响一次；不用先建产品、指标、提醒。"
   },
   "eventList": {
     "recentEvents": "最近事件",
@@ -526,7 +528,11 @@
     "notFoundOrNoPermission": "产品不存在或您没有权限编辑此产品",
     "setupScenario": "一键接入场景",
     "aiAssistant": "AI 助手配置",
-    "githubMetricSyncHint": "配置后可在产品详情页一键补齐 GitHub 指标"
+    "githubMetricSyncHint": "配置后可在产品详情页一键补齐 GitHub 指标",
+    "publicDashboard": "公开大屏",
+    "publicDashboardHint": "关掉后，任何人都打不开这块大屏（网页与实时推送一起下线）；分享页与 badge 不受影响。",
+    "publicDashboardOn": "公开",
+    "publicDashboardOff": "仅自己可见"
   },
   "metrics": {
     "title": "指标",
@@ -1290,7 +1296,10 @@
     "notifyGranted": "浏览器通知已开启",
     "notifyDenied": "未获得通知权限",
     "notifyFailed": "申请通知权限失败",
-    "notifyUnsupported": "当前浏览器不支持系统通知"
+    "notifyUnsupported": "当前浏览器不支持系统通知",
+    "closedTitle": "这块大屏目前不对外",
+    "closedHint": "所有者已关闭公开大屏。需要重新对外展示时，在编辑页把「公开大屏」打开即可。",
+    "closedOpenSettings": "去编辑页打开"
   },
   "productNotifications": {
     "loginRequired": "请先登录",
@@ -2609,8 +2618,8 @@
     "sevenDayChange": "近 7 天 {{percent}}%",
     "toTarget": "目标 {{target}}，还差 {{remaining}}",
     "targetReached": "已达到目标 {{target}}",
-    "copyLink": "复制分享链接",
-    "linkCopied": "分享链接已复制，收到链接的人无需登录即可查看",
+    "copyLink": "复制链接",
+    "linkCopied": "链接已复制",
     "trendCaption": "近 30 天走势",
     "trendEmpty": "近 30 天还没有足够的数据画走势",
     "sevenDayFlat": "近 7 天基本持平",
@@ -2621,6 +2630,44 @@
     "summaryAllDown": "相比上周同期，{{count}} 个指标全部在降",
     "summaryMixed": "相比上周同期，{{count}} 个指标里 {{up}} 个在涨、{{down}} 个在降",
     "summaryFlat": "相比上周同期，{{count}} 个指标基本持平",
-    "summaryNoBaseline": "上周同期还没有数据，暂时说不出「在变好」——过一周再看就有结论了"
+    "summaryNoBaseline": "上周同期还没有数据，暂时说不出「在变好」——过一周再看就有结论了",
+    "madeWith": "这个分享页由 捷音坊 生成",
+    "copyBadge": "复制 badge",
+    "makeYours": "我也弄一个",
+    "badgeCopied": "已复制 badge 链接",
+    "copyFailed": "复制失败，请手动选中"
+  },
+  "quickstart": {
+    "title": "90 秒上手",
+    "subtitle": "只填一个名字和一个数字：我们一次建好产品、指标、提醒，并让这个数字当场响一次。",
+    "nameLabel": "这个数字叫什么？",
+    "namePlaceholder": "例如：官网访问量 / Star 数 / 今日新增用户",
+    "nameRequired": "给这个数字起个名字",
+    "valueLabel": "现在的值",
+    "valueHint": "填这一刻的真实数字；0 也可以。下一次上涨时它会再次响。",
+    "submit": "接进来，让它响一次",
+    "failed": "接入失败，请稍后再试",
+    "rangTitle": "响了",
+    "rangDesc": "{{name}} 现在是 {{value}}，命中了提醒「{{alert}}」。这是正式链路记录的那一次，不是预览。",
+    "noRingDesc": "已经建好，但这次没有变化（数字还是 0）。等它上涨的那次会响。",
+    "rangOnce": "已响一次",
+    "createdTitle": "已经接好了",
+    "shareTitle": "发给别人看（不用登录）",
+    "shareLink": "分享链接",
+    "badgeTitle": "贴到 README / 落地页",
+    "badgeHint": "复制这段 Markdown，随时显示当前数字。",
+    "badgeMarkdown": "Badge Markdown",
+    "badgeAlt": "当前值",
+    "copy": "复制",
+    "copied": "已复制分享链接",
+    "copiedBadge": "已复制 badge",
+    "copyFailed": "复制失败，请手动选中",
+    "noPublicBase": "服务器还没配置对外地址（FRONTEND_URL / PUBLIC_BASE_URL），链接暂不可用。",
+    "openShare": "打开分享页",
+    "tuneAlert": "调整提醒",
+    "again": "再接入一个",
+    "back": "返回",
+    "emptyCta": "90 秒接进来",
+    "dashboardHint": "只填一个数，当场响一次；不用先建产品、指标、提醒。"
   }
 }

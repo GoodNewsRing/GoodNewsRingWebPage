@@ -34,6 +34,7 @@ import ApiTokens from './pages/ApiTokens';
 import GitHubApiTokens from './pages/GitHubApiTokens';
 import PinnedProductsManagement from './pages/PinnedProductsManagement';
 import ProductNotifications from './pages/ProductNotifications';
+import Quickstart from './pages/Quickstart';
 import ScenarioGuide from './pages/ScenarioGuide';
 import AIAssistant from './pages/AIAssistant';
 import UserManagement from './pages/admin/UserManagement';
@@ -153,6 +154,7 @@ const AppRoutes: React.FC = () => {
       <Route path="/products/:id/metrics/:metricId/alerts" element={<ProtectedRoute><MetricAlerts /></ProtectedRoute>} />
       <Route path="/products/:id/metrics/:metricId/alerts/create" element={<ProtectedRoute><AlertCreate /></ProtectedRoute>} />
       <Route path="/products/:id/metrics/:metricId/alerts/:alertId/edit" element={<ProtectedRoute><AlertEdit /></ProtectedRoute>} />
+      <Route path="/quickstart" element={<ProtectedRoute><Quickstart /></ProtectedRoute>} />
       <Route path="/scenarios" element={<ProtectedRoute><ScenarioGuide /></ProtectedRoute>} />
       <Route path="/products/:id/scenarios" element={<ProtectedRoute><ScenarioGuide /></ProtectedRoute>} />
       <Route path="/ai" element={<ProtectedRoute><AIAssistant /></ProtectedRoute>} />
@@ -203,6 +205,7 @@ const PageTitleManager: React.FC = () => {
       { pattern: '/products/:id/metrics/:metricId/alerts', title: t('metricAlerts.pageTitle', 'Alert Configuration') },
       { pattern: '/products/:id/metrics/:metricId/alerts/create', title: t('alertCreate.pageTitle', 'Create Alert') },
       { pattern: '/products/:id/metrics/:metricId/alerts/:alertId/edit', title: t('alertEdit.pageTitle', 'Edit Alert') },
+      { pattern: '/quickstart', title: t('quickstart.title', 'Setup') },
       { pattern: '/scenarios', title: t('scenarioGuide.pageTitle', 'Scenarios') },
       { pattern: '/products/:id/scenarios', title: t('scenarioGuide.pageTitle', 'Scenarios') },
       { pattern: '/ai', title: t('aiAssistant.pageTitle', 'AI Assistant') },

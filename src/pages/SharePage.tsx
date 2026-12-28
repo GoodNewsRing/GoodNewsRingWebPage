@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Card, Empty, Result, Spin, Statistic, Tag, Typography, Progress, Space, Button } from 'antd';
-import { FireOutlined, RiseOutlined, FallOutlined, LinkOutlined } from '@ant-design/icons';
+import { Card, Empty, Result, Spin, Statistic, Tag, Typography, Progress, Space, Button, message } from 'antd';
+import { FireOutlined, RiseOutlined, FallOutlined, LinkOutlined, CopyOutlined } from '@ant-design/icons';
 import { useTranslation } from 'react-i18next';
-import { API_URL } from '../config/api';
+import { API_BASE_URL, API_URL } from '../config/api';
 import TrendLine from '../components/TrendLine';
 import type { SharePoint } from '../components/TrendLine';
 import './SharePage.css';
@@ -177,6 +177,30 @@ const SharePage: React.FC<ShareProductIdProps> = ({ productId }) => {
 
   const summary = summaryText();
 
+  /** badge 地址：后端的公开 SVG（与页面所在前端不同域时用 API 基址，别拼相对路径）。 */
+  const badgeLink = () => `${API_BASE_URL}/api/products/${snapshot.product.id}/share/badge.svg`;
+
+  /** 当前分享页的完整地址（转发给别人时直接复制，不用让对方向你要链接）。 */
+  const pageLink = () => (typeof window !== 'undefined' ? window.location.href.split('#')[0] : '');
+
+  const copyPageLink = async () => {
+    try {
+      await navigator.clipboard.writeText(pageLink());
+      message.success(t('share.linkCopied'));
+    } catch {
+      message.error(t('share.copyFailed'));
+    }
+  };
+
+  const copyBadgeLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`![${snapshot.product.name}](${badgeLink()})`);
+      message.success(t('share.badgeCopied'));
+    } catch {
+      message.error(t('share.copyFailed'));
+    }
+  };
+
   return (
     <div className="share-page">
       <header className="share-header">
@@ -279,8 +303,8 @@ const SharePage: React.FC<ShareProductIdProps> = ({ productId }) => {
         </div>
       )}
 
-      {snapshot.product.github_repo && (
-        <div className="share-footer">
+      <div className="share-footer">
+        {snapshot.product.github_repo && (
           <Button
             type="link"
             icon={<LinkOutlined />}
@@ -290,8 +314,32 @@ const SharePage: React.FC<ShareProductIdProps> = ({ productId }) => {
           >
             {snapshot.product.github_repo}
           </Button>
+        )}
+        {/* 署名 + 回流入口：分享页会被转到群/朋友圈，看到的人最可能问「这是什么、我怎么也弄一个」。
+            把 badge 地址做成可复制链接（同一个 badge 端点，README 里能用），并给一条直达上手页的路。 */}
+        <div className="share-made-with">
+          <Text type="secondary" className="share-signature">{t('share.madeWith')}</Text>
+          <Button
+            type="link"
+            size="small"
+            icon={<CopyOutlined />}
+            onClick={() => copyPageLink()}
+          >
+            {t('share.copyLink')}
+          </Button>
+          <Button
+            type="link"
+            size="small"
+            icon={<CopyOutlined />}
+            onClick={() => copyBadgeLink()}
+          >
+            {t('share.copyBadge')}
+          </Button>
+          <Button type="link" size="small" href="/quickstart">
+            {t('share.makeYours')}
+          </Button>
         </div>
-      )}
+      </div>
     </div>
   );
 };

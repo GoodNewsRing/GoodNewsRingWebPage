@@ -393,7 +393,9 @@
     "monthTrendNoBaselineHint": "{{count}} more metric(s) have no baseline from last month, so no percentage is shown",
     "monthTrendFlatPercent": "About flat",
     "monthTrendPercent": "{{percent}}%",
-    "monthTrendSeeBoard": "See the monthly breakdown"
+    "monthTrendSeeBoard": "See the monthly breakdown",
+    "emptyQuickstart": "Setup in 90 seconds",
+    "emptyQuickstartHint": "One number, one ring. No product / metric / alert forms first."
   },
   "eventList": {
     "recentEvents": "Recent Events",
@@ -526,7 +528,11 @@
     "notFoundOrNoPermission": "Product not found or you do not have permission to edit",
     "setupScenario": "Setup Scenario",
     "aiAssistant": "Configure with AI",
-    "githubMetricSyncHint": "After configuring, GitHub metrics can be filled from the product page"
+    "githubMetricSyncHint": "After configuring, GitHub metrics can be filled from the product page",
+    "publicDashboard": "Public dashboard",
+    "publicDashboardHint": "When off, nobody can open this dashboard (both the page and the live feed go down). Share pages and badges are unaffected.",
+    "publicDashboardOn": "Public",
+    "publicDashboardOff": "Private"
   },
   "metrics": {
     "title": "Metrics",
@@ -1290,7 +1296,10 @@
     "notifyGranted": "Browser notifications enabled",
     "notifyDenied": "Notifications were not allowed",
     "notifyFailed": "Could not request notification permission",
-    "notifyUnsupported": "This browser does not support notifications"
+    "notifyUnsupported": "This browser does not support notifications",
+    "closedTitle": "This dashboard is not public right now",
+    "closedHint": "The owner turned the public dashboard off. Re-open it from the edit page when you want to show it again.",
+    "closedOpenSettings": "Open settings"
   },
   "productNotifications": {
     "loginRequired": "Please login first",
@@ -2609,8 +2618,8 @@
     "sevenDayChange": "{{percent}}% over 7 days",
     "toTarget": "Goal {{target}}, {{remaining}} to go",
     "targetReached": "Goal {{target}} reached",
-    "copyLink": "Copy share link",
-    "linkCopied": "Share link copied — anyone with it can view without logging in",
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
     "trendCaption": "Trend over the last 30 days",
     "trendEmpty": "Not enough data in the last 30 days to draw a trend",
     "sevenDayFlat": "about flat over 7 days",
@@ -2621,6 +2630,44 @@
     "summaryAllDown": "Compared with the same period last week, all {{count}} metric(s) are down",
     "summaryMixed": "Compared with the same period last week, {{up}} of {{count}} metric(s) are up and {{down}} are down",
     "summaryFlat": "Compared with the same period last week, all {{count}} metric(s) are about flat",
-    "summaryNoBaseline": "There was no data this time last week, so we can't say it's improving yet — check back in a week"
+    "summaryNoBaseline": "There was no data this time last week, so we can't say it's improving yet — check back in a week",
+    "madeWith": "This share page is made with GoodNewsRing",
+    "copyBadge": "Copy badge",
+    "makeYours": "Make my own",
+    "badgeCopied": "Badge link copied",
+    "copyFailed": "Copy failed, select it manually"
+  },
+  "quickstart": {
+    "title": "90-second setup",
+    "subtitle": "One name, one number. We create the product, metric and alert in one call, then make that number ring once, for real.",
+    "nameLabel": "What is this number?",
+    "namePlaceholder": "e.g. site visits / GitHub stars / new signups today",
+    "nameRequired": "Give this number a name",
+    "valueLabel": "Current value",
+    "valueHint": "The real number right now; 0 is fine. It will ring again when it goes up.",
+    "submit": "Add it and ring once",
+    "failed": "Setup failed, please retry",
+    "rangTitle": "It rang",
+    "rangDesc": "{{name}} is now {{value}}, matching the alert \"{{alert}}\". This is a recorded event from the real pipeline, not a preview.",
+    "noRingDesc": "Everything is ready, but there was no change yet (the number is still 0). It will ring when it goes up.",
+    "rangOnce": "rang once",
+    "createdTitle": "All set",
+    "shareTitle": "Share it with others (no login)",
+    "shareLink": "Share link",
+    "badgeTitle": "Put it in a README or landing page",
+    "badgeHint": "Copy this Markdown to show the live number anywhere.",
+    "badgeMarkdown": "Badge Markdown",
+    "badgeAlt": "current value",
+    "copy": "Copy",
+    "copied": "Share link copied",
+    "copiedBadge": "Badge copied",
+    "copyFailed": "Copy failed, please select it manually",
+    "noPublicBase": "The server has no public address configured (FRONTEND_URL / PUBLIC_BASE_URL), so links are unavailable.",
+    "openShare": "Open share page",
+    "tuneAlert": "Tune the alert",
+    "again": "Add another",
+    "back": "Back",
+    "emptyCta": "Setup in 90 seconds",
+    "dashboardHint": "One number, one ring. No product / metric / alert forms first."
   }
 }

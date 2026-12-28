@@ -6,7 +6,7 @@ import { changeLanguage, jsonResponse, renderPage, setLocalStorage } from '../te
 
 // 本文件覆盖一个 1157 行的管理页，逐类型展开表单的用例在慢机器上会超过默认上限。
 // 提高文件级超时，避免把「渲染重」误判成失败。
-vi.setConfig({ testTimeout: 60000 });
+vi.setConfig({ testTimeout: 120000 });
 
 vi.mock('echarts-for-react', () => ({ default: () => <div data-testid="echarts-mock" /> }));
 vi.mock('../components/notifications', () => ({
@@ -862,90 +862,91 @@ describe('ProductNotifications', () => {
     await screen.findByText('添加通知配置');
 
     // 类型下拉关掉了虚列表（12 个渠道全部渲染），直接按文本选中即可。
+    // 不用固定 sleep：CI 机器快慢差一倍，固定等待要么白等要么不够。
     const selectType = async (label: string) => {
       fireEvent.mouseDown(document.querySelectorAll('.ant-modal .ant-select-selector')[0]!);
-      await new Promise((resolve) => setTimeout(resolve, 200));
-      const option = [...document.querySelectorAll('.ant-select-item-option')].find(
-        (o) => o.textContent?.trim() === label,
-      );
-      fireEvent.click(option!);
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      const findOption = () =>
+        [...document.querySelectorAll('.ant-select-item-option')].find(
+          (o) => o.textContent?.trim() === label,
+        ) as HTMLElement | undefined;
+      await waitFor(() => expect(findOption()).toBeTruthy());
+      fireEvent.click(findOption()!);
     };
 
     await selectType('钉钉群');
-    expect(screen.getByPlaceholderText('https://oapi.dingtalk.com/robot/send?access_token=...')).toBeInTheDocument();
+    expect(await screen.findByPlaceholderText('https://oapi.dingtalk.com/robot/send?access_token=...')).toBeInTheDocument();
     await selectType('飞书群');
-    expect(screen.getByPlaceholderText('https://open.feishu.cn/open-apis/bot/v2/hook/...')).toBeInTheDocument();
+    expect(await screen.findByPlaceholderText('https://open.feishu.cn/open-apis/bot/v2/hook/...')).toBeInTheDocument();
     await selectType('Server酱');
-    expect(screen.getByPlaceholderText('SCT... / sctp...')).toBeInTheDocument();
+    expect(await screen.findByPlaceholderText('SCT... / sctp...')).toBeInTheDocument();
     await selectType('Bark（iOS）');
-    expect(screen.getByTestId('bark-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('bark-config')).toBeInTheDocument();
     await selectType('PushPlus（微信）');
-    expect(screen.getByTestId('pushplus-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('pushplus-config')).toBeInTheDocument();
     await selectType('PushDeer（微信）');
-    expect(screen.getByTestId('pushdeer-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('pushdeer-config')).toBeInTheDocument();
     await selectType('ntfy');
-    expect(screen.getByTestId('ntfy-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('ntfy-config')).toBeInTheDocument();
     await selectType('Pushover');
-    expect(screen.getByTestId('pushover-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('pushover-config')).toBeInTheDocument();
     await selectType('Gotify');
-    expect(screen.getByTestId('gotify-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('gotify-config')).toBeInTheDocument();
     await selectType('WxPusher（微信）');
-    expect(screen.getByTestId('wxpusher-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('wxpusher-config')).toBeInTheDocument();
     await selectType('企业微信应用消息');
-    expect(screen.getByTestId('work_wechat_app-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('work_wechat_app-config')).toBeInTheDocument();
     await selectType('Google Chat');
-    expect(screen.getByTestId('google_chat-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('google_chat-config')).toBeInTheDocument();
     await selectType('Microsoft Teams');
-    expect(screen.getByTestId('msteams-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('msteams-config')).toBeInTheDocument();
     await selectType('Mattermost');
-    expect(screen.getByTestId('mattermost-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('mattermost-config')).toBeInTheDocument();
     await selectType('Rocket.Chat');
-    expect(screen.getByTestId('rocketchat-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('rocketchat-config')).toBeInTheDocument();
     await selectType('Pushbullet');
-    expect(screen.getByTestId('pushbullet-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('pushbullet-config')).toBeInTheDocument();
     await selectType('Simplepush');
-    expect(screen.getByTestId('simplepush-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('simplepush-config')).toBeInTheDocument();
     await selectType('Zulip');
-    expect(screen.getByTestId('zulip-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('zulip-config')).toBeInTheDocument();
     await selectType('Matrix');
-    expect(screen.getByTestId('matrix-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('matrix-config')).toBeInTheDocument();
     await selectType('Mastodon');
-    expect(screen.getByTestId('mastodon-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('mastodon-config')).toBeInTheDocument();
     await selectType('Twilio 短信');
-    expect(screen.getByTestId('twilio_sms-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('twilio_sms-config')).toBeInTheDocument();
     await selectType('Qmsg酱（QQ）');
-    expect(screen.getByTestId('qmsg-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('qmsg-config')).toBeInTheDocument();
     await selectType('PushMe');
-    expect(screen.getByTestId('pushme-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('pushme-config')).toBeInTheDocument();
     await selectType('Webex');
-    expect(screen.getByTestId('webex-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('webex-config')).toBeInTheDocument();
     await selectType('PagerDuty');
-    expect(screen.getByTestId('pagerduty-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('pagerduty-config')).toBeInTheDocument();
     await selectType('Opsgenie');
-    expect(screen.getByTestId('opsgenie-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('opsgenie-config')).toBeInTheDocument();
     await selectType('Slack Bot API');
-    expect(screen.getByTestId('slack_bot-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('slack_bot-config')).toBeInTheDocument();
     await selectType('Pushsafer');
-    expect(screen.getByTestId('pushsafer-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('pushsafer-config')).toBeInTheDocument();
     await selectType('飞书应用消息');
-    expect(screen.getByTestId('feishu_app-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('feishu_app-config')).toBeInTheDocument();
     await selectType('钉钉应用消息');
-    expect(screen.getByTestId('dingtalk_app-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('dingtalk_app-config')).toBeInTheDocument();
     await selectType('Discord Bot');
-    expect(screen.getByTestId('discord_bot-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('discord_bot-config')).toBeInTheDocument();
     await selectType('WebHook');
-    expect(screen.getByTestId('webhook-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('webhook-config')).toBeInTheDocument();
     await selectType('邮件');
-    expect(screen.getByTestId('email-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('email-config')).toBeInTheDocument();
     await selectType('Telegram');
-    expect(screen.getByTestId('telegram-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('telegram-config')).toBeInTheDocument();
     await selectType('Slack');
-    expect(screen.getByTestId('slack-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('slack-config')).toBeInTheDocument();
     await selectType('Discord');
-    expect(screen.getByTestId('discord-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('discord-config')).toBeInTheDocument();
     await selectType('浏览器推送');
-    expect(screen.getByTestId('browser-push-config')).toBeInTheDocument();
+    expect(await screen.findByTestId('browser-push-config')).toBeInTheDocument();
   });
 
   test('advanced tab renders relative threshold field when trigger_type is relative', async () => {

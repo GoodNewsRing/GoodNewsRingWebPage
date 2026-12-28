@@ -664,10 +664,18 @@ const Dashboard: React.FC = () => {
                 {!overview.metric_trends || overview.metric_trends.length === 0 ? (
                   // 空态必须给出下一步：新用户最容易卡在「不知道要去哪」。
                   // 一键接入是最短路径，因此把它作为主按钮，而不是只放一句「暂无数据」。
+                  // 90 秒上手是第一入口：一个名字 + 一个数字就当场响一次；
+                  // 场景向导（要更多配置项）降为次入口，留给需要指定仓库/包名的用户。
                   <Empty description={t('dashboard.noMetricData')} image={Empty.PRESENTED_IMAGE_SIMPLE}>
-                    <Button type="primary" onClick={() => navigate('/scenarios')}>
-                      {t('dashboard.emptyStartScenario')}
-                    </Button>
+                    <Space direction="vertical" size="small">
+                      <Button type="primary" onClick={() => navigate('/quickstart')}>
+                        {t('dashboard.emptyQuickstart')}
+                      </Button>
+                      <Button onClick={() => navigate('/scenarios')}>
+                        {t('dashboard.emptyStartScenario')}
+                      </Button>
+                      <Typography.Text type="secondary">{t('dashboard.emptyQuickstartHint')}</Typography.Text>
+                    </Space>
                   </Empty>
                 ) : (
                   <div className="trend-grid">

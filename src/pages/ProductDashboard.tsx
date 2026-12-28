@@ -132,6 +132,9 @@ const ProductDashboardContent: React.FC = () => {
   const [settingsLoading, setSettingsLoading] = useState(false);
   // 背景图片状态
   const [backgroundImageUrl, setBackgroundImageUrl] = useState<string>('');
+  // 公开大屏被所有者关掉时展示专属卡片（403 + code=DASHBOARD_NOT_PUBLIC），
+  // 与「产品不存在」区分开：前者能自己去设置里打开，后者只能回列表。
+  const [dashboardClosed, setDashboardClosed] = useState(false);
   const [backgroundImageEnabled, setBackgroundImageEnabled] = useState<boolean>(false);
   const [backgroundOpacity, setBackgroundOpacity] = useState<number>(0.3);
   const speechSynthesisRef = useRef<SpeechSynthesis | null>(null);
@@ -282,6 +285,10 @@ const ProductDashboardContent: React.FC = () => {
 
         // 获取历史数据
         await fetchMetricsHistory(formattedMetrics);
+      } else if (response.status === 403) {
+        // 所有者把这块屏关成「仅自己可见」了：不是地址写错，也不该被踢回产品列表——
+        // 那会让人以为产品没了。给一个说得清楚的卡片。
+        setDashboardClosed(true);
       } else {
         message.error(t('productDashboard.fetchProductFailed'));
         navigate('/products');
@@ -734,6 +741,16 @@ const ProductDashboardContent: React.FC = () => {
       <div className="product-dashboard-loading">
         <Spin size="large" />
         <p>{t('common.loading')}</p>
+      </div>
+    );
+  }
+
+  if (dashboardClosed) {
+    return (
+      <div className="product-dashboard-error">
+        <Title level={3}>{t('productDashboard.closedTitle')}</Title>
+        <p>{t('productDashboard.closedHint')}</p>
+        <Button onClick={() => navigate(`/products/${id}/edit`)}>{t('productDashboard.closedOpenSettings')}</Button>
       </div>
     );
   }

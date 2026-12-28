@@ -11,6 +11,7 @@ const product = {
   homepage_url: 'https://example.com',
   github_repo: 'https://github.com/demo/repo',
   owner_id: 1,
+  public_dashboard: true,
 };
 
 const renderEdit = () =>
@@ -213,5 +214,34 @@ describe('ProductEdit handlers', () => {
     await user.click(screen.getByRole('button', { name: /保存更改/ }));
 
     expect(await screen.findByText('请先登录')).toBeInTheDocument();
+  });
+  test('public dashboard switch defaults to on and PUTs the new value', async () => {
+    const user = userEvent.setup();
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (init?.method === 'PUT') return jsonResponse({});
+      return jsonResponse({ product });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const { location } = renderEdit();
+
+    await screen.findByText('编辑产品信息');
+    const toggle = screen.getByRole('switch', { name: /公开大屏/ });
+    expect(toggle).toHaveAttribute('aria-checked', 'true');
+
+    await user.click(toggle);
+    await user.click(screen.getByRole('button', { name: /保存更改/ }));
+
+    await waitFor(() => expect(location.get()).toBe('/products/5'));
+    const putCall = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT');
+    const body = JSON.parse(putCall![1]!.body as string);
+    expect(body.public_dashboard).toBe(false);
+  });
+
+  test('product with dashboard already closed renders the switch off', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => jsonResponse({ product: { ...product, public_dashboard: false } })));
+    renderEdit();
+
+    await screen.findByText('编辑产品信息');
+    expect(screen.getByRole('switch', { name: /公开大屏/ })).toHaveAttribute('aria-checked', 'false');
   });
 });
