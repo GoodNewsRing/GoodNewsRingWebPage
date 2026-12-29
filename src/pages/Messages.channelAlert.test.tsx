@@ -110,3 +110,94 @@ describe('Messages channel alerts', () => {
     expect(screen.queryByText('查看渠道配置')).not.toBeInTheDocument();
   });
 });
+
+// 拉取/同步断流告警：与渠道告警同一套视觉，但直达的是指标编辑页（修地址与鉴权）
+// 或产品编辑页（修仓库与 Token）。extra_data.path 由后端 pullFailurePath 生成。
+const pullFailure = {
+  id: 11,
+  type: 'system',
+  title: '指标「外部订单数」连续 3 次拉取失败',
+  content: '大屏上的数字停在最后一次成功的时候。',
+  status: 'unread',
+  related_id: 45,
+  related_type: 'pull_failure',
+  extra_data: JSON.stringify({
+    code: 'pull_failure', product_id: 45, metric_id: 106, source: 'http_pull',
+    path: '/products/45/metrics/106/edit',
+  }),
+  created_at: '2026-12-30T00:00:00Z',
+};
+
+const pullRecovered = {
+  ...pullFailure,
+  id: 12,
+  related_type: 'pull_recovered',
+  title: '指标「外部订单数」已恢复拉取',
+  extra_data: JSON.stringify({
+    code: 'pull_recovered', product_id: 45, metric_id: 106, source: 'http_pull',
+    path: '/products/45/metrics/106/edit',
+  }),
+};
+
+describe('Messages pull alerts', () => {
+  beforeEach(() => {
+    getUserMessages.mockReset();
+    changeLanguage();
+  });
+
+  test('a pull failure links straight to the metric edit page', async () => {
+    await renderWithMessages([pullFailure]);
+
+    expect(screen.getByText('数据断流')).toBeInTheDocument();
+    expect(screen.getByText('去修复数据源')).toBeInTheDocument();
+    expect(screen.getByText('系统消息')).toBeInTheDocument();
+
+    const link = screen.getByText('去修复数据源').closest('a');
+    expect(link?.getAttribute('href')).toBe('/products/45/metrics/106/edit');
+  });
+
+  test('a recovered pull alert shows the check link and the resolved hint', async () => {
+    await renderWithMessages([pullRecovered]);
+
+    expect(screen.getByText('已恢复拉取')).toBeInTheDocument();
+    expect(screen.getByText('查看数据源配置')).toBeInTheDocument();
+    expect(screen.getByText('之前的拉取失败告警已自动标记为已处理')).toBeInTheDocument();
+    // 恢复消息不再挂「系统消息」标签：它说明的是问题已经闭环。
+    expect(screen.queryByText('系统消息')).not.toBeInTheDocument();
+
+    const link = screen.getByText('查看数据源配置').closest('a');
+    expect(link?.getAttribute('href')).toBe('/products/45/metrics/106/edit');
+  });
+
+  test('a repo-level github sync failure falls back to the product edit page', async () => {
+    await renderWithMessages([
+      {
+        id: 13,
+        type: 'system',
+        title: '「GoodNewsRing」的 GitHub 仓库连续同步失败',
+        content: 'GitHub 指标不会再更新。',
+        status: 'unread',
+        related_id: 45,
+        related_type: 'pull_failure',
+        extra_data: JSON.stringify({ code: 'pull_failure', product_id: 45, metric_id: 0, source: 'github_sync', path: '/products/45/edit' }),
+        created_at: '2026-12-30T01:00:00Z',
+      },
+    ]);
+
+    const link = screen.getByText('去修复数据源').closest('a');
+    expect(link?.getAttribute('href')).toBe('/products/45/edit');
+  });
+
+  test('a failure without extra path derives one from the source', async () => {
+    await renderWithMessages([
+      {
+        ...pullFailure,
+        id: 14,
+        extra_data: JSON.stringify({ code: 'pull_failure', product_id: 45, source: 'github_sync' }),
+      },
+    ]);
+
+    const link = screen.getByText('去修复数据源').closest('a');
+    expect(link?.getAttribute('href')).toBe('/products/45/edit');
+  });
+});

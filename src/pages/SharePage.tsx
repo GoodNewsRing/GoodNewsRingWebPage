@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { API_BASE_URL, API_URL } from '../config/api';
 import TrendLine from '../components/TrendLine';
 import type { SharePoint } from '../components/TrendLine';
+import { type MetricFreshness, freshnessAgeText } from '../utils/freshness';
 import './SharePage.css';
 
 const { Title, Text, Paragraph } = Typography;
@@ -29,6 +30,8 @@ interface ShareMetric {
   progress_percent?: number;
   remaining?: number;
   updated_at?: string;
+  /** 数据时效：公开页上必须让读的人知道这个数字是几点的（后端算好 24h 阈值）。 */
+  freshness?: MetricFreshness;
   /** 近 30 天按天聚合的走势点（升序）；后端没对此时为 undefined。 */
   points?: SharePoint[];
 }
@@ -256,6 +259,13 @@ const SharePage: React.FC<ShareProductIdProps> = ({ productId }) => {
                   valueStyle={{ color: '#1f1f1f', fontSize: 30, fontWeight: 600 }}
                   suffix={m.unit ? <span className="share-metric-unit">{m.unit}</span> : undefined}
                 />
+                {/* 对外人诚实：数字是几点的，比数字本身先要说清楚。
+                    过期时换成警示色——看的人有权知道这不是今天的数据。 */}
+                {freshnessAgeText(m.freshness, t) && (
+                  <Text className={`share-metric-freshness${m.freshness?.stale ? ' stale' : ''}`}>
+                    {m.freshness?.level === 'never' ? t('freshness.neverHint') : freshnessAgeText(m.freshness, t)}
+                  </Text>
+                )}
                 {/* 和上周同日比：把上周的值也写出来，外人才能自己判断「+25% 是从多少到多少」。 */}
                 {weekText && (
                   <Text className={`share-metric-week share-trend-${weekDir}`}>

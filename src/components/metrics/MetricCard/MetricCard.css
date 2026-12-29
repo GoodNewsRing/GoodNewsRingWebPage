@@ -21,7 +21,11 @@
   padding: 16px 18px;
   height: 100%;
   display: flex;
-  align-items: flex-end;
+  /* 竖向排列并把内容压到底：数值在上、时效在它正下方。
+     以前是横向 flex，加了时效那一行后会被挤成卡片右侧的窄条。 */
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
 }
 
 .metric-card .ant-statistic {
@@ -95,6 +99,39 @@
   gap: 4px;
   color: var(--theme-text-secondary, rgba(226, 232, 240, 0.8));
   font-size: 12px;
+}
+
+/* 数据时效那一行：正常时低调（观众不该被「5 秒前」打扰），
+   陈旧时整行换成警示色并加粗——这是这张卡上唯一需要当场纠正认知的信息。 */
+.metric-freshness {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.2;
+  /* nowrap：96px 一列的卡里「7 天前」只差 2 个字换行就断成两行； */
+  white-space: nowrap;
+  color: var(--theme-text-secondary, rgba(226, 232, 240, 0.7));
+  opacity: 0.8;
+}
+
+.metric-freshness.stale {
+  opacity: 1;
+  color: var(--theme-status-decrease, #dc2626);
+  font-weight: 600;
+}
+
+.metric-freshness-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  background: var(--theme-status-increase, #16a34a);
+}
+
+.metric-freshness.stale .metric-freshness-dot {
+  background: var(--theme-status-decrease, #dc2626);
 }
 
 .metric-target-line {

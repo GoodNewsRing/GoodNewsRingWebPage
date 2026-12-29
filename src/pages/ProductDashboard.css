@@ -242,6 +242,36 @@
   z-index: 10;
 }
 
+/* 整块屏的时效横幅：这块屏上的数字不是现在的，这件事要先于所有数字被读到。
+   用警示色描边而不是红底填充——它是提示，不是报警，别把整块屏弄得像故障。 */
+.dashboard-freshness-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--theme-text-primary, #f8fafc);
+  background: color-mix(in srgb, var(--theme-status-decrease, #dc2626) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--theme-status-decrease, #dc2626) 45%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.dashboard-freshness-banner-tag {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--theme-status-decrease, #dc2626);
+  border: 1px solid color-mix(in srgb, var(--theme-status-decrease, #dc2626) 45%, transparent);
+}
+
+.dashboard-freshness-banner-hint {
+  font-size: 12px;
+  opacity: 0.75;
+}
+
 .charts-section {
   margin-top: 14px;
   position: relative;

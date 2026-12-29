@@ -15,6 +15,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { API_BASE_URL } from '../config/api';
+import { type MetricFreshness, freshnessAgeText } from '../utils/freshness';
 import DashboardBoard from '../components/DashboardBoard';
 import DashboardStoryCard from '../components/DashboardStoryCard';
 import type { TodayStory } from '../components/DashboardStoryCard';
@@ -58,7 +59,10 @@ interface MetricTrend {
   unit: string;
   current_value: number;
   change: number;
+  has_data: boolean;
   last_report_at: string;
+  // 数据时效：后端在同一个响应里算好（24h 阈值），前端只负责译成一句话。
+  freshness?: MetricFreshness;
   spark: number[];
 }
 
@@ -698,6 +702,14 @@ const Dashboard: React.FC = () => {
                             </span>
                           </div>
                           {renderSpark(m.spark)}
+                         {/* 这张卡上最容易被忽略、又最要紧的信息：
+                              数字是几点的。超过 24 小时没更新时换成警示色，
+                              免得把上周的数字当今天的现状。 */}
+                          {freshnessAgeText(m.freshness, t) && (
+                            <div className={`trend-freshness${m.freshness?.stale ? ' stale' : ''}`}>
+                              {freshnessAgeText(m.freshness, t)}
+                            </div>
+                          )}
                         </div>
                       </div>
                     ))}
@@ -923,6 +935,33 @@ const Dashboard: React.FC = () => {
           </div>
         ) : previewData ? (
           <div className="dashboard-digest-preview">
+            {previewData.stale_metrics ? (
+              // 昨天没有新数据的指标不能只藏在正文里：预览是先于发送给人看的，
+              // 这里直接给出可点击的修复入口，才回答得「我现在该去做什么」。
+              <div className="dashboard-digest-preview-stale">
+                <Typography.Text className="dashboard-digest-preview-stale-heading">
+                  {t('dashboard.digestPreviewStale', { count: previewData.stale_metrics })}
+                </Typography.Text>
+                {previewData.stale?.map((s) => (
+                  <button
+                    key={s.metric_id}
+                    type="button"
+                    className="dashboard-digest-preview-stale-row"
+                    onClick={() => navigate(s.fix_path)}
+                  >
+                    <span className="dashboard-digest-preview-stale-name">{s.name}</span>
+                    <Tag color={s.reason === 'pull_failing' ? 'red' : s.reason === 'never_reported' ? 'orange' : 'default'}>
+                      {s.reason === 'pull_failing'
+                        ? t('dashboard.digestStalePullFailing')
+                        : s.reason === 'never_reported'
+                          ? t('dashboard.digestStaleNeverReported')
+                          : t('dashboard.digestStaleSilentGap')}
+                    </Tag>
+                    <span className="dashboard-digest-preview-stale-note">{s.note}</span>
+                  </button>
+                ))}
+              </div>
+            ) : null}
             <Typography.Title level={5} className="dashboard-digest-preview-title">
               {previewData.title}
             </Typography.Title>

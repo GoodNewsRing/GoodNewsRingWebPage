@@ -16,6 +16,10 @@ interface MetricCardProps {
   targetValue?: number;
   progressPercent?: number;
   remaining?: number;
+  // 时效那一行（「5 小时前」/「还没有数据」）。由调用方译好再传进来，
+  // 组件本身不碰 i18n，也不自己算时间——服务端时间才是准的。
+  freshnessText?: string | null;
+  stale?: boolean;
 }
 
 const MetricCard: React.FC<MetricCardProps> = ({
@@ -28,6 +32,8 @@ const MetricCard: React.FC<MetricCardProps> = ({
   targetValue = 0,
   progressPercent,
   remaining,
+  freshnessText,
+  stale = false,
 }) => {
   const valueColor = changeType === 'increase'
     ? 'var(--theme-status-increase, #16a34a)'
@@ -55,6 +61,16 @@ const MetricCard: React.FC<MetricCardProps> = ({
       {change !== 0 && (
         <div className={`change-indicator ${changeType}`}>
           {changeType === 'increase' ? '+' : ''}{change}
+        </div>
+      )}
+      {/* 数据时效：会议室里最常犯的错误是把上周的数字当成今天的现状。
+          超过 24 小时（或从未上报）时整行加 stale 类做视觉强调。 */}
+      {freshnessText && (
+        <div className={`metric-freshness${stale ? ' stale' : ''}`}>
+          {/* 画一个褪色的原点而不是小圆点：陈旧时它是灰的，新鲜时是绿的，
+              不靠颜色单独表意（色弱用户也看得出）。 */}
+          <span className="metric-freshness-dot" aria-hidden />
+          <span>{freshnessText}</span>
         </div>
       )}
       {targetValue > 0 && (

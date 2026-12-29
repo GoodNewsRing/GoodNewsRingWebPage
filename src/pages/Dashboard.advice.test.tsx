@@ -83,6 +83,39 @@ const routeFetchWithDigestEnable = (overview: unknown, onEnable?: (url: string, 
     return routeFetch(overview)(input);
   });
 
+/**
+ * 带 stale 段的摘要预览：昨天没有新数据的指标要在预览里单独列出并可点击去修，
+ * 否则用户只看到正文里没有它的变化行，会读成「昨天什么都没发生」。
+ */
+const routeFetchWithStalePreview = (overview: unknown) =>
+  vi.fn((input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.includes('/digest/preview')) {
+      return jsonResponse({
+        digest: {
+          product_id: 1, product_name: '建议产品',
+          title: '📊 建议产品 昨日摘要',
+          content: '成单量 +2（从 10 到 12）\n\n昨天没有新数据的指标（2 个）：\n· ...',
+          grown_metrics: 1, dropped_metrics: 0, triggered_events: 1, suppressed_events: 0,
+          broken_channels: 0, milestones_crossed: 0, stale_metrics: 2,
+          stale: [
+            {
+              metric_id: 7, name: '外部订单数', reason: 'pull_failing', unit: '单',
+              age_hours: 30, fix_path: '/products/1/metrics/7/edit',
+              note: '「外部订单数」的数据源一直没送来新数据（自动拉取或推送失败），数字停在 1 天前',
+            },
+            {
+              metric_id: 8, name: '今日调用量', reason: 'silent_gap', unit: '次',
+              age_hours: 26, fix_path: '/products/1/metrics/8',
+              note: '「今日调用量」昨天没有新数据（最后一条在 1 天前之前）',
+            },
+          ],
+        },
+      });
+    }
+    return routeFetch(overview)(input);
+  });
+
 const renderDashboard = () =>
   renderPage(<Dashboard />, {
     entry: '/dashboard',
@@ -91,6 +124,7 @@ const renderDashboard = () =>
       { path: '/products', element: <div>products-page</div> },
       { path: '/products/create', element: <div>products-create</div> },
       { path: '/products/:id/metrics/:metricId', element: <div>metric-detail-page</div> },
+      { path: '/products/:id/metrics/:metricId/edit', element: <div>metric-edit-page</div> },
       { path: '/products/:id/metrics/:metricId/alerts/:alertId/edit', element: <div>alert-edit-page</div> },
       { path: '/products/:id/notifications', element: <div>notifications-page</div> },
     ],
@@ -141,16 +175,67 @@ describe('Dashboard 今日建议', () => {
           code: 'has_advice',
           total: 1,
           more: 0,
-          advices: [adviceItem({ path: '/products/1/metrics/9', code: 'stale_metric', title_code: 'stale_metric', params: { metric_name: '成单量' } })],
+          advices: [adviceItem({ path: '/products/1/metrics/9', code: 'stale_metric', title_code: 'stale_metric', params: { metric_name: '成单量', age_hours: 50 } })],
         }),
       ),
     );
     renderDashboard();
 
-    const row = await screen.findByRole('button', { name: /「成单量」最近 7 天没有新数据/ });
+    // 「多久前」由后端 age_hours 与前端模板渲染；不能再用旧的「最近 7 天」口径。
+    const row = await screen.findByRole('button', { name: /「成单量」2 天前没有新数据/ });
     row.click();
 
     expect(await screen.findByText('metric-detail-page')).toBeTruthy();
+  });
+
+  test('拉取断流建议渲染「连续 N 次失败」并直达指标编辑页', async () => {
+    // 这条建议来自拉取告警表（站内信已发），不是体检的 stale_metric：
+    // 首页必须说同一个事实，否则「消息里有、首页没有」。
+    vi.stubGlobal(
+      'fetch',
+      routeFetch(
+        overviewWith({
+          code: 'has_advice',
+          total: 2,
+          more: 0,
+          advices: [
+            adviceItem({
+              code: 'pull_failure',
+              title_code: 'pull_failure',
+              priority: 1,
+              params: { metric_name: '外部订单数', product_name: '建议产品', consecutive_failures: 3, age_hours: 2 },
+              path: '/products/1/metrics/9/edit',
+              metric_id: 9,
+              metric_name: '外部订单数',
+            }),
+            adviceItem({
+              code: 'pull_failure_repo',
+              title_code: 'pull_failure_repo',
+              priority: 1,
+              params: { product_name: '建议产品', repo: 'GoodNewsRing/Demo', consecutive_failures: 4 },
+              path: '/products/1/edit',
+            }),
+          ],
+        }),
+      ),
+    );
+    renderDashboard();
+
+    // 次数与时间点必须分开：以前模板把两段相邻塞进一句，真机读成
+    // 「已经连续 25 次拉取失败2 小时前」。现在时间只做括号后缀。
+    const pullFailing = await screen.findByText(/「外部订单数」已经连续 3 次拉取失败/);
+    expect(pullFailing.textContent).toMatch(/（最后一条数据在2\s?小时前）/);
+    expect(pullFailing.textContent).not.toMatch(/失败（\s?2\s?小时前）/);
+    expect(pullFailing.textContent).not.toMatch(/失败2\s?小时前/);
+    // 没有 age_hours 时不留下一个空括号。
+    const repoFailing = screen.getByText(/「建议产品」的 GoodNewsRing\/Demo 已经连续 4 次同步失败/);
+    expect(repoFailing.textContent).not.toContain('（');
+    expect(repoFailing.textContent).toMatch(/不会再更新——多半是仓库改名/);
+
+    // 指标级建议点击后直奔指标编辑页（修地址与鉴权）。
+    const row = screen.getByRole('button', { name: /「外部订单数」已经连续 3 次拉取失败/ });
+    row.click();
+    expect(await screen.findByText('metric-edit-page')).toBeTruthy();
   });
 
   test('all_clear 是正面结论，不是空表', async () => {
@@ -261,6 +346,22 @@ describe('Dashboard 日报一键开启', () => {
     // 正文是后端拼好的多行文本，整段在一个 <pre> 里：用 selector 限定到 pre，
     // 否则同一段文字会让所有祖先节点都命中。
     expect(await screen.findByText(/成单量 \+2（从 10 到 12）/, { selector: 'pre' })).toBeTruthy();
+  });
+
+  test('摘要预览列出昨天没有新数据的指标，并说清是断流还是没变化', async () => {
+    vi.stubGlobal('fetch', routeFetchWithStalePreview(overviewWith({ code: 'all_clear', total: 0, more: 0, advices: [] })));
+    renderDashboard();
+
+    (await screen.findByRole('button', { name: /看看昨天的摘要长什么样/ })).click();
+
+    // 标题句：2 个指标昨天没有新数据
+    expect(await screen.findByText(/2 个指标昨天没有新数据/)).toBeTruthy();
+    // 断流与「只是没数据」给出不同措辞，不能都写成一句「没更新」
+    expect(await screen.findByText('数据源一直失败')).toBeTruthy();
+    expect(await screen.findByText('昨天没有新数据')).toBeTruthy();
+    // 点一行直达修复路径（拉取失败 → 编辑页），不是死路
+    (await screen.findByText('外部订单数')).click();
+    expect(await screen.findByText('metric-edit-page')).toBeTruthy();
   });
 });
 

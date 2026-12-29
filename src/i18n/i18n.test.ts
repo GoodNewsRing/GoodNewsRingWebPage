@@ -270,6 +270,10 @@ describe('i18n Translation Tests', () => {
       'inbox',
       // 免登录对外分享页
       'share',
+      // 指标数据时效（大屏 / 首页 / 分享页的「最后一次上报是多久前」）
+      'freshness',
+      // 90 秒上手路径（Quickstart 页面）
+      'quickstart',
     ];
     
     test('all keys should follow namespace.key pattern', () => {

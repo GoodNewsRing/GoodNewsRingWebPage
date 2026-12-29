@@ -141,6 +141,9 @@ const defaultHandler: Handler = (url, init) => {
           notification_config_id: 1,
           metric_id: 1,
           status: 'success',
+          // 每日摘要发送成功会写一条 trigger=digest 的独立记录——
+          // 「昨晚日报发了没」就靠这一条，而不是靠冒充「手动测试」。
+          trigger: 'digest',
           request_payload: '{}',
           response_payload: '{}',
           error_message: '',
@@ -154,6 +157,7 @@ const defaultHandler: Handler = (url, init) => {
           notification_config_id: 1,
           metric_id: 1,
           status: 'failed',
+          trigger: 'metric',
           request_payload: '{}',
           response_payload: '',
           error_message: 'boom',
@@ -302,6 +306,22 @@ describe('ProductNotifications', () => {
     await screen.findByText('wechat notif');
     await user.click(screen.getByRole('button', { name: /返回/ }));
     await waitFor(() => expect(location.get()).toBe('/products/7'));
+  });
+
+  test('records modal labels digest vs metric records so "did last night\'s digest go out" is answerable', async () => {
+    const user = userEvent.setup();
+    stubFetch(defaultHandler);
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+
+    expect(await screen.findByText('通知发送记录')).toBeInTheDocument();
+    // 摘要记录与指标记录长得一模一样时，用户无法回答「昨晚日报发了没」。
+    expect(screen.getByText('每日摘要')).toBeInTheDocument();
+    expect(screen.getByText('指标触发')).toBeInTheDocument();
+    // 来源列存在（表头），否则上面两个标签只是碰巧出现在别处
+    expect(screen.getByText('来源')).toBeInTheDocument();
   });
 
   test('records button opens modal with stats and records, page change refetches', async () => {

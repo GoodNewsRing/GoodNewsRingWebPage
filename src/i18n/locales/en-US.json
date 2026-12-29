@@ -354,7 +354,14 @@
     "adviceChannelUntested": "A notification channel for \"{{product}}\" was never tested — send a test to confirm it works.",
     "adviceNoAlerts": "\"{{metric}}\" has no enabled alert, so growth won't ring. Add an alert first.",
     "adviceRepoWithoutMetric": "\"{{product}}\" has a GitHub repo bound but no GitHub metrics, so nothing syncs.",
-    "adviceStaleMetric": "\"{{metric}}\" has no data for 7 days — the pull or the report may be broken.",
+    "adviceStaleMetric": "No new data for \"{{metric}}\" in the last {{age}} — the report may be broken; check the data source.",
+    "adviceStaleMetricNoAge": "\"{{metric}}\" has had no new data for a while — the report may be broken.",
+    "adviceMetricNeverReported": "\"{{metric}}\" has never reported — the number on the wall is not current. Wire it up first.",
+    "adviceMetricPullFailing": "No fresh data is reaching \"{{metric}}\" — the pull or push is probably failing. Check the data source.",
+    "adviceMetricPullFailingWithCount": "The data source for \"{{metric}}\" has failed {{count}} times in a row — the pull or push never succeeds. Check the data source.",
+    "advicePullFailure": "\"{{metric}}\" has failed to pull {{count}} times in a row, and the number on the wall is stuck at the last success{{age}}. Check the endpoint and auth.",
+    "adviceAgeHint": " (last data {{age}})",
+    "advicePullFailureRepo": "\"{{product}}\" has failed to sync {{repo}} {{count}} times in a row, so GitHub metrics won't update{{age}}. Usually a renamed/private repo or an expired token.",
     "adviceOnboardingStep": "Onboarding still needs: {{step}} ({{done}}/{{total}}) — do this next.",
     "adviceMomentumFalling": "\"{{metric}}\" daily gain dropped from {{prev}} to {{speed}}{{unit}}/day — it's losing steam. Check channel or campaign changes.",
     "adviceMomentumMilestone": "\"{{metric}}\" should cross {{milestone}} in about {{days}} day(s) ({{remaining}}{{unit}} to go) — worth watching.",
@@ -379,6 +386,10 @@
     "digestPreviewEntry": "See what yesterday's digest looks like",
     "digestPreviewTitle": "\"{{product}}\" yesterday's digest preview",
     "digestPreviewNote": "This is a preview only and won't be sent today — once the digest is on, it arrives automatically every day.",
+    "digestPreviewStale": "{{count}} metric(s) had no new data yesterday — each one is explained below, click to deal with it",
+    "digestStaleNeverReported": "no data yet",
+    "digestStalePullFailing": "source keeps failing",
+    "digestStaleSilentGap": "nothing yesterday",
     "digestPreviewEmpty": "No data to summarize for yesterday.",
     "digestPreviewClose": "Got it",
     "monthTrendTitle": "This month vs last month",
@@ -796,7 +807,12 @@
     "channelRecoveredTag": "Recovered",
     "goFixChannel": "Fix the channel",
     "goCheckChannel": "View channel settings",
-    "channelRecoveredHint": "The earlier failure alert was marked resolved"
+    "channelRecoveredHint": "The earlier failure alert was marked resolved",
+    "pullFailureTag": "Data feed down",
+    "pullRecoveredTag": "Feed recovered",
+    "goFixPull": "Fix the data source",
+    "goCheckPull": "View data source settings",
+    "pullRecoveredHint": "The earlier pull-failure alert was marked resolved"
   },
   "pinnedProducts": {
     "pageTitle": "Pinned Products Management",
@@ -2669,5 +2685,18 @@
     "back": "Back",
     "emptyCta": "Setup in 90 seconds",
     "dashboardHint": "One number, one ring. No product / metric / alert forms first."
+  },
+  "freshness": {
+    "justNow": "just now",
+    "minutesAgo": "{{count}} min ago",
+    "hoursAgo": "{{count}} h ago",
+    "daysAgo": "{{count}} d ago",
+    "never": "no data yet",
+    "staleTag": "Stale data",
+    "staleHint": "No new data for over 24 hours; the number on screen is not current",
+    "summaryStaleDays": "{{stale}} of {{total}} metrics on this screen have not updated for {{days}} days",
+    "summaryStaleNoAge": "{{stale}} of {{total}} metrics on this screen have no data",
+    "neverHint": "Connected but no data reported yet",
+    "lastReport": "Last reported"
   }
 }

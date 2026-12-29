@@ -85,6 +85,20 @@
   font-size: 13px;
 }
 
+/* 分享页的数据时效：12px 灰字，紧跟数字；过期时用警示色。
+   别人转发这张卡片时，读的人第一眼能知道「这是几点的数」。 */
+.share-metric-freshness {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+.share-metric-freshness.stale {
+  color: #c0202a;
+  font-weight: 600;
+}
+
 /* 涨跌只表达「数值往哪个方向走」，一律中性色。
    不同指标的好坏方向相反：成单量上涨是好事，退款率上涨不是。
    分享页没有一个通用的「涨就是好」判断，标绿/标红反而是误导。 */

@@ -155,6 +155,9 @@ interface NotificationRecord {
   notification_config_id: number;
   metric_id: number;
   status: 'pending' | 'success' | 'failed' | 'retrying';
+  // 来源：metric 指标触发 / digest 每日摘要 / manual 手动测试。
+  // 摘要发成功会写一条 trigger=digest 的独立记录，「昨晚日报到底发了没」看这里。
+  trigger?: 'metric' | 'digest' | 'manual';
   request_payload: string;
   response_payload: string;
   error_message: string;
@@ -1576,6 +1579,23 @@ const ProductNotifications: React.FC = () => {
       dataIndex: 'created_at',
       key: 'created_at',
       render: (time: string) => new Date(time).toLocaleString(),
+    },
+    {
+      // 来源：没有这一列时，一条摘要记录和一条指标提醒长得一模一样，
+      // 用户无法回答「昨晚的日报发出去了吗」。
+      title: l('来源', 'Source'),
+      dataIndex: 'trigger',
+      key: 'trigger',
+      render: (trigger?: string) => {
+        switch (trigger) {
+          case 'digest':
+            return <Tag color="blue">{l('每日摘要', 'Daily digest')}</Tag>;
+          case 'manual':
+            return <Tag>{l('手动测试', 'Manual test')}</Tag>;
+          default:
+            return <Tag color="geekblue">{l('指标触发', 'Metric trigger')}</Tag>;
+        }
+      },
     },
     {
       title: l('重试次数', 'Retries'),

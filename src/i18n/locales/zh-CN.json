@@ -354,7 +354,14 @@
     "adviceChannelUntested": "「{{product}}」有通知渠道从没测试过，不确定是否真能收到——先发一条测试",
     "adviceNoAlerts": "「{{metric}}」没有任何启用的提醒，增长时不会响——先配一条提醒",
     "adviceRepoWithoutMetric": "「{{product}}」绑了 GitHub 仓库但没有 GitHub 指标，什么都不会同步",
-    "adviceStaleMetric": "「{{metric}}」最近 7 天没有新数据，可能是拉取或上报断了",
+    "adviceStaleMetric": "「{{metric}}」{{age}}没有新数据，可能是上报断了——看看数据源还在不在",
+    "adviceStaleMetricNoAge": "「{{metric}}」有一阵子没有新数据了，可能是上报断了",
+    "adviceMetricNeverReported": "「{{metric}}」还没有上报过数据，大屏上的数字不是现在的——先把接入配好",
+    "adviceMetricPullFailing": "「{{metric}}」的数据源一直没送来新数据，自动拉取或推送可能失败了——去查一下数据源",
+    "adviceMetricPullFailingWithCount": "「{{metric}}」的数据源已连续失败 {{count}} 次，自动拉取或推送一直没成功——去查一下数据源",
+    "advicePullFailure": "「{{metric}}」已经连续 {{count}} 次拉取失败，大屏上的数字停在最后一次成功的时候{{age}}——去检查接口地址与鉴权",
+    "adviceAgeHint": "（最后一条数据在{{age}}）",
+    "advicePullFailureRepo": "「{{product}}」的 {{repo}} 已经连续 {{count}} 次同步失败，GitHub 指标不会再更新{{age}}——多半是仓库改名或转私有，或 Token 失效",
     "adviceOnboardingStep": "上手检查表还差 {{step}}（{{done}}/{{total}}）——先走这一步",
     "adviceMomentumFalling": "「{{metric}}」日增从 {{prev}} 掉到 {{speed}}{{unit}}/天，在失速——看看是不是渠道或投放出了问题",
     "adviceMomentumMilestone": "「{{metric}}」照当前速度约 {{days}} 天后跨过 {{milestone}}（还差 {{remaining}}{{unit}}）——值得盯一下",
@@ -379,6 +386,10 @@
     "digestPreviewEntry": "看看昨天的摘要长什么样",
     "digestPreviewTitle": "「{{product}}」昨日摘要预览",
     "digestPreviewNote": "这只是预览，今天还不会发送——开启每日摘要后，每天按时自动送达。",
+    "digestPreviewStale": "{{count}} 个指标昨天没有新数据——下面逐个说明原因，点一下直接去处理",
+    "digestStaleNeverReported": "还没接过数据",
+    "digestStalePullFailing": "数据源一直失败",
+    "digestStaleSilentGap": "昨天没有新数据",
     "digestPreviewEmpty": "昨天没有可摘要的数据。",
     "digestPreviewClose": "知道了",
     "monthTrendTitle": "本月 vs 上月",
@@ -796,7 +807,12 @@
     "channelRecoveredTag": "已恢复",
     "goFixChannel": "去修复渠道",
     "goCheckChannel": "查看渠道配置",
-    "channelRecoveredHint": "之前的失败告警已自动标记为已处理"
+    "channelRecoveredHint": "之前的失败告警已自动标记为已处理",
+    "pullFailureTag": "数据断流",
+    "pullRecoveredTag": "已恢复拉取",
+    "goFixPull": "去修复数据源",
+    "goCheckPull": "查看数据源配置",
+    "pullRecoveredHint": "之前的拉取失败告警已自动标记为已处理"
   },
   "pinnedProducts": {
     "pageTitle": "导航栏固定产品管理",
@@ -2669,5 +2685,18 @@
     "back": "返回",
     "emptyCta": "90 秒接进来",
     "dashboardHint": "只填一个数，当场响一次；不用先建产品、指标、提醒。"
+  },
+  "freshness": {
+    "justNow": "刚刚",
+    "minutesAgo": "{{count}} 分钟前",
+    "hoursAgo": "{{count}} 小时前",
+    "daysAgo": "{{count}} 天前",
+    "never": "还没有数据",
+    "staleTag": "数据已过期",
+    "staleHint": "超过 24 小时没有新数据，屏上的数字不是现在的",
+    "summaryStaleDays": "这块屏上 {{total}} 个指标里有 {{stale}} 个已经 {{days}} 天没更新",
+    "summaryStaleNoAge": "这块屏上 {{total}} 个指标里有 {{stale}} 个没有数据",
+    "neverHint": "接入后还没有上报过数据",
+    "lastReport": "最后上报"
   }
 }

@@ -8,6 +8,12 @@ import { MetricCard } from '../components/metrics';
 import EventList from '../components/EventList';
 import PreviewBar from '../components/PreviewBar';
 import { getMetricColor } from '../utils/mockData';
+import {
+  type MetricFreshness,
+  type FreshnessSummary,
+  freshnessAgeText,
+  freshnessSummaryText,
+} from '../utils/freshness';
 import { ThemeProvider, useTheme } from '../contexts/ThemeContext';
 import { ThemeEffectsLayer } from '../components/ThemeEffects';
 import SettingsModal from '../components/SettingsModal';
@@ -51,6 +57,7 @@ interface Metric {
   target_date?: string | null;
   progress_percent?: number;
   remaining?: number;
+  freshness?: MetricFreshness;
 }
 
 interface Product {
@@ -123,6 +130,9 @@ const ProductDashboardContent: React.FC = () => {
   const { currentTheme, isPreviewMode, previewTheme, confirmPreview, cancelPreview, effectSettings, switchTheme } = useTheme();
   const [product, setProduct] = useState<Product | null>(null);
   const [metrics, setMetrics] = useState<Metric[]>([]);
+  // 整块屏的时效汇总：后端随同一个响应给出，顶部横幅用它说一句
+  // 「8 个指标里 6 个已经 5 天没更新」。全部新鲜时为 null，不渲染横幅。
+  const [freshnessSummary, setFreshnessSummary] = useState<FreshnessSummary | null>(null);
   const [metricsHistory, setMetricsHistory] = useState<MetricHistoryData>({});
   const [loading, setLoading] = useState(true);
   const [isVoiceEnabled, setIsVoiceEnabled] = useState(true);
@@ -278,10 +288,15 @@ const ProductDashboardContent: React.FC = () => {
           value: metric.value,
           unit: metric.unit || t('productDashboard.defaultUnit'),
           change: metric.change,
-          changeType: metric.changeType
+          changeType: metric.changeType,
+          target_value: metric.target_value,
+          progress_percent: metric.progress_percent,
+          remaining: metric.remaining,
+          freshness: metric.freshness as MetricFreshness | undefined,
         }));
 
         setMetrics(formattedMetrics);
+        setFreshnessSummary((data.freshness as FreshnessSummary) ?? null);
 
         // 获取历史数据
         await fetchMetricsHistory(formattedMetrics);
@@ -877,6 +892,17 @@ const ProductDashboardContent: React.FC = () => {
         </div>
 
       <Row gutter={[24, 24]} className="metrics-grid">
+        {freshnessSummaryText(freshnessSummary, t) && (
+          // 顶部横幅：整块屏有任何一个指标过期就出现。放在卡片之上是因为
+          // 「这块屏不可信」是理解所有数字的前提，不该藏在某张卡片的角落。
+          <Col span={24}>
+            <div className="dashboard-freshness-banner" role="status">
+              <span className="dashboard-freshness-banner-tag">{t('freshness.staleTag')}</span>
+              <span>{freshnessSummaryText(freshnessSummary, t)}</span>
+              <span className="dashboard-freshness-banner-hint">{t('freshness.staleHint')}</span>
+            </div>
+          </Col>
+        )}
         {metrics.map((metric) => (
           <Col xs={24} sm={12} lg={6} key={metric.id}>
             <MetricCard
@@ -889,6 +915,8 @@ const ProductDashboardContent: React.FC = () => {
               targetValue={metric.target_value}
               progressPercent={metric.progress_percent}
               remaining={metric.remaining}
+              freshnessText={freshnessAgeText(metric.freshness, t)}
+              stale={metric.freshness?.stale ?? false}
             />
           </Col>
         ))}

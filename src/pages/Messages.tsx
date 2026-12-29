@@ -161,15 +161,52 @@ const Messages: React.FC = () => {
     return { productId, resolved };
   };
 
+  /**
+   * 拉取/同步失败告警落到哪一条拉取、哪个修复入口。
+   * 与渠道告警同理：只说「数据断了」不够，必须给直达路径——指标编辑页或产品编辑页。
+   * resolved 以 extra_data 为准（恢复消息会把旧告警标成 resolved:true 并转已读）。
+   */
+  const getPullAlertInfo = (
+    msg: Message,
+  ): { productId: number; path: string; resolved: boolean; source: string } | null => {
+    if (msg.related_type !== 'pull_failure' && msg.related_type !== 'pull_recovered') return null;
+    let productId = msg.related_id || 0;
+    let path = '';
+    let source = '';
+    let resolved = msg.related_type === 'pull_recovered';
+    try {
+      if (msg.extra_data) {
+        const extraData = JSON.parse(msg.extra_data);
+        if (extraData.product_id) productId = extraData.product_id;
+        if (extraData.path) path = String(extraData.path);
+        if (extraData.source) source = String(extraData.source);
+        if (extraData.resolved) resolved = true;
+      }
+    } catch (error) {
+      console.error('Failed to parse extra_data:', error);
+    }
+    if (!productId) return null;
+    if (!path) {
+      path = source === 'github_sync' ? `/products/${productId}/edit` : `/products/${productId}`;
+    }
+    return { productId, path, resolved, source };
+  };
+
   // 渲染消息内容
   const renderMessageContent = (msg: Message) => {
     const isUnread = msg.status === 'unread';
     const isInvitation = msg.type === 'product_invitation';
     const channelAlert = getChannelAlertInfo(msg);
+    const pullAlert = getPullAlertInfo(msg);
     // 「是否已恢复」以 extra_data 里的 resolved 标记为准：旧告警被恢复消息处理时
-    // related_type 仍是 channel_failure，只有 resolved:true 能说明它已经闭环了。
+    // related_type 仍是 channel_failure / pull_failure，只有 resolved:true 能说明它已经闭环了。
     const isChannelRecovered = channelAlert?.resolved === true;
     const isChannelFailure = msg.related_type === 'channel_failure' && !isChannelRecovered;
+    const isPullRecovered = pullAlert?.resolved === true;
+    const isPullFailure = msg.related_type === 'pull_failure' && !isPullRecovered;
+    // 两类告警的视觉处理完全一致（橙warning / 绿check / 红绿标签），只是文案与跳转不同。
+    const isFailureAny = isChannelFailure || isPullFailure;
+    const isRecoveredAny = isChannelRecovered || isPullRecovered;
 
     return (
       <List.Item
@@ -209,8 +246,8 @@ const Messages: React.FC = () => {
               size="large"
               src={msg.sender?.avatar}
               icon={
-                isChannelFailure ? <WarningOutlined style={{ color: '#fa8c16' }} />
-                  : isChannelRecovered ? <CheckCircleOutlined style={{ color: '#52c41a' }} />
+                isFailureAny ? <WarningOutlined style={{ color: '#fa8c16' }} />
+                  : isRecoveredAny ? <CheckCircleOutlined style={{ color: '#52c41a' }} />
                   : msg.sender ? <UserOutlined /> : <TeamOutlined />
               }
             />
@@ -220,9 +257,11 @@ const Messages: React.FC = () => {
               <Text strong={isUnread}>{msg.title}</Text>
               {isUnread && <Tag color="red">{t('messages.unread')}</Tag>}
               {msg.type === 'product_invitation' && <Tag color="blue">{t('messages.productInvitation')}</Tag>}
-              {msg.type === 'system' && !isChannelRecovered && <Tag color="orange">{t('messages.systemMessage')}</Tag>}
+              {msg.type === 'system' && !isRecoveredAny && <Tag color="orange">{t('messages.systemMessage')}</Tag>}
               {isChannelFailure && <Tag color="red">{t('messages.channelFailureTag')}</Tag>}
               {isChannelRecovered && <Tag color="green">{t('messages.channelRecoveredTag')}</Tag>}
+              {isPullFailure && <Tag color="red">{t('messages.pullFailureTag')}</Tag>}
+              {isPullRecovered && <Tag color="green">{t('messages.pullRecoveredTag')}</Tag>}
             </Space>
           }
           description={
@@ -301,6 +340,31 @@ const Messages: React.FC = () => {
               {isChannelRecovered && (
                 <Text type="secondary" style={{ fontSize: '12px' }}>
                   {t('messages.channelRecoveredHint')}
+                </Text>
+              )}
+            </Space>
+          </div>
+        )}
+
+        {/* 拉取/同步告警：直达指标编辑页（问诊地址与鉴权）或产品编辑页（仓库与 Token） */}
+        {pullAlert && (
+          <div className="pull-alert-actions">
+            <Divider />
+            <Space wrap>
+              <Link to={pullAlert.path}>
+                <Button
+                  type={isPullFailure ? 'primary' : 'default'}
+                  icon={<ArrowRightOutlined />}
+                  size="small"
+                >
+                  {isPullFailure
+                    ? t('messages.goFixPull')
+                    : t('messages.goCheckPull')}
+                </Button>
+              </Link>
+              {isPullRecovered && (
+                <Text type="secondary" style={{ fontSize: '12px' }}>
+                  {t('messages.pullRecoveredHint')}
                 </Text>
               )}
             </Space>

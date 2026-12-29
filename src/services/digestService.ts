@@ -18,6 +18,17 @@ export interface DigestEnableResult {
   digest_time: string;
 }
 
+export interface DigestStaleLine {
+  metric_id: number;
+  name: string;
+  /** 与体检/建议同一套机器码：never_reported / pull_failing / silent_gap */
+  reason: 'never_reported' | 'pull_failing' | 'silent_gap' | string;
+  unit?: string;
+  age_hours: number | null;
+  fix_path: string;
+  note: string;
+}
+
 export interface DigestPreview {
   product_id: number;
   product_name: string;
@@ -29,6 +40,11 @@ export interface DigestPreview {
   suppressed_events: number;
   broken_channels: number;
   milestones_crossed: number;
+  /** 昨天没有新数据的指标数（其中可能是断流，不能读成「昨天什么都没发生」） */
+  stale_metrics?: number;
+  stale?: DigestStaleLine[];
+  /** 本次发送写下的 trigger=digest 独立记录数 */
+  digest_records?: number;
 }
 
 const authHeaders = () => ({

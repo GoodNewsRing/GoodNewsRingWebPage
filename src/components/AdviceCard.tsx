@@ -111,6 +111,22 @@ const AdviceCard: React.FC<Props> = ({ advice, onOpen, onGoProducts, onEnableDig
     const metric = String(p.metric_name ?? item.metric_name ?? '');
     const product = String(p.product_name ?? item.product_name ?? '');
     const unit = unitSuffix(p.unit);
+    /**
+     * 「多久前」短语：用后端给的 age_hours，不读浏览器时钟。
+     * 没有 age_hours 时返回空串，句子模板里对应位置自然消失（i18n 会去掉多余空格）。
+     */
+    const freshnessPhrase = (params: Record<string, unknown>): string => {
+      const raw = params.age_hours;
+      const hours = typeof raw === 'number' ? raw : Number(raw);
+      if (!Number.isFinite(hours) || hours <= 0) return '';
+      if (hours < 1) {
+        return t('freshness.minutesAgo', { count: Math.max(1, Math.round(hours * 60)) });
+      }
+      if (hours < 24) {
+        return t('freshness.hoursAgo', { count: Math.round(hours) });
+      }
+      return t('freshness.daysAgo', { count: Math.floor(hours / 24) });
+    };
     switch (item.title_code) {
       case 'broken_channel':
         return t('dashboard.adviceChannelBroken', { product });
@@ -120,8 +136,47 @@ const AdviceCard: React.FC<Props> = ({ advice, onOpen, onGoProducts, onEnableDig
         return t('dashboard.adviceNoAlerts', { metric });
       case 'repo_without_metric':
         return t('dashboard.adviceRepoWithoutMetric', { product });
-      case 'stale_metric':
-        return t('dashboard.adviceStaleMetric', { metric });
+      case 'stale_metric': {
+        // 通用句：reason 未知时（旧版后端或 silent_gap）只说「多久没更新」，
+        // 不猜是拉取坏了还是没人用；没有 age 时退回「有一阵子」句，
+        // 不能留一个空占位（「in the last  —」读起来像坏了）。
+        const age = freshnessPhrase(p);
+        return age
+          ? t('dashboard.adviceStaleMetric', { metric, age })
+          : t('dashboard.adviceStaleMetricNoAge', { metric });
+      }
+      case 'metric_never_reported':
+        return t('dashboard.adviceMetricNeverReported', { metric });
+      case 'metric_pull_failing': {
+        // 体检已报过这条指标、拉取也正在连续失败时，后端会把次数补进 params。
+        // 说得出次数时换成带次数的句子：只说「一直没送来」看不出是刚断还是断了几天。
+        const count = toNum(p.consecutive_failures);
+        return count >= 2
+          ? t('dashboard.adviceMetricPullFailingWithCount', { metric, count })
+          : t('dashboard.adviceMetricPullFailing', { metric, age: freshnessPhrase(p) });
+      }
+      case 'pull_failure':
+      case 'pull_failure_repo': {
+        // 拉取告警表来的建议：还没到体检的 24h 阈值，但站内信已经发了，
+        // 首页必须说同一件事（否则「消息里有、首页没有」会让人以为首页没跟上）。
+        // 次数与时间点不能焊在同一句：「已经连续 25 次拉取失败2 小时前」读不通，
+        // 时间只做括号后缀，没有 age_hours 时整段省略。
+        const hint = freshnessPhrase(p);
+        const age = hint ? t('dashboard.adviceAgeHint', { age: hint }) : '';
+        if (item.title_code === 'pull_failure_repo') {
+          return t('dashboard.advicePullFailureRepo', {
+            product,
+            repo: String(p.repo ?? ''),
+            count: toNum(p.consecutive_failures),
+            age,
+          });
+        }
+        return t('dashboard.advicePullFailure', {
+          metric,
+          count: toNum(p.consecutive_failures),
+          age,
+        });
+      }
       case 'onboarding_step':
         return t('dashboard.adviceOnboardingStep', {
           step: t(onboardingStepKey(p.step)),
