@@ -98,7 +98,7 @@ function parseConfigObject(raw?: string): Record<string, unknown> {
 const { TextArea } = Input;
 const { Panel } = Collapse;
 
-type Availability = 'verified' | 'ok' | 'degraded' | 'broken' | 'unknown';
+type Availability = 'verified' | 'ok' | 'degraded' | 'broken' | 'unknown' | 'local';
 
 interface AvailabilitySummary {
   availability?: Availability;
@@ -114,6 +114,10 @@ const AVAILABILITY: Record<Availability, { color: string; zh: string; en: string
   degraded: { color: 'orange', zh: '时好时坏', en: 'Degraded' },
   broken: { color: 'red', zh: '发送失败', en: 'Broken' },
   unknown: { color: 'default', zh: '未验证', en: 'Unverified' },
+  // 浏览器推送：送达发生在用户浏览器里，服务端没有可验证的送达证据，
+  // 因此既不说「可用」也不说「坏了」。以前它被当成普通渠道，一条失败记录
+  // 就让整行亮红，用户去修也修不好——服务端本来就不该发它。
+  local: { color: 'blue', zh: '浏览器内提醒', en: 'In-browser' },
 };
 
 interface ProductNotification {
@@ -154,7 +158,7 @@ interface NotificationRecord {
   id: number;
   notification_config_id: number;
   metric_id: number;
-  status: 'pending' | 'success' | 'failed' | 'retrying';
+  status: 'pending' | 'success' | 'failed' | 'retrying' | 'local_exec';
   // 来源：metric 指标触发 / digest 每日摘要 / manual 手动测试。
   // 摘要发成功会写一条 trigger=digest 的独立记录，「昨晚日报到底发了没」看这里。
   trigger?: 'metric' | 'digest' | 'manual';
@@ -264,6 +268,8 @@ const ProductNotifications: React.FC = () => {
     success: 'success',
     failed: 'error',
     retrying: 'warning',
+    // 本地执行型渠道的中性终态：服务端没投递，既不是成功也不是失败。
+    local_exec: 'blue',
   };
 
   const statusLabels: Record<string, string> = {
@@ -271,6 +277,7 @@ const ProductNotifications: React.FC = () => {
     success: t('productNotifications.status.success'),
     failed: t('productNotifications.status.failed'),
     retrying: t('productNotifications.status.retrying'),
+    local_exec: l('浏览器内送达', 'In-browser'),
   };
 
   // 获取产品信息
@@ -1521,17 +1528,28 @@ const ProductNotifications: React.FC = () => {
         const level: Availability = summary?.availability || 'unknown';
         const meta = AVAILABILITY[level];
         const since = summary?.last_manual_at || summary?.last_failure_at || summary?.last_success_at;
-        const tip = [
-          summary?.last_manual_at ? `${l('最近测试', 'Last tested')}: ${new Date(summary.last_manual_at).toLocaleString()}` : null,
-          summary?.last_error ? `${l('最近错误', 'Last error')}: ${summary.last_error}` : null,
-          !summary?.last_manual_at && record.total_sent > 0 ? `${l('成功率', 'Success rate')}: ${record.success_rate.toFixed(1)}%` : null,
-        ].filter(Boolean).join('\n');
+        // 浏览器推送这类本地执行型渠道没有服务端送达证据：不显示时间戳、
+        // 不显示「成功率」，Tooltip 直接说明它在浏览器里生效，避免用户拿
+        // 一条历史的假失败记录去「修渠道」。
+        const tip = level === 'local'
+          ? l(
+              '送达发生在你自己的浏览器里（大屏开着才会弹），服务端不投递，因此不判可用或失败',
+              'Delivered inside your own browser while the dashboard is open; the server never sends this channel, so it is neither OK nor broken',
+            )
+          : [
+              summary?.last_manual_at ? `${l('最近测试', 'Last tested')}: ${new Date(summary.last_manual_at).toLocaleString()}` : null,
+              summary?.last_error ? `${l('最近错误', 'Last error')}: ${summary.last_error}` : null,
+              !summary?.last_manual_at && record.total_sent > 0 ? `${l('成功率', 'Success rate')}: ${record.success_rate.toFixed(1)}%` : null,
+            ].filter(Boolean).join('\n');
         return (
           <Tooltip title={tip || l('尚未测试', 'Not tested yet')}>
-            <Tag color={meta.color} icon={level === 'broken' ? <CloseCircleOutlined /> : level === 'unknown' ? undefined : <CheckCircleOutlined />}>
+            <Tag
+              color={meta.color}
+              icon={level === 'broken' ? <CloseCircleOutlined /> : level === 'unknown' || level === 'local' ? undefined : <CheckCircleOutlined />}
+            >
               {l(meta.zh, meta.en)}
             </Tag>
-            {since && <div><Text type="secondary" style={{ fontSize: 11 }}>{new Date(since).toLocaleString()}</Text></div>}
+            {since && level !== 'local' && <div><Text type="secondary" style={{ fontSize: 11 }}>{new Date(since).toLocaleString()}</Text></div>}
           </Tooltip>
         );
       },

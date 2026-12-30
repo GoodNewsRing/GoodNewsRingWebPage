@@ -1399,9 +1399,10 @@
       "pending": "Pending",
       "success": "Success",
       "failed": "Failed",
-      "retrying": "Retrying"
+      "retrying": "Retrying",
+      "local_exec": "In-browser"
     },
-    "availabilityHelp": "Availability is derived from manual tests and real sends: Verified = last manual test succeeded; OK = last real send succeeded; Degraded = latest attempt failed but it worked before; Broken = only failures; Unverified = never tested."
+    "availabilityHelp": "Availability is derived from manual tests and real sends: Verified = last manual test succeeded; OK = last real send succeeded; Degraded = latest attempt failed but it worked before; Broken = only failures; Unverified = never tested. In-browser = browser push style channels, delivered in your own browser; the server never sends them, so they are neither OK nor broken."
   },
   "statistics": {
     "total": "Total",
