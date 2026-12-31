@@ -242,6 +242,101 @@ describe('ProductNotifications', () => {
     expect(await screen.findByText('发送失败')).toBeInTheDocument();
   });
 
+  // 顶部一句话送达证明：用户问的是产品级「指标涨了会不会通知到我」，
+  // 不能要求他去表里数绿数红。三档文案 + 最近真实送达时间都要出现在页面上。
+  const deliveryProofHandler = (proof: Record<string, unknown>): Handler => (url) =>
+    url.endsWith('/notifications') ? jsonResponse({ notifications, availability: {}, delivery_proof: proof }) : defaultHandler(url);
+
+  test('delivery proof says all good with last real delivery time', async () => {
+    stubFetch(deliveryProofHandler({
+      trigger: 'all_good',
+      total: 2,
+      enabled: 2,
+      usable: 2,
+      degraded: 0,
+      failed: 0,
+      unverified: 0,
+      local_only: 0,
+      last_delivery_at: '2026-12-30T09:15:00Z',
+      last_delivery_channel: '飞书研发群',
+      failing_names: [],
+      unverified_names: [],
+    }));
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    expect(await screen.findByText(/2 个渠道能把你叫醒/)).toBeInTheDocument();
+    // 最近一次真实送达：时间与渠道名都在同一句里，用户不必再翻表。
+    expect(screen.getByText(/飞书研发群/)).toBeInTheDocument();
+    expect(screen.getByTestId('delivery-proof')).toBeInTheDocument();
+  });
+
+  test('delivery proof says partial and names the channels to fix', async () => {
+    stubFetch(deliveryProofHandler({
+      trigger: 'partial',
+      total: 3,
+      enabled: 3,
+      usable: 1,
+      degraded: 1,
+      failed: 1,
+      unverified: 0,
+      local_only: 0,
+      last_delivery_at: '2026-12-30T08:00:00Z',
+      last_delivery_channel: '飞书研发群',
+      failing_names: ['坏通道 A', '坏通道 B'],
+      unverified_names: [],
+    }));
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    expect(await screen.findByText(/还能收到，但不稳/)).toBeInTheDocument();
+    expect(screen.getByText(/要修一下：坏通道 A、坏通道 B/)).toBeInTheDocument();
+  });
+
+  test('delivery proof says all bad when no channel can deliver', async () => {
+    stubFetch(deliveryProofHandler({
+      trigger: 'all_bad',
+      total: 2,
+      enabled: 2,
+      usable: 0,
+      degraded: 0,
+      failed: 2,
+      unverified: 0,
+      local_only: 0,
+      last_delivery_at: null,
+      last_delivery_channel: '',
+      failing_names: ['坏通道 A', '坏通道 B'],
+      unverified_names: [],
+    }));
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    expect(await screen.findByText(/现在一个通知渠道都送达不了/)).toBeInTheDocument();
+    // 没有任何真实送达时不编造时间。
+    expect(screen.getByText(/还没有一次真实送达记录/)).toBeInTheDocument();
+  });
+
+  test('delivery proof says unconfigured when nothing is enabled', async () => {
+    stubFetch(deliveryProofHandler({
+      trigger: 'unconfigured',
+      total: 0,
+      enabled: 0,
+      usable: 0,
+      degraded: 0,
+      failed: 0,
+      unverified: 0,
+      local_only: 0,
+      last_delivery_at: null,
+      last_delivery_channel: '',
+      failing_names: [],
+      unverified_names: [],
+    }));
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    expect(await screen.findByText(/还没有启用的通知渠道/)).toBeInTheDocument();
+  });
+
   test('renders notifications table with tags and availability', async () => {
     stubFetch(defaultHandler);
     renderNotifications();

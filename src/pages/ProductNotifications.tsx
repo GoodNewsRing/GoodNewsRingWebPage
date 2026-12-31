@@ -27,6 +27,7 @@ import {
   Col,
   Tooltip,
   Progress,
+  Alert,
 } from 'antd';
 import {
   ArrowLeftOutlined,
@@ -187,6 +188,100 @@ interface Product {
   name: string;
 }
 
+// 产品级送达证明：回答「指标涨了那一刻，这个产品到底会不会通知到我」。
+// 全部由后端从已有渠道与可用性统计派生，前端只负责把结论说成一句人话。
+type DeliveryProofTrigger = 'all_good' | 'partial' | 'all_bad' | 'unconfigured';
+
+interface DeliveryProof {
+  trigger: DeliveryProofTrigger;
+  total: number;
+  enabled: number;
+  usable: number;
+  degraded: number;
+  failed: number;
+  unverified: number;
+  local_only: number;
+  last_delivery_at: string | null;
+  last_delivery_channel: string;
+  failing_names: string[];
+  unverified_names: string[];
+}
+
+// proofSentence 把送达证明翻成一句话。三档主结论 + 最近真实送达时间 + 需不需要修，
+// 都在这句话里；明细在第二行，不要求用户去数表里的标签。
+const proofSentence = (
+  proof: DeliveryProof,
+  l: (zh: string, en: string) => string,
+  locale: string,
+): { level: 'success' | 'warning' | 'error' | 'info'; text: string; detail?: string } => {
+  const lastDelivery = proof.last_delivery_at
+    ? `${new Date(proof.last_delivery_at).toLocaleString(locale)}（${proof.last_delivery_channel}）`
+    : l('还没有一次真实送达记录', 'No real delivery recorded yet');
+  const counts = l(
+    `${proof.usable} 个能用 / ${proof.degraded} 个时好时坏 / ${proof.failed} 个失败 / ${proof.unverified} 个没验证`,
+    `${proof.usable} working / ${proof.degraded} flaky / ${proof.failed} failing / ${proof.unverified} unverified`,
+  );
+  const browserOnly = proof.local_only > 0
+    ? l(
+      `另有 ${proof.local_only} 个只在浏览器里提醒（浏览器关着就收不到）。`,
+      ` Plus ${proof.local_only} in-browser popup(s) that require the browser to be open.`,
+    )
+    : '';
+  const failing = proof.failing_names.length > 0
+    ? l(
+      `要修一下：${proof.failing_names.join('、')}。`,
+      ` Needs a fix: ${proof.failing_names.join(', ')}.`,
+    )
+    : '';
+  const unverified = proof.unverified_names.length > 0
+    ? l(
+      `没验证过的先点一次「测试」：${proof.unverified_names.join('、')}。`,
+      ` Test these once: ${proof.unverified_names.join(', ')}.`,
+    )
+    : '';
+
+  if (proof.trigger === 'unconfigured') {
+    return {
+      level: 'info',
+      text: l(
+        '还没有启用的通知渠道——指标涨了不会有人告诉你。',
+        'No enabled notification channel yet — nobody will tell you when a metric grows.',
+      ),
+    };
+  }
+  if (proof.trigger === 'all_bad') {
+    return {
+      level: 'error',
+      text: l(
+        `现在一个通知渠道都送达不了：${counts}。最近一次真实送达 ${lastDelivery}。`,
+        `Not a single channel can deliver right now: ${counts}. Last real delivery ${lastDelivery}.`,
+      ),
+      detail: l(
+        `增长发生了但没人知道。先修渠道，再谈「会不会收到」。${failing}`,
+        `Growth happens and nobody knows. Fix the channel before asking whether you'd be told. ${failing}`,
+      ),
+    };
+  }
+  if (proof.trigger === 'all_good') {
+    return {
+      level: 'success',
+      text: l(
+        `${proof.usable} 个渠道能把你叫醒，最近一次真实送达 ${lastDelivery}。`,
+        `${proof.usable} channel(s) will reach you; last real delivery ${lastDelivery}.`,
+      ),
+      detail: browserOnly || undefined,
+    };
+  }
+  return {
+    level: 'warning',
+    text: l(
+      `还能收到，但不稳：${counts}。最近一次真实送达 ${lastDelivery}。`,
+      `You'd still hear about it, but it's shaky: ${counts}. Last real delivery ${lastDelivery}.`,
+    ),
+    detail: `${failing}${unverified}${browserOnly}` || undefined,
+  };
+};
+
 const ProductNotifications: React.FC = () => {
   const { t, i18n } = useTranslation();
   const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
@@ -195,6 +290,7 @@ const ProductNotifications: React.FC = () => {
   const [product, setProduct] = useState<Product | null>(null);
   const [notifications, setNotifications] = useState<ProductNotification[]>([]);
   const [availability, setAvailability] = useState<Record<number, AvailabilitySummary>>({});
+  const [deliveryProof, setDeliveryProof] = useState<DeliveryProof | null>(null);
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
   const [editingNotification, setEditingNotification] = useState<ProductNotification | null>(null);
@@ -332,6 +428,7 @@ const ProductNotifications: React.FC = () => {
         const data = await response.json();
         setNotifications(data.notifications || []);
         setAvailability(data.availability || {});
+        setDeliveryProof(data.delivery_proof || null);
       } else {
         message.error(t('productNotifications.fetchFailed'));
       }
@@ -1720,6 +1817,20 @@ const ProductNotifications: React.FC = () => {
           </Space>
         </div>
       </div>
+
+      {deliveryProof ? (() => {
+        const s = proofSentence(deliveryProof, l, i18n.language === 'en-US' ? 'en-US' : 'zh-CN');
+        return (
+          <Alert
+            className="delivery-proof"
+            type={s.level}
+            showIcon
+            data-testid="delivery-proof"
+            message={s.text}
+            description={s.detail}
+          />
+        );
+      })() : null}
 
       <Card className="notifications-card">
         <Table

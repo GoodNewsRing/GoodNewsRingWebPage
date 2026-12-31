@@ -56,6 +56,12 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+/* 顶部一句话送达证明：和表头、表格留同一段呼吸感，不被挤到表格边上。 */
+.delivery-proof {
+  margin: 16px 0;
+  border-radius: 8px;
+}
+
 .notifications-card .ant-table-thead > tr > th {
   background: #fafafa;
   font-weight: 600;
