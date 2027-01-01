@@ -15,6 +15,8 @@ export interface EventExplanationParams {
   evaluated?: number;
   milestone?: string;
   resume_at?: string;
+  /** 夜间勿扰推迟时被影响的渠道数（后端 quiet_hours 判定）。 */
+  channel_count?: number;
   not_matched?: string[];
   not_matched_reasons?: Record<string, { code?: string; text?: string }>;
   [key: string]: unknown;
@@ -93,6 +95,13 @@ export function renderExplanation(
         alert,
         resume: p.resume_at ?? '',
       });
+    case 'quiet_hours':
+      // 夜间勿扰：与 cooldown 的关键区别是「会补发」。文案必须说清这一点，
+      // 否则用户会读成「这条消息被丢了」。
+      return t('eventList.explanationQuietHours', {
+        count: p.channel_count ?? 0,
+        resume: p.resume_at ?? '',
+      });
     case 'not_matched': {
       const n = p.not_matched?.length ?? p.evaluated ?? 0;
       return t('eventList.explanationNotMatched', { count: n });
@@ -153,6 +162,10 @@ export function renderExplainItems(
     if (it.kind === 'cooldown') {
       const resume = it.resume_at ?? '';
       return `${it.alert_name}：${t('eventList.whyNotItemCooldown', { resume })}`;
+    }
+    if (it.kind === 'quiet_hours') {
+      const resume = it.resume_at ?? '';
+      return `${it.alert_name}：${t('eventList.whyNotItemQuietHours', { resume })}`;
     }
     const key = it.reason_code ? REASON_KEY[it.reason_code] : undefined;
     const reason = key ? t(`eventList.${key}`) : (it.reason ?? '');
