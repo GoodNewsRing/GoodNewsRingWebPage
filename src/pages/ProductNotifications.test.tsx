@@ -1439,6 +1439,67 @@ describe('ProductNotifications', () => {
     expect(screen.queryByTestId('quiet-hours-tag')).toBeNull();
   });
 
+  test('digest that always lands in quiet hours is called out with the pushed time', async () => {
+    stubFetch((url) =>
+      url.endsWith('/notifications')
+        ? jsonResponse({
+            notifications,
+            digest_quiet: {
+              digest_enabled_count: 1,
+              channels: [
+                {
+                  notification_id: 1,
+                  name: 'wechat notif',
+                  digest_time: '07:00',
+                  quiet_start: '22:00',
+                  quiet_end: '08:00',
+                  resume_at: '08:00',
+                },
+              ],
+              pending_deferred: 0,
+            },
+          })
+        : defaultHandler(url),
+    );
+    renderNotifications();
+    await screen.findByText('wechat notif');
+    // 用户要的不只是「冲突了」：得直接告诉他是哪个渠道、几点本该发、被推到几点。
+    const banner = await screen.findByTestId('digest-quiet-banner');
+    expect(banner).toHaveTextContent('日报时刻落在夜间勿扰窗口内');
+    expect(banner).toHaveTextContent('wechat notif 07:00 → 08:00');
+  });
+
+  test('pending deferred digests are shown as a waiting count, not as a conflict', async () => {
+    stubFetch((url) =>
+      url.endsWith('/notifications')
+        ? jsonResponse({
+            notifications,
+            digest_quiet: { digest_enabled_count: 1, channels: [], pending_deferred: 2 },
+          })
+        : defaultHandler(url),
+    );
+    renderNotifications();
+    await screen.findByText('wechat notif');
+    // 没有配置冲突时不能用「警告」的口吻：这只是「有 2 条在等窗口结束」，会自动补发。
+    const banner = await screen.findByTestId('digest-quiet-banner');
+    expect(banner).toHaveTextContent('2 条日报正等待勿扰窗口结束补发');
+    expect(banner).not.toHaveTextContent('日报时刻落在夜间勿扰窗口内');
+  });
+
+  test('no digest-quiet banner when there is neither conflict nor pending digest', async () => {
+    stubFetch((url) =>
+      url.endsWith('/notifications')
+        ? jsonResponse({
+            notifications,
+            digest_quiet: { digest_enabled_count: 1, channels: [], pending_deferred: 0 },
+          })
+        : defaultHandler(url),
+    );
+    renderNotifications();
+    await screen.findByText('wechat notif');
+    expect(screen.queryByTestId('digest-quiet-banner')).toBeNull();
+  });
+
   test('quiet hours switch reveals HH:MM inputs and submits the three fields', async () => {
     const user = userEvent.setup();
     const fetchMock = stubFetch(defaultHandler);

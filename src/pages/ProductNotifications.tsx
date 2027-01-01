@@ -131,6 +131,24 @@ interface QuietHoursStatus {
   resume_at: string;
 }
 
+// 日报与勿扰的冲突事实，同样由后端算好：
+// 用户完全可能把日报设成 07:00，而勿扰窗口是 22:00–08:00——两者天天撞车，
+// 旧实现里日报不看窗口，于是「设了勿扰却每天 07:00 收到一条」。
+interface DigestQuietInfo {
+  notification_id: number;
+  name: string;
+  digest_time: string;
+  quiet_start: string;
+  quiet_end: string;
+  resume_at: string;
+}
+
+interface DigestQuietSummary {
+  digest_enabled_count: number;
+  channels: DigestQuietInfo[];
+  pending_deferred: number;
+}
+
 interface ProductNotification {
   id: number;
   product_id: number;
@@ -311,6 +329,7 @@ const ProductNotifications: React.FC = () => {
   const [availability, setAvailability] = useState<Record<number, AvailabilitySummary>>({});
   const [quietHours, setQuietHours] = useState<Record<number, QuietHoursStatus>>({});
   const [quietHoursActiveCount, setQuietHoursActiveCount] = useState(0);
+  const [digestQuiet, setDigestQuiet] = useState<DigestQuietSummary | null>(null);
   const [deliveryProof, setDeliveryProof] = useState<DeliveryProof | null>(null);
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
@@ -455,6 +474,7 @@ const ProductNotifications: React.FC = () => {
         setDeliveryProof(data.delivery_proof || null);
         setQuietHours(data.quiet_hours || {});
         setQuietHoursActiveCount(data.quiet_hours_active_count || 0);
+        setDigestQuiet(data.digest_quiet || null);
       } else {
         message.error(t('productNotifications.fetchFailed'));
       }
@@ -1946,6 +1966,42 @@ const ProductNotifications: React.FC = () => {
           )}
         />
       ) : null}
+
+      {(() => {
+        // 日报与勿扰互相知道：两条事实分别渲染——
+        //  （a）某渠道的日报时刻恒定落在自己的勿扰窗口里：这是个配置坑，用户不改就天天推迟；
+        //  （b）此刻记录表里躺着 N 条还没发出去的日报：这是当下状态，窗口结束会自动补。
+        // 拆成两句而不是合成一句：前者要用户去改配置，后者只要等。
+        const conflictList = digestQuiet?.channels || [];
+        const pending = digestQuiet?.pending_deferred || 0;
+        if (conflictList.length === 0 && pending === 0) return null;
+        const conflictText = conflictList.length
+          ? l(
+            `${conflictList.length} 个渠道的日报时刻落在夜间勿扰窗口内（${conflictList
+              .map(c => `${c.name} ${c.digest_time} → ${c.resume_at}`)
+              .join('，')}），每天都会推迟到窗口结束才发`,
+            `${conflictList.length} channel(s) send their digest inside the quiet-hours window (${conflictList
+              .map(c => `${c.name} ${c.digest_time} → ${c.resume_at}`)
+              .join(', ')}); each day's digest is pushed to the end of the window`,
+          )
+          : '';
+        const pendingText = pending > 0
+          ? l(
+            `${pending} 条日报正等待勿扰窗口结束补发`,
+            `${pending} digest(s) are waiting for the quiet-hours window to end`,
+          )
+          : '';
+        return (
+          <Alert
+            className="digest-quiet-banner"
+            type={conflictList.length > 0 ? 'warning' : 'info'}
+            showIcon
+            banner
+            data-testid="digest-quiet-banner"
+            message={[conflictText, pendingText].filter(Boolean).join('；')}
+          />
+        );
+      })()}
 
       <Card className="notifications-card">
         <Table
