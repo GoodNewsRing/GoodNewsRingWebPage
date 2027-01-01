@@ -200,6 +200,19 @@ const renderNotifications = () =>
     ],
   });
 
+// 勿扰窗口：状态由后端算好下发（前端不自己算跨午夜），表单负责配置与提交。
+const quietHoursHandler: Handler = (url) =>
+  url.endsWith('/notifications')
+    ? jsonResponse({
+        notifications,
+        quiet_hours: {
+          1: { enabled: true, in_quiet_hours: true, start: '22:00', end: '08:00', resume_at: '08:00' },
+          2: { enabled: false, in_quiet_hours: false, start: '', end: '', resume_at: '' },
+        },
+        quiet_hours_active_count: 1,
+      })
+    : defaultHandler(url);
+
 describe('ProductNotifications', () => {
   beforeEach(async () => {
     await changeLanguage();
@@ -1349,5 +1362,80 @@ describe('ProductNotifications', () => {
         '绝对阈值',
       ),
     );
+  });
+
+  test('channel in quiet hours shows when it will deliver, plus a page-level banner', async () => {
+    stubFetch(quietHoursHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+    // 用户此刻最想知道「现在为什么没响、几点会响」，所以直接写补发时刻。
+    expect(await screen.findByTestId('quiet-hours-tag')).toHaveTextContent('勿扰中（08:00 后补发）');
+    expect(await screen.findByTestId('quiet-hours-banner')).toHaveTextContent(
+      '1 个渠道正处于夜间勿扰',
+    );
+  });
+
+  test('no quiet-hours banner when nothing is inside a window', async () => {
+    stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+    expect(screen.queryByTestId('quiet-hours-banner')).toBeNull();
+    expect(screen.queryByTestId('quiet-hours-tag')).toBeNull();
+  });
+
+  test('quiet hours switch reveals HH:MM inputs and submits the three fields', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    const getModal = () =>
+      [...document.querySelectorAll('.ant-modal')].find((m) => m.textContent?.includes('编辑通知配置')) as HTMLElement;
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[2]!);
+    await screen.findByText('编辑通知配置');
+    fireEvent.click(getModal().querySelector('.ant-tabs-tab[data-node-key="advanced"]')!);
+    await waitFor(() => expect(getModal().querySelector('.ant-collapse-header')).toBeTruthy());
+
+    // 勿扰字段在「触发条件配置」折叠面板里：先展开。
+    const triggerPanel = [...getModal().querySelectorAll('.ant-collapse-header')].find((header) =>
+      header.textContent?.includes('触发条件配置'),
+    );
+    expect(triggerPanel).toBeTruthy();
+    fireEvent.click(triggerPanel!);
+    await waitFor(() =>
+      expect([...document.querySelectorAll('.ant-collapse-content')].map((c) => c.textContent).join('|')).toContain(
+        '夜间勿扰',
+      ),
+    );
+
+    // 默认关闭时看不到起止时间输入：不给用户一个「没开却有窗口」的错觉。
+    expect(screen.queryByTestId('quiet-hours-start')).toBeNull();
+
+    const quietSwitch = getModal().querySelector('.ant-switch');
+    // 第一个开关是「启用渠道」？不是：高级配置页签里的开关是每日摘要，需按文案定位。
+    const switches = [...getModal().querySelectorAll('.ant-switch')];
+    const digestSwitch = switches.find((sw) => sw.closest('.ant-form-item')?.textContent?.includes('每日摘要'));
+    expect(digestSwitch).toBeTruthy();
+    // 夜间勿扰开关是开关列表里跟在「夜间勿扰」标签后的那一个。
+    const quietFormItem = [...getModal().querySelectorAll('.ant-form-item')].find((item) =>
+      item.textContent?.includes('夜间勿扰') && item.querySelector('.ant-switch'),
+    );
+    expect(quietFormItem).toBeTruthy();
+    fireEvent.click(quietFormItem!.querySelector('.ant-switch')!);
+
+    const startInput = await screen.findByTestId('quiet-hours-start');
+    const endInput = await screen.findByTestId('quiet-hours-end');
+    fireEvent.change(startInput, { target: { value: '23:30' } });
+    fireEvent.change(endInput, { target: { value: '07:00' } });
+
+    const submit = [...getModal().querySelectorAll('button')].find((b) => b.textContent?.includes('更新配置'));
+    fireEvent.click(submit!);
+
+    await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(true));
+    const putCall = fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')!;
+    const body = JSON.parse(String(putCall[1]!.body));
+    expect(body.quiet_hours_enabled).toBe(true);
+    expect(body.quiet_hours_start).toBe('23:30');
+    expect(body.quiet_hours_end).toBe('07:00');
   });
 });

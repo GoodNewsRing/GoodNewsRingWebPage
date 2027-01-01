@@ -121,6 +121,16 @@ const AVAILABILITY: Record<Availability, { color: string; zh: string; en: string
   local: { color: 'blue', zh: '浏览器内提醒', en: 'In-browser' },
 };
 
+// 勿扰状态由后端算好下发：跨午夜与服务器时区只在后端有一份实现，
+// 前端拿浏览器时钟自己算会在跨零点时给出错误的结论。
+interface QuietHoursStatus {
+  enabled: boolean;
+  in_quiet_hours: boolean;
+  start: string;
+  end: string;
+  resume_at: string;
+}
+
 interface ProductNotification {
   id: number;
   product_id: number;
@@ -145,6 +155,11 @@ interface ProductNotification {
   retry_interval: number;
   digest_enabled?: boolean;
   digest_time?: string;
+  // 夜间勿扰窗口：窗口内命中触发的通知不立即发送，推迟到窗口结束后补发。
+  // 与「静默期（分钟）」是两件事：静默期防刷屏，勿扰窗口防半夜叫醒。
+  quiet_hours_enabled?: boolean;
+  quiet_hours_start?: string;
+  quiet_hours_end?: string;
   total_sent: number;
   success_count: number;
   failure_count: number;
@@ -290,6 +305,8 @@ const ProductNotifications: React.FC = () => {
   const [product, setProduct] = useState<Product | null>(null);
   const [notifications, setNotifications] = useState<ProductNotification[]>([]);
   const [availability, setAvailability] = useState<Record<number, AvailabilitySummary>>({});
+  const [quietHours, setQuietHours] = useState<Record<number, QuietHoursStatus>>({});
+  const [quietHoursActiveCount, setQuietHoursActiveCount] = useState(0);
   const [deliveryProof, setDeliveryProof] = useState<DeliveryProof | null>(null);
   const [loading, setLoading] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
@@ -429,6 +446,8 @@ const ProductNotifications: React.FC = () => {
         setNotifications(data.notifications || []);
         setAvailability(data.availability || {});
         setDeliveryProof(data.delivery_proof || null);
+        setQuietHours(data.quiet_hours || {});
+        setQuietHoursActiveCount(data.quiet_hours_active_count || 0);
       } else {
         message.error(t('productNotifications.fetchFailed'));
       }
@@ -603,6 +622,9 @@ const ProductNotifications: React.FC = () => {
         cooldown_minutes: notification.cooldown_minutes || 0,
         digest_enabled: notification.digest_enabled ?? false,
         digest_time: notification.digest_time || '09:00',
+        quiet_hours_enabled: notification.quiet_hours_enabled ?? false,
+        quiet_hours_start: notification.quiet_hours_start || '22:00',
+        quiet_hours_end: notification.quiet_hours_end || '08:00',
         title_template: notification.title_template || '',
         content_template: notification.content_template || '',
         max_retries: notification.max_retries || 3,
@@ -619,6 +641,9 @@ const ProductNotifications: React.FC = () => {
         cooldown_minutes: 0,
         digest_enabled: false,
         digest_time: '09:00',
+        quiet_hours_enabled: false,
+        quiet_hours_start: '22:00',
+        quiet_hours_end: '08:00',
         max_retries: 3,
         retry_interval: 30,
       });
@@ -671,6 +696,7 @@ const ProductNotifications: React.FC = () => {
         max_retries, retry_interval,
         // 每日摘要不是渠道配置，必须作为顶层字段提交，不能混进 config。
         digest_enabled, digest_time,
+        quiet_hours_enabled, quiet_hours_start, quiet_hours_end,
         ...configFields
       } = values;
       // 渠道组件用 camelCase 受控，后端结构体是 snake_case，提交前统一折算，
@@ -713,6 +739,9 @@ const ProductNotifications: React.FC = () => {
           retry_interval: retry_interval && retry_interval > 0 ? retry_interval : 30,
           digest_enabled: Boolean(digest_enabled),
           digest_time: digest_time || '09:00',
+          quiet_hours_enabled: Boolean(quiet_hours_enabled),
+          quiet_hours_start: quiet_hours_start || '',
+          quiet_hours_end: quiet_hours_end || '',
         }),
       });
 
@@ -1492,8 +1521,34 @@ const ProductNotifications: React.FC = () => {
           name="cooldown_minutes"
           label={l('静默期 (分钟)', 'Cooldown (minutes)')}
           tooltip={l('同一指标在静默期内不会重复发送通知', 'Do not send repeated notifications during cooldown')}
+          extra={l('静默期只防连续刷屏：设 60 分钟也挡不住整夜每小时响一次。要夜里别吵，用下面的「夜间勿扰」。', 'Cooldown only stops rapid repeats; it cannot keep an entire night quiet. Use Quiet hours below for that.')}
         >
           <InputNumber min={0} style={{ width: '100%' }} placeholder={l('0 表示不限制', '0 means no limit')} />
+        </Form.Item>
+
+        {/* 夜间勿扰：窗口内命中触发的通知不立即发，攒到窗口结束补发一条。
+            「晚上 10 点到早上 8 点别叫醒我」是静默期表达不了的诉求。 */}
+        <Form.Item name="quiet_hours_enabled" label={l('夜间勿扰', 'Quiet hours')} valuePropName="checked"
+          extra={l('窗口内不推送，改为窗口结束后补发（同一晚的多次变化合并成一条）', 'Hold notifications during this window; send one catch-up when it ends')}>
+          <Switch checkedChildren={l('开启', 'On')} unCheckedChildren={l('关闭', 'Off')} />
+        </Form.Item>
+        <Form.Item noStyle shouldUpdate={(prev, cur) => prev.quiet_hours_enabled !== cur.quiet_hours_enabled}>
+          {({ getFieldValue }) => getFieldValue('quiet_hours_enabled') ? (
+            <Row gutter={24}>
+              <Col span={12}>
+                <Form.Item name="quiet_hours_start" label={l('从', 'From')} rules={[{ required: true, message: l('请填写开始时间', 'Start time is required') }]}
+                  extra={l('HH:MM，服务器本地时间', 'HH:MM, server local time')}>
+                  <Input placeholder="22:00" data-testid="quiet-hours-start" />
+                </Form.Item>
+              </Col>
+              <Col span={12}>
+                <Form.Item name="quiet_hours_end" label={l('到', 'To')} rules={[{ required: true, message: l('请填写结束时间', 'End time is required') }]}
+                  extra={l('可以跨午夜，例如 22:00 → 08:00', 'May cross midnight, e.g. 22:00 to 08:00')}>
+                  <Input placeholder="08:00" data-testid="quiet-hours-end" />
+                </Form.Item>
+              </Col>
+            </Row>
+          ) : null}
         </Form.Item>
       </Panel>
     </Collapse>
@@ -1611,11 +1666,29 @@ const ProductNotifications: React.FC = () => {
       title: l('状态', 'Status'),
       dataIndex: 'enabled',
       key: 'enabled',
-      render: (enabled: boolean) => (
-        <Tag color={enabled ? 'green' : 'red'}>
-          {enabled ? l('启用', 'Enabled') : l('禁用', 'Disabled')}
-        </Tag>
-      ),
+      render: (enabled: boolean, record: ProductNotification) => {
+        const quiet = quietHours[record.id];
+        const inQuiet = enabled && quiet?.enabled && quiet.in_quiet_hours;
+        return (
+          <Space direction="vertical" size={2}>
+            <Tag color={enabled ? 'green' : 'red'}>
+              {enabled ? l('启用', 'Enabled') : l('禁用', 'Disabled')}
+            </Tag>
+            {inQuiet ? (
+              // 用户此刻最想知道的是「现在为什么没响、什么时候会响」，
+              // 所以直接写补发时刻，而不是只挂一个「勿扰」标签。
+              <Tooltip title={l(
+                `夜间勿扰 ${quiet.start}–${quiet.end}：这段时间内命中的变化会在 ${quiet.resume_at} 补发一条`,
+                `Quiet hours ${quiet.start}-${quiet.end}: changes are delivered at ${quiet.resume_at}`,
+              )}>
+                <Tag color="blue" data-testid="quiet-hours-tag">
+                  {l(`勿扰中（${quiet.resume_at} 后补发）`, `Quiet (delivers at ${quiet.resume_at})`)}
+                </Tag>
+              </Tooltip>
+            ) : null}
+          </Space>
+        );
+      },
     },
     {
       title: l('可用性', 'Availability'),
@@ -1831,6 +1904,20 @@ const ProductNotifications: React.FC = () => {
           />
         );
       })() : null}
+
+      {quietHoursActiveCount > 0 ? (
+        <Alert
+          className="quiet-hours-banner"
+          type="info"
+          showIcon
+          banner
+          data-testid="quiet-hours-banner"
+          message={l(
+            `${quietHoursActiveCount} 个渠道正处于夜间勿扰，这段时间的变化会在窗口结束后补发`,
+            `${quietHoursActiveCount} channel(s) are in quiet hours; changes will be delivered after the window ends`,
+          )}
+        />
+      ) : null}
 
       <Card className="notifications-card">
         <Table
