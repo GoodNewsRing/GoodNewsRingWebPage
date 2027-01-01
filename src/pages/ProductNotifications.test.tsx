@@ -1155,6 +1155,62 @@ describe('ProductNotifications', () => {
     );
   });
 
+  // 勿扰折叠在记录页要看得出来：状态是「夜间推迟」而不是「失败」，
+  // 详情里写清这一夜并进来几次变化、合计多少、什么时候补发。
+  test('deferred record shows folded count and resume time in detail', async () => {
+    const user = userEvent.setup();
+    stubFetch((url, init) => {
+      // 记录列表的 URL 是 /api/notifications/{id}/records（分页参数在后），
+      // 重发接口是 /api/notification-records/{id}/retry，用它区分两者。
+      if (String(url).includes('/records') && !String(url).includes('/retry')) {
+        return jsonResponse({
+          records: [
+            {
+              id: 7,
+              notification_config_id: 1,
+              metric_id: 1,
+              status: 'deferred',
+              trigger: 'metric',
+              request_payload: '{}',
+              response_payload: '',
+              error_message: '',
+              retry_count: 0,
+              deferred_count: 2,
+              deferred_change: 50,
+              next_retry_at: '2026-01-02T08:00:00Z',
+              created_at: '2026-01-01T23:10:00Z',
+              updated_at: '',
+            },
+          ],
+          total: 1,
+        });
+      }
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    await screen.findByText('通知发送记录');
+
+    // 列表里是「夜间推迟」，不是「失败」——这夜里什么都没坏。
+    // 先等记录真的渲染出来（fetchRecords 是异步的，弹窗标题先出现）。
+    await waitFor(() => expect(screen.getAllByText('夜间推迟').length).toBeGreaterThanOrEqual(1));
+
+    const row = screen.getByText('夜间推迟').closest('tr') as HTMLElement;
+    const detailButtons = row.querySelectorAll('.ant-btn-link');
+    fireEvent.click(detailButtons[detailButtons.length - 1] as HTMLElement);
+
+    // Modal.info 会渲染成 confirm 型弹窗；按内容取「最新」那个，
+    // 避免把其它用例残留的弹窗当成这一条。
+    await waitFor(() => {
+      const modals = [...document.querySelectorAll('.ant-modal')];
+      const modal = modals[modals.length - 1];
+      expect(modal?.textContent || '').toContain('共 2 次变化，合计 +50');
+      expect(modal?.textContent || '').toContain('补发时刻');
+    });
+  });
+
   test('closing the records modal clears record state', async () => {
     const user = userEvent.setup();
     stubFetch(defaultHandler);

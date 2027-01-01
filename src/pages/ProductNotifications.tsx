@@ -174,7 +174,8 @@ interface NotificationRecord {
   id: number;
   notification_config_id: number;
   metric_id: number;
-  status: 'pending' | 'success' | 'failed' | 'retrying' | 'local_exec';
+  // deferred：夜间勿扰窗口里攒着，到点（next_retry_at）才补发。不是失败，也不是已送达。
+  status: 'pending' | 'success' | 'failed' | 'retrying' | 'local_exec' | 'deferred';
   // 来源：metric 指标触发 / digest 每日摘要 / manual 手动测试。
   // 摘要发成功会写一条 trigger=digest 的独立记录，「昨晚日报到底发了没」看这里。
   trigger?: 'metric' | 'digest' | 'manual';
@@ -183,6 +184,9 @@ interface NotificationRecord {
   error_message: string;
   retry_count: number;
   next_retry_at: string | null;
+  // 勿扰折叠的账：这一夜被并进来几次变化、合计多少（只在 status=deferred 时有意义）。
+  deferred_count?: number;
+  deferred_change?: number;
   created_at: string;
   updated_at: string;
 }
@@ -383,6 +387,8 @@ const ProductNotifications: React.FC = () => {
     retrying: 'warning',
     // 本地执行型渠道的中性终态：服务端没投递，既不是成功也不是失败。
     local_exec: 'blue',
+    // 夜间勿扰推迟：攒着等窗口结束补发。用紫色与「处理中」区分——它没有正在跑的任务。
+    deferred: 'purple',
   };
 
   const statusLabels: Record<string, string> = {
@@ -391,6 +397,7 @@ const ProductNotifications: React.FC = () => {
     failed: t('productNotifications.status.failed'),
     retrying: t('productNotifications.status.retrying'),
     local_exec: l('浏览器内送达', 'In-browser'),
+    deferred: l('夜间推迟', 'Deferred'),
   };
 
   // 获取产品信息
@@ -1832,7 +1839,28 @@ const ProductNotifications: React.FC = () => {
                       <Paragraph><Text strong>{l('错误信息', 'Error')}:</Text> {record.error_message}</Paragraph>
                     )}
                     {record.next_retry_at && (
-                      <Paragraph><Text strong>{l('下次重试', 'Next Retry')}:</Text> {new Date(record.next_retry_at).toLocaleString()}</Paragraph>
+                      <Paragraph>
+                        <Text strong>
+                          {record.status === 'deferred'
+                            ? l('补发时刻', 'Resume At')
+                            : l('下次重试', 'Next Retry')}:
+                        </Text>{' '}
+                        {new Date(record.next_retry_at).toLocaleString()}
+                      </Paragraph>
+                    )}
+                    {record.status === 'deferred' && (record.deferred_count ?? 0) >= 2 && (
+                      <Paragraph>
+                        <Text strong>{l('夜间折叠', 'Folded Overnight')}:</Text>{' '}
+                        {(() => {
+                          const count = record.deferred_count ?? 0;
+                          const change = record.deferred_change ?? 0;
+                          const signed = `${change > 0 ? '+' : ''}${change}`;
+                          return l(
+                            `共 ${count} 次变化，合计 ${signed}`,
+                            `${count} changes overnight, total ${signed}`,
+                          );
+                        })()}
+                      </Paragraph>
                     )}
                   </div>
                 ),
