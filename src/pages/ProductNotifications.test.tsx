@@ -1211,6 +1211,82 @@ describe('ProductNotifications', () => {
     });
   });
 
+  // 浏览器推送渠道的日报：服务端不投递，记录是中性的 local_exec。
+  // 详情里必须把「为什么没在服务端发」写出来，否则用户只看到「浏览器内送达」
+  // 一个标签，仍然不知道那份摘要去哪了。
+  test('local_exec record explains why the server did not deliver it', async () => {
+    const user = userEvent.setup();
+    const note = '浏览器推送由前端本地送达，服务端本次日报未投递（不是发送失败）';
+    stubFetch((url, init) => {
+      if (String(url).includes('/records') && !String(url).includes('/retry')) {
+        return jsonResponse({
+          records: [
+            {
+              id: 9,
+              notification_config_id: 1,
+              metric_id: 1,
+              status: 'local_exec',
+              trigger: 'digest',
+              request_payload: '{}',
+              response_payload: note,
+              error_message: '',
+              retry_count: 0,
+              next_retry_at: null,
+              created_at: '2026-01-02T09:00:00Z',
+              updated_at: '',
+            },
+          ],
+          total: 1,
+        });
+      }
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    await screen.findByText('通知发送记录');
+    await waitFor(() => expect(screen.getAllByText('浏览器内送达').length).toBeGreaterThanOrEqual(1));
+
+    const row = screen.getByText('浏览器内送达').closest('tr') as HTMLElement;
+    const detailButtons = row.querySelectorAll('.ant-btn-link');
+    fireEvent.click(detailButtons[detailButtons.length - 1] as HTMLElement);
+
+    await waitFor(() => {
+      const modals = [...document.querySelectorAll('.ant-modal')];
+      const modal = modals[modals.length - 1];
+      expect(modal?.textContent || '').toContain('服务端本次日报未投递');
+      // 这条记录不是失败：不能出现「错误信息」这一行（local_exec 没有 error_message）。
+      expect(modal?.textContent || '').not.toContain('错误信息');
+    });
+  });
+
+  // 浏览器推送渠道的「重发」：后端返回 local_exec + 说明，前端必须说「本地执行」
+  // 而不是弹一条红色的「重发失败：渠道仍不可用」——那条渠道一次都没坏过。
+  test('resend on a local-exec channel explains instead of reporting failure', async () => {
+    const user = userEvent.setup();
+    const note = '浏览器推送由前端本地送达，服务端本次日报未投递（不是发送失败）';
+    stubFetch((url, init) => {
+      if (String(url).includes('/notification-records/2/retry')) {
+        return jsonResponse({ delivered: false, local_exec: true, note, record: { status: 'local_exec' } });
+      }
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    await screen.findByText('通知发送记录');
+    const failedRow = screen
+      .getAllByText('boom')
+      .map((node) => node.closest('tr'))
+      .find((row) => row) as HTMLElement;
+    fireEvent.click([...failedRow.querySelectorAll('button')].find((b) => b.textContent?.includes('重发'))!);
+
+    expect(await screen.findByText(/服务端本次日报未投递/)).toBeTruthy();
+    expect(screen.queryByText(/重发失败：渠道仍不可用/)).toBeNull();
+  });
+
   test('closing the records modal clears record state', async () => {
     const user = userEvent.setup();
     stubFetch(defaultHandler);

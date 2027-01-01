@@ -529,7 +529,11 @@ const ProductNotifications: React.FC = () => {
         message.error(data.error || l('重发失败', 'Retry failed'));
         return;
       }
-      if (data.delivered) {
+      // 本地执行型渠道没有「服务端重发」：后端返回 local_exec + 说明。
+      // 按失败弹红条会让用户以为这条渠道坏了，而它一次都没坏过。
+      if (data.local_exec) {
+        message.info(data.note || l('本地执行型渠道：服务端不重发，由浏览器本地送达', 'Local-exec channel: delivered in your browser, not by the server'));
+      } else if (data.delivered) {
         message.success(l('已重新发送', 'Resent successfully'));
       } else {
         message.error(`${l('重发失败：渠道仍不可用', 'Resend failed: channel still unavailable')} ${data.error || ''}`);
@@ -1866,6 +1870,13 @@ const ProductNotifications: React.FC = () => {
                             : l('下次重试', 'Next Retry')}:
                         </Text>{' '}
                         {new Date(record.next_retry_at).toLocaleString()}
+                      </Paragraph>
+                    )}
+                    {/* 本地执行型渠道的说明就在 response_payload 里：不展示等于白写，
+                        用户只看到「浏览器内送达」这个标签，却不知道为什么服务端没发。 */}
+                    {record.status === 'local_exec' && record.response_payload && (
+                      <Paragraph data-testid="record-local-exec-note">
+                        <Text strong>{l('说明', 'Note')}:</Text> {record.response_payload}
                       </Paragraph>
                     )}
                     {record.status === 'deferred' && (record.deferred_count ?? 0) >= 2 && (
