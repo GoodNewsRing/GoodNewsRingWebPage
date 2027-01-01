@@ -1261,6 +1261,64 @@ describe('ProductNotifications', () => {
     });
   });
 
+  // 夜间推迟的消息补发失败后，状态变成 failed，但两件事仍是真的：
+  // ①它本来就排在今早补发（response_payload 有那句说明），所以不能说「白天一直在失败」；
+  // ②那一夜确实攒了 2 次变化、合计 +50，不能随着状态翻转而丢掉。
+  test('failed record keeps the overnight deferral note and the folded numbers', async () => {
+    const user = userEvent.setup();
+    const note = '夜间勿扰，推迟到 08:00 补发';
+    stubFetch((url, init) => {
+      if (String(url).includes('/records') && !String(url).includes('/retry')) {
+        return jsonResponse({
+          records: [
+            {
+              id: 11,
+              notification_config_id: 1,
+              metric_id: 1,
+              status: 'failed',
+              trigger: 'metric',
+              request_payload: '{}',
+              response_payload: note,
+              error_message: '状态码: 401',
+              retry_count: 3,
+              deferred_count: 2,
+              deferred_change: 50,
+              next_retry_at: null,
+              created_at: '2026-01-02T08:00:00Z',
+              updated_at: '',
+            },
+          ],
+          total: 1,
+        });
+      }
+      return defaultHandler(url, init);
+    });
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    await screen.findByText('通知发送记录');
+    // 记录列表里 failed 的标签是「失败」；用错误信息定位这一行更稳（列表里还有统计卡也叫「失败」）。
+    await waitFor(() => expect(screen.getAllByText('状态码: 401').length).toBeGreaterThanOrEqual(1));
+
+    const row = screen.getByText('状态码: 401').closest('tr') as HTMLElement;
+    const detailButtons = row.querySelectorAll('.ant-btn-link');
+    fireEvent.click(detailButtons[detailButtons.length - 1] as HTMLElement);
+
+    await waitFor(() => {
+      const modals = [...document.querySelectorAll('.ant-modal')];
+      const modal = modals[modals.length - 1];
+      // 推迟说明还在（用户不会误以为白天也一直在失败）
+      expect(modal?.querySelector('[data-testid="record-deferred-note"]')?.textContent || '').toContain(
+        '推迟到 08:00 补发',
+      );
+      // 折叠账不随状态消失，且标题点明这是「补发失败」
+      const folded = modal?.querySelector('[data-testid="record-deferred-folded"]')?.textContent || '';
+      expect(folded).toContain('夜里攒的（补发失败）');
+      expect(folded).toContain('共 2 次变化，合计 +50');
+    });
+  });
+
   // 浏览器推送渠道的「重发」：后端返回 local_exec + 说明，前端必须说「本地执行」
   // 而不是弹一条红色的「重发失败：渠道仍不可用」——那条渠道一次都没坏过。
   test('resend on a local-exec channel explains instead of reporting failure', async () => {

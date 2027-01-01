@@ -202,7 +202,9 @@ interface NotificationRecord {
   error_message: string;
   retry_count: number;
   next_retry_at: string | null;
-  // 勿扰折叠的账：这一夜被并进来几次变化、合计多少（只在 status=deferred 时有意义）。
+  // 勿扰折叠的账：这一夜被并进来几次变化、合计多少。
+  // 不随状态变化而失效：补发失败（status=failed）时，那「一夜 2 次、合计 +50」
+  // 仍是发生过的事实，抽屉要照旧展示，否则失败的瞬间恰好把账抹掉。
   deferred_count?: number;
   deferred_change?: number;
   created_at: string;
@@ -1879,9 +1881,25 @@ const ProductNotifications: React.FC = () => {
                         <Text strong>{l('说明', 'Note')}:</Text> {record.response_payload}
                       </Paragraph>
                     )}
-                    {record.status === 'deferred' && (record.deferred_count ?? 0) >= 2 && (
-                      <Paragraph>
-                        <Text strong>{l('夜间折叠', 'Folded Overnight')}:</Text>{' '}
+                    {/* 夜间勿扰推迟的记录如果补发失败了（status=failed），
+                        response_payload 里那句「推迟到 08:00 补发」必须留着展示：
+                        否则用户看到「发送失败 + 401」，会以为白天也在一直失败，
+                        而真实情况是「这条本来就排在今早补发」。 */}
+                    {record.status === 'failed' && record.response_payload && (
+                      <Paragraph data-testid="record-deferred-note">
+                        <Text strong>{l('说明', 'Note')}:</Text> {record.response_payload}
+                      </Paragraph>
+                    )}
+                    {/* 折叠的账不看状态：补发失败后 status 变成 failed，
+                        但那「一夜 2 次变化、合计 +50」的事实没变。
+                        只在 deferred 时展示，失败的那一刻恰好把这句话弄丢了。 */}
+                    {(record.deferred_count ?? 0) >= 2 && (
+                      <Paragraph data-testid="record-deferred-folded">
+                        <Text strong>
+                          {record.status === 'failed'
+                            ? l('夜里攒的（补发失败）', 'Folded overnight (resend failed)')
+                            : l('夜间折叠', 'Folded Overnight')}:
+                        </Text>{' '}
                         {(() => {
                           const count = record.deferred_count ?? 0;
                           const change = record.deferred_change ?? 0;
