@@ -238,6 +238,40 @@ describe('Dashboard 今日建议', () => {
     expect(await screen.findByText('metric-edit-page')).toBeTruthy();
   });
 
+  test('目标达成的建议渲染成完成态，不再说「还差」', async () => {
+    // 后端达成后只下发 target_reached：前端若还按 target_near 的模板拼，
+    // 就会把已做到的事说成「还差 X」——这条锁住完成态文案。
+    vi.stubGlobal(
+      'fetch',
+      routeFetch(
+        overviewWith({
+          code: 'has_advice',
+          total: 1,
+          more: 0,
+          advices: [
+            adviceItem({
+              code: 'target_reached',
+              title_code: 'target_reached',
+              priority: 5,
+              params: {
+                metric_name: '成单量', product_name: '建议产品', unit: '单',
+                target: 100, reached_at: '2026-12-20T09:00:00+08:00', reached_value: 105,
+              },
+              path: '/products/1/metrics/9',
+              metric_id: 9,
+              metric_name: '成单量',
+            }),
+          ],
+        }),
+      ),
+    );
+    renderDashboard();
+
+    const row = await screen.findByText(/「成单量」已于 .* 达成目标 100单/);
+    expect(row.textContent).not.toContain('还差');
+    expect(row.textContent).toMatch(/可以定下一个目标了/);
+  });
+
   test('all_clear 是正面结论，不是空表', async () => {
     vi.stubGlobal(
       'fetch',

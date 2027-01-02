@@ -14,6 +14,14 @@ import './DashboardStoryCard.css';
  * 任何未知 code 一律降级成「今天没有数据变化」，绝不抛错——战报是增强项。
  */
 
+// reachedDateLabel 把达成时刻渲染成本地日期；空值或解析失败时返回空串，
+// 由调用方走不带日期的模板（不编一个假日期）。
+const reachedDateLabel = (raw?: string): string => {
+  if (!raw) return '';
+  const date = new Date(raw);
+  return Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString();
+};
+
 export interface TodayHighlight {
   code: 'new_record' | 'target_reached' | 'first_value' | string;
   product_id: number;
@@ -76,7 +84,17 @@ const DashboardStoryCardContent: React.FC<StoryCardContentProps> = ({ story, onG
           ? t('dashboard.storyNewRecord', values)
           : t('dashboard.storyNewRecordExact', values);
       case 'target_reached':
-        return t('dashboard.storyTargetReached', values);
+        // 达成目标：条目标题说「首次完成目标」，把达成日补上——后端 at 是
+        // 第一条越过目标的那条上报时刻，与动量卡/建议层同一个事实来源。
+        // 没有 at（历史导入缺时刻）时退回不带日期的模板，绝不编日期。
+        const date = reachedDateLabel(h.at);
+        return date
+          ? t('dashboard.storyTargetReachedWithDate', {
+              ...values,
+              target: formatMetricNumber(toNum(h.milestone)),
+              date,
+            })
+          : t('dashboard.storyTargetReached', values);
       case 'first_value':
         return t('dashboard.storyFirstValue', values);
       default:

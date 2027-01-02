@@ -20,6 +20,12 @@ import './AdviceCard.css';
  *   3. all_clear / no_products 的结论行不可点击（后端给空 path）。
  */
 
+// formatReachedDate 把达成时刻渲染成本地日期；解析不了的字符串不编日期，返回 null。
+const formatReachedDate = (raw: string): string | null => {
+  const date = new Date(raw);
+  return Number.isNaN(date.getTime()) ? null : date.toLocaleDateString();
+};
+
 export interface AdviceItem {
   code: string;
   title_code: string;
@@ -198,6 +204,20 @@ const AdviceCard: React.FC<Props> = ({ advice, onOpen, onGoProducts, onEnableDig
           remaining: formatMetricNumber(toNum(p.remaining)),
           unit,
         });
+      case 'target_reached':
+        // 完成态：不再说「还差 X」，只确认达成事实 + 下一步（定下个目标）。
+        return p.reached_at
+          ? t('dashboard.adviceTargetReached', {
+              metric,
+              target: formatMetricNumber(toNum(p.target)),
+              unit,
+              date: formatReachedDate(String(p.reached_at)),
+            })
+          : t('dashboard.adviceTargetReachedNoDate', {
+              metric,
+              target: formatMetricNumber(toNum(p.target)),
+              unit,
+            });
       case 'target_near':
         return t('dashboard.adviceTargetNear', {
           metric,

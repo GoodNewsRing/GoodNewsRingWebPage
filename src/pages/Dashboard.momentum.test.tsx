@@ -119,6 +119,27 @@ describe('Dashboard 动量预测', () => {
     expect(screen.getByText(/还差 4,600单（最近没在涨）/)).toBeTruthy();
   });
 
+  test('目标已达成：显示「已达成目标」与达成日，不再显示「还差」或「几天后达目标」', async () => {
+    vi.stubGlobal('fetch', routeFetch(overviewWith({
+      code: 'has_data',
+      metrics: [metric({
+        code: 'steady', eta_days: null, remaining: null, on_track: null,
+        target_value: 200, current: 260,
+        target_reached: true,
+        target_reached_at: '2026-12-20T09:00:00+08:00',
+        target_reached_value: 210,
+      })],
+    })));
+    renderDashboard();
+
+    expect(await screen.findByText('成单量')).toBeTruthy();
+    expect(screen.getByText(/已达成目标 200单/)).toBeTruthy();
+    expect(screen.getByText(/2026/)).toBeTruthy();
+    // 达成后：两种「还没到」的说法都不许出现。
+    expect(screen.queryByText(/照此 .* 天后达目标/)).toBeNull();
+    expect(screen.queryByText(/还差 /)).toBeNull();
+  });
+
   test('样本不足的指标只进提示，不进主列表', async () => {
     vi.stubGlobal('fetch', routeFetch(overviewWith({
       code: 'has_data',

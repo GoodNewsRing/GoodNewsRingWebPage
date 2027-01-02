@@ -83,6 +83,28 @@ describe('Dashboard 今日战报', () => {
     expect(screen.getByText('已通知')).toBeInTheDocument();
   });
 
+  test('达成目标的高光带达成日，与动量卡/建议层说同一件事', async () => {
+    vi.stubGlobal('fetch', routeFetch(overviewWith({
+      code: 'highlights',
+      params: { products: 1, active_products: 1, updates: 1, highlights: 1 },
+      lines: [],
+      highlights: [
+        {
+          code: 'target_reached', product_id: 1, product_name: '战报产品',
+          metric_id: 1, metric_name: '成单量', unit: '单', from: 1900, to: 2100, milestone: 2000,
+          at: '2026-12-25T10:00:00+08:00',
+        },
+      ],
+    })));
+
+    renderDashboard();
+
+    const row = await screen.findByText(/「成单量」达到 2,100单/);
+    // 达成日来自后端 at（首条越过目标的上报时刻），不是前端当天日期。
+    expect(row.textContent).toContain('2026');
+    expect(row.textContent).toContain('首次完成目标 2,000');
+  });
+
   test('没有产品时给出引导，且不报错', async () => {
     vi.stubGlobal('fetch', routeFetch(overviewWith({
       code: 'no_products', params: {}, lines: [], highlights: [],

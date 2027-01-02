@@ -29,6 +29,10 @@ export interface MomentumMetric {
   prev_speed?: number;
   speed_change?: number | null;
   target_value?: number | null;
+  /** 目标已达成：true 时后端不再给 remaining/eta_days，前端也不能再说「还差」。 */
+  target_reached?: boolean;
+  target_reached_at?: string | null;
+  target_reached_value?: number | null;
   remaining?: number | null;
   eta_days?: number | null;
   on_track?: boolean | null;
@@ -119,6 +123,10 @@ const MomentumCardContent: React.FC<Props> = ({ momentum, onSeeBoard, onGoProduc
             : null;
           const target = toNum(m.target_value);
           const remaining = typeof m.remaining === 'number' ? m.remaining : null;
+          const reached = m.target_reached === true;
+          const reachedDate = reached && m.target_reached_at
+            ? new Date(m.target_reached_at)
+            : null;
           return (
             <li className="week-compare-row" key={`m-${m.metric_id}`}>
               <span className="week-row-name">
@@ -143,13 +151,25 @@ const MomentumCardContent: React.FC<Props> = ({ momentum, onSeeBoard, onGoProduc
                         ? t('dashboard.momentumTagSteady')
                         : t('dashboard.momentumTagFlat')}
                 </span>
-                {eta !== null && target > 0 && (
+                {reached && target > 0 && (
+                  <span className="week-row-eta momentum-reached">
+                    {reachedDate && !Number.isNaN(reachedDate.getTime())
+                      ? t('dashboard.momentumTargetReached', {
+                          target: `${formatMetricNumber(target)}${unitLabel(m.unit)}`,
+                          date: reachedDate.toLocaleDateString(),
+                        })
+                      : t('dashboard.momentumTargetReachedNoDate', {
+                          target: `${formatMetricNumber(target)}${unitLabel(m.unit)}`,
+                        })}
+                  </span>
+                )}
+                {!reached && eta !== null && target > 0 && (
                   <span className="week-row-eta">
                     {t('dashboard.momentumEtaTarget', { days: eta })}
                     {m.on_track === false && ` · ${t('dashboard.momentumOffTrack')}`}
                   </span>
                 )}
-                {eta === null && target > 0 && remaining !== null && (
+                {!reached && eta === null && target > 0 && remaining !== null && (
                   <span className="week-row-eta">
                     {t('dashboard.momentumRemaining', {
                       value: `${formatMetricNumber(remaining)}${unitLabel(m.unit)}`,
