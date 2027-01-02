@@ -16,6 +16,8 @@ import {
 
   Empty,
   Modal,
+  Input,
+  Alert,
   Tooltip
 } from 'antd';
 import {
@@ -35,6 +37,7 @@ import {
   ThunderboltOutlined,
   RobotOutlined,
   ShareAltOutlined,
+  SafetyCertificateOutlined,
 } from '@ant-design/icons';
 import { usePinnedProducts } from '../contexts/PinnedProductContext';
 import PinDisplayModal from '../components/PinDisplayModal';
@@ -49,6 +52,8 @@ interface Product {
   description: string;
   github_repo?: string;
   homepage_url?: string;
+  webhook_secret_set?: boolean;
+  webhook_secret_updated_at?: string | null;
   created_at: string;
   owner_id: number;
   owner?: {
@@ -84,6 +89,13 @@ const ProductDetail: React.FC = () => {
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [webhookUrl, setWebhookUrl] = useState<string>('');
   const [webhookLoading, setWebhookLoading] = useState(false);
+  // 签名密钥状态：只回「设没设」，明文只有刚设置/生成的那一次在弹窗里出现一次。
+  const [webhookSecretSet, setWebhookSecretSet] = useState(false);
+  const [webhookSecretUpdatedAt, setWebhookSecretUpdatedAt] = useState<string | null>(null);
+  const [secretModalOpen, setSecretModalOpen] = useState(false);
+  const [secretInput, setSecretInput] = useState('');
+  const [secretSaving, setSecretSaving] = useState(false);
+  const [secretRevealed, setSecretRevealed] = useState<string>('');
   const { pinnedProducts, pinProduct, unpinProduct, checkPinStatus, updatePinnedProductDisplay } = usePinnedProducts();
 
   // 当前产品对应的 pin 记录：用来在详情页直接改顶栏简称/图标
@@ -172,6 +184,8 @@ const ProductDetail: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         setWebhookUrl(data.webhook_url);
+        setWebhookSecretSet(!!data.webhook_secret_set);
+        setWebhookSecretUpdatedAt(data.webhook_secret_updated_at ?? null);
       }
     } catch (error) {
       console.error('Failed to fetch webhook URL:', error);
@@ -293,6 +307,82 @@ const ProductDetail: React.FC = () => {
         }
       },
     });
+  };
+
+  // 保存 webhook 签名密钥。留空 = 让服务端生成一个；返回值就是唯一一次能看到
+  // 明文的时机，直接展示出来让用户复制到 GitHub 仓库设置里。
+  const handleSaveWebhookSecret = async (generate: boolean) => {
+    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+    const token = localStorage.getItem('token');
+    if (!token) {
+      message.error(t('products.loginRequired'));
+      return;
+    }
+    setSecretSaving(true);
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/products/${id}/webhook-secret`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({ secret: generate ? '' : secretInput.trim() }),
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        message.error(data.error || t('products.webhookSecretSaveFailed'));
+        return;
+      }
+      setSecretRevealed(data.webhook_secret || '');
+      setWebhookSecretSet(true);
+      setWebhookSecretUpdatedAt(new Date().toISOString());
+      message.success(t('products.webhookSecretSaved'));
+    } catch (error) {
+      console.error('Failed to save webhook secret:', error);
+      message.error(t('products.webhookSecretSaveFailed'));
+    } finally {
+      setSecretSaving(false);
+    }
+  };
+
+  // 关闭签名校验：回到「谁拿到 URL 都能伪造事件」的老行为，界面明确说清后果。
+  const handleClearWebhookSecret = async () => {
+    const apiBaseUrl = import.meta.env.VITE_API_BASE_URL || `${API_BASE_URL}`;
+    const token = localStorage.getItem('token');
+    if (!token) {
+      message.error(t('products.loginRequired'));
+      return;
+    }
+    try {
+      const response = await fetch(`${apiBaseUrl}/api/products/${id}/webhook-secret`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!response.ok) {
+        message.error(t('products.webhookSecretClearFailed'));
+        return;
+      }
+      setWebhookSecretSet(false);
+      setWebhookSecretUpdatedAt(null);
+      setSecretRevealed('');
+      setSecretInput('');
+      setSecretModalOpen(false);
+      message.success(t('products.webhookSecretCleared'));
+    } catch (error) {
+      console.error('Failed to clear webhook secret:', error);
+      message.error(t('products.webhookSecretClearFailed'));
+    }
+  };
+
+  const handleCopySecret = async () => {
+    if (!secretRevealed) return;
+    try {
+      await navigator.clipboard.writeText(secretRevealed);
+      message.success(t('products.webhookSecretCopied'));
+    } catch (error) {
+      console.error('复制失败:', error);
+      message.error(t('products.webhookCopyFailed'));
+    }
   };
 
   // 复制webhook URL
@@ -529,6 +619,46 @@ const ProductDetail: React.FC = () => {
                             {t('products.webhookInstructions')}
                           </Text>
                         </div>
+                        {/* 签名校验状态：配了就显示绿标与设置时间；没配就明说「URL 泄露就能被伪造」，
+                            并给一条去配的入口。这是这个产品数据可信度的开关，不能藏在文档里。 */}
+                        <div className="webhook-secret-section" data-testid="webhook-secret-section">
+                          {webhookSecretSet ? (
+                            <Space direction="vertical" size={4}>
+                              <Text type="success" data-testid="webhook-secret-status">
+                                <SafetyCertificateOutlined style={{ marginRight: 6 }} />
+                                {t('products.webhookSecretEnabled')}
+                                {webhookSecretUpdatedAt ? (
+                                  <Text type="secondary" style={{ fontSize: 12, marginLeft: 8 }}>
+                                    {t('products.webhookSecretSince', {
+                                      time: new Date(webhookSecretUpdatedAt).toLocaleString(),
+                                    })}
+                                  </Text>
+                                ) : null}
+                              </Text>
+                              <Text type="secondary" style={{ fontSize: 12 }}>
+                                {t('products.webhookSecretRotateHint')}
+                              </Text>
+                              <Space>
+                                <Button size="small" onClick={() => { setSecretRevealed(''); setSecretInput(''); setSecretModalOpen(true); }}>
+                                  {t('products.webhookSecretRotate')}
+                                </Button>
+                                <Button size="small" danger onClick={handleClearWebhookSecret}>
+                                  {t('products.webhookSecretDisable')}
+                                </Button>
+                              </Space>
+                            </Space>
+                          ) : (
+                            <Space direction="vertical" size={4}>
+                              <Text type="warning" data-testid="webhook-secret-unsafe">
+                                <SafetyCertificateOutlined style={{ marginRight: 6 }} />
+                                {t('products.webhookSecretMissing')}
+                              </Text>
+                              <Button size="small" type="primary" onClick={() => { setSecretRevealed(''); setSecretInput(''); setSecretModalOpen(true); }}>
+                                {t('products.webhookSecretConfigure')}
+                              </Button>
+                            </Space>
+                          )}
+                        </div>
                       </div>
                     ) : (
                       <Text type="secondary">{t('products.webhookUnavailable')}</Text>
@@ -615,6 +745,61 @@ const ProductDetail: React.FC = () => {
 
         </Col>
       </Row>
+      <Modal
+        title={t('products.webhookSecretModalTitle')}
+        open={secretModalOpen}
+        onCancel={() => setSecretModalOpen(false)}
+        footer={null}
+        destroyOnClose
+      >
+        {secretRevealed ? (
+          <Space direction="vertical" size={12} style={{ width: '100%' }}>
+            <Alert
+              type="success"
+              showIcon
+              message={t('products.webhookSecretOnceOnly')}
+            />
+            <Input
+              readOnly
+              value={secretRevealed}
+              data-testid="webhook-secret-revealed"
+              addonAfter={
+                <Button type="link" size="small" onClick={handleCopySecret}>
+                  {t('products.webhookSecretCopy')}
+                </Button>
+              }
+            />
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {t('products.webhookSecretWhereToPaste')}
+            </Text>
+          </Space>
+        ) : (
+          <Space direction="vertical" size={12} style={{ width: '100%' }}>
+            <Text type="secondary">{t('products.webhookSecretIntro')}</Text>
+            <Input.Password
+              value={secretInput}
+              onChange={(e) => setSecretInput(e.target.value)}
+              placeholder={t('products.webhookSecretPlaceholder')}
+              data-testid="webhook-secret-input"
+            />
+            <Space>
+              <Button
+                type="primary"
+                loading={secretSaving}
+                disabled={!secretInput.trim()}
+                onClick={() => handleSaveWebhookSecret(false)}
+                data-testid="webhook-secret-save"
+              >
+                {t('products.webhookSecretSave')}
+              </Button>
+              <Button loading={secretSaving} onClick={() => handleSaveWebhookSecret(true)} data-testid="webhook-secret-generate">
+                {t('products.webhookSecretGenerate')}
+              </Button>
+            </Space>
+          </Space>
+        )}
+      </Modal>
+
       <PinDisplayModal
         pin={currentPin}
         open={displayModalOpen}
@@ -666,6 +851,12 @@ const styles = `
   border-top: 1px solid #e8e8e8;
   padding-top: 8px;
   line-height: 1.4;
+}
+
+.webhook-secret-section {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed #e8e8e8;
 }
 `;
 

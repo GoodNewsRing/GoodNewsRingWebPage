@@ -371,4 +371,77 @@ describe('ProductDetail', () => {
 
     expect(await screen.findByText('删除产品失败')).toBeInTheDocument();
   });
+
+  describe('webhook signing secret', () => {
+    const withSecret = (set: boolean, updatedAt: string | null = null) =>
+      stubFetch((url) => {
+        if (url.includes('/webhook-url')) {
+          return jsonResponse({
+            webhook_url: 'https://hook.example/xyz',
+            webhook_token: 'tok',
+            webhook_secret_set: set,
+            webhook_secret_updated_at: updatedAt,
+          });
+        }
+        return jsonResponse({ product });
+      });
+
+    test('shows a warning when no secret is configured', async () => {
+      withSecret(false);
+      renderDetail();
+      await waitFor(() => expect(screen.getByTestId('webhook-secret-unsafe')).toBeTruthy());
+      expect(screen.queryByTestId('webhook-secret-status')).toBeNull();
+    });
+
+    test('shows the enabled state with set time when a secret exists', async () => {
+      withSecret(true, '2026-12-30T08:00:00Z');
+      renderDetail();
+      await waitFor(() => expect(screen.getByTestId('webhook-secret-status')).toBeTruthy());
+      expect(screen.queryByTestId('webhook-secret-unsafe')).toBeNull();
+    });
+
+    test('generating a secret shows it once and PUTs with an empty value', async () => {
+      const user = userEvent.setup();
+      const fetchMock = stubFetch((url, init) => {
+        if (url.includes('/webhook-secret') && init?.method === 'PUT') {
+          return jsonResponse({ webhook_secret: 'generated-secret-value', secret_set: true });
+        }
+        if (url.includes('/webhook-url')) {
+          return jsonResponse({ webhook_url: 'https://hook.example/xyz', webhook_secret_set: false });
+        }
+        return jsonResponse({ product });
+      });
+      renderDetail();
+
+      await user.click(await screen.findByText('配置签名密钥'));
+      await user.click(await screen.findByTestId('webhook-secret-generate'));
+
+      const revealed = await screen.findByTestId('webhook-secret-revealed');
+      expect((revealed as HTMLInputElement).value).toBe('generated-secret-value');
+
+      const putCall = fetchMock.mock.calls.find(([url, init]) => String(url).includes('/webhook-secret') && init?.method === 'PUT');
+      expect(putCall).toBeTruthy();
+      expect(JSON.parse((putCall![1] as RequestInit).body as string)).toEqual({ secret: '' });
+    });
+
+    test('clearing the secret DELETEs and falls back to the warning state', async () => {
+      const user = userEvent.setup();
+      const fetchMock = stubFetch((url, init) => {
+        if (url.includes('/webhook-secret') && init?.method === 'DELETE') {
+          return jsonResponse({ secret_set: false });
+        }
+        if (url.includes('/webhook-url')) {
+          return jsonResponse({ webhook_url: 'https://hook.example/xyz', webhook_secret_set: true });
+        }
+        return jsonResponse({ product });
+      });
+      renderDetail();
+
+      await screen.findByTestId('webhook-secret-status');
+      await user.click(screen.getByText('关闭签名校验'));
+
+      await waitFor(() => expect(screen.getByTestId('webhook-secret-unsafe')).toBeTruthy());
+      expect(fetchMock.mock.calls.some(([url, init]) => String(url).includes('/webhook-secret') && init?.method === 'DELETE')).toBe(true);
+    });
+  });
 });
