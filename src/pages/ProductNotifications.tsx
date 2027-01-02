@@ -178,6 +178,9 @@ interface ProductNotification {
   quiet_hours_enabled?: boolean;
   quiet_hours_start?: string;
   quiet_hours_end?: string;
+  // 这条渠道发不出去时改由谁送达（本渠道的后备渠道）。空 = 老行为：失败就失败。
+  // 被指向的渠道在常规评估里不自己发，只在主力失败时由兜底链交给它。
+  fallback_notification_id?: number | null;
   total_sent: number;
   success_count: number;
   failure_count: number;
@@ -207,8 +210,35 @@ interface NotificationRecord {
   // 仍是发生过的事实，抽屉要照旧展示，否则失败的瞬间恰好把账抹掉。
   deferred_count?: number;
   deferred_change?: number;
+  // 兜底痕迹：这条记录原本属于 notification_config_id（主力），
+  // 主力失败后实际由 delivered_by_notification_id 送达（0 = 主力自己送的）。
+  delivered_by_notification_id?: number;
+  fallback_attempts?: string;
   created_at: string;
   updated_at: string;
+}
+
+// 兜底结论（后端 DescribeRecordFallback 派生）：
+// 两档事实必须分开说——「主力坏了但后备送到了」不等于「消息丢了」。
+interface FallbackTrace {
+  notification_id: number;
+  notification_name: string;
+  type?: string;
+  error_code?: string;
+  error: string;
+  retryable: boolean;
+  at?: string;
+}
+
+interface FallbackLanding {
+  primary_name: string;
+  primary_type?: string;
+  delivered_by_name: string;
+  primary_failed: boolean;
+  // kind: fallback_delivered（没丢） / all_failed（丢了） / 空（不适用）
+  kind?: 'fallback_delivered' | 'all_failed' | '';
+  summary_en?: string;
+  attempts: FallbackTrace[];
 }
 
 interface NotificationStats {
@@ -343,6 +373,8 @@ const ProductNotifications: React.FC = () => {
   const [recordsModalVisible, setRecordsModalVisible] = useState(false);
   const [selectedNotificationId, setSelectedNotificationId] = useState<number | null>(null);
   const [records, setRecords] = useState<NotificationRecord[]>([]);
+  // 后端随记录一起下发兜底结论（只对走过兜底链的记录有条目），按记录 id 索引。
+  const [recordFallbacks, setRecordFallbacks] = useState<Record<number, FallbackLanding>>({});
   const [recordsLoading, setRecordsLoading] = useState(false);
   const [recordsTotal, setRecordsTotal] = useState(0);
   const [recordsPage, setRecordsPage] = useState(1);
@@ -506,6 +538,7 @@ const ProductNotifications: React.FC = () => {
       if (response.ok) {
         const data = await response.json();
         setRecords(data.records || []);
+        setRecordFallbacks(data.fallbacks || {});
         setRecordsTotal(data.total || 0);
       }
     } catch (error) {
@@ -658,6 +691,7 @@ const ProductNotifications: React.FC = () => {
         quiet_hours_enabled: notification.quiet_hours_enabled ?? false,
         quiet_hours_start: notification.quiet_hours_start || '22:00',
         quiet_hours_end: notification.quiet_hours_end || '08:00',
+        fallback_notification_id: notification.fallback_notification_id ?? undefined,
         title_template: notification.title_template || '',
         content_template: notification.content_template || '',
         max_retries: notification.max_retries || 3,
@@ -677,6 +711,7 @@ const ProductNotifications: React.FC = () => {
         quiet_hours_enabled: false,
         quiet_hours_start: '22:00',
         quiet_hours_end: '08:00',
+        fallback_notification_id: undefined,
         max_retries: 3,
         retry_interval: 30,
       });
@@ -709,6 +744,7 @@ const ProductNotifications: React.FC = () => {
     setRecordsModalVisible(false);
     setSelectedNotificationId(null);
     setRecords([]);
+    setRecordFallbacks({});
     setStats(null);
   };
 
@@ -730,6 +766,7 @@ const ProductNotifications: React.FC = () => {
         // 每日摘要不是渠道配置，必须作为顶层字段提交，不能混进 config。
         digest_enabled, digest_time,
         quiet_hours_enabled, quiet_hours_start, quiet_hours_end,
+        fallback_notification_id,
         ...configFields
       } = values;
       // 渠道组件用 camelCase 受控，后端结构体是 snake_case，提交前统一折算，
@@ -775,6 +812,9 @@ const ProductNotifications: React.FC = () => {
           quiet_hours_enabled: Boolean(quiet_hours_enabled),
           quiet_hours_start: quiet_hours_start || '',
           quiet_hours_end: quiet_hours_end || '',
+          // 清空选择（allowClear）时后端要收到 null 才能把兜底链拆掉；
+          // 传 undefined 会被 JSON 直接丢掉，等于「不改」，用户就再也取消不掉。
+          fallback_notification_id: typeof fallback_notification_id === 'number' ? fallback_notification_id : null,
         }),
       });
 
@@ -1583,6 +1623,32 @@ const ProductNotifications: React.FC = () => {
             </Row>
           ) : null}
         </Form.Item>
+        {/* 兜底链：这条渠道发不出去时改由哪条渠道送达。
+            解决的真实痛点是「主渠道 401 了，当天就彻底收不到提醒」——
+            站内告警只能事后告诉你坏了，不能把那条消息送到你手上。 */}
+        <Form.Item
+          name="fallback_notification_id"
+          label={l('发不出去时改由谁送达', 'Fallback channel')}
+          extra={l(
+            '主力失败（可重试类错误）时按这条链继续试，成功即停；留空则保持现状，失败就是失败。被选中的渠道不会自己单独发，只在这里兜底。',
+            'If this channel fails with a retryable error, try it next; kept empty means current behavior (failure stays failure). The chosen channel will not fire on its own.',
+          )}
+        >
+          <Select
+            data-testid="notification-fallback-select"
+            allowClear
+            placeholder={l('不配置（失败即失败）', 'Not configured')}
+            options={notifications
+              .filter(n => n.id !== editingNotification?.id && n.type !== 'browser_push')
+              .map(n => ({
+                value: n.id,
+                label: `${n.name} (${notificationTypes.find(o => o.value === n.type)?.label || n.type})`,
+                // 链上应该是「还能发」的渠道；停用的不能被选成兜底。
+                disabled: !n.enabled,
+              }))}
+            notFoundContent={l('还没有别的渠道可选', 'No other channel available')}
+          />
+        </Form.Item>
       </Panel>
     </Collapse>
   );
@@ -1675,9 +1741,39 @@ const ProductNotifications: React.FC = () => {
       title: l('类型', 'Type'),
       dataIndex: 'type',
       key: 'type',
-      render: (type: string) => {
+      render: (type: string, record: ProductNotification) => {
         const typeInfo = notificationTypes.find(t => t.value === type);
-        return <Tag color={typeInfo?.color}>{typeInfo?.label}</Tag>;
+        // 「谁是谁的后备」要在这里看得见：只配了主次却不知道生效没有，
+        // 用户无法确认「主渠道挂了到底有没有人会接住」。
+        const fallbackTo = record.fallback_notification_id
+          ? notifications.find(n => n.id === record.fallback_notification_id)
+          : undefined;
+        const guardedBy = notifications.find(n => n.fallback_notification_id === record.id);
+        return (
+          <>
+            <Tag color={typeInfo?.color}>{typeInfo?.label}</Tag>
+            {record.fallback_notification_id ? (
+              <Tooltip title={l(
+                `这条渠道失败时，改由「${fallbackTo?.name || `#${record.fallback_notification_id}`}」送达`,
+                `If this fails, "${fallbackTo?.name || `#${record.fallback_notification_id}`}" delivers instead`,
+              )}>
+                <Tag color="orange" data-testid="has-fallback-tag">
+                  {l(`后备 → ${fallbackTo?.name || `#${record.fallback_notification_id}`}`, `Fallback → ${fallbackTo?.name || `#${record.fallback_notification_id}`}`)}
+                </Tag>
+              </Tooltip>
+            ) : null}
+            {guardedBy ? (
+              <Tooltip title={l(
+                `「${guardedBy.name}」发不出去时由这条兜底`,
+                `Delivers when "${guardedBy.name}" fails`,
+              )}>
+                <Tag color="default" data-testid="is-fallback-tag">
+                  {l(`兜底「${guardedBy.name}」`, `Covers "${guardedBy.name}"`)}
+                </Tag>
+              </Tooltip>
+            ) : null}
+          </>
+        );
       },
     },
     {
@@ -1786,14 +1882,98 @@ const ProductNotifications: React.FC = () => {
     },
   ];
 
+  // 兜底结论必须分两档说：主力挂了但后备送到了（消息没丢，不用你做什么）
+  // 和全部失败（消息真丢了，要手动补发）。都渲染成「发送失败」会让用户白补发一次。
+  const renderFallbackNote = (landing?: FallbackLanding) => {
+    if (!landing || !landing.kind) return null;
+    const attempts = landing.attempts || [];
+    const attemptLines = attempts.length > 0 ? (
+      <ul style={{ margin: '4px 0 0', paddingInlineStart: 18 }}>
+        {attempts.map((a, i) => (
+          <li key={`${a.notification_id}-${i}`}>
+            {l('渠道', 'Channel')}「{a.notification_name}」{l('失败原因', 'error')}：{a.error}
+            {a.retryable ? l('（可重试）', ' (retryable)') : l('（不可重试）', ' (not retryable)')}
+          </li>
+        ))}
+      </ul>
+    ) : null;
+
+    if (landing.kind === 'fallback_delivered') {
+      return (
+        <Alert
+          data-testid="record-fallback-note"
+          type="warning"
+          showIcon
+          style={{ marginBottom: 12 }}
+          message={l(
+            `主力渠道「${landing.primary_name}」没发出去，这条由后备渠道「${landing.delivered_by_name}」送达`,
+            `Primary channel "${landing.primary_name}" failed; this one was delivered by fallback channel "${landing.delivered_by_name}"`,
+          )}
+          description={
+            <>
+              {l(
+                '消息没有丢，不用手动补发。修好主力渠道后，后续通知会自动改回它。',
+                'Nothing was lost, no manual resend needed. Once the primary channel is fixed, later notifications go back to it.',
+              )}
+              {attemptLines}
+            </>
+          }
+        />
+      );
+    }
+    return (
+      <Alert
+        data-testid="record-fallback-all-failed-note"
+        type="error"
+        showIcon
+        style={{ marginBottom: 12 }}
+        message={l(
+          `主力渠道「${landing.primary_name}」和后备渠道都没送达，这条消息丢了`,
+          `Primary channel "${landing.primary_name}" and its fallback channels all failed — this message was lost`,
+        )}
+        description={
+          <>
+            {l(
+              '修好渠道后，可以在记录列表里点「重发」把这一条补上。',
+              'After fixing the channel, use "Resend" in the record list to deliver this one.',
+            )}
+            {attemptLines}
+          </>
+        }
+      />
+    );
+  };
+
   const recordColumns = [
     {
       title: l('状态', 'Status'),
       dataIndex: 'status',
       key: 'status',
-      render: (status: string) => (
-        <Tag color={statusColors[status]}>{statusLabels[status]}</Tag>
-      ),
+      render: (status: string, record: NotificationRecord) => {
+        const fb = recordFallbacks[record.id];
+        return (
+          <>
+            <Tag color={statusColors[status]}>{statusLabels[status]}</Tag>
+            {/* 列表这一行就要能看出「不是它自己送的」：后备送达的记录状态是成功，
+                光看「成功」两个字会以为主渠道好好的。 */}
+            {fb?.kind === 'fallback_delivered' && (
+              <Tooltip title={l(
+                `主力渠道「${fb.primary_name}」没发出去，这条由后备渠道「${fb.delivered_by_name}」送达`,
+                `Primary "${fb.primary_name}" failed; delivered by "${fb.delivered_by_name}"`,
+              )}>
+                <Tag color="orange" data-testid="record-fallback-tag">
+                  {l('后备送达', 'Fallback')}
+                </Tag>
+              </Tooltip>
+            )}
+            {fb?.kind === 'all_failed' && (
+              <Tag color="red" data-testid="record-all-failed-tag">
+                {l('全部失败', 'All failed')}
+              </Tag>
+            )}
+          </>
+        );
+      },
     },
     {
       title: l('发送时间', 'Sent At'),
@@ -1859,6 +2039,7 @@ const ProductNotifications: React.FC = () => {
                 content: (
                   <div>
                     <Paragraph><Text strong>{l('状态', 'Status')}:</Text> {statusLabels[record.status]}</Paragraph>
+                    {renderFallbackNote(recordFallbacks[record.id])}
                     <Paragraph><Text strong>{l('发送时间', 'Sent At')}:</Text> {new Date(record.created_at).toLocaleString()}</Paragraph>
                     <Paragraph><Text strong>{l('重试次数', 'Retries')}:</Text> {record.retry_count}</Paragraph>
                     {record.error_message && (

@@ -1689,4 +1689,175 @@ describe('ProductNotifications', () => {
     expect(body.quiet_hours_start).toBe('23:30');
     expect(body.quiet_hours_end).toBe('07:00');
   });
+
+  test('records list distinguishes "primary failed but fallback delivered" from "all failed"', async () => {
+    const user = userEvent.setup();
+    stubFetch((url) => {
+      if (url.includes('/records')) {
+        return jsonResponse({
+          records: [
+            {
+              id: 11,
+              notification_config_id: 1,
+              metric_id: 1,
+              status: 'success',
+              trigger: 'metric',
+              request_payload: '{}',
+              response_payload: '主力渠道「wechat notif」发送失败，已由后备渠道「custom notif」送达',
+              error_message: '',
+              retry_count: 0,
+              next_retry_at: null,
+              delivered_by_notification_id: 2,
+              fallback_attempts: '[{"notification_id":1,"notification_name":"wechat notif","error":"401","retryable":false}]',
+              created_at: '2026-01-01',
+              updated_at: '',
+            },
+            {
+              id: 12,
+              notification_config_id: 1,
+              metric_id: 1,
+              status: 'failed',
+              trigger: 'metric',
+              request_payload: '{}',
+              response_payload: '渠道「wechat notif」发送失败',
+              error_message: 'boom',
+              retry_count: 1,
+              next_retry_at: null,
+              delivered_by_notification_id: 0,
+              fallback_attempts: '[{"notification_id":1,"notification_name":"wechat notif","error":"boom"}]',
+              created_at: '2026-01-02',
+              updated_at: '',
+            },
+          ],
+          total: 2,
+          // 后端随记录下发的兜底结论：主力失败但后备送达（没丢） vs 全部失败（丢了）。
+          fallbacks: {
+            11: {
+              primary_name: 'wechat notif',
+              primary_type: 'work_wechat',
+              delivered_by_name: 'custom notif',
+              primary_failed: true,
+              kind: 'fallback_delivered',
+              attempts: [{ notification_id: 1, notification_name: 'wechat notif', error: '401', retryable: false }],
+            },
+            12: {
+              primary_name: 'wechat notif',
+              primary_type: 'work_wechat',
+              delivered_by_name: 'wechat notif',
+              primary_failed: true,
+              kind: 'all_failed',
+              attempts: [{ notification_id: 1, notification_name: 'wechat notif', error: 'boom', retryable: true }],
+            },
+          },
+        });
+      }
+      return defaultHandler(url);
+    });
+    renderNotifications();
+
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[0]!);
+    await screen.findByText('通知发送记录');
+
+    // 列表层：一条「后备送达」、一条「全部失败」，不能都只显示成「失败」。
+    expect(await screen.findByTestId('record-fallback-tag')).toBeInTheDocument();
+    expect(screen.getByTestId('record-all-failed-tag')).toBeInTheDocument();
+
+    // 详情层：后备送达那条要明说「消息没丢、不用补发」，全部失败那条要引导补发。
+    const fallbackRow = document.querySelector('[data-row-key="11"]')!;
+    // 详情按钮只有图标没有文字：取该行最后一个按钮（失败行第一个是「重发」）。
+    const detailBtn = [...fallbackRow.querySelectorAll('button')].pop()!;
+    fireEvent.click(detailBtn);
+    // 两档必须分开：这条是「主力失败但后备送达」，抽屉要明说消息没丢、不用补发。
+    expect(await screen.findByText(/这条由后备渠道/)).toBeInTheDocument();
+    expect(screen.getByText(/消息没有丢/)).toBeInTheDocument();
+  });
+
+  test('fallback select offers only enabled channels and submits fallback_notification_id', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch((url) => {
+      if (url.endsWith('/notifications')) {
+        // id=2 是停用渠道：它可以被展示，但不能被选成兜底（选一条发不出去的渠道等于没兜底）。
+        return jsonResponse({
+          notifications: notifications.map((n) => (n.id === 3 ? { ...n, type: 'webhook' } : n)),
+        });
+      }
+      return defaultHandler(url);
+    });
+    renderNotifications();
+    await screen.findByText('wechat notif');
+
+    const getModal = () =>
+      [...document.querySelectorAll('.ant-modal')].find((m) => m.textContent?.includes('编辑通知配置')) as HTMLElement;
+    await user.click(screen.getByText('wechat notif').closest('tr')!.querySelectorAll('button')[2]!);
+    await screen.findByText('编辑通知配置');
+    fireEvent.click(getModal().querySelector('.ant-tabs-tab[data-node-key="advanced"]')!);
+    await waitFor(() => expect(getModal().querySelector('.ant-collapse-header')).toBeTruthy());
+
+    const triggerPanel = [...getModal().querySelectorAll('.ant-collapse-header')].find((header) =>
+      header.textContent?.includes('触发条件配置'),
+    );
+    fireEvent.click(triggerPanel!);
+    const select = await screen.findByTestId('notification-fallback-select');
+    fireEvent.mouseDown(select.querySelector('.ant-select-selector')!);
+    await new Promise((resolve) => setTimeout(resolve, 300));
+
+    const options = [...document.querySelectorAll('.ant-select-item-option')];
+    const disabledOption = options.find((o) => o.textContent?.includes('custom notif'))!;
+    expect(disabledOption).toBeTruthy();
+    // rc-select 用 class 标记不可选，不写 aria-disabled。
+    expect(disabledOption.className).toContain('ant-select-item-option-disabled');
+
+    const option = options.find((o) => o.textContent?.includes('untested notif'))!;
+    fireEvent.click(option);
+
+    const submit = [...getModal().querySelectorAll('button')].find((b) => b.textContent?.includes('更新配置'));
+    fireEvent.click(submit!);
+
+    await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'PUT')).toBe(true));
+    const body = JSON.parse(String(fetchMock.mock.calls.find(([, init]) => init?.method === 'PUT')![1]!.body));
+    expect(body.fallback_notification_id).toBe(3);
+  });
+
+  test('type column shows who falls back to whom', async () => {
+    stubFetch((url) =>
+      url.endsWith('/notifications')
+        ? jsonResponse({
+            notifications: notifications.map((n) =>
+              n.id === 1 ? { ...n, fallback_notification_id: 2 } : n,
+            ),
+          })
+        : defaultHandler(url),
+    );
+    renderNotifications();
+    await screen.findByText('wechat notif');
+    // 配了主次之后，列表上要直接看得见「后备 → 谁」和「兜底了谁」，
+    // 否则用户配完无法确认这条链真的生效。
+    expect(await screen.findByTestId('has-fallback-tag')).toBeInTheDocument();
+    expect(screen.getByTestId('is-fallback-tag')).toBeInTheDocument();
+  });
+
+  test('creating a notification without picking a fallback sends null (keeps old behavior)', async () => {
+    const user = userEvent.setup();
+    const fetchMock = stubFetch(defaultHandler);
+    renderNotifications();
+    await screen.findByText('wechat notif');
+    await user.click(screen.getByRole('button', { name: /添加通知/ }));
+    await screen.findByText('添加通知配置');
+    // 新建弹窗按标题定位：前面的用例可能留下别的弹窗，按 .ant-modal[0] 会选错表单。
+    const getCreateModal = () =>
+      [...document.querySelectorAll('.ant-modal')].find((m) => m.textContent?.includes('添加通知配置')) as HTMLElement;
+    fireEvent.change(screen.getByPlaceholderText('例如：开发群通知'), { target: { value: 'my notif' } });
+    fireEvent.mouseDown(getCreateModal().querySelectorAll('.ant-select-selector')[0]!);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    fireEvent.click([...document.querySelectorAll('.ant-select-item-option')].find((o) => o.textContent === '企业微信')!);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    fireEvent.change(getCreateModal().querySelector('input[placeholder*="qyapi"]') as HTMLElement, {
+      target: { value: 'https://qyapi.example/new' },
+    });
+    fireEvent.click([...getCreateModal().querySelectorAll('button')].find((b) => b.textContent?.includes('创建配置'))!);
+    await waitFor(() => expect(fetchMock.mock.calls.some(([, init]) => init?.method === 'POST')).toBe(true));
+    const body = JSON.parse(String(fetchMock.mock.calls.find(([, init]) => init?.method === 'POST')![1]!.body));
+    expect(body.fallback_notification_id).toBeNull();
+  });
 });
