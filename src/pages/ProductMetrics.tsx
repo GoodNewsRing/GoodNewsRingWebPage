@@ -191,6 +191,7 @@ const ProductMetrics: React.FC = () => {
       'github_watch': { color: 'green', icon: <GithubOutlined />, text: t('productMetrics.types.githubWatch') },
       'github_issue': { color: 'orange', icon: <GithubOutlined />, text: t('productMetrics.types.githubIssue') },
       'github_pr': { color: 'purple', icon: <GithubOutlined />, text: t('productMetrics.types.githubPr') },
+      'github_release': { color: 'magenta', icon: <GithubOutlined />, text: t('productMetrics.types.githubRelease') },
       'http_api': { color: 'cyan', icon: <ApiOutlined />, text: t('productMetrics.types.httpApi') },
       'custom': { color: 'default', icon: <BarChartOutlined />, text: t('productMetrics.types.custom') },
     };

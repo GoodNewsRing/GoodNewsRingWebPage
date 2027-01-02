@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { API_URL } from '../config/api';
 import {
+  Alert,
   Form,
   Input,
   Button,
@@ -38,7 +39,9 @@ interface Product {
 }
 
 const MetricCreate: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  // 局部双语：这两个表单的中文文案直接写在 JSX 里，Releases 说明沿用同一风格。
+  const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const navigate = useNavigate();
   const { id } = useParams<{ id: string }>();
   const [form] = Form.useForm();
@@ -142,6 +145,21 @@ const MetricCreate: React.FC = () => {
 
     // GitHub类型的指标
     if (selectedType.startsWith('github_')) {
+      // Releases 是事件型指标（由 release webhook 累计），不需要仓库地址去拉数：
+      // 表单里要仓库 URL 会让用户以为它靠同步，填了也不会被用到。
+      if (selectedType === 'github_release') {
+        return (
+          <Alert
+            type="info"
+            showIcon
+            message={l('GitHub Releases 由 release webhook 累计', 'GitHub Releases are counted from the release webhook')}
+            description={l(
+              '在 GitHub 仓库 Webhook 里勾选 Release events 并投递一次 published，这里就会按 tag 累计发布次数（同一条 tag 重复投递不会重复计数）。它不能手动同步，也不参与仓库地址配置。',
+              'Enable Release events on the GitHub webhook; each published tag increments this counter once (duplicate deliveries of the same tag are ignored). It is not syncable and does not use a repository URL.'
+            )}
+          />
+        );
+      }
       return <GitHubMetricConfig metricType={selectedType} />;
     }
 
@@ -243,6 +261,9 @@ const MetricCreate: React.FC = () => {
               </Option>
               <Option value="github_pr">
                 <GithubOutlined /> GitHub Pull Requests
+              </Option>
+              <Option value="github_release">
+                <GithubOutlined /> GitHub Releases
               </Option>
               <Option value="http_api">
                 <ApiOutlined /> HTTP API

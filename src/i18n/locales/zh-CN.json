@@ -525,7 +525,8 @@
     "copyWebhookUrl": "复制 Webhook URL",
     "webhookCopied": "Webhook URL 已复制到剪贴板",
     "webhookCopyFailed": "复制失败，请手动复制",
-    "webhookInstructions": "将此URL配置到GitHub仓库的Webhook设置中，选择'application/json'格式，并选择您需要监听的事件（如star、fork、issues、pull_request等）。",
+    "webhookInstructions": "将此URL配置到GitHub仓库的Webhook设置中，Content type 选 'application/json'。已接入：star（新增/取消分开标注）、fork、issues、pull_request、release（按 tag 累计发布次数）、ping（自检）、push（明确跳过）；其它事件会返回 ignored 并说明原因，不会假装处理成功。",
+    "webhookDeliveryHint": "每次投递的响应体都带 event / action / inserted / ignored / reason，在 GitHub 的 Recent Deliveries 里点开就能核对「这条到底做了什么」。",
     "webhookUnavailable": "无法获取 Webhook URL",
     "createdAt": "创建时间",
     "createdBy": "创建者",
@@ -1460,7 +1461,8 @@
       "githubIssue": "GitHub Issues",
       "githubPr": "GitHub PRs",
       "httpApi": "HTTP API",
-      "custom": "自定义"
+      "custom": "自定义",
+      "githubRelease": "GitHub Releases（发布次数）"
     },
     "actions": {
       "view": "查看详情",

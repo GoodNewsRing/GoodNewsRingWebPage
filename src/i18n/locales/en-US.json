@@ -525,7 +525,8 @@
     "copyWebhookUrl": "Copy Webhook URL",
     "webhookCopied": "Webhook URL copied to clipboard",
     "webhookCopyFailed": "Copy failed, please copy manually",
-    "webhookInstructions": "Configure this URL in your GitHub repository's Webhook settings, select 'application/json' format, and choose the events you want to monitor (e.g., star, fork, issues, pull_request).",
+    "webhookInstructions": "Configure this URL in your GitHub repository's Webhook settings with Content type 'application/json'. Supported: star (created/deleted labelled separately), fork, issues, pull_request, release (counts unique tags), ping (self-test), push (explicitly skipped). Any other event returns ignored with a reason instead of pretending it was processed.",
+    "webhookDeliveryHint": "Every delivery response carries event / action / inserted / ignored / reason, so Recent Deliveries on GitHub shows exactly what each event did.",
     "webhookUnavailable": "Unable to get Webhook URL",
     "createdAt": "Created At",
     "createdBy": "Created By",
@@ -1460,7 +1461,8 @@
       "githubIssue": "GitHub Issues",
       "githubPr": "GitHub PRs",
       "httpApi": "HTTP API",
-      "custom": "Custom"
+      "custom": "Custom",
+      "githubRelease": "GitHub Releases (count)"
     },
     "actions": {
       "view": "View Details",

@@ -148,6 +148,7 @@ const EventList: React.FC<EventListProps> = ({
       'github_watch': { name: 'Watch', color: 'green' },
       'github_issue': { name: 'Issue', color: 'orange' },
       'github_pr': { name: 'PR', color: 'purple' },
+      'github_release': { name: l('发布', 'Release'), color: 'magenta' },
       'custom': { name: l('自定义', 'Custom'), color: 'default' },
       'http_api': { name: 'API', color: 'cyan' }
     };

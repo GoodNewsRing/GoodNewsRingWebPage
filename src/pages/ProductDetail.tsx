@@ -618,6 +618,11 @@ const ProductDetail: React.FC = () => {
                           <Text type="secondary" style={{ fontSize: '12px' }}>
                             {t('products.webhookInstructions')}
                           </Text>
+                          <div data-testid="webhook-delivery-hint">
+                            <Text type="secondary" style={{ fontSize: '12px' }}>
+                              {t('products.webhookDeliveryHint')}
+                            </Text>
+                          </div>
                         </div>
                         {/* 签名校验状态：配了就显示绿标与设置时间；没配就明说「URL 泄露就能被伪造」，
                             并给一条去配的入口。这是这个产品数据可信度的开关，不能藏在文档里。 */}

@@ -372,6 +372,21 @@ describe('ProductDetail', () => {
     expect(await screen.findByText('删除产品失败')).toBeInTheDocument();
   });
 
+  test('webhook card explains which events are handled and how to verify deliveries', async () => {
+    stubFetch((url) => {
+      if (url.includes('/webhook-url')) {
+        return jsonResponse({ webhook_url: 'https://hook.example/xyz', webhook_secret_set: false });
+      }
+      return jsonResponse({ product });
+    });
+    renderDetail();
+
+    expect(await screen.findByText(/release（按 tag 累计发布次数）/)).toBeInTheDocument();
+    const hint = await screen.findByTestId('webhook-delivery-hint');
+    expect(hint.textContent).toContain('Recent Deliveries');
+    expect(hint.textContent).toContain('inserted');
+  });
+
   describe('webhook signing secret', () => {
     const withSecret = (set: boolean, updatedAt: string | null = null) =>
       stubFetch((url) => {
