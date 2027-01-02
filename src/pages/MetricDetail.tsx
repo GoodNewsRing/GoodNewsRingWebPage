@@ -34,10 +34,12 @@ import {
   SendOutlined,
   RobotOutlined,
   PlayCircleOutlined,
-  DownloadOutlined
+  DownloadOutlined,
+  UploadOutlined
 } from '@ant-design/icons';
 import MetricChart from '../components/MetricChart';
 import DryRunDrawer from '../components/DryRunDrawer';
+import MetricHistoryImport from '../components/MetricHistoryImport';
 import './MetricDetail.css';
 
 const { Title, Text } = Typography;
@@ -74,6 +76,7 @@ const MetricDetail: React.FC = () => {
   const l = (zh: string, en: string) => (i18n.language === 'en-US' ? en : zh);
   const [metric, setMetric] = useState<Metric | null>(null);
   const [dryRunOpen, setDryRunOpen] = useState(false);
+  const [historyImportOpen, setHistoryImportOpen] = useState(false);
   const [reports, setReports] = useState<MetricReport[]>([]);
   const [loading, setLoading] = useState(true);
   const [triggeringPull, setTriggeringPull] = useState(false);
@@ -715,6 +718,15 @@ const MetricDetail: React.FC = () => {
           >
             {l('导出 CSV', 'Export CSV')}
           </Button>
+          {/* 导入历史：从别的工具/表格迁徙过来时，没有历史就没有周对比、月趋势、
+              动量与异常基线——产品值钱的「结论」全都要先有基准。 */}
+          <Button
+            icon={<UploadOutlined />}
+            onClick={() => setHistoryImportOpen(true)}
+            data-testid="metric-history-import-open"
+          >
+            {l('导入历史', 'Import history')}
+          </Button>
           {/* 试响：配完提醒后立刻验证「增长时会不会响」，不用等真实增长。 */}
           <Button
             icon={<PlayCircleOutlined />}
@@ -885,6 +897,17 @@ const MetricDetail: React.FC = () => {
         metricId={parseInt(metricId || '0', 10) || undefined}
         open={dryRunOpen}
         onClose={() => setDryRunOpen(false)}
+      />
+
+      <MetricHistoryImport
+        metricId={metricId || ''}
+        open={historyImportOpen}
+        onClose={() => setHistoryImportOpen(false)}
+        onImported={() => {
+          fetchMetric();
+          fetchReports();
+        }}
+        l={l}
       />
     </div>
   );

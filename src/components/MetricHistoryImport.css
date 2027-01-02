@@ -1,0 +1,10 @@
+/* 历史导入弹窗：结果分桶与错误行列表的可读性 */
+.metric-history-import-result ul,
+.metric-history-import-errors ul {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.metric-history-import-errors {
+  margin-top: 12px;
+}
